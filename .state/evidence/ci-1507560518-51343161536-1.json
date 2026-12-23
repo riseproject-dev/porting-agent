@@ -1,0 +1,258 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619351813,
+        "name": "Lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352104,
+        "name": "Build wheels for pyodide",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352406,
+        "name": "Tests (Python: 3.12, OS: windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352430,
+        "name": "Tests (Python: 3.12, OS: windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352471,
+        "name": "Tests (Python: 3.14, OS: ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352509,
+        "name": "Tests (Python: 3.11, OS: windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352524,
+        "name": "Tests (Python: 3.14, OS: windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352614,
+        "name": "Tests (Python: 3.15, OS: windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352634,
+        "name": "Integration tests",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352637,
+        "name": "Tests (Python: 3.13, OS: windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352695,
+        "name": "Tests (Python: 3.14, OS: windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352717,
+        "name": "Tests (Python: 3.11, OS: ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352738,
+        "name": "Tests (Python: 3.13, OS: windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352740,
+        "name": "Tests (Python: 3.13, OS: ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352781,
+        "name": "Tests (Python: 3.12, OS: ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352787,
+        "name": "Tests (Python: 3.15, OS: ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352809,
+        "name": "Build wheels for windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352868,
+        "name": "Tests (Python: 3.11, OS: windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352943,
+        "name": "Tests (Python: 3.15, OS: windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352947,
+        "name": "Build wheels for ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619352999,
+        "name": "Build wheels for windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158619353130,
+        "name": "Build wheels for ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158619355296,
+        "name": "Build sdist and non-compiled wheel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/PyCQA--isort",
+    "repository_id": 1507560518,
+    "run_attempt": 1,
+    "run_id": 51343161536,
+    "test_merge_sha": null,
+    "workflow_id": 464340325,
+    "workflow_path": ".github/workflows/continuous-integration.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T17:07:57.285323+00:00",
+  "contribution_id": "pycqa--isort/672",
+  "debug_present": false,
+  "evidence_id": "ci-1507560518-51343161536-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/continuous-integration.yml run 51343161536 attempt 1: passed"
+}

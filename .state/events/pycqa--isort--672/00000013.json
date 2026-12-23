@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T17:07:57.285323+00:00",
+  "cause": {
+    "id": "ci-1507560518-51343161536-1",
+    "type": "observation"
+  },
+  "contribution_id": "pycqa--isort/672",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51387778780
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
