@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T08:59:46.279038+00:00",
+  "cause": {
+    "id": "tick-r7",
+    "type": "tick"
+  },
+  "contribution_id": "apache--arrow-adbc/628",
+  "details": {
+    "cluster": "Python riscv64 manylinux",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51291747841
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
