@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -84,7 +84,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "ktbarrett closed the PR: 67-minute riscv64 build on every master push is not acceptable for cocotb",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -97,10 +97,10 @@
     "reminded_at": null,
     "requested_at": "2026-12-23T15:27:13.273783+00:00"
   },
-  "phase": "upstream_review",
+  "phase": "parked",
   "plan_evidence_id": "plan-cocotb--cocotb--127-r0",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "upstream_review",
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17485233800,
@@ -143,7 +143,7 @@
     "number": 127,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/127"
   },
-  "updated_at": "2026-12-23T15:27:13.273783+00:00",
+  "updated_at": "2026-12-23T23:04:15.518778+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7a25a1ace5826f730648d42be6310a7acee65e49",

@@ -1,0 +1,126 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e11413cfb56ddf1c42cc6c003d1e1f3b6a3e7993",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "335ca461e9e6d3ac37c0e69647c9fb5b67ab03bb",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794802615,
+        "name": "Run tests (ubuntu-24.04-riscv, 3.12)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794804578,
+        "name": "Run tests (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794804581,
+        "name": "Run tests (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794804597,
+        "name": "Run tests (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794804897,
+        "name": "Run tests (windows-latest, 3.9)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794804970,
+        "name": "Run tests (ubuntu-24.04-riscv, 3.14)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794806013,
+        "name": "Build wheels on ubuntu-24.04-riscv (manylinux)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794806623,
+        "name": "Build wheels on ubuntu-24.04-riscv (musllinux)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158794808920,
+        "name": "Run tests (ubuntu-24.04-riscv, 3.13)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 159020648862,
+        "name": "build_wheels",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/explosion--curated-tokenizers",
+    "repository_id": 1506166459,
+    "run_attempt": 1,
+    "run_id": 51393744259,
+    "test_merge_sha": null,
+    "workflow_id": 462997242,
+    "workflow_path": ".github/workflows/cibuildwheel.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T23:04:15.518778+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "debug_present": false,
+  "evidence_id": "ci-1506166459-51393744259-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/cibuildwheel.yml run 51393744259 attempt 1: passed"
+}

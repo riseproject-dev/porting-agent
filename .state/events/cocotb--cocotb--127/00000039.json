@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T23:04:15.518778+00:00",
+  "cause": {
+    "id": "comment-8012181064",
+    "type": "command"
+  },
+  "contribution_id": "cocotb--cocotb/127",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "parked.idle",
+    "verb": "park_contribution"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "parked_reason": null,
+    "phase": "upstream_review"
+  },
+  "kind": "park_contribution",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51459333736
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "ktbarrett closed the PR: 67-minute riscv64 build on every master push is not acceptable for cocotb",
+    "phase": "parked"
+  }
+}
