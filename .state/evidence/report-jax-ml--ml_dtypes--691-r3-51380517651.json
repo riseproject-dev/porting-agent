@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-23T17:40:45.479748+00:00",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "data": {
+    "artifact": {
+      "artifact_id": 17687478309,
+      "run_id": "51380517651"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml",
+      "ml_dtypes/_src/floats.cc",
+      "ml_dtypes/tests/cast_test.py"
+    ],
+    "head_after": "25ccc65a9b4cd5491403f86a0f079bfe5897e5ab",
+    "head_before": "2bccc31997385b060825890aeb462a92a10841ba",
+    "patch": {
+      "base": "2bccc31997385b060825890aeb462a92a10841ba",
+      "head": "25ccc65a9b4cd5491403f86a0f079bfe5897e5ab",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/jax-ml--ml_dtypes"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated CastToCustomFloat<T> in ml_dtypes/_src/floats.cc to read np.float32 via NPY_FLOAT and all 13 custom float scalars via TryReadCustomFloatAsFloat directly as float, and changed cast_test.py:1199 from target(float(v)) to target(v).",
+          "evidence": "First linux/riscv64 test run (log sha256 a406f15614954a1afddcfbb082bde8ce5d6fcdb39e224b8cacf2b8240d27e95a) reduced cast_test.py failures from 67 to 7: all 7 remaining failures were test_byte_custom_dtype_lut_fast_path_bit_exact[float64-float8_*] where PyCustomFloat_Float did static_cast<double>(static_cast<float>(x)).",
+          "lesson": "PyCustomFloat_Float also widened float8/mxfloat through float->double (triggering fcvt.d.s), and np.float16 needed NPY_HALF -> static_cast<float>(half) rather than NPY_FLOAT setitem.",
+          "outcome": "failed",
+          "title": "Read Float/Half/custom-float scalars directly as float in CastToCustomFloat<T> and target(v) in cast_test.py"
+        },
+        {
+          "description": "Updated PyCustomFloat_Float<T> to call static_cast<double>(x) directly (invoking float8_base::operator double() for float8/mxfloat types), handled np.float16 via NPY_HALF -> static_cast<float>(half), and added the ubuntu-24.04-riscv matrix.include row to .github/workflows/wheels.yml.",
+          "evidence": "Full linux/riscv64 wheel build + pytest -n auto passed 27,262/27,262 tests (133 skipped, 45 xfailed, 0 failed, 0 warnings; exit 0, log sha256 82fe5fc2580408b274b791795e86f7a0823b15c3d3a16aadfe77cb189960fc89). clang-format 21.1.8 and yaml.safe_load passed. 3/3 independent reviewers returned OK / OK with notes.",
+          "lesson": "Direct bitwise conversion via float8_base::operator double() and NPY_HALF/NPY_FLOAT avoids every RISC-V fcvt.d.s NaN canonicalization mismatch while keeping single-rounding behavior intact.",
+          "outcome": "adopted",
+          "title": "Use static_cast<double>(x) in PyCustomFloat_Float and NPY_HALF for float16 scalars, plus native ubuntu-24.04-riscv row in wheels.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited CastToCustomFloat<T>, PyCustomFloat_Float<T>, and cast_test.py against commits 9d7d63bbd9 and 035edbc42d, and updated floats.cc and cast_test.py to avoid float->double->float NaN canonicalization on RISC-V.",
+          "why": "The owner approved Option 1 on tracking issue #691 and expanded allowed_paths to include ml_dtypes/_src/floats.cc and ml_dtypes/tests/cast_test.py to resolve the 67 cast_test.py bit-exact failures on linux/riscv64."
+        },
+        {
+          "what": "Added the ubuntu-24.04-riscv matrix.include entry with cp311-cp315t and scoped CIBW_ENVIRONMENT_LINUX / CIBW_TEST_ENVIRONMENT to .github/workflows/wheels.yml.",
+          "why": "Follow the verified plan's native runner topology (mirroring windows-11-arm and ubuntu-22.04-arm) and resolve numpy as a wheel from pypi.riseproject.dev/simple without altering other rows."
+        },
+        {
+          "what": "Built ml_dtypes-0.7.0-cp312-cp312-linux_riscv64.whl and ran the full pytest -n auto suite inside the pinned linux/riscv64 Ubuntu 24.04 container, then ran a 3-reviewer independent review loop.",
+          "why": "Verify all 67 prior cast_test.py failures are resolved with zero regressions before delivering the 2-commit series."
+        }
+      ],
+      "contribution_id": "jax-ml--ml_dtypes/691",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "test_byte_custom_dtype_lut_fast_path_bit_exact[float64-float8_*] returned 0x7ff8000000000000 via PyCustomFloat_Float vs 0xfff8000000000000 from ByteTypeLut (log sha256 a406f15614954a1afddcfbb082bde8ce5d6fcdb39e224b8cacf2b8240d27e95a). Resolved by changing PyCustomFloat_Float to static_cast<double>(x).",
+          "what": "Initial partial fix left 7 float64 LUT bit-exact failures in cast_test.py"
+        }
+      ],
+      "history_digest": "509786f3034caa181cf41a1e1a8c1669a8e225d92263402280cd82c8aeb9fc10",
+      "open_items": [
+        "Fork CI will verify live ubuntu-24.04-riscv wheel builds across cp311-cp315t, confirm numpy resolves as a wheel from pypi.riseproject.dev/simple, and run pre-commit and zizmor checks."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "ml_dtypes/_src/floats.cc:524 still calls PyFloat_FromDouble(static_cast<double>(static_cast<float>(x))), so v.item() / arr.tolist() on negative-NaN float8 scalars still goes through fcvt.d.s on riscv64 while float(v) does not. No test failures or regressions on any platform.",
+            "resolution": "Deferred as optional follow-up to keep the diff minimal and strictly scoped to the verified failures.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "NPyCustomFloat_NewStyleGetItem still converts via float -> double"
+          }
+        ],
+        "round_digests": [
+          "e16ba0af8e564f23a016bbca1ded8308d99d9fa333253a94db82fb74984a737b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI security, simplicity/scope/conventions) on series sha256 e16ba0af8e564f23a016bbca1ded8308d99d9fa333253a94db82fb74984a737b. Verdicts: OK with notes, OK, OK. Zero P0/P1 findings; 1 optional P2 note deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented the owner's Option 1 decision and plan in 2 commits: (1) fixed RISC-V NaN canonicalization mismatches in ml_dtypes/_src/floats.cc and ml_dtypes/tests/cast_test.py so all 27,262 pytest tests pass on linux/riscv64; (2) added a native ubuntu-24.04-riscv row to .github/workflows/wheels.yml with scoped RISE index env vars for numpy.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and full pytest -n auto suite (all 9 test files)",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e... (Python 3.12.16, NumPy 2.5.5): 27,262 passed, 133 skipped, 45 xfailed, 0 warnings; log sha256 82fe5fc2580408b274b791795e86f7a0823b15c3d3a16aadfe77cb189960fc89.",
+          "result": "passed"
+        },
+        {
+          "check": "clang-format 21.1.8 --dry-run -Werror on ml_dtypes/_src/floats.cc and yaml.safe_load on .github/workflows/wheels.yml",
+          "evidence": "Both exited 0 with zero formatting or YAML errors.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on delivered series (sha256 e16ba0af8e564f23a016bbca1ded8308d99d9fa333253a94db82fb74984a737b)",
+          "evidence": "Round 1: 3 fresh reviewers (correctness/regressions, tests/validation/CI security, simplicity/scope/conventions) returned OK with notes / OK / OK (0 P0, 0 P1, 1 optional P2).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "jax-ml--ml_dtypes/691@g0.r3:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:00:19.547890+00:00",
+      "revision": 3,
+      "task": "development_patch",
+      "worker_run_id": "51380517651"
+    }
+  },
+  "digests": {
+    "report": "baacf217460b44346aa6c34a0e4a3a66651e31d5ba03eecf8a21d7e1b16497e3"
+  },
+  "evidence_id": "report-jax-ml--ml_dtypes--691-r3-51380517651",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented the owner's Option 1 decision and plan in 2 commits: (1) fixed RISC-V NaN canonicalization mismatches in ml_dtypes/_src/floats.cc and ml_dtypes/tests/cast_test.py so all 27,262 pytest tests pass on linux/riscv64; (2) added a native ubuntu-24.04-riscv row to .github/workflows/wheels.yml with scoped RISE index env vars for numpy."
+}
