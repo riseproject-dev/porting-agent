@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-23T12:37:27.131060+00:00",
+  "cause": {
+    "id": "ci-1507559623-51161600501-1",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "rust (macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / wheels-desktop (macos-latest, 3.10)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / wheels-desktop (macos-latest, 3.13)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / wheels-desktop (macos-latest, 3.11)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / wheels-desktop (macos-latest, 3.12)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / wheels-desktop (macos-latest, 3.15t)"
+      },
+      {
+        "cause": "unknown",
+        "name": "wheels / wheels-linux (riscv64, musllinux_1_2, cp315-cp315t)"
+      },
+      {
+        "cause": "unknown",
+        "name": "wheels / wheels-linux (riscv64, musllinux_1_2, cp315-cp315)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / wheels-desktop (macos-latest, 3.14t)"
+      },
+      {
+        "cause": "unknown",
+        "name": "wheels / wheels-linux (riscv64, musllinux_1_2, cp310-cp310)"
+      }
+    ],
+    "evidence_id": "ci-1507559623-51161600501-1",
+    "from_state": "development.waiting_ci",
+    "head": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51332862124
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
