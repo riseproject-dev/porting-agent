@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-23T11:40:46.746185+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "artifact": {
+      "artifact_id": 17657468229,
+      "run_id": "51304165386"
+    },
+    "changed_files": [
+      "src/arch/helperrvv.h",
+      "src/libm-tester/tester3.c",
+      "src/libm/sleeflibm_header.h.org.in"
+    ],
+    "head_after": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "head_before": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+    "patch": {
+      "base": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+      "head": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/shibatch--sleef"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to 8d80e1b23de28ec333e297bee8a3dfaa41fdeb08 (which sits directly on base_sha 7623d6cfa2712462880fa63a4d0f0b5f775d1a83) and cherry-picked the four {debug} workflow commits (f8adf2c, eb989ea, 6a6f18f, 2d7737d) on top, completely omitting 5700267 without introducing a revert commit.",
+          "evidence": "HEAD e33181c950abd35b8c167fc1366c954958207ab1; git diff expected_head..HEAD touches exactly src/arch/helperrvv.h, src/libm-tester/tester3.c, and src/libm/sleeflibm_header.h.org.in; GCC 14 (sha256 b0483d386e...) and Clang 18 (sha256 1155cac089...) passed all builds, objdump frm_count=0 checks, and 4/4 ctest runs; 3/3 reviewers returned OK.",
+          "lesson": "Resetting to the approved commit and cherry-picking {debug} commits cleanly removes a dropped feature commit without revert churn.",
+          "outcome": "adopted",
+          "title": "Clean rewrite from base_sha keeping 8d80e1b and the 4 {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Drop commit 5700267 via clean rewrite on base_sha 7623d6cfa2712462880fa63a4d0f0b5f775d1a83, keeping 8d80e1b and the four fork-only {debug} workflow commits.",
+          "why": "Owner review 6476845558 approved 8d80e1b (LGTM) and requested dropping 5700267 due to the public Sleef_vfloat32m1_t_2 API change, ~25% more vector spills on GCC 15, larger code on GCC trunk, and no Clang gain."
+        },
+        {
+          "what": "Reproduce and verify the rewritten series with both GCC 14.2.0 and Clang 18.1.3 in the ubuntu-24.04-riscv container.",
+          "why": "Confirm RVVM1/RVVM2 library builds, inline headers, tester3/tester4 accuracy without SIGILL skip, and zero frrm/fsrm/fsrmi instructions after dropping 5700267."
+        }
+      ],
+      "contribution_id": "shibatch--sleef/640",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "CMakeLists.txt:193 required CMAKE_INSTALL_PREFIX (log sha256 8583387bd8...); switching to -DCMAKE_INSTALL_PREFIX=/tmp/install-gcc14 and OMP_WAIT_POLICY=passive ctest -j1 completed GCC 14 (exit 0, log sha256 b0483d386e...) and Clang 18 (exit 0, log sha256 1155cac089...) cleanly.",
+          "what": "Initial GCC 14 container configure failed without -DCMAKE_INSTALL_PREFIX, and parallel ctest -j4 with OpenMP oversubscribed QEMU threads and hit the 1200s timeout."
+        }
+      ],
+      "history_digest": "22529d60086d5ffeb2e0007b732122818554a7f4ff11d050e7da5c305099de3c",
+      "open_items": [
+        "Double-precision RVV helpers (vdouble2, vrint_vd_vd, vrint_vi_vd) remain untouched for a separate follow-up PR per owner review 6476845558.",
+        "Upstream CCLA / Contribution Status Confirmation box in .github/PULL_REQUEST_TEMPLATE.md must be confirmed by the human submitter before upstream PR creation."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0dd098009939c86f4bd957d4804d726828180702cb64c13638add379b10c6103"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 fresh read-only reviewers (correctness and regressions, tests/CI/security, simplicity/scope/conventions) on series.mbox sha256 0dd098009939c86f4bd957d4804d726828180702cb64c13638add379b10c6103; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev on base_sha 7623d6c to drop commit 5700267 (LMUL 1 tuple types) per owner review 6476845558 while keeping 8d80e1b (dynamic rounding mode) and the four fork-only {debug} workflow commits; verified with GCC 14 and Clang 18 in ubuntu-24.04-riscv and a clean 3-reviewer round.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv container environment check",
+          "evidence": "uname -m = riscv64; gcc-14, g++-14, clang-18, clang++-18, cmake, ninja, objdump present; exit 0; log sha256 529e99045c1b05dec53283ac9cef546dcd32b916dd8abef79fa5474c2bf1fe53.",
+          "result": "passed"
+        },
+        {
+          "check": "GCC 14.2.0 build of 6 RVV targets, objdump frm check, and ctest (tester3rvvm1/2, tester4rvvm1, tester4irvvm1)",
+          "evidence": "Built all 6 targets; frm_count=0 in sleefrvvm1 and sleefrvvm2 sleefsimdsp.c.o; 4/4 ctest passed (508.34s) with LastTest.log verified against SIGILL skip; exit 0; log sha256 b0483d386ef08a494eb0f3fc8d1bd6f46faf981f21b746318800a566981f3b9c.",
+          "result": "passed"
+        },
+        {
+          "check": "Clang 18.1.3 build of 6 RVV targets, objdump frm check, and ctest (tester3rvvm1/2, tester4rvvm1, tester4irvvm1)",
+          "evidence": "Built all 6 targets; frm_count=0 in sleefrvvm1 and sleefrvvm2 sleefsimdsp.c.o; 4/4 ctest passed (344.36s) with LastTest.log verified against SIGILL skip; exit 0; log sha256 1155cac08923480cde97135e10c9ecae9a63f196d80f4cf94bfe03af3dbd908f.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 on sha256 0dd098009939c86f4bd957d4804d726828180702cb64c13638add379b10c6103: all 3 reviewers (correctness, CI/security, scope/conventions) returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "shibatch--sleef/640@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T09:41:56.168007+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51304165386"
+    }
+  },
+  "digests": {
+    "report": "460977316b00813b1dcbb799adb35fca42a347ca4bc607d882665f04fc3d451f"
+  },
+  "evidence_id": "report-shibatch--sleef--640-r5-51304165386",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev on base_sha 7623d6c to drop commit 5700267 (LMUL 1 tuple types) per owner review 6476845558 while keeping 8d80e1b (dynamic rounding mode) and the four fork-only {debug} workflow commits; verified with GCC 14 and Clang 18 in ubuntu-24.04-riscv and a clean 3-reviewer round."
+}
