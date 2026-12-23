@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-23T00:54:26.173485+00:00",
+  "cause": {
+    "id": "ci-1507350784-51117622913-1",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--actions/641",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS ARM Blacksmith 3.11"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS ARM Blacksmith 3.13.14"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS Intel Chia 3.11"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS Intel Chia 3.12"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS ARM Blacksmith 3.12"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS ARM Chia 3.11"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS ARM Blacksmith 3.13"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macOS ARM GitHub 3.12"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macOS ARM GitHub 3.14"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "macOS ARM Chia 3.13.14"
+      }
+    ],
+    "evidence_id": "ci-1507350784-51117622913-1",
+    "from_state": "development.waiting_ci",
+    "head": "f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51211719606
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

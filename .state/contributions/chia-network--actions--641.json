@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "waiting_ci",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T18:54:26.173485+00:00",
+    "dedupe_key": "chia-network--actions/641@g0.r2:development_repair",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "ci-1507350784-51117622913-1",
+      "plan-chia-network--actions--641-r0"
+    ],
+    "requested_at": "2026-12-23T00:54:26.173485+00:00",
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/actions\n\n### Packages\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nNeeded for https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/pull/1/changes/24ee42e9bb3e1045ebb16aab0d381157659630d4#diff-5c3fa597431eda03ac3339ae6bf7f05e1a50d6fc7333679ec38e21b337cb6721R117",
+      "description_digest": "b0f052ad4da8e560ef61585565ec9a15832bcf76cd41201d406c122d9ea3939b",
+      "id": 7189048592,
+      "number": 641,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/641"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
+    "attempts_used": 3,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -41,7 +62,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1507350784-51117622913-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -91,7 +112,7 @@
     "number": 641,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/641"
   },
-  "updated_at": "2026-12-22T17:08:07.903946+00:00",
+  "updated_at": "2026-12-23T00:54:26.173485+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d",
