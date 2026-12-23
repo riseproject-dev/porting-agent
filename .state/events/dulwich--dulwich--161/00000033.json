@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-23T15:48:06.221418+00:00",
+  "cause": {
+    "id": "comment-7998940543",
+    "type": "command"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 6
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51372899681
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}

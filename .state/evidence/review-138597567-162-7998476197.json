@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-23T15:48:06.221418+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7998476197
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "Thanks @rhpvorderman! If you want to try the runners on python-zlib-ng, the setup is at https://ci.riseproject.dev/, and I'd be happy to help. I also have a PR open there that builds the riscv64 wheels: https://github.com/pycompression/python-zlib-ng/pull/98. And I agree, the current RISC-V hardware isn't a match for EPYC in compute density yet.",
+        "commit_id": "090079614a39303719a1ae795b8b8c35c2230a0c",
+        "created_at": "2026-12-23T15:34:24Z",
+        "id": 7998476197,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/marcelm/dnaio/pull/162#issuecomment-7998476197",
+        "version": "2026-12-23T15:34:24Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "090079614a39303719a1ae795b8b8c35c2230a0c"
+  },
+  "evidence_id": "review-138597567-162-7998476197",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Thanks @rhpvorderman! If you want to try the runners on python-zlib-ng, the setup is at https://ci.riseproject.dev/, and I'd be happy to help. I also have a PR open there that builds the riscv64 wheels: https://github.com/pycompression/python-zlib-ng/pull/98. And I agree, the current RISC-V hardware isn't a match for EPYC in compute density yet."
+}

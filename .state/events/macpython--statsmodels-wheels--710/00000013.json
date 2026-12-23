@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T15:48:06.221418+00:00",
+  "cause": {
+    "id": "ci-1507700341-51362353669-1",
+    "type": "observation"
+  },
+  "contribution_id": "macpython--statsmodels-wheels/710",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "8430ef07199defb9b0db4bd35cab5b5be932236a",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51372899681
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
