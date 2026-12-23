@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-23T14:53:42.960171+00:00",
+  "contribution_id": "macpython--statsmodels-wheels/710",
+  "data": {
+    "artifact": {
+      "artifact_id": 17674788617,
+      "run_id": "51358836632"
+    },
+    "changed_files": [
+      ".github/workflows/build-wheels.yml"
+    ],
+    "head_after": "8430ef07199defb9b0db4bd35cab5b5be932236a",
+    "head_before": "17bc4c99f7d03b5e81cd9240c89439bd5fcb4cb2",
+    "patch": {
+      "base": "17bc4c99f7d03b5e81cd9240c89439bd5fcb4cb2",
+      "head": "8430ef07199defb9b0db4bd35cab5b5be932236a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/MacPython--statsmodels-wheels"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added commit 8b89528e removing macos-latest and macos-15-intel (no_runner in fork run 51186476528) and commit d328d9db removing ubuntu-latest, windows-latest, windows-11-arm, cp310, and Pyodide (all failing at Build wheels (Default) or Build Pyodide wheel in upstream run 51249027189), keeping ubuntu-24.04-arm (cp311..cp315t) and ubuntu-24.04-riscv (cp311..cp314t).",
+          "evidence": "linux/riscv64 container matrix validation exited 0 (log sha256 eba0a8b4491c300aab5fe0628a652b16166a916969ffbcfeba62fb38824d5715, 12 jobs); fork run 51186476528 already passed all 5 riscv64 and 7 aarch64 jobs; Round 2 review loop returned 3/3 OK.",
+          "lesson": "Check both the newest upstream run and commit message line lengths (<= 72 chars) when citing long fork workflow URLs in {debug} commit bodies.",
+          "outcome": "adopted",
+          "title": "Two scoped {debug} matrix-pruning commits appended to expected_head"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Compare all 59 jobs of fork run 51186476528 against upstream MacPython/statsmodels-wheels runs on main (51249027189, 50575937100, 49780057608, 49386054755).",
+          "why": "Classify every cancelled and failing job per Rule 3 before modifying the workflow."
+        },
+        {
+          "what": "Append two separate {debug} commits on top of 17bc4c99f7d03b5e81cd9240c89439bd5fcb4cb2: one disabling macos-latest/macos-15-intel (no_runner) and one disabling the 31 remaining jobs failing upstream in run 51249027189.",
+          "why": "Allow fork PR CI to pass cleanly on the 12 healthy native Linux ARM/RISC-V jobs without altering the substantive riscv64 commit."
+        }
+      ],
+      "contribution_id": "macpython--statsmodels-wheels/710",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "c7d5d0bf5f32be59e6f4eea44dee303224f293a4ffb2ff4cbd9d0a9802f12d3e",
+      "open_items": [
+        "Observe fork PR CI on d328d9dbdd07765755750f83a0d568a360ff2f1a to confirm all 12 remaining jobs (7 ubuntu-24.04-arm + 5 ubuntu-24.04-riscv) pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "The Run: URL line in Patch 1/2 (5fa6334be523871a59b599497442bfe605cb71ce) was 102 characters long, exceeding commit_rules.body_line_max_length (72).",
+            "resolution": "Reworded Patch 1/2 (8b89528e425381855cac96bd459eb7f3226886c3) so all subject and body lines are <= 66 chars while preserving identical file diffs; confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Patch 1/2 commit body line exceeded 72-character limit"
+          }
+        ],
+        "round_digests": [
+          "ca4beab923b38f21f452151a533f4923c8a334ce181363e416b52257b7295f1d",
+          "7c2abdd246fc36bbc4ecb8d0410a0f46e99098468808dedc93a2119803952cf7"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers each (6 launches total). Round 1 (series ca4beab9...) returned 2 OK and 1 BLOCK with one P1 finding on a 102-char commit body line in Patch 1/2. Reworded Patch 1/2 to <= 72 chars per line with identical trees. Round 2 (series 7c2abdd2...) confirmed the P1 resolved and returned 3/3 OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/build-wheels.yml to disable macOS runners cancelled with no_runner and jobs already failing upstream on main (run 51249027189), leaving the 5 passing ubuntu-24.04-riscv and 7 passing ubuntu-24.04-arm jobs enabled. Validated YAML and 12-job matrix expansion on linux/riscv64; Round 2 of the review loop returned 3/3 OK.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and 12-job matrix expansion on linux/riscv64 container",
+          "evidence": "exit 0, uname -m = riscv64, log sha256 eba0a8b4491c300aab5fe0628a652b16166a916969ffbcfeba62fb38824d5715 (7 ubuntu-24.04-arm + 5 ubuntu-24.04-riscv jobs).",
+          "result": "passed"
+        },
+        {
+          "check": "Native GitHub Actions CI for ubuntu-24.04-riscv (cp311..cp314t) on untouched commit 17bc4c99",
+          "evidence": "Fork run https://github.com/riseproject-upstreaming/MacPython--statsmodels-wheels/actions/runs/51186476528 passed all 5 ubuntu-24.04-riscv and 7 ubuntu-24.04-arm jobs.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI on appended {debug} commits",
+          "evidence": "Docker-in-Docker is unavailable in this sandbox; will run on GitHub Actions after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "macpython--statsmodels-wheels/710@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:22:26.821749+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51358836632"
+    }
+  },
+  "digests": {
+    "report": "50f6457765efc730ee68b30ead0a210a69676a968740af29ee47e583edf0eb96"
+  },
+  "evidence_id": "report-macpython--statsmodels-wheels--710-r2-51358836632",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/build-wheels.yml to disable macOS runners cancelled with no_runner and jobs already failing upstream on main (run 51249027189), leaving the 5 passing ubuntu-24.04-riscv and 7 passing ubuntu-24.04-arm jobs enabled. Validated YAML and 12-job matrix expansion on linux/riscv64; Round 2 of the review loop returned 3/3 OK."
+}

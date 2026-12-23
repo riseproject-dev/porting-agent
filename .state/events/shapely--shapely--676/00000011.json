@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-23T14:53:42.960171+00:00",
+  "cause": {
+    "id": "ci-1507561316-51240534802-1",
+    "type": "observation"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build arm64 wheels on macos-15"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Build x86_64 wheels on macos-15-intel"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-15-intel Py3.14 GEOS 3.14.1"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest Py3.14 GEOS 3.14.1"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest Py3.14 GEOS main"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest Py3.13 GEOS 3.13.1"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest Py3.15 GEOS 3.15.0"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest Py3.12 GEOS 3.11.5"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest Py3.12 GEOS 3.12.3"
+      }
+    ],
+    "evidence_id": "ci-1507561316-51240534802-1",
+    "from_state": "development.waiting_ci",
+    "head": "a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51359971099
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
