@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T15:27:13.273783+00:00",
+  "cause": {
+    "id": "branch:12ec400d2d7e",
+    "type": "observation"
+  },
+  "contribution_id": "pandas-dev--pandas/648",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "12ec400d2d7e5e768d58d3492f512bf6f5a7f6a6",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51368447922
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

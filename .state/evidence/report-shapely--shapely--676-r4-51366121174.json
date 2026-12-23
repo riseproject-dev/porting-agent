@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-23T15:27:13.273783+00:00",
+  "contribution_id": "shapely--shapely/676",
+  "data": {
+    "artifact": {
+      "artifact_id": 17678486283,
+      "run_id": "51366121174"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "bdf31f3999f7c0d1f99b6ec3c09355b7370ff3d3",
+    "head_before": "a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1",
+    "patch": {
+      "base": "a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1",
+      "head": "bdf31f3999f7c0d1f99b6ec3c09355b7370ff3d3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/shapely--shapely"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from build_wheels_mac_win.strategy.matrix.include in .github/workflows/release.yml, and removed macos-latest from test.strategy.matrix.os plus macos-15-intel from test.strategy.matrix.include in .github/workflows/tests.yml, appended as e3fe8dcb21dfc20edcd76672d9b11c69aba3fb93 on top of expected_head.",
+          "evidence": "Fork CI runs 51240534702 (release.yml) and 51240534802 (tests.yml) passed all 23 Linux/Windows jobs including both riscv64 wheel jobs; YAML/matrix validation in pinned linux/riscv64 container exited 0 (log sha256 5d1fa5202ce82587a83ae29ded911914c3fa7287fdc23e5541e253a05a1d370f); 1-round 3-reviewer loop returned OK.",
+          "lesson": "Removing all GitHub-hosted macOS matrix entries across both release.yml and tests.yml in one {debug} commit resolves all no_runner cancellations at once without touching the passing non-debug riscv64 commit.",
+          "outcome": "adopted",
+          "title": "Disable GitHub-hosted macOS runners in a single fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect all fork CI runs on a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1 and append a {debug} commit removing macOS runner entries from .github/workflows/release.yml and .github/workflows/tests.yml.",
+          "why": "CI run 51240534802 (tests.yml) and run 51240534702 (release.yml) failed solely because 9 GitHub-hosted macOS jobs were cancelled with cause no_runner; Rule 3 requires disabling no_runner macOS matrices in a fork-only {debug} commit."
+        }
+      ],
+      "contribution_id": "shapely--shapely/676",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "fb052e9ff2a3b99c3ddd9dc08836c5414eda2a258ad83a0462ed2585d9d7fbd5",
+      "open_items": [
+        "Confirm all fork CI workflows (pre-commit.yml, release.yml, tests.yml including coveralls) pass green after pushing e3fe8dcb21dfc20edcd76672d9b11c69aba3fb93."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6a027d041eebe74b95e0bc64bb135bc25e524491adafb32df7fed18c3bb37e89"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series.mbox (sha256 6a027d041eebe74b95e0bc64bb135bc25e524491adafb32df7fed18c3bb37e89). All 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single fork-only {debug} commit disabling all 9 GitHub-hosted macOS runner jobs (macos-15, macos-15-intel, macos-latest) cancelled with no_runner in .github/workflows/release.yml and .github/workflows/tests.yml; all Linux (including riscv64) and Windows jobs passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Audit fork CI runs 51240534631, 51240534702, and 51240534802 on a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1",
+          "evidence": "pre-commit passed; release.yml passed 10/10 Linux/Windows jobs (incl. manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels); tests.yml passed 13/13 Linux/Windows jobs; all 9 cancelled jobs were macOS no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, formatting, and matrix validation in pinned linux/riscv64 container",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, log sha256 5d1fa5202ce82587a83ae29ded911914c3fa7287fdc23e5541e253a05a1d370f).",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run on e3fe8dcb21dfc20edcd76672d9b11c69aba3fb93",
+          "evidence": "Will run automatically on riseproject-upstreaming/shapely--shapely#1 after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "shapely--shapely/676@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:53:42.960171+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51366121174"
+    }
+  },
+  "digests": {
+    "report": "d7f910b0b9898479ab2e43d94471fc45bf08289ff9a65979d62711ceb0764240"
+  },
+  "evidence_id": "report-shapely--shapely--676-r4-51366121174",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single fork-only {debug} commit disabling all 9 GitHub-hosted macOS runner jobs (macos-15, macos-15-intel, macos-latest) cancelled with no_runner in .github/workflows/release.yml and .github/workflows/tests.yml; all Linux (including riscv64) and Windows jobs passed."
+}

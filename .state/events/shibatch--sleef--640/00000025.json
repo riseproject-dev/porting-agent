@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T15:27:13.273783+00:00",
+  "cause": {
+    "id": "ci-1507211919-51323461219-1",
+    "type": "observation"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51368447922
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

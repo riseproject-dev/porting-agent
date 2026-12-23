@@ -1,0 +1,92 @@
+{
+  "collected_at": "2026-12-23T15:27:13.273783+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "artifact": {
+      "artifact_id": 17677601134,
+      "run_id": "51366115280"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Feedback item `review-1507211919-1-7997265332` (https://github.com/riseproject-upstreaming/shibatch--sleef/pull/1#issuecomment-7997265332): The owner (`@christian-herber-qcom`) posted `/upstreaming submit-upstream revision=6 head=7d51abce1ef00f23b479162482661c5b6fbf9e16` on the development PR instead of on the tracking issue (https://github.com/riseproject-dev/porting-agent/issues/640). No code change is requested; the owner already approved `7d51abce1ef00f23b479162482661c5b6fbf9e16` in reviews 6479525502 and 6479534278 (`lgtm`). Answered via `feedback_responses` explaining that `/upstreaming` commands must be posted on the tracking issue with the current revision once CI is re-observed.\n- CI evidence `ci-1507211919-51323461219-1`: Passed. Verified via GitHub Actions on `riseproject-upstreaming/shibatch--sleef` that all PR runs for `7d51abce1ef00f23b479162482661c5b6fbf9e16` passed (`build-as-subproject.yml` run 51323461219, `build-examples.yml` run 51323461114, `build-and-test-riscv.yml` run 51323461076) or were intentionally skipped by the `{debug}` commits (`build-and-test-msys2.yml` run 51323461077, `build-and-test-macos.yml` run 51323461045).\n- Plan `plan-shibatch--sleef--640-r0`: No unmet `series_requirements`, and no other unanswered owner comments exist on the development PR.\n\nTherefore, `outcome` is `no_change` with `operation: \"none\"`, preserving `7d51abce1ef00f23b479162482661c5b6fbf9e16` unchanged.",
+        "expected_head": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "No riscv64 container reproduction or review loop was run because this no_change result only answers a misplaced /upstreaming command and delivers no patch."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/history.json, and /tmp/gh-aw/agent/plan.json; confirmed comment 7997265332 is the only unanswered owner comment on the development PR and plan has no series_requirements.",
+          "Verified ./fork HEAD is 7d51abce1ef00f23b479162482661c5b6fbf9e16 (1 non-debug commit 053a901 plus 4 {debug} workflow commits on base 7623d6cfa2712462880fa63a4d0f0b5f775d1a83).",
+          "Verified via github-authenticated actions_list that all workflow runs on 7d51abce1ef00f23b479162482661c5b6fbf9e16 succeeded (51323461219, 51323461114, 51323461076) or were intentionally skipped (51323461077, 51323461045)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that comment 7997265332 is `/upstreaming submit-upstream revision=6 head=7d51abce1ef00f23b479162482661c5b6fbf9e16` posted on the development PR instead of tracking issue riseproject-dev/porting-agent#640, and that all CI runs on 7d51abce1ef00f23b479162482661c5b6fbf9e16 passed. Returned outcome no_change with operation none and a feedback_responses reply directing the owner to post the command on the tracking issue once CI is re-observed.",
+          "evidence": "history.json feedback review-1507211919-1-7997265332; GitHub Actions runs 51323461219, 51323461114, 51323461076 all concluded success on 7d51abce1ef00f23b479162482661c5b6fbf9e16.",
+          "lesson": "A /upstreaming command posted on the development PR is relayed as review feedback and should be answered cleanly with no_change rather than modifying an already-approved series.",
+          "outcome": "adopted",
+          "title": "Answer misplaced /upstreaming command with no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect task feedback, contribution history, fork branch HEAD, and fork CI runs for 7d51abce1ef00f23b479162482661c5b6fbf9e16.",
+          "why": "Determine whether comment 7997265332 requested any code or CI changes or was a misplaced tracking-issue command."
+        }
+      ],
+      "contribution_id": "shibatch--sleef/640",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "189803f84d704ba732ff42b9ad5a93d215ef829a3e07bcc011393ed3e3b2cbf4",
+      "open_items": [
+        "Owner needs to post the /upstreaming submit-upstream command with the current revision number on tracking issue https://github.com/riseproject-dev/porting-agent/issues/640 after CI on 7d51abce1ef00f23b479162482661c5b6fbf9e16 is re-observed."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change answering misplaced /upstreaming submit-upstream comment 7997265332 on riseproject-upstreaming/shibatch--sleef#1; all CI runs on 7d51abce1ef00f23b479162482661c5b6fbf9e16 already passed and no code changes were requested.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "History and feedback inspection",
+          "evidence": "Confirmed comment 7997265332 is the only unanswered owner comment on riseproject-upstreaming/shibatch--sleef#1 and plan-shibatch--sleef--640-r0 has no series_requirements.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork branch and CI status verification on 7d51abce1ef00f23b479162482661c5b6fbf9e16",
+          "evidence": "git -C fork rev-parse HEAD matched expected_head; PR runs 51323461219, 51323461114, 51323461076 passed and 51323461077, 51323461045 were intentionally skipped.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "shibatch--sleef/640@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:53:42.960171+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51366115280"
+    }
+  },
+  "digests": {
+    "report": "22d4f6aab4572ffcf52112d2ddb927423bdd714566f475ee7cb1eb3b246f0d89"
+  },
+  "evidence_id": "report-shibatch--sleef--640-r7-51366115280",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change answering misplaced /upstreaming submit-upstream comment 7997265332 on riseproject-upstreaming/shibatch--sleef#1; all CI runs on 7d51abce1ef00f23b479162482661c5b6fbf9e16 already passed and no code changes were requested."
+}

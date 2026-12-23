@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T15:27:13.273783+00:00",
+  "cause": {
+    "id": "branch:bdf31f3999f7",
+    "type": "observation"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "bdf31f3999f7c0d1f99b6ec3c09355b7370ff3d3",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51368447922
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "revision": 5
+  }
+}

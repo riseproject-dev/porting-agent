@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-23T15:27:13.273783+00:00",
+  "contribution_id": "pandas-dev--pandas/648",
+  "data": {
+    "artifact": {
+      "artifact_id": 17678355984,
+      "run_id": "51363635890"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "12ec400d2d7e5e768d58d3492f512bf6f5a7f6a6",
+    "head_before": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "patch": {
+      "base": "a28c498a0d650629e8393e53e3af8de03f119eea",
+      "head": "12ec400d2d7e5e768d58d3492f512bf6f5a7f6a6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pandas-dev--pandas"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed [macos-26-intel, macosx_x86_64] and [macos-26, macosx_arm64] from build_wheels in .github/workflows/wheels.yml and macos-26-intel and macos-26 from macos-windows in .github/workflows/unit-tests.yml in commit 6143de1eb43e803a2f3f1651795f74576716d0da, while leaving Minimum Versions untouched because its failure at step 5 (Create virtual environment with Pixi) was transient and unrelated to our series.",
+          "evidence": "Fork run 51171297640 passed all 12 riscv64 wheel jobs; upstream runs 51122745527 and 51188881080 passed Minimum Versions; riscv64 container validation exited 0 (log sha256:027a59102853d872cc249c4768d670b63c5358fd63ad4aaf8a1ec20d8f296074); Round 2 review 3/3 OK.",
+          "lesson": "Disabling all macos-* entries across both PR workflows in one {debug} commit resolves no_runner cancellations in a single cycle while keeping Windows, Linux, Pyodide, and all 12 riscv64 wheel jobs intact.",
+          "outcome": "adopted",
+          "title": "Disable macOS runners in both PR workflows in one {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Classify every failing and cancelled job from ci-1507560111-51171297640-1 across fork runs 51171297640 and 51171297584 and compare against upstream runs 51122745527 and 51188881080",
+          "why": "Rule 3 requires classifying every non-green job before pushing so all deterministic fork runner issues are addressed in one cycle."
+        },
+        {
+          "what": "Append one {debug} commit disabling macos-26 and macos-26-intel in .github/workflows/wheels.yml and .github/workflows/unit-tests.yml",
+          "why": "Rule 3 requires disabling all macos-* entries in matrices hit by no_runner cancellations on the fork in a single {debug} commit."
+        }
+      ],
+      "contribution_id": "pandas-dev--pandas/648",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "252ad80564b817580043ff10d4133baf6142f219f56ecf688c5c6b4966b77b95",
+      "open_items": [
+        "Confirm Minimum Versions passes on the next fork CI run after the transient Pixi setup failure in run 51171297584."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer 2 flagged .github/workflows/unit-tests.yml as outside task.json allowed_paths unless the publishing harness explicitly exempts {debug}-only workflow files.",
+            "resolution": "All 3 fresh Round 2 reviewers verified pipeline/publisher.py, scripts/fork_push.py, and scripts/worker_gate.py admit {debug}-only .github/workflows/* edits when upstream_facing is false, withdrawing the P0 with 3/3 OK verdicts.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": ".github/workflows/unit-tests.yml is outside task.json allowed_paths"
+          }
+        ],
+        "round_digests": [
+          "4f3860e3a0d7b34f3701528eee875189a343f6bdeed97d178027675407cd8829",
+          "4f3860e3a0d7b34f3701528eee875189a343f6bdeed97d178027675407cd8829"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI, simplicity/scope/security/conventions) on series.mbox (sha256 4f3860e3a0d7b34f3701528eee875189a343f6bdeed97d178027675407cd8829). Round 1 had 2 OK and 1 P0 questioning whether {debug}-only edits to .github/workflows/unit-tests.yml are admitted outside allowed_paths. Round 2 verified the publisher and worker gate source code (pipeline/publisher.py, scripts/fork_push.py, scripts/worker_gate.py), withdrew the P0, and returned 3/3 OK verdicts with 0 open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed CI failure ci-1507560111-51171297640-1: all 12 linux/riscv64 wheel jobs passed on ubuntu-24.04-riscv, 8 macOS jobs across wheels.yml (run 51171297640) and unit-tests.yml (run 51171297584) were cancelled with no_runner, and Minimum Versions failed transiently at Pixi environment setup before build. Appended one {debug} commit disabling macos-26 and macos-26-intel matrix entries in both workflows, validated YAML/matrices in the linux/riscv64 container, and passed 2 rounds of independent review.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML parsing and matrix assertions for .github/workflows/wheels.yml and .github/workflows/unit-tests.yml in linux/riscv64 container",
+          "evidence": "uname -m = riscv64, exit 0, log sha256:027a59102853d872cc249c4768d670b63c5358fd63ad4aaf8a1ec20d8f296074",
+          "result": "passed"
+        },
+        {
+          "check": "python3 scripts/validate_test_dependencies.py in linux/riscv64 container",
+          "evidence": "exit 0, log sha256:027a59102853d872cc249c4768d670b63c5358fd63ad4aaf8a1ec20d8f296074",
+          "result": "passed"
+        },
+        {
+          "check": "All 12 linux/riscv64 wheel builds and tests (cp312-cp315t manylinux and musllinux) on ubuntu-24.04-riscv",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51171297640 (identical non-debug sources)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pandas-dev--pandas/648@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:42:32.756680+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51363635890"
+    }
+  },
+  "digests": {
+    "report": "8b6d1fc440f8aeebc77744da30515d2b505569186be8ae72d002357a21d9bab2"
+  },
+  "evidence_id": "report-pandas-dev--pandas--648-r2-51363635890",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed CI failure ci-1507560111-51171297640-1: all 12 linux/riscv64 wheel jobs passed on ubuntu-24.04-riscv, 8 macOS jobs across wheels.yml (run 51171297640) and unit-tests.yml (run 51171297584) were cancelled with no_runner, and Minimum Versions failed transiently at Pixi environment setup before build. Appended one {debug} commit disabling macos-26 and macos-26-intel matrix entries in both workflows, validated YAML/matrices in the linux/riscv64 container, and passed 2 rounds of independent review."
+}

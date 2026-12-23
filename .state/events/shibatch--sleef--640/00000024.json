@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-23T15:27:13.273783+00:00",
+  "cause": {
+    "id": "51366115280",
+    "type": "result"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "answered": [
+      7997265332
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Feedback item `review-1507211919-1-7997265332` (https://github.com/riseproject-upstreaming/shibatch--sleef/pull/1#issuecomment-7997265332): The owner (`@christian-herber-qcom`) posted `/upstreaming submit-upstream revision=6 head=7d51abce1ef00f23b479162482661c5b6fbf9e16` on the development PR instead of on the tracking issue (https://github.com/riseproject-dev/porting-agent/issues/640). No code change is requested; the owner already approved `7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "report_evidence_id": "report-shibatch--sleef--640-r7-51366115280",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51368447922
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

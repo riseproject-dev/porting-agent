@@ -1,0 +1,1051 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640150484,
+        "name": "Build wheel - Ubuntu 16 amd64 CPython 3.9",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640150506,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.5",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154215,
+        "name": "Build wheel - pp38-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154631,
+        "name": "Build wheel - cp311-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640154740,
+        "name": "Build wheel - pp311-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154769,
+        "name": "Build wheel - cp314-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154772,
+        "name": "Build wheel - cp36-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640154825,
+        "name": "Build wheel - cp314-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154833,
+        "name": "Build wheel - cp38-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640154902,
+        "name": "Build wheel - cp37-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154917,
+        "name": "Build wheel - cp313-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154941,
+        "name": "Build wheel - pp310-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154945,
+        "name": "Build wheel - pp311-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640154988,
+        "name": "Build wheel - pp39-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155036,
+        "name": "Build wheel - pp27-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155047,
+        "name": "Build wheel - cp312-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155067,
+        "name": "Build wheel - cp38-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155119,
+        "name": "Build wheel - cp27-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155140,
+        "name": "Build wheel - cp36-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155146,
+        "name": "Build wheel - pp310-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155162,
+        "name": "Build wheel - pp310-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155193,
+        "name": "Build wheel - pp39-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155197,
+        "name": "Build wheel - cp39-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155220,
+        "name": "Build wheel - pp37-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155235,
+        "name": "Build wheel - cp39-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155253,
+        "name": "Build wheel - cp35-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155258,
+        "name": "Build wheel - cp310-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155270,
+        "name": "Build wheel - pp39-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155295,
+        "name": "Build wheel - cp37-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155307,
+        "name": "Build wheel - pp27-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155315,
+        "name": "Build wheel - cp39-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155343,
+        "name": "Build wheel - cp38-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155414,
+        "name": "Build wheel - cp37-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155435,
+        "name": "Build wheel - cp312-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155450,
+        "name": "Build wheel - cp314-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155460,
+        "name": "Build wheel - pp311-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155482,
+        "name": "Build wheel - cp27-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155483,
+        "name": "Build wheel - cp310-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155489,
+        "name": "Build wheel - cp36-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155524,
+        "name": "Build wheel - pp37-* macOS old",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155537,
+        "name": "Build wheel - cp313-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155540,
+        "name": "Build wheel - pp38-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155554,
+        "name": "Build wheel - cp310-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155557,
+        "name": "Build wheel - cp35-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155570,
+        "name": "Build wheel - pp310-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155583,
+        "name": "Build wheel - pp36-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155585,
+        "name": "Build wheel - cp27-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155606,
+        "name": "Build wheel - pp38-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155655,
+        "name": "Build wheel - pp38-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155667,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155683,
+        "name": "Build wheel - cp313-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155736,
+        "name": "Build wheel - pp37-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155749,
+        "name": "Build wheel - pp39-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158640155776,
+        "name": "Build wheel - cp311-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155797,
+        "name": "Build wheel - pp36-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155811,
+        "name": "Build wheel - cp36-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155818,
+        "name": "Build wheel - cp37-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155824,
+        "name": "Build wheel - cp312-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155838,
+        "name": "Build wheel - cp310-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155842,
+        "name": "Build wheel - cp39-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155872,
+        "name": "Build wheel - cp38-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155898,
+        "name": "Build wheel - pp37-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640155914,
+        "name": "Build wheel - cp311-* Ubuntu 24.04",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640155978,
+        "name": "Build wheel - cp312-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640156005,
+        "name": "Build wheel - cp314-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640156018,
+        "name": "Build wheel - cp311-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640156288,
+        "name": "Build wheel - cp313-* macOS Latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640158323,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.4",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640160585,
+        "name": "Build wheel - Ubuntu 16 amd64 CPython 3.8",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640161487,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640161847,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162608,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162845,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.8",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162870,
+        "name": "Build wheel - cp312-* Windows (arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162872,
+        "name": "Build wheel - cp39-* Windows (arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162879,
+        "name": "Build wheel - pp311-* Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162951,
+        "name": "Build wheel - cp313-* Windows (arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640162970,
+        "name": "Build wheel - cp314-* Windows (arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640163069,
+        "name": "Build wheel - cp311-* Windows (arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640163149,
+        "name": "Build wheel - cp310-* Windows (arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640163592,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640165138,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.5",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640165500,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.8",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640168380,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640168783,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640168894,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.6",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640169039,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.6",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640170027,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640170368,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 2.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640171871,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.4",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640174821,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 2.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640176313,
+        "name": "Build wheel - Ubuntu 24+18 i386 CPython 2.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640179289,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.9",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640180691,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.6",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640180719,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640181315,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 2.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158640181415,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640183246,
+        "name": "Build wheel - Ubuntu 20 amd64 CPython 3.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158640184222,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.9",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "sergey-dryabzhinsky/python-zstd",
+    "repository_id": 32665798,
+    "run_attempt": 2,
+    "run_id": 50835030670,
+    "test_merge_sha": null,
+    "workflow_id": 143046610,
+    "workflow_path": ".github/workflows/Build_wheels_for_cpython39_x86.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T15:27:13.273783+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "debug_present": false,
+  "evidence_id": "ci-32665798-50835030670-2",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build wheel - Ubuntu 24+16 amd64 CPython 3.10' failed (failure)",
+    "job 'Build wheel - Ubuntu 24+16 amd64 CPython 3.11' failed (failure)",
+    "job 'Build wheel - Ubuntu 24+16 i386 CPython 3.10' failed (failure)",
+    "job 'Build wheel - Ubuntu 24+16 i386 CPython 3.11' failed (failure)",
+    "job 'Build wheel - pp311-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - pp310-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - pp39-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp37-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp39-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp38-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp27-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - pp38-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp35-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp36-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp310-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - pp37-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp311-* Ubuntu 24.04' failed (failure)",
+    "job 'Build wheel - cp314-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - cp37-* macOS old' did not execute (cancelled)",
+    "job 'Build wheel - cp38-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - cp27-* macOS old' did not execute (cancelled)",
+    "job 'Build wheel - pp37-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - cp310-* macOS old' did not execute (cancelled)",
+    "job 'Build wheel - cp37-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - pp311-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - cp310-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - pp310-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - cp27-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - pp38-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - pp39-* macOS Latest' did not execute (cancelled)",
+    "job 'Build wheel - cp311-* macOS Latest' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/Build_wheels_for_cpython39_x86.yml run 50835030670 attempt 2: failed"
+}
