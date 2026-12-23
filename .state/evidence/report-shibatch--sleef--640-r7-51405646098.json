@@ -1,0 +1,166 @@
+{
+  "collected_at": "2026-12-23T18:43:12.981902+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "artifact": {
+      "artifact_id": 17696125248,
+      "run_id": "51405646098"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "7d51abce1ef00f23b479162482661c5b6fbf9e16"
+      },
+      "series": {
+        "bytes": 4019,
+        "sha256": "7761e2a53892e4ac3f6503fe3d257b3eda9ba028a14e6eb17964890a1183bb4a",
+        "text": "From d706b28a504e4c0f66b43d459c480d68a1900b64 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 11:41:24 +0000\nSubject: [PATCH] Use dynamic rounding mode in single-precision RVV vrint\n helpers\n\nSwitch vrint_vf_vf and vrint_vi2_vf in src/arch/helperrvv.h from the\nstatic __RISCV_FRM_RNE conversion intrinsics to the dynamic rounding\nmode intrinsics (__riscv_vfcvt_x_f_v_i32m1 and __riscv_vfcvt_x_f_v_i32m2).\n\nRVV vector instructions do not encode a static rounding mode, so passing\n__RISCV_FRM_RNE forces compilers to emit frrm/fsrmi/fsrm CSR accesses\naround every conversion. Relying on the default round-to-nearest-even\ndynamic rounding mode matches SLEEF's x86 backend (_mm_cvtps_epi32\nfollows MXCSR) and removes all 97 frm CSR instructions (measured with\nGCC 14) across the 110 single-precision functions in each of RVVM1 and\nRVVM2, leaving 0 frm accesses in sleefsimdsp.c.o under both GCC 14 and\nClang 18.\n\nTested on linux/riscv64 (-march=rv64gcv_zba_zbb_zbs) with GCC 14.2 and\nClang 18.1 (RVVM1, RVVM2, inline headers, tester3, tester4) and verified\non RVVM1 (gem5/QEMU, VLEN 128) with GCC 15, GCC trunk, and Clang 22.\n---\n src/arch/helperrvv.h | 14 ++++++++------\n 1 file changed, 8 insertions(+), 6 deletions(-)\n\ndiff --git a/src/arch/helperrvv.h b/src/arch/helperrvv.h\nindex 2c56b3a..e1f0407 100644\n--- a/src/arch/helperrvv.h\n+++ b/src/arch/helperrvv.h\n@@ -194,9 +194,8 @@ typedef vfloat64m1x4_t tdi_t;\n #define SLEEF_RVV_SP_VLMUL_EXT_VI2_TO_FI(v) SLEEF_RVV_VEXT(e32m1, i32m1_i32m2, v)\n #define SLEEF_RVV_SP_LOAD_VF __riscv_vle32_v_f32m1\n #define SLEEF_RVV_SP_LOAD_2VI __riscv_vle32_v_i32m2\n-#define SLEEF_RVV_SP_VFNCVT_X_F_VI __riscv_vfcvt_x_f_v_i32m1_rm\n #define SLEEF_RVV_SP_VFCVT_F_X_VF __riscv_vfcvt_f_x_v_f32m1\n-#define SLEEF_RVV_SP_VFCVT_X_F_VF_RM __riscv_vfcvt_x_f_v_i32m1_rm\n+#define SLEEF_RVV_SP_VFCVT_X_F_VF __riscv_vfcvt_x_f_v_i32m1\n #define SLEEF_RVV_DP_VCAST_VD_D __riscv_vfmv_v_f_f64m1\n #define SLEEF_RVV_DP_VCAST_VD_VI(x) __riscv_vfwcvt_f(x, VECTLENDP)\n #define SLEEF_RVV_DP_VCAST_VI_I __riscv_vmv_v_x_i32mf2\n@@ -304,9 +303,8 @@ typedef vfloat64m2x4_t tdi_t;\n #define SLEEF_RVV_SP_VLMUL_EXT_VI2_TO_FI(v) SLEEF_RVV_VEXT(e32m2, i32m2_i32m4, v)\n #define SLEEF_RVV_SP_LOAD_VF __riscv_vle32_v_f32m2\n #define SLEEF_RVV_SP_LOAD_2VI __riscv_vle32_v_i32m4\n-#define SLEEF_RVV_SP_VFNCVT_X_F_VI __riscv_vfcvt_x_f_v_i32m2_rm\n #define SLEEF_RVV_SP_VFCVT_F_X_VF __riscv_vfcvt_f_x_v_f32m2\n-#define SLEEF_RVV_SP_VFCVT_X_F_VF_RM __riscv_vfcvt_x_f_v_i32m2_rm\n+#define SLEEF_RVV_SP_VFCVT_X_F_VF __riscv_vfcvt_x_f_v_i32m2\n #define SLEEF_RVV_DP_VCAST_VD_D __riscv_vfmv_v_f_f64m2\n #define SLEEF_RVV_DP_VCAST_VD_VI(x) __riscv_vfwcvt_f(x, VECTLENDP)\n #define SLEEF_RVV_DP_VCAST_VI_I __riscv_vmv_v_x_i32m1\n@@ -429,8 +427,12 @@ static INLINE vfloat vreinterpret_vf_vi2(vint2 vi) {\n static INLINE vfloat vcast_vf_f(float f) {\n   return SLEEF_RVV_SP_VCAST_VF_F(f, VECTLENSP);\n }\n+// Use the dynamic rounding mode (assuming the C default round-to-nearest-even\n+// frm state), matching SLEEF's x86 port (_mm_cvtps_epi32 follows MXCSR).\n+// Passing a static rounding mode to RVV vector conversion intrinsics forces\n+// compilers to emit frrm/fsrmi/fsrm CSR accesses around every conversion.\n static INLINE vfloat vrint_vf_vf(vfloat vd) {\n-  return SLEEF_RVV_SP_VFCVT_F_X_VF(SLEEF_RVV_SP_VFCVT_X_F_VF_RM(vd, __RISCV_FRM_RNE, VECTLENSP), VECTLENSP);\n+  return SLEEF_RVV_SP_VFCVT_F_X_VF(SLEEF_RVV_SP_VFCVT_X_F_VF(vd, VECTLENSP), VECTLENSP);\n }\n static INLINE vfloat vcast_vf_vi2(vint2 vi) {\n   return __riscv_vfcvt_f(vi, VECTLENSP);\n@@ -439,7 +441,7 @@ static INLINE vint2 vcast_vi2_i(int i) {\n   return SLEEF_RVV_SP_VCAST_VI2_I(i, VECTLENSP);\n }\n static INLINE vint2 vrint_vi2_vf(vfloat vf) {\n-  return SLEEF_RVV_SP_VFNCVT_X_F_VI(vf, __RISCV_FRM_RNE, VECTLENSP);\n+  return SLEEF_RVV_SP_VFCVT_X_F_VF(vf, VECTLENSP);\n }\n static INLINE vint2 vtruncate_vi2_vf(vfloat vf) {\n   return __riscv_vfcvt_rtz_x(vf, VECTLENSP);\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 7623d6cfa271, cherry-picked the single non-debug commit 053a9011af27, amended the commit message to document testing and compiler-attributed frm counts, and drafted the PR body with RISE roadmap links, testing summary, fork-CI disclosure, and verbatim CCLA template sections.",
+          "evidence": "git diff 053a9011af27..rewrite is empty; rewrite HEAD d706b28a504e; patches.mbox sha256 7761e2a53892e4ac3f6503fe3d257b3eda9ba028a14e6eb17964890a1183bb4a; Round 2 reviewers returned OK / OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Qualifying per-object-file vs combined instruction counts and separating local vs fork-CI test target lists prevents factual ambiguity in upstream PR descriptions.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick on rewrite branch with verbatim PR template"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commit on branch rewrite from base_sha 7623d6cfa271 and author upstream PR title/description",
+          "why": "Prepare the approved riscv64-dev series at 7d51abce1ef0 for upstream submission to shibatch/sleef without fork-only {debug} workflow commits."
+        }
+      ],
+      "contribution_id": "shibatch--sleef/640",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "0c9bffecf4f64cb57cb7b5f04a25518ccfbb2be467986128ae729f2a4860e184",
+      "open_items": [
+        "Human submitter must select the appropriate Contribution Status Confirmation CCLA checkbox in the PR description before opening the upstream PR on shibatch/sleef."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated 'All RVV tests' passed locally while listing 4 of 6 RVV targets (tester4rvvm2 and tester4irvvm2 ran in fork CI, not locally in r5).",
+            "resolution": "Clarified local verification built all 6 targets and ran 4 locally, while fork CI ran and passed all 6 RVV targets.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overclaimed 'All RVV tests' for 4 of 6 locally executed targets"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "series.mbox and text.md cited 97 frm CSR instructions without attributing the count to GCC 14 or clarifying it is 97 per RVVM1 and RVVM2.",
+            "resolution": "Qualified as 97 frm CSR instructions (measured with GCC 14) in each of RVVM1 and RVVM2, leaving 0 under both GCC 14 and Clang 18.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unattributed and ambiguous 97 frm CSR instruction count"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md called SLEEF_RVV_SP_VFNCVT_X_F_VI and SLEEF_RVV_SP_VFCVT_X_F_VF_RM unused and omitted SLEEF_RVV_SP_VFCVT_X_F_VF.",
+            "resolution": "Reworded to state both macros are replaced with a single SLEEF_RVV_SP_VFCVT_X_F_VF macro.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Summary called replaced macros 'unused' and omitted replacement macro"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md mentioned only vrint_vd_vd while src/arch/helperrvv.h also has vrint_vi_vd using __RISCV_FRM_RNE.",
+            "resolution": "Updated Motivation to name both vrint_vd_vd and vrint_vi_vd.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Untouched double-precision helpers omitted vrint_vi_vd"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md omitted RVVM1 scope, 0.8 expf + 0.2 logf weighting, Arm GCC NEON baseline, and the CSR-serialization caveat.",
+            "resolution": "Added RVVM1 scope, 0.8 expf + 0.2 logf formula, Arm GCC NEON baseline, and the gem5 O3 CSR-serialization note.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "gem5 benchmark bullet lacked RVVM1 scope, formula, baseline, and caveat"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "series.mbox omitted GCC trunk and RVVM1 gem5/QEMU context, and text.md Testing omitted that verification.",
+            "resolution": "Aligned both series.mbox and text.md to state RVVM1 (gem5/QEMU, VLEN 128) verification with GCC 15, GCC trunk, and Clang 22.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "GCC 15 / GCC trunk / Clang 22 verification inconsistent across artifacts"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "In text.md, the gem5/QEMU GCC 15/trunk/Clang 22 sentence sits at the end of the Local linux/riscv64 verification (ubuntu-24.04-riscv) bullet.",
+            "resolution": "Deferred as a minor stylistic note after all P0/P1 issues closed cleanly.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor bullet grouping of ubuntu-24.04-riscv and gem5/QEMU verification"
+          }
+        ],
+        "round_digests": [
+          "d5600b33616f4f43606ce19593e160b7f51a48cae12c1f4f413cdc525f58903e",
+          "7761e2a53892e4ac3f6503fe3d257b3eda9ba028a14e6eb17964890a1183bb4a"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 independent read-only reviewers (commit conventions/integrity, PR template/guidelines, factual accuracy). Round 1 found 4 P1 and 2 P2 wording issues, all fixed in a worker fix pass with zero code changes. Round 2 confirmed all 6 resolved with 0 P0, 0 P1, and 1 minor optional P2 note.",
+        "text_digest": "a740157c667c8d5453a931984a673c79c01b7290f1f10be533a40245cff0efdd"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the approved non-debug commit (053a9011af27) on base_sha 7623d6cfa271 on branch rewrite without code changes, drafted the upstream PR title and description with verbatim .github/PULL_REQUEST_TEMPLATE.md CCLA sections, and passed 2 rounds of independent 3-reviewer checks.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 053a9011af27",
+          "evidence": "git -C fork diff --stat 053a9011af27728b6bd8f3d719b5b3f5c8e4e16d HEAD produced empty output (exit 0); riscv64 branch unchanged at 7d51abce1ef00f23b479162482661c5b6fbf9e16.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 1 independent 3-reviewer review loop",
+          "evidence": "Reviewed series.mbox (sha256 d5600b33616f...) and text.md (sha256 196b70eaf736...); 0 P0, 4 P1, 2 P2 findings raised; all 6 fixed in worker fix pass.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 2 independent 3-reviewer review loop",
+          "evidence": "Reviewed final series.mbox (sha256 7761e2a53892...) and text.md (sha256 a740157c667c...); verdicts OK, OK, OK with notes (0 P0, 0 P1, 1 optional P2 deferred).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "shibatch--sleef/640@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-23T18:01:18.818869+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "51405646098"
+    }
+  },
+  "digests": {
+    "report": "8ae0b1d7ff9db84611fe06e4caee1dd2c7d02bbf9956e9cb22715c54c2733c74"
+  },
+  "evidence_id": "report-shibatch--sleef--640-r7-51405646098",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the approved non-debug commit (053a9011af27) on base_sha 7623d6cfa271 on branch rewrite without code changes, drafted the upstream PR title and description with verbatim .github/PULL_REQUEST_TEMPLATE.md CCLA sections, and passed 2 rounds of independent 3-reviewer checks."
+}
