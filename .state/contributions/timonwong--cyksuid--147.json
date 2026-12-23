@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci_or_review",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -66,7 +66,7 @@
     "head": "f2b8b34d8a2cc65843d41038a9c3256c52f1192d",
     "revision": 3
   },
-  "last_ci_evidence_id": "ci-1506167415-50965093863-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -80,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "upstream_head_changed",
+    "reminded_at": null,
+    "requested_at": "2026-12-23T23:15:19.912311+00:00"
+  },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-timonwong--cyksuid--147-r0",
   "prerequisite_ids": [],
@@ -102,7 +108,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 6,
+  "revision": 7,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_grant": null,
@@ -123,7 +129,7 @@
     "number": 147,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/147"
   },
-  "updated_at": "2026-12-23T23:04:15.518778+00:00",
+  "updated_at": "2026-12-23T23:15:19.912311+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",
@@ -134,7 +140,7 @@
     "base_ref": "master",
     "head_ref": "riscv64",
     "head_repository_id": 1506167415,
-    "head_sha": "f2b8b34d8a2cc65843d41038a9c3256c52f1192d",
+    "head_sha": "943748bfd573d4c844e70ffb42c8de12e8917b3f",
     "id": 5981540579,
     "number": 49,
     "registered_by": {

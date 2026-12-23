@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T23:15:19.912311+00:00",
+  "cause": {
+    "id": "upstream-head:943748bfd573",
+    "type": "observation"
+  },
+  "contribution_id": "timonwong--cyksuid/147",
+  "details": {
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "head": "943748bfd573d4c844e70ffb42c8de12e8917b3f",
+    "previous_head": "f2b8b34d8a2cc65843d41038a9c3256c52f1192d",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 6
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51460800948
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_human",
+    "revision": 7
+  }
+}

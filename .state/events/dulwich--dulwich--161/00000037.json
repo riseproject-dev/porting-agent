@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T23:15:19.912311+00:00",
+  "cause": {
+    "id": "review-156187-2641-7998938761",
+    "type": "observation"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "evidence_id": "review-156187-2641-7998938761",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 8
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51460800948
+  },
+  "schema_version": 1,
+  "sequence": 37,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 9
+  }
+}
