@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-23T01:33:15.160038+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "data": {
+    "artifact": {
+      "artifact_id": 17614468982,
+      "run_id": "51218407386"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the unrelated, deterministic failure of `manylinux2014 auto on ubuntu-latest` in fork CI when the newest upstream run on `master` passed 6 months ago?\n\nIn https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834 (commit https://github.com/riseproject-upstreaming/fonttools--py-zopfli/commit/54977c8cceb885170224d73772374aa0d48a3dbe), `CPython abi3 on riscv64` (https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841154) and all 9 other build jobs passed. Only `manylinux2014 auto on ubuntu-latest` (https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841284) failed:\n\n- `build_wheels` runs unpinned `pip install cibuildwheel` (now 4.x), which runs `manylinux-interpreters ensure pp311-pypy311_pp80` in `manylinux2014_x86_64`, where only `pp311-pypy311_pp73` exists.\n- Our series only adds 4 lines to `build_arch_wheels` and does not touch `build_wheels`.\n- Upstream's newest `master` run (https://github.com/fonttools/py-zopfli/actions/runs/27265017989, 2026-06-10) passed before `cibuildwheel` 4.x changed PyPy 3.11 tags, so Rule 3 does not allow auto-disabling it.\n- `commit_rules.max_commits` is `1`, and fixing `build_wheels` is an upstream policy choice (pin `cibuildwheel` vs. drop `manylinux2014`).\n\nOptions:\n1. Disable `manylinux2014 auto on ubuntu-latest` in a fork-only `{debug}` commit so fork CI passes and the upstream PR stays scoped to riscv64.\n2. Fix `manylinux2014 auto on ubuntu-latest` in the upstream series (state whether to pin `cibuildwheel` or drop `manylinux2014`, and whether 2 commits are allowed).\n3. Wait for upstream to fix `build_wheels` on `master`, then refresh the base.\n\nRecommendation: Option 1, since `CPython abi3 on riscv64` already passes and keeping the diff minimal matches fonttools/py-zopfli#33.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "54977c8cceb885170224d73772374aa0d48a3dbe",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Unrelated deterministic failure of 'manylinux2014 auto on ubuntu-latest' caused by unpinned `pip install cibuildwheel` (now 4.x) requesting `pp311-pypy311_pp80` in `manylinux2014_x86_64`, which only has `pp311-pypy311_pp73`; cannot be auto-disabled under Rule 3 because upstream run 27265017989 (2026-06-10) passed."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the unrelated, deterministic failure of `manylinux2014 auto on ubuntu-latest` in fork CI when the newest upstream run on `master` passed 6 months ago?\n\nIn https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834 (commit https://github.com/riseproject-upstreaming/fonttools--py-zopfli/commit/54977c8cceb885170224d73772374aa0d48a3dbe), `CPython abi3 on riscv64` (https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841154) and all 9 other build jobs passed. Only `manylinux2014 auto on ubuntu-latest` (https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841284) failed:\n\n- `build_wheels` runs unpinned `pip install cibuildwheel` (now 4.x), which runs `manylinux-interpreters ensure pp311-pypy311_pp80` in `manylinux2014_x86_64`, where only `pp311-pypy311_pp73` exists.\n- Our series only adds 4 lines to `build_arch_wheels` and does not touch `build_wheels`.\n- Upstream's newest `master` run (https://github.com/fonttools/py-zopfli/actions/runs/27265017989, 2026-06-10) passed before `cibuildwheel` 4.x changed PyPy 3.11 tags, so Rule 3 does not allow auto-disabling it.\n- `commit_rules.max_commits` is `1`, and fixing `build_wheels` is an upstream policy choice (pin `cibuildwheel` vs. drop `manylinux2014`).\n\nOptions:\n1. Disable `manylinux2014 auto on ubuntu-latest` in a fork-only `{debug}` commit so fork CI passes and the upstream PR stays scoped to riscv64.\n2. Fix `manylinux2014 auto on ubuntu-latest` in the upstream series (state whether to pin `cibuildwheel` or drop `manylinux2014`, and whether 2 commits are allowed).\n3. Wait for upstream to fix `build_wheels` on `master`, then refresh the base.\n\nRecommendation: Option 1, since `CPython abi3 on riscv64` already passes and keeping the diff minimal matches fonttools/py-zopfli#33.",
+        "expected_head": "54977c8cceb885170224d73772374aa0d48a3dbe",
+        "failure_cluster": "upstream-ci-cibuildwheel4-manylinux2014-pypy-pp80",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No local Docker reproduction or review loop was run because no code or workflow change is delivered (operation: none, outcome: needs_clarification)."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run 51161543834 jobs, artifacts, and failing log for 'manylinux2014 auto on ubuntu-latest'.",
+          "Verified that 'CPython abi3 on riscv64' (job 158007841154) passed and uploaded artifact 'wheels-riscv64-CPython abi3 on riscv64' (2,359,491 bytes), along with all 9 other passing jobs.",
+          "Checked newest completed upstream CI run on master (fonttools/py-zopfli run 27265017989, 2026-06-10) and confirmed it passed before cibuildwheel 4.x introduced pp311-pypy311_pp80."
+        ]
+      }
+    },
+    "question_evidence_id": "question-fonttools--py-zopfli--580-r2-51218407386",
+    "report": {
+      "approaches": [
+        {
+          "description": "Examined CI run 51161543834 jobs, artifacts, and cilog-ci-1507558332-51161543834-1, verified git diff on 54977c8cceb885170224d73772374aa0d48a3dbe, and inspected upstream workflow runs on fonttools/py-zopfli master. Escalated to human via needs_clarification with three options and a recommendation.",
+          "evidence": "cilog-ci-1507558332-51161543834-1 shows `manylinux-interpreters.py ensure: error: argument TAG: invalid choice: 'pp311-pypy311_pp80'` in `quay.io/pypa/manylinux2014_x86_64@sha256:cc6823d5b35a317f75c55431a036eb74dbf8b1e2d1bcdc46da5a6d3033e61e9c` (which only has `pp311-pypy311_pp73`). Job 158007841154 ('CPython abi3 on riscv64') succeeded and uploaded artifact 17603635511 (2,359,491 bytes). Upstream run 27265017989 (2026-06-10) passed.",
+          "lesson": "Unpinned cibuildwheel with manylinux2014 and pp311-* breaks deterministically under cibuildwheel 4.x; without a failing upstream master run, ask a human before adding a {debug} disable or fixing build_wheels.",
+          "outcome": "adopted",
+          "title": "Root-cause analysis of manylinux2014 auto on ubuntu-latest failure and escalation via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose the failure of 'manylinux2014 auto on ubuntu-latest' in fork CI run 51161543834 and compare against upstream master CI runs and repository history.",
+          "why": "Determine whether the failure was caused by commit 54977c8cceb885170224d73772374aa0d48a3dbe, is transient, already fails upstream, or requires a human decision."
+        }
+      ],
+      "contribution_id": "fonttools--py-zopfli/580",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841284 failed in step 'Build Wheels' with `manylinux-interpreters.py ensure: error: argument TAG: invalid choice: 'pp311-pypy311_pp80'` (cilog-ci-1507558332-51161543834-1). Unrelated to the riscv64 patch.",
+          "what": "Fork CI job 'manylinux2014 auto on ubuntu-latest' failed in run 51161543834"
+        }
+      ],
+      "history_digest": "66ad8b19a7aa09a10baebfd62b47c9ecd1acdb9afae4f7eeb67c9645ce154279",
+      "open_items": [
+        "Await human decision on how to handle the unrelated 'manylinux2014 auto on ubuntu-latest' failure (Option 1: {debug} disable on fork; Option 2: fix build_wheels in upstream series; Option 3: wait for upstream fix and refresh base)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole failing job in fork CI run 51161543834 ('manylinux2014 auto on ubuntu-latest') as unrelated deterministic toolchain drift from unpinned `pip install cibuildwheel` (now 4.x) requesting `pp311-pypy311_pp80` inside `manylinux2014_x86_64`. 'CPython abi3 on riscv64' and all 9 other build jobs passed. Delivered needs_clarification because upstream's latest run (27265017989, 2026-06-10) passed, preventing automatic {debug} disabling under Rule 3.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51161543834 job conclusions and artifacts",
+          "evidence": "10/11 jobs succeeded/skipped including 'CPython abi3 on riscv64' (job 158007841154, artifact 17603635511); only 'manylinux2014 auto on ubuntu-latest' (job 158007841284) failed.",
+          "result": "failed"
+        },
+        {
+          "check": "Upstream CI baseline on fonttools/py-zopfli master",
+          "evidence": "Newest completed upstream run on master (https://github.com/fonttools/py-zopfli/actions/runs/27265017989, 2026-06-10) passed all 9 build jobs including 'manylinux2014 auto on ubuntu-latest'.",
+          "result": "passed"
+        },
+        {
+          "check": "Scope of pushed commit 54977c8cceb885170224d73772374aa0d48a3dbe",
+          "evidence": "git diff 9ab72eeb472022ecebdade5a678c42d310743973..HEAD modifies only 4 lines in build_arch_wheels of .github/workflows/ci.yml; build_wheels is untouched.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "fonttools--py-zopfli/580@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T01:04:52.231225+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51218407386"
+    }
+  },
+  "digests": {
+    "report": "e5554515b71d03afc970fb39b51885a00016f20c42220a2a6ce30a102784347e"
+  },
+  "evidence_id": "report-fonttools--py-zopfli--580-r2-51218407386",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole failing job in fork CI run 51161543834 ('manylinux2014 auto on ubuntu-latest') as unrelated deterministic toolchain drift from unpinned `pip install cibuildwheel` (now 4.x) requesting `pp311-pypy311_pp80` inside `manylinux2014_x86_64`. 'CPython abi3 on riscv64' and all 9 other build jobs passed. Delivered needs_clarification because upstream's latest run (27265017989, 2026-06-10) passed, preventing automatic {debug} disabling under Rule 3."
+}

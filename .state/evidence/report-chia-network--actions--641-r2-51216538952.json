@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-23T01:33:15.160038+00:00",
+  "contribution_id": "chia-network--actions/641",
+  "data": {
+    "artifact": {
+      "artifact_id": 17614879135,
+      "run_id": "51216538952"
+    },
+    "changed_files": [
+      ".github/workflows/test-setup-python.yml"
+    ],
+    "head_after": "b7cfe545bb331a3b6cd50a2525833d0b7d6eb235",
+    "head_before": "f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3",
+    "patch": {
+      "base": "f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3",
+      "head": "b7cfe545bb331a3b6cd50a2525833d0b7d6eb235",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--actions"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest, macos-15-intel, macos-13-intel, [macOS, ARM64], [Linux, ARM64], blacksmith-6vcpu-macos-15, blacksmith-4vcpu-ubuntu-2404, and blacksmith-4vcpu-ubuntu-2404-arm matrix entries, include rows, and obsolete excludes from test-setup-python.yml, test-check-commit-signing.yml, test-poetry.yml, test-create-venv.yml, test-activate-venv.yml, and test-cache-pip.yml.",
+          "evidence": "All 5 ubuntu-24.04-riscv jobs and all available Linux/Windows jobs passed on f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3; full matrix expansion in riscv64 container passed (exit 0, log sha256 bee869876ed9e7ed9e1760551cac8c9ad46c5e3ad4b58e0f4c0b4d955e017902); yamllint passed (exit 0); 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Disabling both GitHub-hosted macOS (no_runner) and upstream private/self-hosted runners (unsupported_runner) across every PR-triggered test workflow in one {debug} commit avoids multi-round CI stalls.",
+          "outcome": "adopted",
+          "title": "Disable unavailable fork runners in one {debug} commit across all 6 test workflows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected all 9 pull_request workflow runs and all 293 jobs on fork head f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3.",
+          "why": "Classify every failing, cancelled, and queued job before making any edit so one {debug} commit resolves every runner unavailability class at once."
+        },
+        {
+          "what": "Removed macOS, Blacksmith, and Chia self-hosted runner matrix entries, include rows, and obsolete exclude entries across all 6 test workflows in a single {debug} commit.",
+          "why": "Satisfy Rule 3 for no_runner and unsupported_runner cancellations without modifying the non-debug riscv64 patch commit."
+        }
+      ],
+      "contribution_id": "chia-network--actions/641",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "84a7df98bb3ac5a2138a8364f04409f747cb4d82dbab1ca8f1e9aceadab9e454",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3a649674b69692dc776a10e505067611bfd9ac7c77e2c7d0e7f1f4d0006b820f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/rules) against series digest 3a649674b69692dc776a10e505067611bfd9ac7c77e2c7d0e7f1f4d0006b820f. All 3 returned OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one {debug} commit disabling unavailable macOS, Blacksmith, and Chia self-hosted runners across all 6 pull_request test workflows on the fork while keeping all 5 passing ubuntu-24.04-riscv jobs and all available GitHub-hosted Linux/Windows jobs intact.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container matrix expansion across all 6 modified workflows and setup-python/test_check_version.py",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; 130 jobs, 5 ubuntu-24.04-riscv jobs, 0 unavailable runners; log sha256 bee869876ed9e7ed9e1760551cac8c9ad46c5e3ad4b58e0f4c0b4d955e017902.",
+          "result": "passed"
+        },
+        {
+          "check": "yamllint against .github/linters/.yaml-lint.yml on setup-python/action.yml and all 6 modified workflow files",
+          "evidence": "yamllint exited 0 with no warnings or errors.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI after appending {debug} commit c860b2d89737fc220ddd072993291dbe76a0c2df",
+          "evidence": "Runs on the fork PR after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--actions/641@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T00:54:26.173485+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51216538952"
+    }
+  },
+  "digests": {
+    "report": "99cbfd6eba8c732e6c2bb18ae249ab59c45f0d94a795835a7b25f1c9fde5d648"
+  },
+  "evidence_id": "report-chia-network--actions--641-r2-51216538952",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one {debug} commit disabling unavailable macOS, Blacksmith, and Chia self-hosted runners across all 6 pull_request test workflows on the fork while keeping all 5 passing ubuntu-24.04-riscv jobs and all available GitHub-hosted Linux/Windows jobs intact."
+}
