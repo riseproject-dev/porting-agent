@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "waiting_ci",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-24T03:20:15.430458+00:00",
+    "dedupe_key": "bigcat88--pillow_heif/696@g0.r2:development_repair",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "ci-1507557743-51204502385-1",
+      "plan-bigcat88--pillow_heif--696-r0"
+    ],
+    "requested_at": "2026-12-23T09:20:15.430458+00:00",
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/bigcat88/pillow_heif\n\n### Packages\n\npillow-heif\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 80 (pillow-heif 1.9.0). The RISE index has riscv64 wheels up to 1.8.1.\n\n- Topology in `.github/workflows/wheels.yml`: the Linux job is a `libc: [manylinux, musllinux]` x `arch: [x86_64, aarch64]` matrix, aarch64 on the native `ubuntu-24.04-arm` runner, x86_64 on `ubuntu-24.04`, no QEMU. riscv64 would be a native `ubuntu-24.04-riscv` row in that matrix, on `manylinux_2_39` and `musllinux_1_2`.\n- `CIBW_BEFORE_ALL_LINUX` builds the libheif stack from source with `libheif/build_libs.py` after `pip install cmake==3.31.6`. PyPI has riscv64 `cmake` wheels only from 4.1.0, so that pin would build cmake from source on riscv64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pillow-heif.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "5f072703e5e6f551c1feba2e1f95afec6632501b5e117a75f285c28f7d9e60f5",
+      "id": 7192996707,
+      "number": 696,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/696"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
+    "attempts_used": 3,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -43,7 +64,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1507557743-51204502385-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -92,7 +113,7 @@
     "number": 696,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/696"
   },
-  "updated_at": "2026-12-23T00:13:56.583628+00:00",
+  "updated_at": "2026-12-23T09:20:15.430458+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e",
