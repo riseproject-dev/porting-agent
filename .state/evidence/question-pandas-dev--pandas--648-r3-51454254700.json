@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-23T22:45:35.085549+00:00",
+  "contribution_id": "pandas-dev--pandas/648",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the repeated `Minimum Versions` Pixi setup failure on the fork (`ubuntu-26.04`) in `.github/workflows/unit-tests.yml`?\n\nOn head `12ec400d2d7e5e768d58d3492f512bf6f5a7f6a6`, 81 of 83 executed jobs passed across all PR workflows, including 11 of 12 `ubuntu-24.04-riscv` wheel jobs in https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51368186529 (all 12 passed in https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51171297640 on identical non-debug sources). Two jobs did not pass:\n\n- `Build wheel for cp314t-musllinux_riscv64` in the run above ran 6h on `rise-riscv-runner-08vxwv2pl` and hit GitHub's timeout (passed in 1h54m in the earlier run).\n- `Minimum Versions` failed twice in a row at step 5 (`Create virtual environment with Pixi`) in 6-8s before building pandas: https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51171297584 and https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51368186602. All 23 other Pixi jobs on the fork passed, and `Minimum Versions` passes upstream in https://github.com/pandas-dev/pandas/actions/runs/51122745527 and https://github.com/pandas-dev/pandas/actions/runs/51411566661 (warm Pixi cache). Our series does not touch `pixi.toml`, `pixi.lock`, `setup-pixi`, or `Minimum Versions`; the captured log tail only holds post-failure service-container teardown logs.\n\nOptions:\n1. Inspect step 5 of `Minimum Versions` in https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51368186602 and share the error for a targeted `{debug}` fix.\n2. Authorize disabling `Minimum Versions` in a fork-only `{debug}` commit and rerun CI.\n3. Rerun both jobs as-is if step 5 shows a transient error.\n\nRecommendation: Option 1 to inspect the step 5 error first, or Option 2 if it is a fork-only cold-cache `pixi.lock` issue.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "pandas-dev--pandas/648@g0.r3:development_repair",
+      "generation": 0,
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51454254700"
+    }
+  },
+  "evidence_id": "question-pandas-dev--pandas--648-r3-51454254700",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the repeated `Minimum Versions` Pixi setup failure on the fork (`ubuntu-26.04`) in `.github/workflows/unit-tests.yml`?\n\nOn head `12ec400d2d7e5e768d58d3492f512bf6f5a7f6a6`, 81 of 83 executed jobs passed across all PR workflows, including 11 of 12 `ubuntu-24.04-riscv` wheel jobs in https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51368186529 (all 12 passed in https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51171297640 on identical non-debug sources). Two jobs did not pass:\n\n- `Build wheel for cp314t-musllinux_riscv64` in the run above ran 6h on `rise-riscv-runner-08vxwv2pl` and hit GitHub's timeout (passed in 1h54m in the earlier run).\n- `Minimum Versions` failed twice in a row at step 5 (`Create virtual environment with Pixi`) in 6-8s before building pandas: https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51171297584 and https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51368186602. All 23 other Pixi jobs on the fork passed, and `Minimum Versions` passes upstream in https://github.com/pandas-dev/pandas/actions/runs/51122745527 and https://github.com/pandas-dev/pandas/actions/runs/51411566661 (warm Pixi cache). Our series does not touch `pixi.toml`, `pixi.lock`, `setup-pixi`, or `Minimum Versions`; the captured log tail only holds post-failure service-container teardown logs.\n\nOptions:\n1. Inspect step 5 of `Minimum Versions` in https://github.com/riseproject-upstreaming/pandas-dev--pandas/actions/runs/51368186602 and share the error for a targeted `{debug}` fix.\n2. Authorize disabling `Minimum Versions` in a fork-only `{debug}` commit and rerun CI.\n3. Rerun both jobs as-is if step 5 shows a transient error.\n\nRecommendation: Option 1 to inspect the step 5 error first, or Option 2 if it is a fork-only cold-cache `pixi.lock` issue."
+}
