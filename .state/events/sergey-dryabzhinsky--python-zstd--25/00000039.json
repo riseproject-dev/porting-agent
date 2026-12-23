@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T23:24:56.766735+00:00",
+  "cause": {
+    "id": "51461273826",
+    "type": "result"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints and owner decision:\n\n- Owner decision (https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-8012077347 and https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-8012077805): Command authority `@luhenry` answered the previous worker question with Option 1: leave https://github.com/sergey-dryabzhinsky/python-zstd/pull/326 unchanged at `6e3706561b65f8ea8b3967ce88e713f1c13ea461`, post nothing upstream, and wait for maintainer review/",
+    "report_evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r7-51461273826",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51462523182
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

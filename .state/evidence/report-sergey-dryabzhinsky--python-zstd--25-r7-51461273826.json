@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-23T23:24:56.766735+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "artifact": {
+      "artifact_id": 17716029802,
+      "run_id": "51461273826"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of task constraints and owner decision:\n\n- Owner decision (https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-8012077347 and https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-8012077805): Command authority `@luhenry` answered the previous worker question with Option 1: leave https://github.com/sergey-dryabzhinsky/python-zstd/pull/326 unchanged at `6e3706561b65f8ea8b3967ce88e713f1c13ea461`, post nothing upstream, and wait for maintainer review/merge.\n- CI evidence `ci-32665798-50835030670-2` (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141 and legacy workflow runs https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030169, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030346, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030100, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030119): All 3 Linux `riscv64` wheel jobs (`cp312-*`, `cp313-*`, `cp314-*` Ubuntu 24.04) and all modified `cp312-*`/`cp313-*` Windows and macOS jobs passed in upstream CI. All 17 failing jobs are pre-existing and unrelated to the series: 13 untouched `i686` Linux rows (`cp27-*`..`cp311-*`, `pp37-*`..`pp311-*`) failing with DNS `NewConnectionError: [Errno -2] Name or service not known` inside 32-bit `manylinux_2_24_i686` containers, and 4 untouched legacy workflow files outside `allowed_paths`.\n- Upstream PR state (https://github.com/sergey-dryabzhinsky/python-zstd/pull/326): Verified via GitHub API that PR #326 remains open at head `6e3706561b65f8ea8b3967ce88e713f1c13ea461` with 0 comments, 0 reviews, and 0 review threads.\n- Verified plan `plan-sergey-dryabzhinsky--python-zstd--25-r2`: Branch `riscv64` at `6e3706561b65f8ea8b3967ce88e713f1c13ea461` matches the plan (commits `bdb5fa7fdeb8203b20058608767227c9b37c1d5a` and `6e3706561b65f8ea8b3967ce88e713f1c13ea461` touching only `.github/workflows/build-wheels.yml`), and YAML/matrix veri [truncated: 208 more characters]",
+        "expected_head": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+        "failure_cluster": "upstream_unrelated_ci_failures",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local C extension build/test in QEMU was not re-run because no code or workflow changes were made (head 6e3706561b65f8ea8b3967ce88e713f1c13ea461 already passed all 3 Linux riscv64 wheel build and unittest jobs in upstream CI run https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141).",
+          "gh act was not run (not needed when no workflow edits are made)."
+        ],
+        "validation_performed": [
+          "Checked upstream PR https://github.com/sergey-dryabzhinsky/python-zstd/pull/326 via github-authenticated API: confirmed state=open, head=6e3706561b65f8ea8b3967ce88e713f1c13ea461, 0 comments, 0 reviews, 0 review threads.",
+          "Confirmed owner authority steering in https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-8012077347 selecting Option 1 (no change to PR #326, post nothing upstream).",
+          "Verified .github/workflows/build-wheels.yml YAML syntax, cibuildwheel v3 rows, QEMU platforms (arm64,riscv64), and riscv64 Linux matrix rows (cp312-*, cp313-*, cp314-*) inside the linux/riscv64 reproduction container (uname -m=riscv64, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified owner authority comment 8012077347 instructing to leave sergey-dryabzhinsky/python-zstd#326 unchanged at 6e3706561b65f8ea8b3967ce88e713f1c13ea461 and post nothing upstream, confirmed zero new upstream maintainer feedback, verified build-wheels.yml in the linux/riscv64 container, and delivered outcome=no_change with operation=none.",
+          "evidence": "https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-8012077347; https://github.com/sergey-dryabzhinsky/python-zstd/pull/326 (open, head 6e3706561b65f8ea8b3967ce88e713f1c13ea461, 0 comments, 0 reviews); linux/riscv64 container check exit 0 (log sha256 902067f803b3f86c26f0269ff566dbe8d1a8f4bcecfeb3dcc542cfefeb9d2b10).",
+          "lesson": "When the owner explicitly directs leaving an upstream PR unchanged after all riscv64 and modified jobs passed upstream CI, deliver no_change with mandatory riscv64 container verification.",
+          "outcome": "adopted",
+          "title": "Follow owner Option 1 decision and deliver no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task history, owner steering comments (seq 43-44), verified plan, and CI evidence ci-32665798-50835030670-2",
+          "why": "Check the human decision on the previous worker question and confirm whether any code or workflow change is requested"
+        },
+        {
+          "what": "Checked upstream PR sergey-dryabzhinsky/python-zstd#326 state, comments, and reviews via GitHub API",
+          "why": "Ensure no new maintainer feedback arrived since the history snapshot"
+        },
+        {
+          "what": "Validated .github/workflows/build-wheels.yml YAML and riscv64 matrix rows inside the linux/riscv64 reproduction image",
+          "why": "Satisfy mandatory riscv64 reproduction verification for a no_change Result"
+        }
+      ],
+      "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "ci-32665798-50835030670-2; https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141; owner confirmed in issue #25 comment 8012077347 not to touch them.",
+          "what": "Pre-existing unrelated upstream CI failures on PR #326 (13 untouched i686 manylinux_2_24 DNS failures in run 50835030141 and 4 untouched legacy workflow runs)"
+        }
+      ],
+      "history_digest": "29126af4d4ac386f3579c5f6aeaafa430a3f3ee7d71dc4529c9e86c8d97e4b2a",
+      "open_items": [
+        "Waiting for upstream maintainer review/merge on https://github.com/sergey-dryabzhinsky/python-zstd/pull/326 at head 6e3706561b65f8ea8b3967ce88e713f1c13ea461."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Following owner decision (Option 1 in tracking issue #25 comment 8012077347), left upstream PR sergey-dryabzhinsky/python-zstd#326 unchanged at 6e3706561b65f8ea8b3967ce88e713f1c13ea461 with outcome no_change and operation none. Confirmed 0 maintainer comments/reviews and verified build-wheels.yml YAML and riscv64 matrix on linux/riscv64.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #326 comments, reviews, and head SHA check via github-authenticated API",
+          "evidence": "PR #326 open at 6e3706561b65f8ea8b3967ce88e713f1c13ea461 with 0 comments, 0 reviews, 0 review threads.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker workflow YAML and riscv64 matrix verification",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, riscv64_rows=['cp312-*', 'cp313-*', 'cp314-*'], qemu_platforms=['arm64,riscv64'] (log sha256 902067f803b3f86c26f0269ff566dbe8d1a8f4bcecfeb3dcc542cfefeb9d2b10).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r7:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-23T22:54:40.117672+00:00",
+      "revision": 7,
+      "task": "upstream_revision",
+      "worker_run_id": "51461273826"
+    }
+  },
+  "digests": {
+    "report": "34cb4d4041e7f28763ad3fc28a0e8bfc0c6a013bacc25c2a759a1a9a272a4444"
+  },
+  "evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r7-51461273826",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Following owner decision (Option 1 in tracking issue #25 comment 8012077347), left upstream PR sergey-dryabzhinsky/python-zstd#326 unchanged at 6e3706561b65f8ea8b3967ce88e713f1c13ea461 with outcome no_change and operation none. Confirmed 0 maintainer comments/reviews and verified build-wheels.yml YAML and riscv64 matrix on linux/riscv64."
+}
