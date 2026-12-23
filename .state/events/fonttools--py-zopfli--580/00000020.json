@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T19:48:43.828396+00:00",
+  "cause": {
+    "id": "ci-1507558332-51420989617-1",
+    "type": "observation"
+  },
+  "contribution_id": "fonttools--py-zopfli/580",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a4f8506df96776d7c0698fe7db273e8eb9d37b87",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51422459485
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

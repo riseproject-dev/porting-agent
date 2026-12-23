@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-23T19:48:43.828396+00:00",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "data": {
+    "artifact": {
+      "artifact_id": 17699174661,
+      "run_id": "51420670265"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+    "head_before": "25ccc65a9b4cd5491403f86a0f079bfe5897e5ab",
+    "patch": {
+      "base": "25ccc65a9b4cd5491403f86a0f079bfe5897e5ab",
+      "head": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/jax-ml--ml_dtypes"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15 from jobs.build_wheels.strategy.matrix.os in .github/workflows/wheels.yml and both macos-15 matrix.include rows from jobs.build in .github/workflows/test.yml in commit 2b96028c737f75dd4ef84beb28ec332474f6e548, leaving non-debug commits 71c629ab and 25ccc65a untouched.",
+          "evidence": "Verified in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e... (exit 0, log sha256 7e0683b90d8487d4050cab021cf0a954813ef81e55003226d76580f6184182d7) that both workflows parse cleanly and contain no macos-15 entries. 3/3 independent reviewers returned OK with zero findings.",
+          "lesson": "All non-macOS jobs including Build wheels on ubuntu-24.04-riscv passed on the first push; removing macos-15 across both running workflows unblocks download_and_list_artifacts and fork CI greenness without touching upstream scope.",
+          "outcome": "adopted",
+          "title": "Disable no_runner macos-15 matrix entries in a single {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork workflow runs 51395875256 (wheels.yml) and 51395875076 (test.yml) on head 25ccc65a9b4cd5491403f86a0f079bfe5897e5ab and checked all workflow files in .github/workflows/.",
+          "why": "Classify every failing or cancelled job before pushing so all deterministic fork-runner issues are resolved in a single cycle."
+        },
+        {
+          "what": "Appended a single {debug} commit removing macos-15 from jobs.build_wheels.strategy.matrix.os in .github/workflows/wheels.yml and jobs.build.strategy.matrix.include in .github/workflows/test.yml.",
+          "why": "Rule 3 requires disabling GitHub-hosted macos-* runners cancelled with cause no_runner in a fork-only {debug} commit touching only .github/workflows/* files."
+        },
+        {
+          "what": "Validated workflow YAML syntax and absence of macos-15 in the pinned linux/riscv64 container and ran a 3-reviewer independent review round.",
+          "why": "Verify the repair introduces no YAML, matrix, downstream artifact, security, or scope regressions."
+        }
+      ],
+      "contribution_id": "jax-ml--ml_dtypes/691",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "b6dd478598bd44bbbfdb3c142b2a615ad5879924fd448fad06311e8553301d4b",
+      "open_items": [
+        "Fork CI will re-run .github/workflows/wheels.yml (including download_and_list_artifacts) and .github/workflows/test.yml without macos-15."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "63a0fa8fd1bd561d3b8af7a6f7030d29a62dc7fa7722dd9f17949f45f6ee6602"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI security, simplicity/scope/conventions) on series sha256 63a0fa8fd1bd561d3b8af7a6f7030d29a62dc7fa7722dd9f17949f45f6ee6602. Verdicts: OK, OK, OK. Zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit (2b96028c) removing macos-15 from .github/workflows/wheels.yml and .github/workflows/test.yml after all 3 macos-15 jobs were cancelled with cause no_runner while all non-macOS jobs (including Build wheels on ubuntu-24.04-riscv) passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container YAML parse and macos-15 removal check on .github/workflows/wheels.yml and .github/workflows/test.yml",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e... (uname -m == riscv64); log sha256 7e0683b90d8487d4050cab021cf0a954813ef81e55003226d76580f6184182d7.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on delivered series (sha256 63a0fa8fd1bd561d3b8af7a6f7030d29a62dc7fa7722dd9f17949f45f6ee6602)",
+          "evidence": "Round 1: 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI security, simplicity/scope/conventions) returned OK / OK / OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "jax-ml--ml_dtypes/691@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T19:14:38.196982+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51420670265"
+    }
+  },
+  "digests": {
+    "report": "aaf4f1af7ea09cc2346bd66552e495ede594c9d1cdeef1152b9f3a2f31477527"
+  },
+  "evidence_id": "report-jax-ml--ml_dtypes--691-r4-51420670265",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit (2b96028c) removing macos-15 from .github/workflows/wheels.yml and .github/workflows/test.yml after all 3 macos-15 jobs were cancelled with cause no_runner while all non-macOS jobs (including Build wheels on ubuntu-24.04-riscv) passed."
+}

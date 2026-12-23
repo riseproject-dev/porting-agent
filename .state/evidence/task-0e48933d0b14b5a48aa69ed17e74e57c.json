@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-23T19:48:43.828396+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml",
+      "scripts/make-wheels.sh"
+    ],
+    "base_ref": "master",
+    "base_sha": "51789f90daa2042723c1a0701d83b2120269f901",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-0e48933d0b14b5a48aa69ed17e74e57c",
+        "path": ".state/evidence/history-0e48933d0b14b5a48aa69ed17e74e57c.json",
+        "sha256": "e0ce4decde488e1b361cdfd3f1ba6b2cc5389c0eab63c7db42eb07c3043d8fa7"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507559623-51340865496-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'wheels / wheels-linux (riscv64, musllinux_1_2, cp315-cp315)' failed (failure)",
+            "job 'wheels / wheels-linux (riscv64, musllinux_1_2, cp314-cp314)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/ci.yml run 51340865496 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`caio` 1.0.0 has zero runtime dependencies, five `develop`-extra test dependencies, and three direct PyPI reverse dependents (`aiofile`, `galaxy`, `tidy3d-mcp`), all unblocked on `riscv64`.\n\nComparison with the checkout (`pyproject.toml` and `Cargo.toml`):\n\n- Runtime dependencies: `project_graph_query` and `pyproject.toml` agree there are zero runtime dependencies.\n- Optional `develop` dependencies: `project_graph_query` lists `aiomisc-pytest`, `coveralls`, `pytest`, `pytest-cov`, and `pytest-rerunfailures` (matching `[project.optional-dependencies].develop` in `pyproject.toml`). All five plus their transitive dependencies (`aiomisc`, `aiothreads`, `colorlog`, `logging-journald`, `coverage`, `iniconfig`, `packaging`, `pluggy`, `pygments`) have public PyPI `py3-none-any` or `riscv64` wheels.\n- Build-system and Cargo dependencies (omitted from PyPI package graph metadata): `pyproject.toml` requires `maturin>=1.12,<2` (which publishes `maturin-1.17.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI), and `Cargo.toml` / `Cargo.lock` require 23 pure-Rust crates (`pyo3 0.30.1`, `io-uring 0.7.17`, `libc 0.2.191`, `crossbeam-channel 0.5.17`, etc.) with no native C dependencies on Linux.\n- Reverse dependencies: `aiofile` (also maintained by `@mosquito`), `galaxy`, and `tidy3d-mcp` depend directly on `caio`, making official `riscv64` wheels immediately beneficial downstream."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml",
+                "scripts/make-wheels.sh"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/wheels.yml` defines the Linux wheel runner/image/arch matrix and pins `astral-sh/setup-uv@v5` (which must be upgraded to `v7+` for `riscv64`). `scripts/make-wheels.sh` hardcodes `platform=manylinux_2_34` and globs `dist/caio-*-$abi-$platform*.whl`, both of which must support `manylinux_2_39` on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/wheels.yml",
+                    "scripts/make-wheels.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` runs `tests` and `rust` only on `ubuntu-latest`, `macos-latest`, and `windows-latest` (`aarch64` is not in those matrices). Wheel import verification runs inside `scripts/make-wheels.sh` via `wheels.yml`, matching `aarch64`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/publish.yml` calls `./.github/workflows/wheels.yml` and downloads `pattern: 'wheel-*'` before running `pypa/gh-action-pypi-publish@release/v1`; `wheels.yml` attaches `dist/*.whl` to the GitHub Release. New `wheel-manylinux_2_39-riscv64-*` and `wheel-musllinux_1_2-riscv64-*` artifacts are published automatically with no changes to `publish.yml`.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.12,<2`) and `Cargo.toml` (`edition = \"2021\"`, `rust-version = \"1.85\"`) contain no architecture lists or target restrictions.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` documents backends by OS (`Linux`, `Windows`, `Unix`), not by CPU architecture, and no other documentation files exist in the repository.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs`, `src/linux.rs`, `src/abi.rs`, `src/files.rs`, and `src/pool.rs` contain no `target_arch` conditionals; `abi.rs` uses `target_endian = \"little\"` (which matches `riscv64`) and `libc::SYS_io_*` syscalls, and `linux.rs`/`files.rs` use `io-uring 0.7` and `libc`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-mosquito--caio--675-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-mosquito--caio--675-r0.json",
+            "sha256": "c31d186fb0299c2f3e5dace81685423c45282b7049bd47f46d491790f6f6732f"
+          },
+          "summary": "Planned a bounded configuration_integration port for mosquito/caio 1.0.0 (Rust/PyO3 + maturin) scoped to .github/workflows/wheels.yml and scripts/make-wheels.sh: upgrade astral-sh/setup-uv from v5 to v7+, select manylinux_2_39 on riscv64 in scripts/make-wheels.sh, and add riscv64 on ubuntu-24.04-riscv with manylinux_2_39 and musllinux_1_2 to wheels-linux."
+        }
+      ],
+      "requested_at": "2026-12-23T19:48:43.828396+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/mosquito/caio\n\n### Packages\n\ncaio\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 46 (caio 1.0.0, manylinux_2_34 and musllinux_1_2 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 0.12.10.\n\n- 1.0.0 moved the build to maturin and Rust, so the 0.12.x downstream recipe and patches may not carry over.\n- Topology in `.github/workflows/wheels.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64), `docker run quay.io/pypa/<image>_<arch> bash scripts/make-wheels.sh` with `image: [manylinux_2_34, musllinux_1_2]`. riscv64 would run on `ubuntu-24.04-riscv`, but needs `manylinux_2_39` instead of `manylinux_2_34`, so the image matrix has to be split per arch.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-caio.yml. Its 2 patches (every version from 0.12.4 to 0.12.9) are test-only: a longer completion-wait budget for slower machines, and waiting on what is asserted with a scaled context. Each is a finding to diagnose (slow runner vs flaky test), not to upstream as is.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "bbb7018d616a35f8df7033288ea0732a93ecd5d3488ce51bff405962593a8e60",
+        "id": 7192965844,
+        "number": 675,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/675"
+      }
+    },
+    "contribution_id": "mosquito--caio/675",
+    "dedupe_key": "mosquito--caio/675@g0.r3:development_repair",
+    "distributions": [
+      "caio"
+    ],
+    "expected_head": "1522932e186fd45895eadec0dbd676c0f9aac2bf",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/mosquito--caio",
+    "fork_name": "mosquito--caio",
+    "fork_repository_id": 1507559623,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507559623-51340865496-1",
+      "plan-mosquito--caio--675-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 675,
+    "upstream": "mosquito/caio",
+    "upstream_facing": false,
+    "upstream_repository_id": 235211272
+  },
+  "digests": {
+    "task_id": "0e48933d0b14b5a48aa69ed17e74e57c8ca11f02ec980739f576ddc8cd4a274a"
+  },
+  "evidence_id": "task-0e48933d0b14b5a48aa69ed17e74e57c",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task mosquito--caio/675@g0.r3:development_repair"
+}

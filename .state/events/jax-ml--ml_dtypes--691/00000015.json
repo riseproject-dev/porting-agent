@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T19:48:43.828396+00:00",
+  "cause": {
+    "id": "51420670265",
+    "type": "result"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "branch_head": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+    "previous_head": "25ccc65a9b4cd5491403f86a0f079bfe5897e5ab",
+    "report_evidence_id": "report-jax-ml--ml_dtypes--691-r4-51420670265",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51422459485
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

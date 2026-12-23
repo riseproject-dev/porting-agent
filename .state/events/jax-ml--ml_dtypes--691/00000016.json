@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T19:48:43.828396+00:00",
+  "cause": {
+    "id": "branch:b0a415e83bed",
+    "type": "observation"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51422459485
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "revision": 5
+  }
+}
