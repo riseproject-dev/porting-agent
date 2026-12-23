@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-23T13:20:59.143963+00:00",
+  "contribution_id": "pycqa--isort/672",
+  "data": {
+    "artifact": {
+      "artifact_id": 17667375636,
+      "run_id": "51333838910"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/continuous-integration.yml"
+    ],
+    "head_after": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "head_before": "d0990601b660bb2f867b0bfe3c41f7d3cd5c1059",
+    "patch": {
+      "base": "d0990601b660bb2f867b0bfe3c41f7d3cd5c1059",
+      "head": "a65df2b1a88f31ad338888d086856d996a0432d0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/PyCQA--isort"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed '- os: macos-latest' / 'runs-on: macos-latest' from build_wheels in .github/workflows/build.yml and 'macos-latest' from test.strategy.matrix.os in .github/workflows/continuous-integration.yml in commit e18c0eedf628a365a5e513f6afd27a8a0a6ea6f9 appended onto d0990601b660bb2f867b0bfe3c41f7d3cd5c1059.",
+          "evidence": "All non-macOS jobs in Build run 51192115081 (including ubuntu-24.04-riscv, 3h 39m, artifact cibw-wheels-ubuntu-24.04-riscv) and CI run 51192114919 passed. YAML check (exit 0, sha256 6c11e158b0d68d8adaa680e988784b980382de6bee7eac231de061bd5f6b038c), wheel build + pytest tests/unit/test_isort.py (251 passed, 1 skipped, exit 0, sha256 5df36b5c05af42395fc670472a5f2ab0cf0a7ae741a4c5877483b7c1ad527fb6), and 3-reviewer loop (all OK) passed.",
+          "lesson": "Using /opt/hostedtoolcache/Python/3.12.16/riscv64/bin/python3 with --no-compile avoids slow python3 -m venv ensurepip and .pyc compilation under QEMU.",
+          "outcome": "adopted",
+          "title": "Single {debug} commit disabling macos-latest across both PR workflows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect fork CI runs 51192115081 (Build) and 51192114919 (CI) on d0990601b660bb2f867b0bfe3c41f7d3cd5c1059",
+          "why": "Classify every failing or cancelled job before making any workflow edits."
+        },
+        {
+          "what": "Append {debug} commit e18c0eedf628a365a5e513f6afd27a8a0a6ea6f9 removing macos-latest from build.yml and continuous-integration.yml",
+          "why": "Rule 3 requires disabling GitHub-hosted macos-* runners in a {debug} commit when they are cancelled with cause no_runner on the fork."
+        },
+        {
+          "what": "Validate YAML matrices and run wheel build plus unit tests inside the linux/riscv64 reproduction image",
+          "why": "Confirm workflow syntax and package build/test health on riscv64 before review and delivery."
+        }
+      ],
+      "contribution_id": "pycqa--isort/672",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "16a8ca41b0c289225f510dcf1cff64b4bc07e02f68b2ecd04dcbc2d1790d5e41",
+      "open_items": [
+        "Observe the next fork Build and CI workflow runs on e18c0eedf628a365a5e513f6afd27a8a0a6ea6f9 to confirm all jobs complete green without macos-latest."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "08ff158b6c9e26d427d1a072cabfc61795e7ef731571475106212d02b1483c48"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation: OK; simplicity/scope/security/conventions: OK) on series digest 08ff158b6c9e26d427d1a072cabfc61795e7ef731571475106212d02b1483c48 with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing macos-latest matrix entries from .github/workflows/build.yml and .github/workflows/continuous-integration.yml after all three macos-latest jobs were cancelled with no_runner while ubuntu-24.04-riscv and all other jobs passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI runs 51192115081 and 51192114919 job classification",
+          "evidence": "Build wheels for ubuntu-24.04-riscv (job 158113581312) and all other non-macOS jobs succeeded; only 3 macos-latest jobs were cancelled with no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 YAML and matrix validation of build.yml and continuous-integration.yml",
+          "evidence": "Confirmed uname -m == riscv64, ubuntu-24.04-riscv present, macos-latest absent from both matrices (exit 0, log sha256 6c11e158b0d68d8adaa680e988784b980382de6bee7eac231de061bd5f6b038c).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and pytest tests/unit/test_isort.py",
+          "evidence": "Built isort-0.1.dev201-py3-none-any.whl with Python 3.12.16 and ran pytest tests/unit/test_isort.py -q: 251 passed, 1 skipped (exit 0, log sha256 5df36b5c05af42395fc670472a5f2ab0cf0a7ae741a4c5877483b7c1ad527fb6).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pycqa--isort/672@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T12:15:43.057950+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51333838910"
+    }
+  },
+  "digests": {
+    "report": "0904a2d09b9885caf29ed5d20e302a491e07ca617e86ba02f22bfc938ab3e04e"
+  },
+  "evidence_id": "report-pycqa--isort--672-r2-51333838910",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing macos-latest matrix entries from .github/workflows/build.yml and .github/workflows/continuous-integration.yml after all three macos-latest jobs were cancelled with no_runner while ubuntu-24.04-riscv and all other jobs passed."
+}

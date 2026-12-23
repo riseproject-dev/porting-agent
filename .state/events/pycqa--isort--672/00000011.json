@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T13:20:59.143963+00:00",
+  "cause": {
+    "id": "51333838910",
+    "type": "result"
+  },
+  "contribution_id": "pycqa--isort/672",
+  "details": {
+    "branch_head": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "previous_head": "d0990601b660bb2f867b0bfe3c41f7d3cd5c1059",
+    "report_evidence_id": "report-pycqa--isort--672-r2-51333838910",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51341161356
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

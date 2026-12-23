@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T13:20:59.143963+00:00",
+  "cause": {
+    "id": "branch:a65df2b1a88f",
+    "type": "observation"
+  },
+  "contribution_id": "pycqa--isort/672",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51341161356
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
