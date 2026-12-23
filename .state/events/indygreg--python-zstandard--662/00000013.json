@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T19:37:44.924082+00:00",
+  "cause": {
+    "id": "ci-1507558992-51383883955-1",
+    "type": "observation"
+  },
+  "contribution_id": "indygreg--python-zstandard/662",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51420659033
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
