@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-23T11:52:09.242477+00:00",
+  "cause": {
+    "id": "release-c71f3a272dab-f8629eb91c6ad3ff",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "resvg-py: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "f8629eb91c6ad3ff",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51324177626
+  },
+  "schema_version": 1,
+  "sequence": 77,
+  "to": {}
+}
