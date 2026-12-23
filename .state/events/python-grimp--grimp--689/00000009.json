@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-23T12:15:43.057950+00:00",
+  "cause": {
+    "id": "ci-1507560799-51168909755-1",
+    "type": "observation"
+  },
+  "contribution_id": "python-grimp--grimp/689",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "macos (macos-latest, x86_64)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos (macos-latest, aarch64)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests for Python 3.11, macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests for Python 3.15, macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests for Python 3.15t, macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests for Python 3.14, macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests for Python 3.13, macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests for Python 3.14t, macos-latest"
+      }
+    ],
+    "evidence_id": "ci-1507560799-51168909755-1",
+    "from_state": "development.waiting_ci",
+    "head": "9dace7cb611cb414ba991574a91f10ab18f70442",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51329484175
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

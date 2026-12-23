@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-23T12:15:43.057950+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "data": {
+    "artifact": {
+      "artifact_id": 17661040184,
+      "run_id": "51325176231"
+    },
+    "changed_files": [
+      ".github/workflows/release.yaml"
+    ],
+    "head_after": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+    "head_before": "dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+    "patch": {
+      "base": "dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+      "head": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyproj4--pyproj"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.conda_tests.strategy.matrix.os in .github/workflows/tests.yaml and removed macos-15 and macos-15-intel from jobs.build_wheels.strategy.matrix.include in .github/workflows/release.yaml in a single {debug} commit (82ec6f5fcc3a24849e4939afae3af62ca6233f9c) on top of dc257766a4fc3e53ccc6328980d5a7f34d38a73c.",
+          "evidence": "tests.yaml run 51182556937 had 15/18 jobs pass and 3 macos-latest jobs cancelled (no_runner); release.yaml run 51182556865 passed 10/10 jobs including both ubuntu-24.04-riscv jobs and both macos-15 jobs (macos-15-intel queued >3h); container validation exited 0 (log sha256 9ed285d41f82cc0697dcc17e2f06d68493f1bdb5a0494df1ef3a4624914dbd3b).",
+          "lesson": "Disabling GitHub-hosted macOS runners in both tests.yaml and release.yaml at once avoids a second no_runner cancellation cycle on the fork while keeping the underlying non-debug commit untouched.",
+          "outcome": "adopted",
+          "title": "Disable GitHub-hosted macOS runners across fork PR workflows in one {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose all fork CI runs on dc257766a4fc3e53ccc6328980d5a7f34d38a73c (tests.yaml run 51182556937 and release.yaml run 51182556865).",
+          "why": "Classify every failing or cancelled job across all workflows before pushing so a single repair makes fork CI green."
+        },
+        {
+          "what": "Append a single {debug} commit removing macos-latest from .github/workflows/tests.yaml and macos-15/macos-15-intel from .github/workflows/release.yaml.",
+          "why": "Rule 3 requires disabling GitHub-hosted macOS runners in a {debug} commit when cancelled with cause no_runner, across every matrix of every workflow that runs on the fork."
+        }
+      ],
+      "contribution_id": "pyproj4--pyproj/706",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "2bbeaf534b6b952b5de644f31618a47d128c9179993d79870b10616b3a3e0b8b",
+      "open_items": [
+        "Observe fork CI on 82ec6f5fcc3a24849e4939afae3af62ca6233f9c to confirm both tests.yaml and release.yaml complete green."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 1 noted that only macos-latest in tests.yaml cancelled with no_runner in run 51182556937, whereas macos-15 and macos-15-intel passed in release.yaml run 51182556865.",
+            "resolution": "Deferred: Rule 3 removes GitHub-hosted macOS runners from every matrix of every workflow running on the fork at once; dc257766a4fc3e53ccc6328980d5a7f34d38a73c already passed both macOS wheel jobs, and {debug} is dropped upstream.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Proactive removal of macos-15 and macos-15-intel in release.yaml"
+          }
+        ],
+        "round_digests": [
+          "0380c70956925c57c55f692e22c8177bb1b1c36ee22db5c85a970f897233bb8f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 review round with 3 fresh reviewers (correctness/regressions, tests/validation, simplicity/scope) on series.mbox sha256 0380c70956925c57c55f692e22c8177bb1b1c36ee22db5c85a970f897233bb8f. Reviewers 2 and 3 returned OK with no findings; Reviewer 1 raised one P1 questioning proactive removal of macos-15/macos-15-intel in release.yaml, which was triaged and deferred per Rule 3 since release.yaml runs on this PR, macos-15-intel queued >3h, and dc257766a4fc3e53ccc6328980d5a7f34d38a73c already passed both macOS jobs. Zero P0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a {debug} commit (82ec6f5fcc3a24849e4939afae3af62ca6233f9c) disabling GitHub-hosted macOS runners in .github/workflows/tests.yaml (macos-latest, which cancelled with no_runner in run 51182556937) and .github/workflows/release.yaml (macos-15 and macos-15-intel, preventing follow-up no_runner stalls on the fork). Validated YAML/TOML and matrix structure in the linux/riscv64 container and completed a 1-round 3-reviewer loop with no P0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI inspection on dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+          "evidence": "release.yaml run 51182556865: 10/10 jobs passed (including both ubuntu-24.04-riscv wheel jobs); tests.yaml run 51182556937: 15/18 jobs passed, 3 macos-latest jobs cancelled (no_runner).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML, whitespace/newline, matrix runner, and pyproject.toml check in linux/riscv64 container",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba (uname -m = riscv64); log sha256 9ed285d41f82cc0697dcc17e2f06d68493f1bdb5a0494df1ef3a4624914dbd3b.",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify on porting-out/series.bundle",
+          "evidence": "Bundle verified against expected_head dc257766a4fc3e53ccc6328980d5a7f34d38a73c -> HEAD 82ec6f5fcc3a24849e4939afae3af62ca6233f9c.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyproj4--pyproj/706@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T11:30:29.816656+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51325176231"
+    }
+  },
+  "digests": {
+    "report": "039abffe3e33d441b8aabc88b374916dfd13496be2af9a461abd98b7ce15997d"
+  },
+  "evidence_id": "report-pyproj4--pyproj--706-r2-51325176231",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a {debug} commit (82ec6f5fcc3a24849e4939afae3af62ca6233f9c) disabling GitHub-hosted macOS runners in .github/workflows/tests.yaml (macos-latest, which cancelled with no_runner in run 51182556937) and .github/workflows/release.yaml (macos-15 and macos-15-intel, preventing follow-up no_runner stalls on the fork). Validated YAML/TOML and matrix structure in the linux/riscv64 container and completed a 1-round 3-reviewer loop with no P0 findings."
+}

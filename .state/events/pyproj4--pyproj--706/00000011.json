@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T12:15:43.057950+00:00",
+  "cause": {
+    "id": "51325176231",
+    "type": "result"
+  },
+  "contribution_id": "pyproj4--pyproj/706",
+  "details": {
+    "branch_head": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+    "previous_head": "dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+    "report_evidence_id": "report-pyproj4--pyproj--706-r2-51325176231",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51329484175
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
