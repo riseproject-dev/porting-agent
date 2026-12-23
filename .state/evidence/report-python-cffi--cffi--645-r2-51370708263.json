@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-23T16:00:19.547890+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "artifact": {
+      "artifact_id": 17679734415,
+      "run_id": "51370708263"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml"
+    ],
+    "head_after": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+    "head_before": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536",
+    "patch": {
+      "base": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536",
+      "head": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-cffi--cffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 363f6ec on top of bf661cb setting if: false on macos and ios, removing macos-26 from make_run_parallel_matrix, and removing macos and ios from merge_artifacts.needs and check.needs so re-actors/alls-green (allowed-skips: []) does not fail on skipped macOS jobs while preserving all Linux, riscv64, Windows, and clang_TSAN coverage.",
+          "evidence": "YAML parse and dynamatrix validation confirmed 2 active rows in make_run_parallel_matrix and all 8 riscv64 rows in make_linux_matrix; local riscv64 container build with static libffi 3.4.6 passed pytest src/c (227 passed, 3 skipped, exit 0, log sha256 85b247a318cca3a6541c10bb53c62daa3906403429c7205156089b757c8d1d7a); 3/3 reviewers returned OK.",
+          "lesson": "When disabling macos/ios jobs with if: false in workflows gated by re-actors/alls-green (allowed-skips: []), also drop them from intermediate merge_artifacts.needs and check.needs.",
+          "outcome": "adopted",
+          "title": "Single {debug} commit disabling all macOS-hosted jobs and updating aggregator needs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos and ios jobs with if: false, remove macos-26 from make_run_parallel_matrix, and drop macos and ios from merge_artifacts.needs and check.needs in a single {debug} commit.",
+          "why": "In fork CI run 51164176191 on bf661cb, 10 macOS-hosted jobs (macos on macos-26/macos-15-intel, ios on macos-15, pytest-run-parallel on macos-26) were cancelled with no_runner, causing merge_artifacts to skip and check to fail despite all Linux (including all 8 riscv64) and Windows jobs succeeding."
+        }
+      ],
+      "contribution_id": "python-cffi--cffi/645",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "51b4c867846d951137e9155e24bf1f92ccbb64311bb2e924a57c8064d8f8d351",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3470b7a3bb29f74b550ff22e1fb74ba43b95a2b7d7531dfb1d433a3c5ffb03c7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/CI validation, simplicity/scope/security/conventions) on series digest 3470b7a3bb29f74b550ff22e1fb74ba43b95a2b7d7531dfb1d433a3c5ffb03c7. All 3 reviewers verified the diff, job dependency graph, dynamatrix output, Rule 3 {debug} containment, security, and commit message, and returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended {debug} commit 363f6ec to disable macOS-hosted runners on the fork in .github/workflows/ci.yaml after fork CI run 51164176191 passed all 8 riscv64 jobs and all Linux/Windows jobs but cancelled 10 macOS-hosted jobs (no_runner), causing merge_artifacts to skip and check (re-actors/alls-green) to fail. Validated riscv64 build and pytest src/c locally (227 passed, 3 skipped) and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 build and pytest src/c in ubuntu-24.04-riscv container with static libffi 3.4.6",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:e6639e0e... exited 0 (uname -m = riscv64, Python 3.12.3, 227 passed, 3 skipped; log sha256 85b247a318cca3a6541c10bb53c62daa3906403429c7205156089b757c8d1d7a).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, needs graph, and dynamatrix output for make_run_parallel_matrix and make_linux_matrix",
+          "evidence": "yaml.safe_load and matrix_yaml_to_json.py confirmed macos/ios disabled, merge_artifacts and check needs updated, 2 non-macOS rows in make_run_parallel_matrix, and all 8 riscv64 rows intact in make_linux_matrix.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Skipped because ci.yaml linux job uses cibuildwheel with nested Docker containers and setup-qemu-action (Docker-in-Docker not supported in sandbox).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-cffi--cffi/645@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T15:16:54.295950+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51370708263"
+    }
+  },
+  "digests": {
+    "report": "5e1946fe8e7b2affe71bc0b333363af5642376001c2062bd5ea4f63dd0b1578b"
+  },
+  "evidence_id": "report-python-cffi--cffi--645-r2-51370708263",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended {debug} commit 363f6ec to disable macOS-hosted runners on the fork in .github/workflows/ci.yaml after fork CI run 51164176191 passed all 8 riscv64 jobs and all Linux/Windows jobs but cancelled 10 macOS-hosted jobs (no_runner), causing merge_artifacts to skip and check (re-actors/alls-green) to fail. Validated riscv64 build and pytest src/c locally (227 passed, 3 skipped) and passed a 1-round 3-reviewer review loop cleanly."
+}

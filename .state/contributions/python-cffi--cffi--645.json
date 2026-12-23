@@ -1,32 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-24T09:16:54.295950+00:00",
-    "dedupe_key": "python-cffi--cffi/645@g0.r2:development_repair",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-23T15:27:13.273783+00:00",
-    "reason_ids": [
-      "ci-1507560749-51164176191-1",
-      "plan-python-cffi--cffi--645-r0"
-    ],
-    "requested_at": "2026-12-23T15:16:54.295950+00:00",
-    "revision": 2,
-    "task": "development_repair",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/python-cffi/cffi\n\n### Packages\n\ncffi\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 3 (cffi 2.1.1). The RISE index has riscv64 wheels for 2.1.1.\n\n- riscv64 manylinux is already merged: `#227` (by `@justeph`, merged by `@mattip` on 2026-09-09) added `cp3*-manylinux_riscv64` rows to `.github/workflows/ci.yaml` with `CIBW_MANYLINUX_RISCV64_IMAGE` defaulting to `manylinux_2_39`. cffi 2.1.1 was uploaded on 2026-08-03, before that merge, so the next release is the first that can carry riscv64 wheels. Check whether anything is left to do before choosing anything other than park.\n- Topology in `ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`; ppc64le, s390x and riscv64 build through `docker/setup-qemu-action` on the x86_64 host, and are skipped on push and pull_request (`skip_slow_jobs`), so they only run on schedule or workflow_dispatch. Wheels come from the `upload-artifact` steps; there is no publish job in this workflow.\n- Maintainer positions: `@nitzmahone` (MEMBER) on `#186` was \"+0.5\", worried about stacking emulated builds that are not part of normal CI and can block releases; `@mattip` on `#234` accepted QEMU (\"if qemu is good enough for NumPy\") over the native RISE runner PR, which was closed. `#186` (`@ffgan`) and the duplicate issue `#233` are closed.\n- Open follow-up `#277` (`@threexc`, draft) adds riscv64 musllinux and stable ABI builds; `@mattip` asked for download evidence, pointed out 26 workflows already, and is inclined \"to leave riscv64-muslinux out of the mix for now\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml (patches only for 1.17.0 and 1.17.1: install test_zintegration snippets with no build isolation; none for 2.x).\n",
-      "description_digest": "d5e527c72f55f7d2059de872ddcb1b4602cecb971da1f11aa64ebd3f983742f0",
-      "id": 7192923370,
-      "number": 645,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 3,
-    "failed_tasks": 1,
+    "failed_tasks": 2,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -37,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536"
+      "head_sha": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -56,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536",
+    "head_sha": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
     "name": "riseproject-upstreaming/python-cffi--cffi",
     "pr_number": 1,
     "repository_id": 1507560749
@@ -64,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": "ci-1507560749-51164176191-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -86,7 +65,8 @@
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17583447779,
-    17589939182
+    17589939182,
+    17679734415
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -94,7 +74,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -111,7 +91,7 @@
     "number": 645,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
   },
-  "updated_at": "2026-12-23T15:27:13.273783+00:00",
+  "updated_at": "2026-12-23T16:00:19.547890+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",

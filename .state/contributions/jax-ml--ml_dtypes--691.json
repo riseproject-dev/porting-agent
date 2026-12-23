@@ -1,10 +1,30 @@
 {
-  "active_task": null,
-  "activity": "waiting_human",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-24T10:00:19.547890+00:00",
+    "dedupe_key": "jax-ml--ml_dtypes/691@g0.r3:development_patch",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "plan-jax-ml--ml_dtypes--691-r0"
+    ],
+    "requested_at": "2026-12-23T16:00:19.547890+00:00",
+    "revision": 3,
+    "task": "development_patch",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/jax-ml/ml_dtypes\n\n### Packages\n\nml-dtypes\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 75 (ml-dtypes 0.7.0). The RISE index has riscv64 wheels up to 0.6.0.\n\n- Topology in `.github/workflows/wheels.yml`: native runner per arch with `CIBW_ARCHS_LINUX: auto` (`ubuntu-22.04` and `ubuntu-22.04-arm`), manylinux only (`CIBW_SKIP` drops musllinux and i686), tests `pytest -n auto` on every wheel. riscv64 would be a native `ubuntu-24.04-riscv` row, manylinux only.\n- Open upstream issue `#404` (by `@orlitzky`, 2026-09-17, no replies): 12 failures in `custom_complex_test.py::test_unary_ufuncs` for the inverse trig functions on `complex32` and `bcomplex32` on RISC-V with musl (NaN and infinity handling differs from the expected values). Check whether they reproduce on glibc `manylinux_2_39` before planning, and diagnose them rather than skip them.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ml-dtypes.yml (no patches).\n",
+      "description_digest": "921d4ce3f1bd1e405ea21d81d36a461b6c3f5164aad7b8fcc8c943c3669efddd",
+      "id": 7192989548,
+      "number": 691,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 3,
+    "attempts_used": 4,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -57,13 +77,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_question",
-    "reminded_at": null,
-    "requested_at": "2026-12-23T02:49:27.650108+00:00"
-  },
+  "pending_human_action": null,
   "phase": "development",
   "plan_evidence_id": "plan-jax-ml--ml_dtypes--691-r0",
   "prerequisite_ids": [],
@@ -79,9 +93,24 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope_coverage_complete": true,
+  "scope_grant": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-7999326413",
+    "granted_at": "2026-12-23T16:00:19.547890+00:00",
+    "operations": [],
+    "paths": [
+      "ml_dtypes/_src/floats.cc",
+      "ml_dtypes/tests/cast_test.py"
+    ],
+    "reason": "read float32 scalars via NPY_FLOAT so riscv64 keeps NaN sign bits",
+    "revision": 2
+  },
   "scope_paths": [
     ".github/workflows/wheels.yml"
   ],
@@ -96,7 +125,7 @@
     "number": 691,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
   },
-  "updated_at": "2026-12-23T02:49:27.650108+00:00",
+  "updated_at": "2026-12-23T16:00:19.547890+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2bccc31997385b060825890aeb462a92a10841ba",

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T16:00:19.547890+00:00",
+  "cause": {
+    "id": "branch:2837a5e1ab5f",
+    "type": "observation"
+  },
+  "contribution_id": "python-cffi--cffi/645",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51375083444
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

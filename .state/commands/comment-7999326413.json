@@ -1,0 +1,23 @@
+{
+  "actor": {
+    "id": 660779,
+    "login": "luhenry"
+  },
+  "args": {
+    "paths": "ml_dtypes/_src/floats.cc,ml_dtypes/tests/cast_test.py",
+    "reason": "read float32 scalars via NPY_FLOAT so riscv64 keeps NaN sign bits",
+    "revision": "2"
+  },
+  "command_id": "comment-7999326413",
+  "command_version": 1,
+  "comment_id": 7999326413,
+  "content_digest": "5fcfa997174e77a2d3b917ab80bf49b8b490df7d1fca5b2e18d313651c1c8786",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "issue_number": 691,
+  "reason": null,
+  "received_at": "2026-12-23T16:00:19.547890+00:00",
+  "result": "accepted",
+  "revision": 2,
+  "schema_version": 1,
+  "verb": "resume"
+}

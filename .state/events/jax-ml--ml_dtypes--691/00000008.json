@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-23T16:00:19.547890+00:00",
+  "cause": {
+    "id": "comment-7999326413",
+    "type": "command"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "scope_grant": {
+      "actor": {
+        "id": 660779,
+        "login": "luhenry"
+      },
+      "command_id": "comment-7999326413",
+      "granted_at": "2026-12-23T16:00:19.547890+00:00",
+      "operations": [],
+      "paths": [
+        "ml_dtypes/_src/floats.cc",
+        "ml_dtypes/tests/cast_test.py"
+      ],
+      "reason": "read float32 scalars via NPY_FLOAT so riscv64 keeps NaN sign bits",
+      "revision": 2
+    },
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 2
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51375083444
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 3
+  }
+}

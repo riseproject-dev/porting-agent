@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-23T16:00:19.547890+00:00",
+  "cause": {
+    "id": "comment-7999167846",
+    "type": "command"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "scope_grant": {
+      "actor": {
+        "id": 660779,
+        "login": "luhenry"
+      },
+      "command_id": "comment-7999167846",
+      "granted_at": "2026-12-23T16:00:19.547890+00:00",
+      "operations": [],
+      "paths": [
+        "python/tests/test_transformers.py"
+      ],
+      "reason": "relax the whisper_align tolerance on riscv64 only",
+      "revision": 2
+    },
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 2
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51375083444
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 3
+  }
+}
