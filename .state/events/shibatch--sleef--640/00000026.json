@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T18:01:18.818869+00:00",
+  "cause": {
+    "id": "comment-8003142873",
+    "type": "command"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "actor": {
+      "id": 101172126,
+      "login": "christian-herber-qcom"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51401008607
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "preparing"
+  }
+}

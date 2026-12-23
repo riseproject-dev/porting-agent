@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-23T18:01:18.818869+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "admission_class": "optimized_backend",
+    "allowed_operations": [],
+    "allowed_paths": [
+      "src/arch/helperrvv.h",
+      "src/libm/sleeflibm_header.h.org.in",
+      "src/libm-tester/tester3.c"
+    ],
+    "base_ref": "master",
+    "base_sha": "7623d6cfa2712462880fa63a4d0f0b5f775d1a83",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "Configure.cmake:",
+          "README:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-36be765cc768fbc2ca80df011233e851",
+        "path": ".state/evidence/history-36be765cc768fbc2ca80df011233e851.json",
+        "sha256": "0c9bffecf4f64cb57cb7b5f04a25518ccfbb2be467986128ae729f2a4860e184"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "SLEEF has zero non-libc runtime dependencies on riscv64 (`libsleef3` depends only on `libc6`) and is a direct dependency of `libtorch2.9` on riscv64, amd64, and arm64.\n\nComparing the project graph against `CMakeLists.txt` and `Configure.cmake` in the checkout:\n- Runtime dependencies: `libsleef3` itself depends only on `libc6`; `libsleefquad` (in upstream 3.9.0+) uses TLFloat (vendored submodule/FetchContent, also packaged as `libtlfloat-dev` in Ubuntu 26.04 riscv64); optional DFT uses OpenMP (`libgomp`/`libomp5`).\n- Build dependencies: CMake 3.18+, Ninja, GCC 14+ or Clang 17+ (all available natively on riscv64).\n- Optional test dependencies: MPFR (`libmpfr-dev`), GMP (`libgmp-dev`), OpenSSL (`libssl-dev`), and FFTW3 (`libfftw3-dev`), all packaged in Ubuntu 26.04 main for riscv64.\n- Omission in graph: the project graph indexes Debian/Ubuntu `resolute` binary packages (`3.7-0ubuntu3`) rather than an `UpstreamProject` node for `shibatch/sleef`, so build/test dependencies (CMake, TLFloat, MPFR, OpenSSL, FFTW3) are not represented as graph edges and were verified directly from `CMakeLists.txt` and `Configure.cmake`."
+            },
+            "proposal": {
+              "admission_class": "optimized_backend",
+              "allowed_paths": [
+                "src/arch/helperrvv.h",
+                "src/libm/sleeflibm_header.h.org.in",
+                "src/libm-tester/tester3.c"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "No build-system or CI changes are required. `CMakeLists.txt` and `Configure.cmake` already detect RVV 1.0 (`__riscv_v >= 1000000`) and intrinsics >= 0.12 (`__riscv_v_intrinsic >= 12000`) and pass `-march=rv64gcv_zba_zbb_zbs` for `RVVM1` and `RVVM2`. None of the four `.github/workflows/*.yml` files run on riscv64 (public riscv64 GHA CI is tracked separately in open PR `#709`), and `Jenkinsfile` already builds and tests `RVVM1` and `RVVM2` natively with `gcc-14` and `clang-19`.",
+                  "paths": []
+                },
+                {
+                  "area": "test",
+                  "assessment": "`src/libm-tester/tester3.c` lines 119-120 hardcode `vf2getx_vf_vf2(vfloat32m2_t v)` and `vf2gety_vf_vf2(vfloat32m2_t v)` for `ENABLE_RVVM1`. If Change 2 updates `Sleef_vfloat32m1_t_2` from `vfloat32m2_t` to `vfloat32m1x2_t`, `tester3.c` must update those two helpers to use `vfloat32m1x2_t` / `__riscv_vget_v_f32m1x2_f32m1` (matching SVE's `svfloat32x2_t` helpers at lines 90-91). `tester4simd.cpp` and `iutsimd.c` include `helperrvv.h` directly and need no changes.",
+                  "paths": [
+                    "src/libm-tester/tester3.c"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "No release workflow or packaging scripts exist in the repository; upstream publishes source-only GitHub Releases and distributions (Debian/Ubuntu) package from source.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`src/libm/sleeflibm_header.h.org.in` line 142 defines `typedef vfloat32m2_t Sleef_vfloat32m1_t_2;` for the installed public `sleef.h` header. If Change 2 changes `vfloat2` to `vfloat32m1x2_t` in `src/arch/helperrvv.h`, this public typedef must stay consistent (or `vfloat2` must remain distinct from `Sleef_vfloat32m1_t_2` at the public boundary).",
+                  "paths": [
+                    "src/libm/sleeflibm_header.h.org.in"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No standalone documentation files need modification. Per the owner's instructions in `riseproject-dev/porting-agent#640`, the dynamic rounding-mode (RNE default) assumption should be documented as an inline code comment directly next to `vrint_vf_vf` and `vrint_vi2_vf` in `src/arch/helperrvv.h`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/arch/helperrvv.h` contains all RVV 1.0 intrinsics helpers for SLEEF, including `vrint_vf_vf` (line 432), `vrint_vi2_vf` (line 441), `SLEEF_RVV_SP_VFCVT_X_F_VF_RM` / `SLEEF_RVV_SP_VFNCVT_X_F_VI` (lines 197-199, 307-309), and the RVVM1 pair types (`vfloat2`, `df2`, `fi_t`, `dfi_t`, lines 146-150, 190-193, 382-417). Shared kernel sources (`src/libm/sleefsimdsp.c`, `src/common/df.h`) and other architecture headers do not change.",
+                  "paths": [
+                    "src/arch/helperrvv.h"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-shibatch--sleef--640-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-shibatch--sleef--640-r0.json",
+            "sha256": "6c6eace12aeac0904c3b866168cd41e81aaf88faf2146d7afa7a6465aa82cc36"
+          },
+          "summary": "Completed upstream, dependency-graph, ecosystem-report, CI, and codebase research for shibatch/sleef. Recommended decision: develop (admission_class: optimized_backend) for the two requested single-precision RVV optimizations in src/arch/helperrvv.h (dynamic rounding mode in vrint_vf_vf/vrint_vi2_vf, and LMUL-1 tuple pair types for RVVM1), with allowed_paths also covering src/libm/sleeflibm_header.h.org.in and src/libm-tester/tester3.c for Sleef_vfloat32m1_t_2 consistency."
+        },
+        {
+          "evidence_id": "ci-1507211919-51323461219-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/build-as-subproject.yml run 51323461219 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-23T18:01:18.818869+00:00",
+      "template_sections": [
+        "NOTICE TO ALL CONTRIBUTORS",
+        "Corporate Contributor License Agreement (CCLA) Terms:",
+        "Contribution Status Confirmation"
+      ],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/shibatch/sleef\n\n### Packages\n\n_No response_\n\n### Upstream target branch\n\nmaster\n\n### Additional notes\n\n# Proposal for the RISE porting agent: SLEEF single-precision RVV kernels\n\n## Why SLEEF\n\nWDLBench's SLEEF benchmark is one of the largest RISC-V gaps in DCPerf. On gem5 (the rvr\nNeoverse V2 class O3 model, VLEN 128 = NEON width), the shipped RVV port built with Ubuntu\nGCC 15 runs expf at 0.37x and logf at 0.48x of Arm GCC's speed per call, and the weighted mix\nat 0.39x. Accuracy is not the problem: the RVV and NEON builds have the same maximum error\n(expf 0.973 ulp, logf 0.603 ulp, over 2^24 and 2^25 inputs).\n\n## Proposed changes\n\nBoth are confined to `helperrvv.h`: the shared kernel sources and the other ports do not\nchange.\n\n1. **Round with the dynamic rounding mode in `vrint_vf_vf` and `vrint_vi2_vf`.** The port\n   calls the conversion intrinsics with a static round-to-nearest-even mode. RVV's vector\n   instructions have no rounding-mode field, so the compilers implement this as read, set and\n   restore of `frm`: 3 CSR accesses per call, which serialize the pipeline on most cores (gem5:\n   3 serializing instructions per expf call, IPC 1.05). Use the conversion that follows the\n   current rounding mode instead. SLEEF's x86 port already relies on this (`_mm_cvtps_epi32`\n   follows MXCSR), and round-to-nearest-even is the C default; document the assumption next to\n   the helper. Results are bit-identical over our accuracy run. A variant that rounds half away\n   from zero with add-and-truncate is as fast but changes ties: not recommended.\n2. **Keep the pair types at LMUL 1: make `vfloat2` (and the other pair types of the RVVM1\n   build) two-field tuples (`vfloat32m1x2_t`) instead of LMUL 2 register groups.** The\n   double-float arithmetic already works on the two m1 halves; the m2 group only forces each\n   pair into an aligned register pair. GCC then copies pairs with whole-register moves\n   bracketed by two `vsetvli` (to m2 and back) and runs out of caller-saved registers, saving\n   and restoring callee-saved v1-v7 in logf. With tuples, GCC's logf drops from 164 to 144\n   static instructions, from 15 to 10 register moves and from 5 to 1 `vsetvli`. riscvlint finds the\n   m2-move `vsetvli` pattern 328 times across SLEEF's single-precision RVV functions and 56\n   times with tuples, so the whole library gains, not only logf. Clang does not copy pairs\n   this way and is unaffected. This removes an LMUL 2 use; it does not add a larger LMUL.\n\nSuggested as two pull requests in this order (each small, each measurable on its own); the\nsame treatment of the double-precision helpers (`vdouble2`, `vrint_vd_vd`) as follow-ups.\n\n## Measurements\n\nA microbenchmark of each kernel, built from SLEEF 3.8 with the perf matrix's toolchains and\nflags (RVA23 + crypto, Ubuntu GCC 15 and Clang 22, the distro's flags plus SLEEF's own -O3),\nchecked mnemonic for mnemonic against the benchsleef of the perf build. Array mode: load,\ncall and store over 4096 floats, as an application uses the library; each case at two lengths,\nthe difference gives cycles and instructions per call. Arm GCC as shipped = 1.00, higher is\nbetter:\n\n| RISC-V build | expf | logf | 0.8 expf + 0.2 logf |\n|---|---:|---:|---:|\n| GCC, SLEEF 3.8 as shipped | 0.37 | 0.48 | 0.39 |\n| GCC, change 1 | 0.83 | 0.48 | 0.69 |\n| GCC, changes 1 + 2 | 0.78 | 0.56 | 0.71 |\n| GCC, changes 1 + 2, `-fno-schedule-insns` (see below) | 0.91 | 0.88 | 0.90 |\n| Clang, as shipped | 0.45 | 0.78 | 0.51 |\n| Clang, changes 1 + 2 | 0.71 | 0.78 | 0.73 |\n\nChange 2 does not touch expf: 0.83 vs 0.78 is code placement, which moves gem5 cycles by up to\n±15% at identical instruction counts between rebuilds. SLEEF's own benchsleef loop (one input, result discarded, so latency-bound) gives lower ratios\nwith the same ordering: GCC 0.40/0.46 as shipped, 0.74/0.77 with changes 1 + 2 and the GCC fix.\n\n## What the agent should check\n\n- Before/after instruction counts (QEMU) and SLEEF's accuracy tests for every function the\n  changes touch, at VLEN 128 and 256, with GCC and Clang.\n- In the disassembly: no `frrm`/`fsrm` left in the kernels, the `vsetvli` count, and no\n  vector register saves where there were none.\n- That upstream accepts the rounding-mode assumption of change 1 (as for x86).\n\n## Not for the agent\n\n- **GCC's pre-RA scheduler and logf (for the user to report).** The scheduler raises register\n  pressure in logf: with `-fno-schedule-insns` every callee-saved save and restore and the\n  spill frame (two `csrr vlenb`) disappear, and logf goes from 0.56x to 0.88x;\n  `-fsched-pressure` does not help. Clang reaches its logf without it.\n- **Broadcasts not folded into `.vf` forms (GCC and LLVM, candidate reports).** Where a constant\n  is a multiplicand or a compare operand (x·1/ln2, q·ln2 hi/lo, the range limits), the `.vf`\n  forms (`vfmul.vf`, `vfmacc.vf`, `vmflt.vf`) avoid the broadcast; neither compiler uses them in\n  these kernels. About 4-5 instructions per expf call.\n\n## Considered and dropped\n\n- **Estrin evaluation of the expf polynomial.** Both reorderings tried exceed the u10 bound\n  (1.008 and 1.003 ulp); possible only with refitted coefficients, and the latency it would hide\n  is not the limiter once change 1 is in.\n- **All of a kernel's constants in one table** (one base register instead of an `auipc` per\n  constant). It saves about 8 instructions per expf call in gem5, which does not model\n  macro-op fusion. GCC already places each `auipc` next to its `flw`; on a core that fuses the\n  pair the operation count is the same with and without the table (expf 63 vs 64, logf 111 vs\n  112), so the gain depends on the core, and the change would touch the shared kernel sources.\n- **Stride-0 vector loads for constants.** RVV loads have no immediate offset, so each needs an\n  `addi` as well, and whether a core handles stride-0 loads quickly is implementation-specific\n  (gem5 runs them element by element: slower than a scalar load and broadcast).\n\n## What remains structural\n\nAfter changes 1 and 2 and the GCC fix, RISC-V runs 80 vs 64 instructions per expf call and\n126 vs 107 per logf call. Most of the difference is vector constants: RVV has no vector\nimmediates and vector-length-agnostic code cannot load a fixed-width constant, so each one is\na scalar load (or `fli.s`, already used for every constant it can encode) plus a broadcast,\ntwo operations even with address fusion, where NEON loads a 128-bit constant in one. The rest\nis frame-pointer code from the distro's flags (both ISAs) and RISC-V's lack of paired loads\nand stores. gem5 runs the RISC-V kernels at higher IPC than Arm (2.5 vs 2.2 in expf), so the\ncycle gap is smaller than the instruction gap.\n\n## Caveats\n\n- gem5's generic O3 model is not calibrated to any RISC-V core. It serializes CSR accesses\n  (including `csrr vlenb`), which inflates what change 1 removes, and it models no macro-op\n  fusion. The numbers are cycles of a model, not native performance; instruction counts are\n  exact.\n- Microbenchmarks of two kernels; the effect on WDLBench as a whole is not measured yet.\n- GCC 15 and Clang 22 as Ubuntu 26.04 ships them; trunk not checked.\n",
+        "description_digest": "3b2690c80930c9b6765f015953f37d26827efeb2c7516534a3e1950abee4510e",
+        "id": 7186216598,
+        "number": 640,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/640"
+      }
+    },
+    "contribution_id": "shibatch--sleef/640",
+    "dedupe_key": "shibatch--sleef/640@g0.r7:submission_rewrite",
+    "distributions": [],
+    "expected_head": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/shibatch--sleef",
+    "fork_name": "shibatch--sleef",
+    "fork_repository_id": 1507211919,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-shibatch--sleef--640-r0",
+      "ci-1507211919-51323461219-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 7,
+    "task": "submission_rewrite",
+    "tracking_issue": 640,
+    "upstream": "shibatch/sleef",
+    "upstream_facing": false,
+    "upstream_repository_id": 48941123
+  },
+  "digests": {
+    "task_id": "36be765cc768fbc2ca80df011233e8515bf520dda8d7eecf911a363986e36621"
+  },
+  "evidence_id": "task-36be765cc768fbc2ca80df011233e851",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task shibatch--sleef/640@g0.r7:submission_rewrite"
+}
