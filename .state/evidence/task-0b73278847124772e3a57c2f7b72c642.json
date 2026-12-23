@@ -1,0 +1,179 @@
+{
+  "collected_at": "2026-12-23T14:42:32.756680+00:00",
+  "contribution_id": "pandas-dev--pandas/648",
+  "data": {
+    "admission_class": "architecture_correctness",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml",
+      "pyproject.toml",
+      "pandas/core/arrays/timedeltas.py",
+      "pandas/core/tools/datetimes.py",
+      "pandas/tests/tools/test_to_datetime.py",
+      "pandas/tests/tools/test_to_timedelta.py",
+      "doc/source/whatsnew/v3.2.0.rst"
+    ],
+    "base_ref": "main",
+    "base_sha": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "CI:",
+          "BLD:",
+          "BUG:",
+          "TST:",
+          "DOC:",
+          "ENH:",
+          "PERF:",
+          "CLN:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-0b73278847124772e3a57c2f7b72c642",
+        "path": ".state/evidence/history-0b73278847124772e3a57c2f7b72c642.json",
+        "sha256": "252ad80564b817580043ff10d4133baf6142f219f56ecf688c5c6b4966b77b95"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507560111-51171297640-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Minimum Versions' failed (failure)",
+            "job 'macos-26 py313' did not execute (cancelled)",
+            "job 'macos-26 py312' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/wheels.yml run 51171297640 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "pandas has 1,493 direct reverse dependencies in the project graph and only two Linux runtime dependencies (`numpy` and `python-dateutil`).\n\nComparing the graph against `fork/pyproject.toml`:\n\n- **Runtime dependencies**: `pyproject.toml` requires `numpy>=2.0.2` (`>=2.3.3` on Python 3.14+), `python-dateutil>=2.9.0` (pure Python), and `tzdata` (Windows/Emscripten only). The graph lists all 40 combined runtime and optional-extra targets (matching `[project.optional-dependencies]`), including a self-edge (`pandas`) from the `parquet`/`feather`/`all` extras.\n- **Build dependencies (omitted from PyPI wheel metadata in the graph)**: `pyproject.toml` `[build-system].requires` specifies `meson-python>=0.19.0,<1`, `meson>=1.7.0,<2`, `Cython>=3.2.4,<4`, `numpy>=2.0.0,!=2.5.0`, and `versioneer` (plus transitive `ninja` and `patchelf`), and Meson subprojects `fast_float`, `dragonbox`, and `xsimd` (the latter unused on `riscv64` after `#71572`).\n- **riscv64 availability**: Every build, runtime, and `[test]` dependency (`pytest`, `pytest-xdist`, `wheel`) resolves as a pure-Python or `riscv64` wheel from public PyPI **except** `numpy`, which has 0 `riscv64` wheels on PyPI (`2.5.5`) and requires `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` to use the RISE `numpy 2.4.3` wheels (`cp312`-`cp314t`, both `manylinux` and `musllinux`)."
+            },
+            "proposal": {
+              "admission_class": "architecture_correctness",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml",
+                "pyproject.toml",
+                "pandas/core/arrays/timedeltas.py",
+                "pandas/core/tools/datetimes.py",
+                "pandas/tests/tools/test_to_datetime.py",
+                "pandas/tests/tools/test_to_timedelta.py",
+                "doc/source/whatsnew/v3.2.0.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/wheels.yml` defines the `build_wheels` matrix (`buildplat` and `python`) using `pypa/cibuildwheel@v4.3.5`, where `[ubuntu-24.04-riscv, manylinux_riscv64]` and `[ubuntu-24.04-riscv, musllinux_riscv64]` are added. `pyproject.toml` holds `[tool.cibuildwheel]` overrides for `riscv64` (`LDFLAGS`, `PIP_EXTRA_INDEX_URL`, `PIP_PREFER_BINARY`). `meson.build` and `pandas/_libs/simd/meson.build` already select the `scalar` target on `riscv64` without `xsimd` after `#71572`.",
+                  "paths": [
+                    ".github/workflows/wheels.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` runs `pd.test(...)` from `[tool.cibuildwheel].test-command` in `pyproject.toml` (plus `musl-locales` via the existing `*-musllinux*` override) on every built wheel, matching `aarch64`. `pandas/tests/tools/test_to_datetime.py` and `pandas/tests/tools/test_to_timedelta.py` hold regression tests if the `#71444` fix is carried. `.github/workflows/unit-tests.yml` uses `pixi`/`conda-forge`, which lacks full `linux-riscv64` packages for `py312`-`py315`, so it is out of scope.",
+                  "paths": [
+                    "pyproject.toml",
+                    "pandas/tests/tools/test_to_datetime.py",
+                    "pandas/tests/tools/test_to_timedelta.py"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`upload_nightly` (Anaconda nightly wheels) and `publish` (PyPI Trusted Publishing via `pypa/gh-action-pypi-publish@v1.14.3`) in `.github/workflows/wheels.yml` download all `build_wheels` artifacts via `merge-multiple: true` with no architecture allowlist, so new `riscv64` wheels flow directly into nightly and PyPI releases.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares PEP 517 build requirements, runtime dependencies, `[project.optional-dependencies].test`, and `[tool.cibuildwheel]` settings. No packaging metadata blocks `riscv64`; only the `cibuildwheel` override for `PIP_EXTRA_INDEX_URL` / `PIP_PREFER_BINARY` (repeating base `LDFLAGS`) is needed for `numpy`.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`doc/source/getting_started/install.rst` does not list CPU architectures and needs no edit. `doc/source/whatsnew/v3.2.0.rst` is needed only if the `#71444` bugfix commit is carried before `#71445` merges (per `@jbrockmendel`'s review on `#71445`); a CI-only wheels PR does not touch `whatsnew`.",
+                  "paths": [
+                    "doc/source/whatsnew/v3.2.0.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "C/C++ SIMD code in `pandas/_libs/simd/` and `pandas/_libs/src/parser/tokenizer.cpp` already uses clean scalar fallbacks on `riscv64` after `#71572`. However, architecture-dependent float `NaN` to `int64` casts (`INT64_MAX` on `riscv64`) in `pandas/core/arrays/timedeltas.py` (`sequence_to_td64ns`) and `pandas/core/tools/datetimes.py` (`_to_datetime_with_unit`) remain unfixed on `main` (`#71444` / open PR `#71445`) and cause `cibuildwheel` test failures on `riscv64`.",
+                  "paths": [
+                    "pandas/core/arrays/timedeltas.py",
+                    "pandas/core/tools/datetimes.py"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pandas-dev--pandas--648-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pandas-dev--pandas--648-r0.json",
+            "sha256": "5b44fd43411c64c62f1bf377ffa663bdb2b9c7c5143c1aef466b75c8b041ec5b"
+          },
+          "summary": "Recommend develop (architecture_correctness) to add linux/riscv64 manylinux and musllinux wheel builds to .github/workflows/wheels.yml on ubuntu-24.04-riscv (following the native ubuntu-26.04-arm aarch64 precedent, using cibuildwheel v4.3.5 already pinned upstream), configure RISE extra index settings in pyproject.toml for numpy riscv64 wheels until upstream numpy publishes them on PyPI, and fix the open riscv64 NaN-to-int64 cast bug (#71444 / open PR #71445) in pandas/core/arrays/timedeltas.py and pandas/core/tools/datetimes.py if still unmerged so cibuildwheel tests pass."
+        }
+      ],
+      "requested_at": "2026-12-23T14:42:32.756680+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pandas-dev/pandas\n\n### Packages\n\npandas\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 6 (pandas 3.1.2). The RISE index has riscv64 wheels up to 3.1.0.\n\n- Topology in `.github/workflows/wheels.yml`: one `buildplat` row per platform, each on a native runner (`ubuntu-26.04-arm` for manylinux and musllinux aarch64, `ubuntu-26.04` for x86_64); there is no QEMU row. riscv64 would follow the aarch64 rows on a native riscv64 runner, with `manylinux_2_39` and `musllinux_1_2`.\n- Open riscv64 bug: `#71444` (NaN cast to int64 gives `INT64_MAX` on riscv64, breaking `to_datetime`/`to_timedelta` with units), fix PR `#71445` by `@hrw`, unreviewed and marked stale because the issue is assigned to `@avi-11-2002` under the project's `/take` policy. `@jbrockmendel` (MEMBER) closed the competing test PR `#71993` in favour of `#71445` (2026-11-10). Earlier riscv64 fixes were merged: `#58635` (test skip, 2024) and `#48705` for `#48610`.\n- No riscv64 wheel request issue or PR found in this repo.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pandas.yml. Patches: `0001-disable-nan-test-on-riscv64.patch` (a test skip, a finding to diagnose) and, for 3.1.0, `0002-make-nan-to-int64-casts-explicit.patch` (the same fix as `#71445`).\n",
+        "description_digest": "3c07f11913a0899780ac89173115a91f74d793ea8c433bdd31d77102b0ed7079",
+        "id": 7192927393,
+        "number": 648,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/648"
+      }
+    },
+    "contribution_id": "pandas-dev--pandas/648",
+    "dedupe_key": "pandas-dev--pandas/648@g0.r2:development_repair",
+    "distributions": [
+      "pandas"
+    ],
+    "expected_head": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pandas-dev--pandas",
+    "fork_name": "pandas-dev--pandas",
+    "fork_repository_id": 1507560111,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507560111-51171297640-1",
+      "plan-pandas-dev--pandas--648-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 648,
+    "upstream": "pandas-dev/pandas",
+    "upstream_facing": false,
+    "upstream_repository_id": 858127
+  },
+  "digests": {
+    "task_id": "0b73278847124772e3a57c2f7b72c6427b9e119d845edd687ac888e73035042b"
+  },
+  "evidence_id": "task-0b73278847124772e3a57c2f7b72c642",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task pandas-dev--pandas/648@g0.r2:development_repair"
+}

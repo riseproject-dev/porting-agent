@@ -1,0 +1,1153 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041543408,
+        "name": "Doc Build and Upload (ubuntu-26.04)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041544190,
+        "name": "Doc Build and Upload (windows-2025-vs2026)",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041544436,
+        "name": "Doctests",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041544817,
+        "name": "Build sdist",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041544962,
+        "name": "Type Checking",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041545013,
+        "name": "ASV Benchmarks",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041545531,
+        "name": "Linux-Musl",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546101,
+        "name": "macos-26 py314",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546217,
+        "name": "Clang (ASAN/LSAN)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546225,
+        "name": "Clang (ASAN/UBSAN)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546226,
+        "name": "macos-26-intel py313",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546232,
+        "name": "Windows-MinGW",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546286,
+        "name": "windows-2025-vs2026 py314",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546290,
+        "name": "Linux-32-bit",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546305,
+        "name": "windows-2025-vs2026 py315",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546382,
+        "name": "Pyodide build",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546404,
+        "name": "windows-2025-vs2026 py313",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546406,
+        "name": "macos-26 py315",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158041546617,
+        "name": "macos-26 py313",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546626,
+        "name": "Numpy Nightly",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546645,
+        "name": "Future configs upcoming values",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546651,
+        "name": "macos-26-intel py312",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546699,
+        "name": "ubuntu-26.04 py314",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546833,
+        "name": "macos-26-intel py314",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546873,
+        "name": "ubuntu-26.04 py312",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546877,
+        "name": "Locale: zh_CN",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158041546907,
+        "name": "macos-26 py312",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041546963,
+        "name": "ubuntu-26.04 py315",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547039,
+        "name": "windows-2025-vs2026 py312",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547046,
+        "name": "ubuntu-26.04-arm py314",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547060,
+        "name": "ubuntu-26.04-arm py312",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158041547131,
+        "name": "zizmor",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547133,
+        "name": "ubuntu-26.04 py313",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547192,
+        "name": "ubuntu-26.04-arm py313",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547206,
+        "name": "Future configs legacy values",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547210,
+        "name": "Locale: it_IT",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547233,
+        "name": "Downstream Compat",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547238,
+        "name": "Freethreading",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547359,
+        "name": "macos-26-intel py315",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158041547920,
+        "name": "Minimum Versions",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041547995,
+        "name": "Without PyArrow",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041548029,
+        "name": "ubuntu-26.04-arm py315",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158041548077,
+        "name": "Pyarrow Nightly",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158041548575,
+        "name": "python-dev",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476936,
+        "name": "Build wheel for cp315t-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476946,
+        "name": "Build wheel for cp315-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476958,
+        "name": "Build wheel for cp313-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476979,
+        "name": "Build wheel for cp313-manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476986,
+        "name": "Build wheel for cp314t-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476991,
+        "name": "Build wheel for cp314-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265476992,
+        "name": "Build wheel for cp313-musllinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477001,
+        "name": "Build wheel for cp312-musllinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477003,
+        "name": "Build wheel for cp313-musllinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477008,
+        "name": "Build wheel for cp314-musllinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477019,
+        "name": "Build wheel for cp314t-manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477021,
+        "name": "Build wheel for cp312-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477034,
+        "name": "Build wheel for cp315-musllinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477049,
+        "name": "Build wheel for cp312-musllinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477050,
+        "name": "Build wheel for cp312-manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477055,
+        "name": "Build wheel for cp315t-musllinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477063,
+        "name": "Build wheel for cp315-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477073,
+        "name": "Build wheel for cp315-musllinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477076,
+        "name": "Build wheel for cp315-musllinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477080,
+        "name": "Build wheel for cp313-win_amd64",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477087,
+        "name": "Build wheel for cp315t-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477089,
+        "name": "Build wheel for cp314-macosx_x86_64",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477094,
+        "name": "Build wheel for cp312-macosx_x86_64",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477097,
+        "name": "Build wheel for cp315-win_amd64",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477098,
+        "name": "Build wheel for cp314t-musllinux_x86_64",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477100,
+        "name": "Build wheel for cp313-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158265477101,
+        "name": "Build wheel for cp315-macosx_x86_64",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477102,
+        "name": "Build wheel for cp315t-musllinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477104,
+        "name": "Build wheel for cp314-musllinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477105,
+        "name": "Build wheel for cp315t-manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477106,
+        "name": "Build wheel for cp312-win_amd64",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477107,
+        "name": "Build wheel for cp315t-musllinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477112,
+        "name": "Build wheel for cp312-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477114,
+        "name": "Build wheel for cp314t-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477118,
+        "name": "Build wheel for cp314-win_amd64",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477121,
+        "name": "Build wheel for cp314t-macosx_x86_64",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477127,
+        "name": "Build wheel for cp314-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477131,
+        "name": "Build wheel for cp314t-musllinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158265477138,
+        "name": "Build wheel for cp314-macosx_arm64",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477142,
+        "name": "Build wheel for cp314t-musllinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477145,
+        "name": "Build wheel for cp313-musllinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477146,
+        "name": "Build wheel for cp315t-win_amd64",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477156,
+        "name": "Build wheel for cp315t-macosx_arm64",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477160,
+        "name": "Build wheel for cp314t-win_amd64",
+        "runner_labels": [
+          "windows-2025-vs2026"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477167,
+        "name": "Build wheel for cp313-macosx_x86_64",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477177,
+        "name": "Build wheel for cp315-manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158265477178,
+        "name": "Build wheel for cp315-macosx_arm64",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477180,
+        "name": "Build wheel for cp315t-macosx_x86_64",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477189,
+        "name": "Build wheel for cp315t-win_arm64",
+        "runner_labels": [
+          "windows-11-vs2026-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477199,
+        "name": "Build wheel for cp313-win_arm64",
+        "runner_labels": [
+          "windows-11-vs2026-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477203,
+        "name": "Build wheel for cp314-manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477211,
+        "name": "Build wheel for cp314t-win_arm64",
+        "runner_labels": [
+          "windows-11-vs2026-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477214,
+        "name": "Build wheel for cp315-win_arm64",
+        "runner_labels": [
+          "windows-11-vs2026-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158265477221,
+        "name": "Build wheel for cp314t-macosx_arm64",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477233,
+        "name": "Build wheel for cp314-win_arm64",
+        "runner_labels": [
+          "windows-11-vs2026-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477245,
+        "name": "Build wheel for cp314-pyodide_wasm32",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477264,
+        "name": "Build wheel for cp312-musllinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158265477312,
+        "name": "Build wheel for cp313-macosx_arm64",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477319,
+        "name": "Build wheel for cp314-musllinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158265477342,
+        "name": "Build wheel for cp312-macosx_arm64",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158265477358,
+        "name": "Build wheel for cp312-win_arm64",
+        "runner_labels": [
+          "windows-11-vs2026-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158674003557,
+        "name": "pandas-stubs tests against pandas nightly",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158674004302,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158674005309,
+        "name": "Upload nightly packages to Anaconda",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158674006425,
+        "name": "create_release",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158674006798,
+        "name": "Report nightly build failures",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pandas-dev--pandas",
+    "repository_id": 1507560111,
+    "run_attempt": 1,
+    "run_id": 51171297640,
+    "test_merge_sha": null,
+    "workflow_id": 464338865,
+    "workflow_path": ".github/workflows/wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T14:42:32.756680+00:00",
+  "contribution_id": "pandas-dev--pandas/648",
+  "debug_present": false,
+  "evidence_id": "ci-1507560111-51171297640-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Minimum Versions' failed (failure)",
+    "job 'macos-26 py313' did not execute (cancelled)",
+    "job 'macos-26 py312' did not execute (cancelled)",
+    "job 'Build wheel for cp315-macosx_x86_64' did not execute (cancelled)",
+    "job 'Build wheel for cp314-macosx_arm64' did not execute (cancelled)",
+    "job 'Build wheel for cp315-macosx_arm64' did not execute (cancelled)",
+    "job 'Build wheel for cp314t-macosx_arm64' did not execute (cancelled)",
+    "job 'Build wheel for cp313-macosx_arm64' did not execute (cancelled)",
+    "job 'Build wheel for cp312-macosx_arm64' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/wheels.yml run 51171297640 attempt 1: failed"
+}

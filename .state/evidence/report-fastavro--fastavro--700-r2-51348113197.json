@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-23T14:42:32.756680+00:00",
+  "contribution_id": "fastavro--fastavro/700",
+  "data": {
+    "artifact": {
+      "artifact_id": 17672971951,
+      "run_id": "51348113197"
+    },
+    "changed_files": [],
+    "head_after": "4f6a7ef0949daf90ffdd0b7677fd0d5d13e5ea9f",
+    "head_before": "db61a935f86fdebb50c30c87f0be0b0df098614d",
+    "patch": {
+      "base": "db61a935f86fdebb50c30c87f0be0b0df098614d",
+      "head": "4f6a7ef0949daf90ffdd0b7677fd0d5d13e5ea9f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/fastavro--fastavro"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 43c15aac2f593e67d923be06e6bb5c9d54863060 on top of db61a935f86fdebb50c30c87f0be0b0df098614d adding `if: false` to `jobs.test` (the sole job in .github/workflows/build_mac.yml, running on `macos-latest`). Verified no other workflow uses macos-* runners or depends on build_mac.yml.",
+          "evidence": "PR runs on db61a935f86fdebb50c30c87f0be0b0df098614d: build_linux.yml (51171255821) 44/44 success including 12 riscv64 wheel artifacts, build_windows.yml (51171255824) 13/13 success, check_formatting.yml (51171255955) 1/1 success, build_mac.yml (51171255869) 7/7 cancelled no_runner. YAML syntax valid; linux/riscv64 wheel build and pytest passed (exit 0, log sha256 f5b33d759a61c87c9a4ab24da364808ad2522dcca8c0d34d395436941d5ba7be); 3/3 reviewers returned OK.",
+          "lesson": "Job-level `if: false` in a fork-only `{debug}` commit cleanly disables a macos-latest matrix workflow without affecting non-debug commits or upstream submission.",
+          "outcome": "adopted",
+          "title": "Disable jobs.test in .github/workflows/build_mac.yml with if: false in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect all 4 fork PR workflow runs on head db61a935f86fdebb50c30c87f0be0b0df098614d and disable the no_runner macos-latest matrix via a fork-only `{debug}` commit.",
+          "why": "CI evidence ci-1507558160-51171255955-1 reported all 7 macos-latest jobs cancelled with cause no_runner; Rule 3 requires disabling no_runner macOS jobs in a separate `{debug}` commit."
+        }
+      ],
+      "contribution_id": "fastavro--fastavro/700",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "91b22807234895d7de41791abceeebe27a58d249f76e5be61197a231ceef70be",
+      "open_items": [
+        "Confirm on fork PR CI after push that .github/workflows/build_mac.yml skips jobs.test cleanly and all 4 workflows report green."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9587ce03589bec74627092dfbee4799fdc809931713be7b071b4b3eb0dfeb81f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series digest 9587ce03589bec74627092dfbee4799fdc809931713be7b071b4b3eb0dfeb81f. All 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only `{debug}` commit setting `if: false` on `jobs.test` in .github/workflows/build_mac.yml to resolve the 7 `no_runner` macOS job cancellations on PR run 51171255869; all Linux (including 12 riscv64 wheel jobs), Windows, and formatting workflows already passed on head db61a935f86fdebb50c30c87f0be0b0df098614d.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in pinned reproduction image",
+          "evidence": "docker run --platform linux/riscv64 (exit 0, log sha256 f5b33d759a61c87c9a4ab24da364808ad2522dcca8c0d34d395436941d5ba7be): built fastavro-1.14.0-cp312-cp312-linux_riscv64.whl, imported _read.so, 546 passed, 1 skipped, 13 deselected.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax of modified and Linux workflows",
+          "evidence": "python3 yaml.safe_load on fork/.github/workflows/build_mac.yml (test.if: False) and fork/.github/workflows/build_linux.yml (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on appended head 43c15aac2f593e67d923be06e6bb5c9d54863060",
+          "evidence": "Will run automatically on riseproject-upstreaming/fastavro--fastavro#1 after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fastavro--fastavro/700@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T13:31:28.745202+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51348113197"
+    }
+  },
+  "digests": {
+    "report": "d5456afedd1b3a8bc3d520d4d969ba556aad64fbe4371f0bef0774610eb5b2d3"
+  },
+  "evidence_id": "report-fastavro--fastavro--700-r2-51348113197",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only `{debug}` commit setting `if: false` on `jobs.test` in .github/workflows/build_mac.yml to resolve the 7 `no_runner` macOS job cancellations on PR run 51171255869; all Linux (including 12 riscv64 wheel jobs), Windows, and formatting workflows already passed on head db61a935f86fdebb50c30c87f0be0b0df098614d."
+}
