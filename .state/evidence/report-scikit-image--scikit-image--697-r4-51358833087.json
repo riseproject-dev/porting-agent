@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-23T15:05:00.334720+00:00",
+  "contribution_id": "scikit-image--scikit-image/697",
+  "data": {
+    "artifact": {
+      "artifact_id": 17675946590,
+      "run_id": "51358833087"
+    },
+    "changed_files": [
+      ".github/workflows/wheels-recipe.yaml"
+    ],
+    "head_after": "5c0394d64ceb67c1473ef13945c88c8bf3d9dabb",
+    "head_before": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+    "patch": {
+      "base": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+      "head": "5c0394d64ceb67c1473ef13945c88c8bf3d9dabb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/scikit-image--scikit-image"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (33536de) adds ubuntu-24.04-riscv to build_wheel_linux's matrix.os, excludes musllinux and cp315t on ubuntu-24.04-riscv, scopes timeout-minutes to 90 (measured ~68m + 32%) and PIP_EXTRA_INDEX_URL to https://pypi.riseproject.dev/simple/ on riscv64, and keeps the *-manylinux_riscv64 override in pyproject.toml. Commits 2-3 (cc6bc33, a40dba5) preserve the {debug} build_sdist permissions and macOS removal commits. Commit 4 (a669143, {debug}) adds a matrix.include row for cp314t on ubuntu-24.04-riscv.",
+          "evidence": "linux/riscv64 reproduction container validation exited 0 (log sha256 dcf7a886073ddb4ce9b6a915fa6d836d277fe41036ba2d9a540b1f6694289847), confirming YAML/TOML validity, PR/non-PR matrix expansion, cibuildwheel==4.3.5 identifier/override resolution, and harmless empty PIP_EXTRA_INDEX_URL on x86_64. 1-round review loop returned 3/3 OK.",
+          "lesson": "Using matrix.exclude for musllinux/cp315t and conditional timeout-minutes/PIP_EXTRA_INDEX_URL merges riscv64 into build_wheel_linux cleanly, and a 4-line matrix.include {debug} commit exercises cp314t on fork PRs.",
+          "outcome": "adopted",
+          "title": "Rewrite from base_sha merging ubuntu-24.04-riscv into build_wheel_linux"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Merge build_wheel_linux_riscv64 into build_wheel_linux in .github/workflows/wheels-recipe.yaml and adapt the fork {debug} commit for cp314t PR coverage",
+          "why": "Address authority review comment 5033848849 ('Merge that into `build_wheel_linux`.') by folding the change cleanly into Commit 1 via a rewrite from base_sha rather than adding a fixup commit."
+        }
+      ],
+      "contribution_id": "scikit-image--scikit-image/697",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "45b21b1012b50e420e7536dae18f3100c33b425dff5fdd4f3449ec676218d37e",
+      "open_items": [
+        "Verify in fork CI on the pushed head that build_wheel_linux runs both cp312 and cp314t manylinux jobs on ubuntu-24.04-riscv within the 90-minute timeout and leaves ubuntu-latest and ubuntu-22.04-arm passing."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "889de66b61862991d4499d1e8dd333786f7edb1a8ce58fd2c937dc280da71e52"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions). All 3 returned OK with zero findings on series.mbox sha256 889de66b61862991d4499d1e8dd333786f7edb1a8ce58fd2c937dc280da71e52."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series from base_sha (3f61816d) to merge ubuntu-24.04-riscv directly into build_wheel_linux in .github/workflows/wheels-recipe.yaml per review comment 5033848849, with matrix exclusions for musllinux/cp315t, scoped timeout-minutes (90) and PIP_EXTRA_INDEX_URL, and preserved {debug} commits for fork CI.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML/TOML parsing, build_wheel_linux matrix expansion, cibuildwheel==4.3.5 config resolution, and generate_requirements.py on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, uname -m=riscv64, log sha256 dcf7a886073ddb4ce9b6a915fa6d836d277fe41036ba2d9a540b1f6694289847.",
+          "result": "passed"
+        },
+        {
+          "check": "pip._internal parsing of empty PIP_EXTRA_INDEX_URL='' on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0; opts.extra_index_urls == [].",
+          "result": "passed"
+        },
+        {
+          "check": "Full scikit-image wheel build and pytest --doctest-plus in local QEMU container",
+          "evidence": "Blocked in sandbox by HTTP 403 to pypi.riseproject.dev and ports.ubuntu.com; deferred to native ubuntu-24.04-riscv fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "scikit-image--scikit-image/697@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:22:26.821749+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51358833087"
+    }
+  },
+  "digests": {
+    "report": "33562c8e09b89f05723e12de4876827eaff87c6b9aa3a108c02a4fa909dc7359"
+  },
+  "evidence_id": "report-scikit-image--scikit-image--697-r4-51358833087",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series from base_sha (3f61816d) to merge ubuntu-24.04-riscv directly into build_wheel_linux in .github/workflows/wheels-recipe.yaml per review comment 5033848849, with matrix exclusions for musllinux/cp315t, scoped timeout-minutes (90) and PIP_EXTRA_INDEX_URL, and preserved {debug} commits for fork CI."
+}
