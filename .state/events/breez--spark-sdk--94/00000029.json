@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-23T10:17:03.029714+00:00",
+  "cause": {
+    "id": "release-988a7a289224-120d2cd1a121c135",
+    "type": "observation"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "breez-sdk-spark: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "120d2cd1a121c135",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51307096465
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}

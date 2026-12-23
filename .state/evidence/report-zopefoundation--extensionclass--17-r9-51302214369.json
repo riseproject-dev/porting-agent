@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-23T10:17:03.029714+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "artifact": {
+      "artifact_id": 17650940886,
+      "run_id": "51302214369"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we proceed on https://github.com/zopefoundation/ExtensionClass/pull/101 after maintainer `@dataflake` opposed merging it?\n\nIn https://github.com/zopefoundation/ExtensionClass/pull/101#issuecomment-7987228099 (commit https://github.com/zopefoundation/ExtensionClass/commit/44250f252edfd1d8cc041571b370354e05af9fba), `@dataflake` raised three objections that cannot be fixed by editing `zopefoundation/ExtensionClass`:\n\n- **Contributor Agreement**: Zope Foundation requires a signed Zope Contributor Agreement (or a CC0 1.0 declaration per https://github.com/zopefoundation/.github/blob/master/CONTRIBUTING.md), which only a human can handle.\n- **Generated files**: `.github/workflows/tests.yml` and `.manylinux-install.sh` are generated from https://github.com/zopefoundation/meta/tree/master/src/zope/meta/c-code (`tests.yml.j2`, `manylinux-install.sh.j2`), so edits in `ExtensionClass` will be overwritten by `zope.meta`.\n- **Maintainer pushback**: `@dataflake` questioned adding `riscv64` wheels given no user demand, extra GHA run time on every change, and no maintainer access to `riscv64`.\n\nFork CI passed (https://github.com/riseproject-upstreaming/zopefoundation--ExtensionClass/actions/runs/50832231152); no code defect was reported.\n\nOptions:\n1. Close https://github.com/zopefoundation/ExtensionClass/pull/101 and park this contribution, thanking `@dataflake` for the feedback.\n2. Reply on https://github.com/zopefoundation/ExtensionClass/pull/101 with the RISE `riscv64` motivation (and sign the Contributor Agreement or declare CC0 1.0) and ask if maintainers would consider a PR to https://github.com/zopefoundation/meta (e.g. tag/release-only to avoid per-commit GHA overhead).\n\nRecommendation: Option 2 if you are willing to sign the Contributor Agreement and pursue https://github.com/zopefoundation/meta (covering other Zope C-extension repos too); otherwise Option 1.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "44250f252edfd1d8cc041571b370354e05af9fba",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer @dataflake opposed merging https://github.com/zopefoundation/ExtensionClass/pull/101 due to: (1) unsigned Zope Contributor Agreement, (2) manual edits to zope.meta-generated files whose source lives in zopefoundation/meta, and (3) unwillingness to add riscv64 wheel maintenance and per-commit GHA overhead."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we proceed on https://github.com/zopefoundation/ExtensionClass/pull/101 after maintainer `@dataflake` opposed merging it?\n\nIn https://github.com/zopefoundation/ExtensionClass/pull/101#issuecomment-7987228099 (commit https://github.com/zopefoundation/ExtensionClass/commit/44250f252edfd1d8cc041571b370354e05af9fba), `@dataflake` raised three objections that cannot be fixed by editing `zopefoundation/ExtensionClass`:\n\n- **Contributor Agreement**: Zope Foundation requires a signed Zope Contributor Agreement (or a CC0 1.0 declaration per https://github.com/zopefoundation/.github/blob/master/CONTRIBUTING.md), which only a human can handle.\n- **Generated files**: `.github/workflows/tests.yml` and `.manylinux-install.sh` are generated from https://github.com/zopefoundation/meta/tree/master/src/zope/meta/c-code (`tests.yml.j2`, `manylinux-install.sh.j2`), so edits in `ExtensionClass` will be overwritten by `zope.meta`.\n- **Maintainer pushback**: `@dataflake` questioned adding `riscv64` wheels given no user demand, extra GHA run time on every change, and no maintainer access to `riscv64`.\n\nFork CI passed (https://github.com/riseproject-upstreaming/zopefoundation--ExtensionClass/actions/runs/50832231152); no code defect was reported.\n\nOptions:\n1. Close https://github.com/zopefoundation/ExtensionClass/pull/101 and park this contribution, thanking `@dataflake` for the feedback.\n2. Reply on https://github.com/zopefoundation/ExtensionClass/pull/101 with the RISE `riscv64` motivation (and sign the Contributor Agreement or declare CC0 1.0) and ask if maintainers would consider a PR to https://github.com/zopefoundation/meta (e.g. tag/release-only to avoid per-commit GHA overhead).\n\nRecommendation: Option 2 if you are willing to sign the Contributor Agreement and pursue https://github.com/zopefoundation/meta (covering other Zope C-extension repos too); otherwise Option 1.",
+        "expected_head": "44250f252edfd1d8cc041571b370354e05af9fba",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "No riscv64 container build/test reproduction or review loop was run because no code change was made (outcome: needs_clarification, operation: none)."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR https://github.com/zopefoundation/ExtensionClass/pull/101 and comment https://github.com/zopefoundation/ExtensionClass/pull/101#issuecomment-7987228099 via github-authenticated.",
+          "Confirmed .github/workflows/tests.yml, .manylinux-install.sh, and .manylinux.sh headers state they are generated from https://github.com/zopefoundation/meta/tree/master/src/zope/meta/c-code and verified tests.yml.j2 and manylinux-install.sh.j2 exist there.",
+          "Read https://github.com/zopefoundation/.github/blob/master/CONTRIBUTING.md confirming the Zope Contributor Agreement and CC0 1.0 policy.",
+          "Verified fork checkout ./fork is clean at expected_head 44250f252edfd1d8cc041571b370354e05af9fba with no local modifications."
+        ]
+      }
+    },
+    "question_evidence_id": "question-zopefoundation--extensionclass--17-r9-51302214369",
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated all three points in @dataflake's comment (https://github.com/zopefoundation/ExtensionClass/pull/101#issuecomment-7987228099). None requests a code fix in zopefoundation/ExtensionClass: signing the Zope Contributor Agreement is a legal act for a human, editing the source templates requires targeting a different repository (zopefoundation/meta), and deciding whether to reply or close after maintainer pushback is a human decision.",
+          "evidence": "Verified headers in fork/.github/workflows/tests.yml and fork/.manylinux-install.sh; confirmed src/zope/meta/c-code/tests.yml.j2 and manylinux-install.sh.j2 in zopefoundation/meta; read zopefoundation/.github/CONTRIBUTING.md; confirmed no CI failures (ci-1499432973-50832231152-1 passed).",
+          "lesson": "When an upstream maintainer opposes a PR on CLA, cross-repo code-generation ownership (zope.meta), and project policy grounds with no requested code fix, pause with needs_clarification rather than pushing churn commits.",
+          "outcome": "adopted",
+          "title": "Escalate upstream maintainer objections to human via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reviewed upstream maintainer feedback on zopefoundation/ExtensionClass#101, task history, verified plan, zopefoundation/meta templates, and zopefoundation/.github/CONTRIBUTING.md.",
+          "why": "Determine whether any code change in zopefoundation/ExtensionClass could address review-8411798-101-7987228099 or whether human intervention is required."
+        }
+      ],
+      "contribution_id": "zopefoundation--extensionclass/17",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "d8994a2f9d11897fab14fcf650908bb0f50d039c55e154869ec6a5025e17e326",
+      "open_items": [
+        "Zope Contributor Agreement is unsigned (or CC0 1.0 declaration not provided) for zopefoundation/ExtensionClass#101.",
+        "Edited files (.github/workflows/tests.yml, .manylinux-install.sh) are generated by zope.meta from zopefoundation/meta (src/zope/meta/c-code), outside this contribution's repository scope.",
+        "Maintainer @dataflake questioned adding riscv64 wheel builds due to lack of user demand, per-commit GHA runtime overhead, and lack of maintainer access to riscv64."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upstream maintainer @dataflake opposed merging zopefoundation/ExtensionClass#101 for three non-code reasons (unsigned Zope Contributor Agreement, files are auto-generated by zope.meta in zopefoundation/meta, and reluctance to carry riscv64 wheel maintenance/CI cost). Delivered needs_clarification with options and recommendation for the human owner.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Inspect zopefoundation/ExtensionClass#101 comments and fork HEAD",
+          "evidence": "Confirmed single comment 7987228099 from @dataflake on commit 44250f252edfd1d8cc041571b370354e05af9fba; fork tree unmodified.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify zope.meta template source and zopefoundation contributing policy",
+          "evidence": "Confirmed src/zope/meta/c-code/{tests.yml.j2,manylinux-install.sh.j2} in zopefoundation/meta and Contributor Agreement / CC0 1.0 rules in zopefoundation/.github/CONTRIBUTING.md.",
+          "result": "passed"
+        },
+        {
+          "check": "Validate porting-out/proposal.json and porting-out/report.json against repository schemas",
+          "evidence": "Schema validation and diagnosis length check (<2000 chars, GitHub URLs only) passed.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "zopefoundation--extensionclass/17@g0.r9:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-23T09:31:01.343500+00:00",
+      "revision": 9,
+      "task": "upstream_revision",
+      "worker_run_id": "51302214369"
+    }
+  },
+  "digests": {
+    "report": "78964883929767e48e5ccb1c544b7c1dc7d1525ba1f07a70c55de2214adb8272"
+  },
+  "evidence_id": "report-zopefoundation--extensionclass--17-r9-51302214369",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upstream maintainer @dataflake opposed merging zopefoundation/ExtensionClass#101 for three non-code reasons (unsigned Zope Contributor Agreement, files are auto-generated by zope.meta in zopefoundation/meta, and reluctance to carry riscv64 wheel maintenance/CI cost). Delivered needs_clarification with options and recommendation for the human owner."
+}

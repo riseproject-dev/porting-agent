@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T10:17:03.029714+00:00",
+  "cause": {
+    "id": "51302214369",
+    "type": "result"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we proceed on https://github.com/zopefoundation/ExtensionClass/pull/101 after maintainer `@dataflake` opposed merging it?\n\nIn https://github.com/zopefoundation/ExtensionClass/pull/101#issuecomment-7987228099 (commit https://github.com/zopefoundation/ExtensionClass/commit/44250f252edfd1d8cc041571b370354e05af9fba), `@dataflake` raised three objections that cannot be fixed by editing `zopefoundation/ExtensionClass`:\n\n- **Contributor Agreement**: Zope Foundation requires a signed Zope Contributor Agreement (or a CC0 1.0 declaration per https://github.com/zopefoundation/.github/blob/master/CONTRIBUTING.md), which only a human can handle.\n- **Generated files**: `.github/workflows/tests.yml` and `.manylinux-install.sh` are generated from https://github.com/zopefoundation/meta/tree/master/src/zope/meta/c-code (`tests.yml.j2`, `manylinux-install.sh.j2`), so edits in `ExtensionClass` will be overwritten by `zope.meta`.\n- **Maintainer pushback**: `@dataflake` questioned adding `riscv64` wheels given no user demand, extra GHA run time on every change, and no maintainer access to `riscv64`.\n\nFork CI passed (https://github.com/riseproject-upstreaming/zopefoundation--ExtensionClass/actions/runs/50832231152); no code defect was reported.\n\nOptions:\n1. Close https://github.com/zopefoundation/ExtensionClass/pull/101 and park this contribution, thanking `@dataflake` for the feedback.\n2. Reply on https://github.com/zopefoundation/ExtensionClass/pull/101 with the RISE `riscv64` motivation (and sign the Contributor Agreement or declare CC0 1.0) and ask if maintainers would consider a PR to https://github.com/zopefoundation/meta (e.g. tag/release-only to avoid per-commit GHA overhead).\n\nRecommendation: Option 2 if you are willing to sign the Contributor Agreement and pursue https://github.com/zopefoundation/meta (covering other Zope C-extension repos too); otherwise Option 1.",
+    "question_evidence_id": "question-zopefoundation--extensionclass--17-r9-51302214369",
+    "reason": "QUESTION FOR A HUMAN: How should we proceed on https://github.com/zopefoundation/ExtensionClass/pull/101 after maintainer `@dataflake` opposed merging it?\n\nIn https://github.com/zopefoundation/ExtensionClass/pull/101#issuecomment-7987228099 (commit https://github.com/zopefoundation/ExtensionClass/commit/44250f252edfd1d8cc041571b370354e05af9fba), `@dataflake` raised three objections that cannot be fixed by editing `zopefoundation/ExtensionClass`:\n\n- **Contributor Agreement**: Zope Foundation requ",
+    "report_evidence_id": "report-zopefoundation--extensionclass--17-r9-51302214369",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51307096465
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
