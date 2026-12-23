@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from pipeline import tasks
+from pipeline import publisher, tasks
 from scripts import fork_push
 from tests.helpers import commit_files, contribution, git, init_repo
 
@@ -436,6 +436,73 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
         self.assertEqual((outcome["status"], outcome["check"]["stage"]), ("pushed", "scope"))
         self.assertIn("outside the approved patch surface", outcome["check"]["reason"])
         self.assertEqual(self.fork_head(), outcome["head"])
+
+
+class TestFetchObjectChecks(unittest.TestCase):
+    """``_fetch`` checks every fetched object, blobless or full, and lets
+    through only a malformed time zone, which old commits of real projects
+    carry."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self._saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
+        fork_push.URL_TEMPLATE = f"file://{self.root}/{{}}.git"
+        fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        work = init_repo(self.root / "up-work")
+        self.base = commit_files(work, {"a.txt": "a\n"})
+        self.tree = git(work, "rev-parse", f"{self.base}^{{tree}}")
+        self.bare = self.root / "example/proj.git"
+        self.bare.parent.mkdir(parents=True)
+        git(self.root, "init", "-q", "--bare", "-b", "main", str(self.bare))
+        git(work, "push", "-q", str(self.bare), "HEAD:refs/heads/main")
+        self.n = 0
+
+    def tearDown(self):
+        fork_push.URL_TEMPLATE, extra = self._saved
+        fork_push.TEST_EXTRA_CONFIG[:] = extra
+        self.tmp.cleanup()
+
+    def commit_with(self, ident: str) -> str:
+        """A commit on ``main`` of the remote whose author and committer
+        line is ``ident``, written as is."""
+        raw = (f"tree {self.tree}\nparent {self.base}\nauthor {ident}\n"
+               f"committer {ident}\n\nold commit\n")
+        sha = subprocess.run(["git", "-C", str(self.bare), "hash-object", "-t", "commit",
+                              "--literally", "-w", "--stdin"], input=raw.encode(), check=True,
+                             capture_output=True).stdout.decode().strip()
+        git(self.bare, "update-ref", "refs/heads/main", sha)
+        return sha
+
+    def fetch(self, sha: str, *, blobless: bool) -> Path:
+        if blobless:
+            fork_push.TEST_EXTRA_CONFIG[:] += ["-c", "uploadpack.allowFilter=true"]
+        self.n += 1
+        work = publisher.fresh_workspace(self.root / f"work-{self.n}")
+        fork_push._fetch(work, fork_push._url("example/proj"), sha, {})
+        return work
+
+    def test_the_safe_config_downgrades_only_the_time_zone_check(self):
+        fsck = [publisher.SAFE_GIT_CONFIG[i + 1] for i, v in enumerate(publisher.SAFE_GIT_CONFIG)
+                if v == "-c" and "fsck" in publisher.SAFE_GIT_CONFIG[i + 1].lower()]
+        self.assertEqual(fsck, ["transfer.fsckObjects=true", "fetch.fsckObjects=true",
+                                "fetch.fsck.badTimezone=ignore", "fsck.badTimezone=ignore"])
+        self.assertEqual(fork_push.UNCHECKED_FETCH,
+                         ["-c", "transfer.fsckObjects=false", "-c", "fetch.fsckObjects=false"])
+
+    def test_a_commit_with_a_bad_time_zone_is_fetched(self):
+        sha = self.commit_with("A <a@example.com> 1200000000 +05030")
+        for blobless in (False, True):
+            with self.subTest(blobless=blobless):
+                work = self.fetch(sha, blobless=blobless)
+                self.assertEqual(fork_push._git(work, "cat-file", "-t", sha).stdout, b"commit\n")
+
+    def test_any_other_malformed_object_fails_the_fetch(self):
+        sha = self.commit_with("A <a@example.com 1200000000 +0000")
+        for blobless in (False, True):
+            with self.subTest(blobless=blobless):
+                with self.assertRaisesRegex(fork_push.PushInfraError, "(?s)fail fsck: .*badEmail"):
+                    self.fetch(sha, blobless=blobless)
 
 
 if __name__ == "__main__":

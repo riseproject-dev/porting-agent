@@ -43,6 +43,11 @@ SAFE_GIT_CONFIG = [
     "-c", "protocol.ext.allow=never",
     "-c", "transfer.fsckObjects=true",
     "-c", "fetch.fsckObjects=true",
+    # The one object check downgraded: a malformed author or committer time
+    # zone, which old commits of real projects carry and which is harmless.
+    # ``fetch.fsck.*`` holds for a full fetch, ``fsck.*`` for ``git fsck``.
+    "-c", "fetch.fsck.badTimezone=ignore",
+    "-c", "fsck.badTimezone=ignore",
     "-c", "submodule.recurse=false",
     "-c", "uploadpack.allowFilter=false",
 ]

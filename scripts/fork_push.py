@@ -370,9 +370,16 @@ def sign_series(work: Path, api: GitData, *, start: str, head: str) -> str:
     return signed
 
 
+# A blobless fetch checks its objects without the ``fetch.fsck.<msg-id>``
+# severities (fetch-pack passes none to index-pack for a promisor pack), so
+# ``_fetch`` checks them with ``git fsck --strict`` after the fetch, which
+# applies the ``fsck.<msg-id>`` exceptions of ``publisher.SAFE_GIT_CONFIG``.
+UNCHECKED_FETCH = ["-c", "transfer.fsckObjects=false", "-c", "fetch.fsckObjects=false"]
+
+
 def _fetch(work: Path, url: str, sha: str, auth: dict) -> None:
     p = _git(work, "fetch", "--quiet", "--no-tags", "--filter=blob:none", url, sha, check=False,
-             env=auth)
+             env=auth, extra_config=UNCHECKED_FETCH)
     if p.returncode:
         err = p.stderr.decode()[-300:]
         # A SHA the remote does not have is a stale or invalid proposal;
@@ -380,6 +387,10 @@ def _fetch(work: Path, url: str, sha: str, auth: dict) -> None:
         if "not our ref" in err or "unadvertised object" in err or "couldn't find remote ref" in err:
             raise PushRejected(f"commit {sha[:12]} not on the remote: {err}")
         raise PushInfraError(f"could not fetch {sha[:12]}: {err}")
+    p = _git(work, "fsck", "--strict", "--no-dangling", "--no-progress", check=False)
+    if p.returncode:
+        err = p.stderr.decode()[-300:]
+        raise PushInfraError(f"the objects fetched for {sha[:12]} fail fsck: {err}")
 
 
 def rebuild(work: Path, *, fork: str, upstream: str, expected_head: str, base_sha: str, mbox: bytes,

@@ -34,7 +34,7 @@ Patch and ordinary `no_change` results require passing direct `docker run --plat
 
 ## The push
 
-A separate trusted push job verifies the task and proposal before minting its restricted push token. It reconstructs the reviewed commits through GitHub's Git Data API so GitHub signs them under the App identity, pushes only with an exact-head lease, reads the branch back, and runs final scope and gate checks. Later feedback replies and CI reruns use their own narrowly scoped tokens when needed. The observed branch head is the proof of a landed push.
+A separate trusted push job verifies the task and proposal before minting its restricted push token. It fetches the exact fork and upstream commits into a fresh repository with a hard-coded Git configuration and checks every fetched object with `git fsck --strict`; the only check it relaxes is a malformed author or committer time zone, which old commits of real projects carry. It reconstructs the reviewed commits through GitHub's Git Data API so GitHub signs them under the App identity, pushes only with an exact-head lease, reads the branch back, and runs final scope and gate checks. Later feedback replies and CI reruns use their own narrowly scoped tokens when needed. The observed branch head is the proof of a landed push.
 
 After a successful push, trusted code opens or adopts the development PR and posts the review-loop summary. It may answer and resolve recorded development-PR feedback using the worker's bounded responses. These comments are best effort and never alter the patch's acceptance. A valid answer-only `no_change` result clears feedback and resumes observation of the unchanged head.
 
