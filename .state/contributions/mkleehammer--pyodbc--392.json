@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "waiting_ci",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T22:56:50.258958+00:00",
+    "dedupe_key": "mkleehammer--pyodbc/392@g0.r2:development_repair",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "ci-1507559564-51161577123-1",
+      "plan-mkleehammer--pyodbc--392-r0"
+    ],
+    "requested_at": "2026-12-23T04:56:50.258958+00:00",
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/mkleehammer/pyodbc\n\n### Packages\n\npyodbc\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 89 (pyodbc 5.5.0). The RISE index has riscv64 wheels up to 5.3.0.\n\n- Topology in `.github/workflows/artifacts_build.yml`: one manylinux job and one musllinux job on `ubuntu-22.04` with `docker/setup-qemu-action`, `CIBW_ARCHS_LINUX: x86_64 aarch64`, and an explicit `CIBW_BUILD` list (`cp*-manylinux_x86_64 cp*-manylinux_aarch64`, same for musllinux). aarch64 is emulated, so riscv64 would join both lists on the same x86_64 host, with `manylinux_2_39` and `musllinux_1_2` images (only the x86_64 image is pinned today).\n- `CIBW_BEFORE_ALL_LINUX` installs unixODBC headers (`yum -y install unixODBC-devel`, `apk add unixodbc-dev`) and `auditwheel repair` excludes `libodbc.so.*`; check both work in the riscv64 images. The workflow runs no wheel tests.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyodbc.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 5.5.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-pyodbc`\n",
+      "description_digest": "90877dce069912d550430d1a1f3113d46dca0d5315ebbc494b2ad60237203e4d",
+      "id": 6704520326,
+      "number": 392,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/392"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
+    "attempts_used": 3,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -43,7 +64,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1507559564-51161577123-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -90,7 +111,7 @@
     "number": 392,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/392"
   },
-  "updated_at": "2026-12-22T20:34:28.581240+00:00",
+  "updated_at": "2026-12-23T04:56:50.258958+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "09c28f50aac8e4b879c05af931e79ca31c07839d",

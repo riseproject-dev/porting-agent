@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T04:56:50.258958+00:00",
+  "cause": {
+    "id": "ci-1507561135-51178284167-1",
+    "type": "observation"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Wheels recipe / Build cp312 on macos-latest"
+      }
+    ],
+    "evidence_id": "ci-1507561135-51178284167-1",
+    "from_state": "development.waiting_ci",
+    "head": "75d0eb839d3f17736a04023459d92ad368572799",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51251353072
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

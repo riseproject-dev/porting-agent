@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-23T04:56:50.258958+00:00",
+  "cause": {
+    "id": "scikit-image--scikit-image/697@g0.r2:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "Wheels recipe / Build cp312 on macos-latest",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "scikit-image--scikit-image/697@g0.r2:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51251353072
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "agent_running"
+  }
+}
