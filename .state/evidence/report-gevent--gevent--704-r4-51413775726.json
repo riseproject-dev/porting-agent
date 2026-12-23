@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-23T19:14:38.196982+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "data": {
+    "artifact": {
+      "artifact_id": 17698871067,
+      "run_id": "51413775726"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: May we disable `musllinux_1_2_x86_64` and `manylinux_2_28_x86_64` (and set `fail-fast: false`) in `jobs.manylinux` via a fork-only `{debug}` commit on `.github/workflows/ci.yml` so the riscv64 wheel jobs can finish and fork CI can go green?\n\nIn https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51384769027, all `test` and `test_win` jobs passed and `jobs.manylinux` ran. However, `musllinux_1_2_x86_64` failed deterministically in `cp315-cp315` on `test_urllib2_localnet.py` (`HTTP Error 407`), failing both runs (`--second-chance`), and default `fail-fast: true` cancelled the other 7 `manylinux` jobs, including `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n\nThis is the same Python 3.15.3 regression seen in `test_win` (`3.15-dev`) on riseproject-dev/porting-agent#704 and is unrelated to our series. In `scripts/releases/make-manylinux`, only `*x86_64` images run the full test suite, so `manylinux_2_28_x86_64` will hit the same `cp315` failure, while all 6 non-`x86_64` images run `test__core`. Upstream has no newer completed `manylinux` run to compare against: `manylinux` was skipped in https://github.com/gevent/gevent/actions/runs/45981362106 (2026-11-27) and last passed in https://github.com/gevent/gevent/actions/runs/35110072261 (2026-09-16) before Python 3.15.3.\n\nOptions:\n1. Disable `musllinux_1_2_x86_64` and `manylinux_2_28_x86_64` in `jobs.manylinux` and set `fail-fast: false` via a `{debug}` commit so both `riscv64` rows validate and fork CI can go green.\n2. Add only `fail-fast: false` to `jobs.manylinux` in a `{debug}` commit so `riscv64` finishes while the two `x86_64` rows stay red.\n3. Park until upstream `gevent/gevent` fixes Python 3.15.3 `test_urllib2_localnet.py` and the base is refreshed.\n\nRecommendation: Option 1, so both riscv64 wheel jobs complete and fork CI goes green.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "253149634de7822ce7785cfb67b7da5e5505efc7",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "musllinux_1_2_x86_64 fails deterministically in cp315-cp315 on test_urllib2_localnet.py (HTTP Error 407) and cancels the remaining manylinux jobs (including manylinux_2_39_riscv64 and musllinux_1_2_riscv64) via default fail-fast: true; manylinux_2_28_x86_64 runs the same full cp315 test suite, and upstream has no completed manylinux run since 2026-09-16 (https://github.com/gevent/gevent/actions/runs/35110072261) to establish an upstream failure under Rule 3"
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: May we disable `musllinux_1_2_x86_64` and `manylinux_2_28_x86_64` (and set `fail-fast: false`) in `jobs.manylinux` via a fork-only `{debug}` commit on `.github/workflows/ci.yml` so the riscv64 wheel jobs can finish and fork CI can go green?\n\nIn https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51384769027, all `test` and `test_win` jobs passed and `jobs.manylinux` ran. However, `musllinux_1_2_x86_64` failed deterministically in `cp315-cp315` on `test_urllib2_localnet.py` (`HTTP Error 407`), failing both runs (`--second-chance`), and default `fail-fast: true` cancelled the other 7 `manylinux` jobs, including `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n\nThis is the same Python 3.15.3 regression seen in `test_win` (`3.15-dev`) on riseproject-dev/porting-agent#704 and is unrelated to our series. In `scripts/releases/make-manylinux`, only `*x86_64` images run the full test suite, so `manylinux_2_28_x86_64` will hit the same `cp315` failure, while all 6 non-`x86_64` images run `test__core`. Upstream has no newer completed `manylinux` run to compare against: `manylinux` was skipped in https://github.com/gevent/gevent/actions/runs/45981362106 (2026-11-27) and last passed in https://github.com/gevent/gevent/actions/runs/35110072261 (2026-09-16) before Python 3.15.3.\n\nOptions:\n1. Disable `musllinux_1_2_x86_64` and `manylinux_2_28_x86_64` in `jobs.manylinux` and set `fail-fast: false` via a `{debug}` commit so both `riscv64` rows validate and fork CI can go green.\n2. Add only `fail-fast: false` to `jobs.manylinux` in a `{debug}` commit so `riscv64` finishes while the two `x86_64` rows stay red.\n3. Park until upstream `gevent/gevent` fixes Python 3.15.3 `test_urllib2_localnet.py` and the base is refreshed.\n\nRecommendation: Option 1, so both riscv64 wheel jobs complete and fork CI goes green.",
+        "expected_head": "253149634de7822ce7785cfb67b7da5e5505efc7",
+        "failure_cluster": "upstream-ci-drift-manylinux-x86_64-3.15",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code changes or new riscv64 container build were performed because outcome is needs_clarification (operation: none)",
+          "GitHub Actions manylinux_2_39_riscv64 and musllinux_1_2_riscv64 jobs were cancelled by fail-fast before completion when musllinux_1_2_x86_64 failed"
+        ],
+        "validation_performed": [
+          "Inspected all 20 jobs and failing log of fork CI run https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51384769027",
+          "Verified our non-debug series (08f09eda118b6ee050f93fe645711f5d7051c2ed..57dd4a6251444503339e5335d35e256f29d6bb17) only adds [ -d \"$variant\" ] || continue in scripts/releases/make-manylinux and the two riscv64 rows in .github/workflows/ci.yml",
+          "Compared against upstream gevent/gevent CI runs https://github.com/gevent/gevent/actions/runs/45981362106 (2026-11-27, manylinux skipped) and https://github.com/gevent/gevent/actions/runs/35110072261 (2026-09-16, manylinux passed before Python 3.15.3)"
+        ]
+      }
+    },
+    "question_evidence_id": "question-gevent--gevent--704-r4-51413775726",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver outcome needs_clarification (operation: none) asking the owner whether to disable musllinux_1_2_x86_64 and manylinux_2_28_x86_64 and add fail-fast: false to jobs.manylinux in a fork-only {debug} commit so the non-x86_64 QEMU rows (including both riscv64 rows) can finish and pass.",
+          "evidence": "Fork run https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51384769027 failed only in musllinux_1_2_x86_64 (cp315-cp315 test_urllib2_localnet.py HTTP Error 407, failing both initial and --second-chance rerun) and cancelled the 7 other manylinux jobs. Upstream run https://github.com/gevent/gevent/actions/runs/45981362106 skipped manylinux and https://github.com/gevent/gevent/actions/runs/35110072261 (2026-09-16) passed before Python 3.15.3.",
+          "lesson": "Under Rule 3, deterministic failures caused by external Python 3.15.3 drift with no completed upstream run reproducing them require owner approval before disabling in a {debug} commit.",
+          "outcome": "adopted",
+          "title": "Ask human for approval to disable x86_64 manylinux legs and set fail-fast: false on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected all 20 jobs and the failure log of fork CI run 51384769027 and compared them with upstream gevent/gevent workflow runs.",
+          "why": "Determine whether the musllinux_1_2_x86_64 failure is caused by our riscv64 series, already fails upstream under Rule 3, or requires human approval to disable on the fork."
+        }
+      ],
+      "contribution_id": "gevent--gevent/704",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51384769027 (evidence ci-1507558368-51384769027-1, cilog-ci-1507558368-51384769027-1)",
+          "what": "musllinux_1_2_x86_64 failed in cp315-cp315 on test_urllib2_localnet.py (ProxyAuthTests.test_proxy_qop_auth_works: HTTP Error 407) and cancelled all other manylinux matrix jobs via fail-fast"
+        }
+      ],
+      "history_digest": "3739e547e145c773fa8b6fcee1069ccfe9e05e919ec160607a22b8fea7274f80",
+      "open_items": [
+        "Await owner decision on riseproject-dev/porting-agent#704 regarding disabling musllinux_1_2_x86_64 and manylinux_2_28_x86_64 and setting fail-fast: false in jobs.manylinux via a fork-only {debug} commit.",
+        "Once resolved, observe GitHub Actions fork CI for manylinux_2_39_riscv64 and musllinux_1_2_riscv64."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged fork CI run 51384769027 on head 253149634de7822ce7785cfb67b7da5e5505efc7. All test and test_win jobs passed, unblocking manylinux, but musllinux_1_2_x86_64 failed deterministically in cp315-cp315 on test_urllib2_localnet.py (HTTP Error 407) and cancelled all 7 other manylinux jobs (including both riscv64 rows) via default fail-fast. Because upstream has no newer completed manylinux run showing this failure, requested human approval (needs_clarification) to disable musllinux_1_2_x86_64 and manylinux_2_28_x86_64 and set fail-fast: false in a fork-only {debug} commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51384769027 job statuses and musllinux_1_2_x86_64 failure log",
+          "evidence": "Confirmed all 10 test/test_win jobs passed, musllinux_1_2_x86_64 failed twice on cp315 test_urllib2_localnet.py HTTP Error 407, and the 7 other manylinux jobs were cancelled by fail-fast.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream gevent/gevent ci.yml completed runs for manylinux comparison",
+          "evidence": "Confirmed run 45981362106 (2026-11-27) skipped manylinux and run 35110072261 (2026-09-16) passed all 6 manylinux jobs before Python 3.15.3.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions manylinux_2_39_riscv64 and musllinux_1_2_riscv64 completion",
+          "evidence": "Both jobs were cancelled by fail-fast in run 51384769027 when musllinux_1_2_x86_64 failed.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "gevent--gevent/704@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T18:43:12.981902+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51413775726"
+    }
+  },
+  "digests": {
+    "report": "9cbe270c25dd3ce11a73c04cb0d1f296cfadf0ad318454435d99592c10e5842d"
+  },
+  "evidence_id": "report-gevent--gevent--704-r4-51413775726",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged fork CI run 51384769027 on head 253149634de7822ce7785cfb67b7da5e5505efc7. All test and test_win jobs passed, unblocking manylinux, but musllinux_1_2_x86_64 failed deterministically in cp315-cp315 on test_urllib2_localnet.py (HTTP Error 407) and cancelled all 7 other manylinux jobs (including both riscv64 rows) via default fail-fast. Because upstream has no newer completed manylinux run showing this failure, requested human approval (needs_clarification) to disable musllinux_1_2_x86_64 and manylinux_2_28_x86_64 and set fail-fast: false in a fork-only {debug} commit."
+}

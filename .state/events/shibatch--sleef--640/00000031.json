@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T19:14:38.196982+00:00",
+  "cause": {
+    "id": "package-comment-8005647165",
+    "type": "tick"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "66cfc9fd513c7509b3cacf53de3fc53f4e98837b",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/640#issuecomment-8005647165",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51415318348
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
