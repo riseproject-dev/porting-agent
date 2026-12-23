@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-23T03:40:27.717165+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17623917864,
+      "run_id": "51238175104"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the 3 `test_transformers_whisper_align` FP32 tolerance failures on `ubuntu-24.04-riscv`, since `python/tests/test_transformers.py` is outside `allowed_paths` and skipping tests in CI is disallowed?\n\nIn https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302 (`9ec4dda7231a7f1d2c79c224c53b24a2f05979cc`), `build-and-test-cpp-arm64`, `build-python-wheels` (`ubuntu-24.04-riscv`), and `test-python-wheels` (`ubuntu-22.04-arm`) all passed. On `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302/job/158168412699), 359/362 tests passed and only the 3 `TestWhisper::test_transformers_whisper_align` cases failed at `python/tests/test_transformers.py:923` (`abs=1e-3` on a ~20.0 sum of 22-23 token probs):\n- `jfk` (`['jfk']`, `['jfk', 'jfk']`): `20.4909869` vs `20.4867403 +/- 0.001` (`+0.00425`, ~0.021%)\n- `mr_quilter` (`['mr_quilter', 'jfk']`): `19.8200538` vs `19.8163281 +/- 0.001` (`+0.00373`, ~0.019%)\n\nOn riscv64, `CpuIsa::GENERIC` (`src/cpu/vec.h`) uses `std::exp`/`std::erf` instead of AVX/NEON approximations (`exp_ps`/`vec_erf`), and OpenBLAS `RISCV64_GENERIC` uses scalar SGEMM. The same 3 cases failed with Ruy-only builds in `riseproject-dev/python-wheels`. Upstream `master` passes (https://github.com/OpenNMT/CTranslate2/actions/runs/50681867105).\n\nOptions:\n1. Expand scope to `python/tests/test_transformers.py` and relax `abs=1e-3` to `abs=1e-2` (keeping exact `result.alignments` checks) so riscv64 runs the full suite.\n2. Keep `python/tests/test_transformers.py` untouched and authorize `--deselect` for `TestWhisper::test_transformers_whisper_align` on `ubuntu-24.04-riscv` in `.github/workflows/ci.yml`.\n\nRecommendation: Option 1 to keep full Whisper alignment coverage on riscv64 without CI skips; Option 2 if upstream prefers zero edits to `python/tests/test_transformers.py`.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "python/tests/test_transformers.py is outside allowed_paths (legacy_scope_extension=false, review_scope_extension=false) and relaxing the tolerance requires scope approval.",
+          "Rule 5 prohibits skipping or deselecting TestWhisper::test_transformers_whisper_align in .github/workflows/ci.yml without human authorization."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the 3 `test_transformers_whisper_align` FP32 tolerance failures on `ubuntu-24.04-riscv`, since `python/tests/test_transformers.py` is outside `allowed_paths` and skipping tests in CI is disallowed?\n\nIn https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302 (`9ec4dda7231a7f1d2c79c224c53b24a2f05979cc`), `build-and-test-cpp-arm64`, `build-python-wheels` (`ubuntu-24.04-riscv`), and `test-python-wheels` (`ubuntu-22.04-arm`) all passed. On `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302/job/158168412699), 359/362 tests passed and only the 3 `TestWhisper::test_transformers_whisper_align` cases failed at `python/tests/test_transformers.py:923` (`abs=1e-3` on a ~20.0 sum of 22-23 token probs):\n- `jfk` (`['jfk']`, `['jfk', 'jfk']`): `20.4909869` vs `20.4867403 +/- 0.001` (`+0.00425`, ~0.021%)\n- `mr_quilter` (`['mr_quilter', 'jfk']`): `19.8200538` vs `19.8163281 +/- 0.001` (`+0.00373`, ~0.019%)\n\nOn riscv64, `CpuIsa::GENERIC` (`src/cpu/vec.h`) uses `std::exp`/`std::erf` instead of AVX/NEON approximations (`exp_ps`/`vec_erf`), and OpenBLAS `RISCV64_GENERIC` uses scalar SGEMM. The same 3 cases failed with Ruy-only builds in `riseproject-dev/python-wheels`. Upstream `master` passes (https://github.com/OpenNMT/CTranslate2/actions/runs/50681867105).\n\nOptions:\n1. Expand scope to `python/tests/test_transformers.py` and relax `abs=1e-3` to `abs=1e-2` (keeping exact `result.alignments` checks) so riscv64 runs the full suite.\n2. Keep `python/tests/test_transformers.py` untouched and authorize `--deselect` for `TestWhisper::test_transformers_whisper_align` on `ubuntu-24.04-riscv` in `.github/workflows/ci.yml`.\n\nRecommendation: Option 1 to keep full Whisper alignment coverage on riscv64 without CI skips; Option 2 if upstream prefers zero edits to `python/tests/test_transformers.py`.",
+        "expected_head": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+        "failure_cluster": "riscv64-whisper-align-fp32-tolerance",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run full pytest suite or whisper_align under QEMU because no patch was produced pending human decision on scope vs test deselection."
+        ],
+        "validation_performed": [
+          "Verified fork CI run 51164166302 job logs and outcomes across all 35 jobs: build-and-test-cpp-arm64 (ubuntu-24.04-riscv), build-python-wheels (ubuntu-24.04-riscv), and test-python-wheels (ubuntu-22.04-arm) passed; only test-python-wheels (ubuntu-24.04-riscv) failed on the 3 TestWhisper::test_transformers_whisper_align cases (359 passed, 3 failed).",
+          "Verified upstream master CI run 50681867105 on base_sha 767f1168f3439d4dfb171aa9487ff8284eb570c6 passed.",
+          "Inspected src/cpu/vec.h, src/cpu/backend.cc, src/models/whisper.cc, python/tests/test_transformers.py, and riseproject-dev/python-wheels/.github/workflows/build-ctranslate2.yml confirming the same 3 test_transformers_whisper_align cases diverge by ~0.004 on ~20.0 under both OpenBLAS RISCV64_GENERIC and Ruy-only builds with CpuIsa::GENERIC.",
+          "Verified linux/riscv64 reproduction image environment via docker run --platform linux/riscv64 (uname -m = riscv64, g++ 13.3.0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-opennmt--ctranslate2--705-r2-51238175104",
+    "report": {
+      "approaches": [
+        {
+          "description": "Compared the failing ubuntu-24.04-riscv test-python-wheels job against passing ubuntu-22.04-arm (same OpenBLAS 0.3.34 + Ruy + PyTorch 2.15.0) and riseproject-dev/python-wheels (Ruy-only build on riscv64), and inspected src/cpu/vec.h, src/cpu/backend.cc, src/models/whisper.cc, and python/tests/test_transformers.py.",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302 job 158168412699: 359 passed, 3 failed (jfk: 20.4909869 vs 20.4867403 +/- 0.001; mr_quilter: 19.8200538 vs 19.8163281 +/- 0.001). Same 3 cases failed under Ruy-only in riseproject-dev/python-wheels build-ctranslate2.yml. ubuntu-22.04-arm passed in the same run.",
+          "lesson": "The ~0.02% probability-sum drift is inherent to CpuIsa::GENERIC (libm std::exp/std::erf vs AVX/NEON approximations) and scalar SGEMM. Resolving it requires scope approval for test_transformers.py or authorized deselection in ci.yml.",
+          "outcome": "adopted",
+          "title": "Root-cause analysis of test_transformers_whisper_align FP32 divergence on riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed fork CI run 51164166302 and checked all 35 jobs, failing pytest logs, upstream master CI run 50681867105, CTranslate2 CPU ISA/GEMM backend code, and riseproject-dev/python-wheels build-ctranslate2.yml.",
+          "why": "Determine whether the 3 test_transformers_whisper_align failures were caused by a build/configuration bug within allowed_paths or an inherent CpuIsa::GENERIC / scalar FP32 tolerance divergence."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302/job/158168412699 (jfk: 20.49098689854145 vs 20.48674027621746 +/- 0.001; mr_quilter: 19.82005375623703 vs 19.8163281083107 +/- 0.001; other test-python-wheels jobs cancelled by fail-fast).",
+          "what": "test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl) failed 3/362 tests (all TestWhisper::test_transformers_whisper_align cases) at python/tests/test_transformers.py:923"
+        }
+      ],
+      "history_digest": "c8c03f1d2c646130203d75fd98e33465c9f5d9c5f1fe8598a46eb2b6a38e92cf",
+      "open_items": [
+        "Awaiting human decision: (1) expand scope to python/tests/test_transformers.py to relax abs=1e-3 to abs=1e-2 on text_token_probs sum, or (2) authorize --deselect for test_transformers_whisper_align on ubuntu-24.04-riscv in .github/workflows/ci.yml."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole failing job in fork CI run 51164166302 (test-python-wheels on ubuntu-24.04-riscv): 359/362 pytest cases passed and only the 3 TestWhisper::test_transformers_whisper_align cases failed by +0.0037 to +0.0042 against abs=1e-3 on a ~20.0 probability sum under CpuIsa::GENERIC + OpenBLAS RISCV64_GENERIC. Requested a human decision (needs_clarification) between expanding scope to python/tests/test_transformers.py to relax the tolerance vs authorizing deselection on riscv64.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51164166302 job summary and failing log inspection",
+          "evidence": "359 passed, 3 failed in test-python-wheels (ubuntu-24.04-riscv); build-and-test-cpp-arm64 (ubuntu-24.04-riscv), build-python-wheels (ubuntu-24.04-riscv), and test-python-wheels (ubuntu-22.04-arm) all passed.",
+          "result": "failed"
+        },
+        {
+          "check": "Upstream master CI run 50681867105 on base_sha 767f1168f3439d4dfb171aa9487ff8284eb570c6",
+          "evidence": "https://github.com/OpenNMT/CTranslate2/actions/runs/50681867105 concluded success.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 reproduction image sanity check",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, g++ 13.3.0; log sha256 6fea83bcd86b4f04e1c589b5d421ba696e23489b8febf662a76f4fb0e99082e7).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T03:12:38.234639+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51238175104"
+    }
+  },
+  "digests": {
+    "report": "8b8da8b0bf6c79aa3d6c8d6e9b0052d9633b7d1cf1d00150c9ce8a70171a4cc4"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r2-51238175104",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole failing job in fork CI run 51164166302 (test-python-wheels on ubuntu-24.04-riscv): 359/362 pytest cases passed and only the 3 TestWhisper::test_transformers_whisper_align cases failed by +0.0037 to +0.0042 against abs=1e-3 on a ~20.0 probability sum under CpuIsa::GENERIC + OpenBLAS RISCV64_GENERIC. Requested a human decision (needs_clarification) between expanding scope to python/tests/test_transformers.py to relax the tolerance vs authorizing deselection on riscv64."
+}

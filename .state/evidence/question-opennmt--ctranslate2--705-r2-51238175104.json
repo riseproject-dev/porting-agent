@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-23T03:40:27.717165+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the 3 `test_transformers_whisper_align` FP32 tolerance failures on `ubuntu-24.04-riscv`, since `python/tests/test_transformers.py` is outside `allowed_paths` and skipping tests in CI is disallowed?\n\nIn https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302 (`9ec4dda7231a7f1d2c79c224c53b24a2f05979cc`), `build-and-test-cpp-arm64`, `build-python-wheels` (`ubuntu-24.04-riscv`), and `test-python-wheels` (`ubuntu-22.04-arm`) all passed. On `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302/job/158168412699), 359/362 tests passed and only the 3 `TestWhisper::test_transformers_whisper_align` cases failed at `python/tests/test_transformers.py:923` (`abs=1e-3` on a ~20.0 sum of 22-23 token probs):\n- `jfk` (`['jfk']`, `['jfk', 'jfk']`): `20.4909869` vs `20.4867403 +/- 0.001` (`+0.00425`, ~0.021%)\n- `mr_quilter` (`['mr_quilter', 'jfk']`): `19.8200538` vs `19.8163281 +/- 0.001` (`+0.00373`, ~0.019%)\n\nOn riscv64, `CpuIsa::GENERIC` (`src/cpu/vec.h`) uses `std::exp`/`std::erf` instead of AVX/NEON approximations (`exp_ps`/`vec_erf`), and OpenBLAS `RISCV64_GENERIC` uses scalar SGEMM. The same 3 cases failed with Ruy-only builds in `riseproject-dev/python-wheels`. Upstream `master` passes (https://github.com/OpenNMT/CTranslate2/actions/runs/50681867105).\n\nOptions:\n1. Expand scope to `python/tests/test_transformers.py` and relax `abs=1e-3` to `abs=1e-2` (keeping exact `result.alignments` checks) so riscv64 runs the full suite.\n2. Keep `python/tests/test_transformers.py` untouched and authorize `--deselect` for `TestWhisper::test_transformers_whisper_align` on `ubuntu-24.04-riscv` in `.github/workflows/ci.yml`.\n\nRecommendation: Option 1 to keep full Whisper alignment coverage on riscv64 without CI skips; Option 2 if upstream prefers zero edits to `python/tests/test_transformers.py`.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51238175104"
+    }
+  },
+  "evidence_id": "question-opennmt--ctranslate2--705-r2-51238175104",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the 3 `test_transformers_whisper_align` FP32 tolerance failures on `ubuntu-24.04-riscv`, since `python/tests/test_transformers.py` is outside `allowed_paths` and skipping tests in CI is disallowed?\n\nIn https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302 (`9ec4dda7231a7f1d2c79c224c53b24a2f05979cc`), `build-and-test-cpp-arm64`, `build-python-wheels` (`ubuntu-24.04-riscv`), and `test-python-wheels` (`ubuntu-22.04-arm`) all passed. On `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302/job/158168412699), 359/362 tests passed and only the 3 `TestWhisper::test_transformers_whisper_align` cases failed at `python/tests/test_transformers.py:923` (`abs=1e-3` on a ~20.0 sum of 22-23 token probs):\n- `jfk` (`['jfk']`, `['jfk', 'jfk']`): `20.4909869` vs `20.4867403 +/- 0.001` (`+0.00425`, ~0.021%)\n- `mr_quilter` (`['mr_quilter', 'jfk']`): `19.8200538` vs `19.8163281 +/- 0.001` (`+0.00373`, ~0.019%)\n\nOn riscv64, `CpuIsa::GENERIC` (`src/cpu/vec.h`) uses `std::exp`/`std::erf` instead of AVX/NEON approximations (`exp_ps`/`vec_erf`), and OpenBLAS `RISCV64_GENERIC` uses scalar SGEMM. The same 3 cases failed with Ruy-only builds in `riseproject-dev/python-wheels`. Upstream `master` passes (https://github.com/OpenNMT/CTranslate2/actions/runs/50681867105).\n\nOptions:\n1. Expand scope to `python/tests/test_transformers.py` and relax `abs=1e-3` to `abs=1e-2` (keeping exact `result.alignments` checks) so riscv64 runs the full suite.\n2. Keep `python/tests/test_transformers.py` untouched and authorize `--deselect` for `TestWhisper::test_transformers_whisper_align` on `ubuntu-24.04-riscv` in `.github/workflows/ci.yml`.\n\nRecommendation: Option 1 to keep full Whisper alignment coverage on riscv64 without CI skips; Option 2 if upstream prefers zero edits to `python/tests/test_transformers.py`."
+}
