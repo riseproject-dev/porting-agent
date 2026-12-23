@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-23T07:35:56.797637+00:00",
+  "cause": {
+    "id": "release-everruns--bashkit--86-ab706cbf690c-0.25.0",
+    "type": "observation"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "bashkit": "0.25.0"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "bashkit": [
+        "bashkit-0.25.0-cp39-abi3-manylinux_2_34_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51276526519
+  },
+  "schema_version": 1,
+  "sequence": 47,
+  "to": {
+    "phase": "released"
+  }
+}

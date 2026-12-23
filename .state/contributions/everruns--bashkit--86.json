@@ -82,13 +82,14 @@
   "parked_reason": null,
   "paused": false,
   "paused_at": null,
+  "paused_at_commit": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [
     "review-1146339724-3156-7928134159"
   ],
   "pending_human_action": null,
-  "phase": "release_wait",
+  "phase": "released",
   "plan_evidence_id": "plan-everruns--bashkit--86-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -114,7 +115,11 @@
   "processed_review_ids": [],
   "project_id": "everruns--bashkit",
   "refresh": null,
-  "release_acceptance": null,
+  "release_acceptance": {
+    "as_of": "2026-12-23T07:35:56.797637+00:00",
+    "complete": true,
+    "evidence_id": "release-everruns--bashkit--86-ab706cbf690c-0.25.0"
+  },
   "retirement": null,
   "revision": 12,
   "schema_version": 1,
@@ -136,7 +141,7 @@
     "number": 86,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/86"
   },
-  "updated_at": "2026-12-22T10:25:24.822742+00:00",
+  "updated_at": "2026-12-23T07:35:56.797637+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",
