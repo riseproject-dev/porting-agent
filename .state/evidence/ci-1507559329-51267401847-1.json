@@ -1,0 +1,156 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "e9ee4ad82d651b6b50699603bd88963a506fe93b",
+    "jobs": [
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158363717547,
+        "name": "conda-forge: Python 3.12 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158363743262,
+        "name": "Build sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158363743374,
+        "name": "pr_clean",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158363744079,
+        "name": "Prevent Merging",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158363746349,
+        "name": "zizmor",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158363786112,
+        "name": "pip/MSVC: Python ${{ matrix.python-version }} on ${{ matrix.os }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158363807157,
+        "name": "Build wasm",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158363812203,
+        "name": "Analyze",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158375015747,
+        "name": "Build wheels on ubuntu-24.04-riscv for riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158375015774,
+        "name": "Build wheels on ubuntu-24.04-arm for aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158375015776,
+        "name": "Build wheels on windows-11-arm for ARM64",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158375015796,
+        "name": "Build wheels on windows-latest for AMD64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158375015853,
+        "name": "Build wheels on ubuntu-latest for x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/matplotlib--matplotlib",
+    "repository_id": 1507559329,
+    "run_attempt": 1,
+    "run_id": 51267401847,
+    "test_merge_sha": null,
+    "workflow_id": 464336403,
+    "workflow_path": ".github/workflows/do_not_merge.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T10:59:05.153413+00:00",
+  "contribution_id": "matplotlib--matplotlib/661",
+  "debug_present": false,
+  "evidence_id": "ci-1507559329-51267401847-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/do_not_merge.yml run 51267401847 attempt 1: passed"
+}
