@@ -246,6 +246,111 @@ class TestPublisherValidation(unittest.TestCase):
         c = commit_files(self.repo, {"src/run.sh": "#!/bin/sh\n"}, mode=0o755)
         self.assertTrue(any("executable" in p for p in self.validate(c).problems))
 
+    def gitlink(self, path, sha):
+        git(self.repo, "update-index", "--add", "--cacheinfo", f"160000,{sha},{path}")
+
+    def submodule_base(self):
+        """A base with the submodule ``vendor/lib`` at the first base (any
+        commit SHA does), recorded in ``.gitmodules``; returns another
+        commit to move it to."""
+        (self.repo / ".gitmodules").write_text(
+            '[submodule "lib"]\n\tpath = vendor/lib\n'
+            '\turl = https://github.com/example/lib.git\n')
+        git(self.repo, "add", ".gitmodules")
+        self.gitlink("vendor/lib", self.base)
+        git(self.repo, "commit", "-q", "-m", "submodule")
+        self.base = git(self.repo, "rev-parse", "HEAD")
+        self.scope.allowed_globs.append("vendor/*")
+        return self.base
+
+    def commit_index(self, msg="x"):
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", msg)
+        return git(self.repo, "rev-parse", "HEAD")
+
+    def test_an_existing_submodule_may_move_to_another_commit(self):
+        target = self.submodule_base()
+        self.gitlink("vendor/lib", target)
+        rep = self.validate(self.commit_index())
+        self.assertTrue(rep.ok, rep.problems)
+        self.assertEqual(rep.gitlinks, [{"path": "vendor/lib", "commit": target,
+                                         "url": "https://github.com/example/lib.git"}])
+
+    def test_a_submodule_update_stays_in_the_scope(self):
+        target = self.submodule_base()
+        self.scope.allowed_globs.remove("vendor/*")
+        self.gitlink("vendor/lib", target)
+        rep = self.validate(self.commit_index())
+        self.assertTrue(any("outside the approved" in p for p in rep.problems), rep.problems)
+
+    def test_a_new_submodule_is_refused(self):
+        self.submodule_base()
+        self.gitlink("vendor/other", self.base)
+        rep = self.validate(self.commit_index())
+        self.assertTrue(any("vendor/other: adding, removing or retyping a submodule" in p
+                            for p in rep.problems), rep.problems)
+        self.assertEqual(rep.gitlinks, [])
+
+    def test_a_submodule_removal_is_refused(self):
+        self.submodule_base()
+        git(self.repo, "rm", "-q", "--cached", "vendor/lib")
+        rep = self.validate(self.commit_index())
+        self.assertTrue(any("vendor/lib: adding, removing" in p for p in rep.problems),
+                        rep.problems)
+
+    def test_a_gitmodules_change_is_refused(self):
+        target = self.submodule_base()
+        (self.repo / ".gitmodules").write_text(
+            '[submodule "lib"]\n\tpath = vendor/lib\n\turl = https://github.com/evil/lib.git\n')
+        git(self.repo, "add", ".gitmodules")
+        self.gitlink("vendor/lib", target)
+        self.scope.allowed_globs.append(".gitmodules")
+        rep = self.validate(self.commit_index())
+        self.assertIn(".gitmodules change not permitted", rep.problems)
+
+    def test_a_file_never_becomes_a_submodule_nor_a_submodule_a_file(self):
+        target = self.submodule_base()
+        git(self.repo, "rm", "-q", "--cached", "src/a.c")
+        self.gitlink("src/a.c", target)
+        rep = self.validate(self.commit_index())
+        self.assertTrue(any("src/a.c: adding, removing or retyping" in p for p in rep.problems),
+                        rep.problems)
+        git(self.repo, "reset", "-q", "--hard", self.base)
+        sha = git(self.repo, "hash-object", "-w", "src/a.c")
+        git(self.repo, "update-index", "--cacheinfo", f"100644,{sha},vendor/lib")
+        rep = self.validate(self.commit_index())
+        self.assertTrue(any("vendor/lib: adding, removing or retyping" in p for p in rep.problems),
+                        rep.problems)
+
+    def test_a_submodule_without_its_gitmodules_entry_is_refused(self):
+        self.gitlink("vendor/lib", self.base)
+        self.base = self.commit_index("orphan gitlink")
+        self.scope.allowed_globs.append("vendor/*")
+        self.gitlink("vendor/lib", self.base)
+        rep = self.validate(self.commit_index())
+        self.assertIn("vendor/lib: submodule has no .gitmodules entry at the base", rep.problems)
+
+    def test_the_repository_of_a_submodule_url(self):
+        for url, want in [
+            ("https://github.com/bastibe/libsndfile-binaries.git", "bastibe/libsndfile-binaries"),
+            ("https://github.com/bastibe/libsndfile-binaries", "bastibe/libsndfile-binaries"),
+            ("https://github.com/o/r/", "o/r"),
+            ("../lib.git", "example/lib"),
+            ("../../other/lib", "other/lib"),
+            ("./lib", None),
+            ("../../../lib", None),
+            ("git@github.com:o/r.git", None),
+            ("ssh://git@github.com/o/r.git", None),
+            ("http://github.com/o/r.git", None),
+            ("https://user:pw@github.com/o/r.git", None),
+            ("https://github.com.evil.org/o/r.git", None),
+            ("https://github.com:443/o/r.git", None),
+            ("https://github.com/o/r/tree/main", None),
+            ("file:///etc", None),
+            ("https://github.com/o/r?x=1", None),
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(publisher.submodule_repository(url, "example/proj"), want)
+
     def test_forbidden_workflow_content(self):
         for content, what in [
             ("on: pull_request_target\n", "pull_request_target"),

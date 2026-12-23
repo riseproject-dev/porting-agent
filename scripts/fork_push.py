@@ -37,7 +37,9 @@ Three steps, each its own command of the worker run's ``push`` job:
    requirements, ``worker_gate.validate``), the mbox the gate and the
    reviewers read holds exactly the pushed commits, message and diff
    (``series_problem``), and the pushed series against the admitted scope
-   (``publisher.validate_update``). A failure does not undo the push: the
+   (``publisher.validate_update``), with each commit a submodule is moved
+   to by a commit of the series on a branch or tag of the repository
+   ``.gitmodules`` names at the base (``gitlink_problems``). A failure does not undo the push: the
    controller records the head and returns the contribution to
    ``fix_needed`` (``reject_pushed_patch``).
 
@@ -800,6 +802,59 @@ def series_problem(work: Path, start: str, head: str, mbox: bytes) -> str | None
     return None
 
 
+def gitlink_problem(work: Path, url: str, commit: str, *, superproject: str) -> str | None:
+    """Why ``commit`` may not be the new commit of a submodule whose
+    ``.gitmodules`` URL at the base is ``url``, or ``None``: the URL must
+    name a GitHub repository (``publisher.submodule_repository``, relative
+    to the ``superproject`` repository), and the commit must be the tip of
+    one of its branches or tags or in the history of its default branch.
+    Read anonymously over https, in a scratch repository inside ``work``
+    that holds only commits (``--filter=tree:0``); the commit is never
+    fetched by its SHA, which GitHub serves from any fork of the network,
+    and nothing of the submodule reaches a checkout."""
+    full = publisher.submodule_repository(url, superproject)
+    if full is None:
+        return f"the submodule URL {url!r} at the base is not a GitHub repository over https"
+    remote = _url(full)
+    scratch = work / "submodules" / full.replace("/", "--")
+    if not scratch.exists():
+        publisher.fresh_workspace(scratch)
+    listed = _git(scratch, "ls-remote", remote, "HEAD", "refs/heads/*", "refs/tags/*", check=False)
+    if listed.returncode:
+        return f"the branches of {full} cannot be read: {listed.stderr.decode()[-300:]}"
+    if commit in {line.split()[0] for line in listed.stdout.decode().splitlines() if line.strip()}:
+        return None
+    # Only the ancestry of these commits is read: nothing of them is checked
+    # out or published, so the fetch skips the fsck that would refuse a
+    # history holding a malformed time zone (git passes no `fetch.fsck.*`
+    # severity to the index-pack of a promisor pack).
+    fetched = _git(scratch, "fetch", "--quiet", "--no-tags", "--filter=tree:0", remote,
+                   "+HEAD:refs/default", check=False, env={"GIT_NO_LAZY_FETCH": "1"},
+                   extra_config=UNCHECKED_FETCH)
+    if fetched.returncode:
+        return f"the default branch of {full} cannot be read: {fetched.stderr.decode()[-300:]}"
+    known = _git(scratch, "cat-file", "-e", f"{commit}^{{commit}}", check=False,
+                 env={"GIT_NO_LAZY_FETCH": "1"}).returncode == 0
+    if known and _ancestor(scratch, commit, "refs/default"):
+        return None
+    return (f"commit {commit} is not on a branch or tag of {full}, nor in the history of "
+            "its default branch")
+
+
+def gitlink_problems(work: Path, base: str, head: str, *, superproject: str) -> list[str]:
+    """Why a submodule commit of the series ``base..head`` may not be
+    published (``publisher.series_gitlinks``): a gitlink at a path that is
+    no submodule of the base, or a commit ``gitlink_problem`` refuses."""
+    urls = publisher.submodule_urls(work, base)
+    problems = []
+    for path, commit in publisher.series_gitlinks(work, base, head):
+        why = (gitlink_problem(work, urls[path], commit, superproject=superproject)
+               if path in urls else "submodule (gitlink) that is not one of the base")
+        if why:
+            problems.append(f"{path}: {why}")
+    return problems
+
+
 _GLOB_CHARS = frozenset("*?[]")
 
 
@@ -882,6 +937,13 @@ def _check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Pa
     found = publisher.validate_update(work, base=base, expected_head=expected, candidate=head,
                                       scope=scope)
     problems.extend(found.problems)
+    if not problems:
+        # A submodule the series moves: each commit it records, in any
+        # commit of the series, must come from the repository the base
+        # records, so the series cannot point it at a commit of an unrelated
+        # repository or of a fork of it.
+        problems.extend(gitlink_problems(work, base, head,
+                                         superproject=record["upstream"]["full_name"]))
     if problems:
         return rejected("scope", "; ".join(problems[:5]))
     # The files that may join the admitted scope: a workflow file outside it

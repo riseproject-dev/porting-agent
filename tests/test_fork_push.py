@@ -505,5 +505,143 @@ class TestFetchObjectChecks(unittest.TestCase):
                     self.fetch(sha, blobless=blobless)
 
 
+class TestSubmoduleUpdate(_ForkFixture, unittest.TestCase):
+    """A series that moves an existing submodule to another commit of its
+    repository, through the push, the checks after it, the rebuild of a
+    reviewed mbox and the removal of the debug commits."""
+
+    def setUp(self):
+        super().setUp()
+        root = self.root
+        lib = init_repo(root / "lib-work")
+        self.old = commit_files(lib, {"lib.c": "1\n"})
+        self.mid = commit_files(lib, {"lib.c": "2\n"})
+        self.new = commit_files(lib, {"lib.c": "3\n"})
+        for name in ("example/lib", "other/lib"):
+            bare = root / f"{name}.git"
+            bare.parent.mkdir(parents=True, exist_ok=True)
+            git(root, "init", "-q", "--bare", "-b", "main", str(bare))
+        git(lib, "push", "-q", str(root / "example/lib.git"), "HEAD:refs/heads/main")
+        # A commit of another repository (a fork of the library, say).
+        self.stray = commit_files(lib, {"lib.c": "evil\n"})
+        git(lib, "push", "-q", str(root / "other/lib.git"), "HEAD:refs/heads/main")
+        up = root / "up-work"
+        (up / ".gitmodules").write_text('[submodule "lib"]\n\tpath = vendor/lib\n'
+                                        "\turl = https://github.com/example/lib.git\n")
+        git(up, "add", ".gitmodules")
+        git(up, "update-index", "--add", "--cacheinfo", f"160000,{self.old},vendor/lib")
+        git(up, "commit", "-q", "-m", "vendor the library")
+        self.base = git(up, "rev-parse", "HEAD")
+        for name in ("example/proj", FORK):
+            git(up, "push", "-q", "-f", str(root / f"{name}.git"), "HEAD:refs/heads/main",
+                "HEAD:refs/heads/riscv64-dev")
+        self.record["upstream"]["base_sha"] = self.record["fork"]["head_sha"] = self.base
+        self.task["expected_head"] = self.base
+        self.task["allowed_paths"].append("vendor/lib")
+
+    def bump(self, commit, *, path="vendor/lib", debug=False):
+        """The series that moves ``path`` to ``commit`` (then a ``{debug}``
+        commit and a change of ``src/a.c``, with ``debug``): its mbox,
+        bundle and head."""
+        git(self.agent, "fetch", "-q", "origin")
+        git(self.agent, "reset", "-q", "--hard", self.base)
+        git(self.agent, "update-index", "--add", "--cacheinfo", f"160000,{commit},{path}")
+        git(self.agent, "commit", "-q", "-m", "BLD: move the library to riscv64 binaries")
+        if debug:
+            commit_files(self.agent, {WORKFLOW: "on: [push]\njobs: {fork: {}}\n"},
+                         msg="{debug} run the fork CI")
+            commit_files(self.agent, {"src/a.c": "int a = 1;\n"}, msg="BLD: use the library")
+        head = git(self.agent, "rev-parse", "HEAD").strip()
+        mbox = git(self.agent, "format-patch", "--stdout", self.base).encode() + b"\n"
+        bundle = self.root / f"series-{head[:8]}.bundle"
+        git(self.agent, "bundle", "create", "-q", str(bundle), f"{self.base}..HEAD")
+        return mbox, bundle, head
+
+    def test_an_existing_submodule_moves_to_a_commit_of_its_repository(self):
+        from scripts import worker_gate
+        for commit in (self.new, self.mid):  # a branch tip, then its history
+            with self.subTest(commit=commit):
+                mbox, bundle, head = self.bump(commit)
+                self.assertIn(f"+Subproject commit {commit}".encode(), mbox)
+                self.assertEqual(worker_gate._patch_paths(mbox.decode()), ["vendor/lib"])
+                _prepared, outcome = self.push_series(
+                    self.proposal(head, mbox, changed_files=["vendor/lib"]), mbox, bundle)
+                self.assertEqual(outcome["status"], "pushed")
+                self.assertEqual(outcome["check"],
+                                 {"status": "accepted", "changed_files": ["vendor/lib"]})
+                tree = git(self.fork_bare, "ls-tree", outcome["head"], "vendor/lib")
+                self.assertEqual(tree.split()[:3], ["160000", "commit", commit])
+                git(self.fork_bare, "update-ref", "refs/heads/riscv64-dev", self.base)
+
+    def test_a_history_with_a_bad_time_zone_is_read(self):
+        """The commits-only fetch of the default branch reads ancestry only:
+        a commit of that history with a malformed time zone does not make
+        the repository unreadable, filtered fetch (a promisor pack) or not."""
+        lib = self.root / "example/lib.git"
+        tree = git(lib, "rev-parse", f"{self.new}^{{tree}}")
+        parent = self.new
+        for ident in ("A <a@example.com> 1200000000 +05030", "A <a@example.com> 1200000001 +0000"):
+            raw = f"tree {tree}\nparent {parent}\nauthor {ident}\ncommitter {ident}\n\nx\n"
+            parent = subprocess.run(["git", "-C", str(lib), "hash-object", "-t", "commit",
+                                     "--literally", "-w", "--stdin"], input=raw.encode(),
+                                    check=True, capture_output=True).stdout.decode().strip()
+        git(lib, "update-ref", "refs/heads/main", parent)
+        fork_push.TEST_EXTRA_CONFIG[:] += ["-c", "uploadpack.allowFilter=true"]
+        mbox, bundle, head = self.bump(self.new)
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["vendor/lib"]), mbox, bundle)
+        self.assertEqual(outcome["check"], {"status": "accepted", "changed_files": ["vendor/lib"]})
+
+    def test_a_commit_from_another_repository_is_refused(self):
+        mbox, bundle, head = self.bump(self.stray)
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["vendor/lib"]), mbox, bundle)
+        self.assertEqual((outcome["status"], outcome["check"]["stage"]), ("pushed", "scope"))
+        self.assertIn("is not on a branch or tag of example/lib", outcome["check"]["reason"])
+
+    def test_every_commit_of_the_series_is_read(self):
+        """A commit of another repository in an intermediate commit is
+        refused, though the head moves the submodule to a good one."""
+        git(self.agent, "fetch", "-q", "origin")
+        git(self.agent, "reset", "-q", "--hard", self.base)
+        for commit in (self.stray, self.new):
+            git(self.agent, "update-index", "--cacheinfo", f"160000,{commit},vendor/lib")
+            git(self.agent, "commit", "-q", "-m", "BLD: move the library")
+        head = git(self.agent, "rev-parse", "HEAD").strip()
+        mbox = git(self.agent, "format-patch", "--stdout", self.base).encode() + b"\n"
+        bundle = self.root / "series-intermediate.bundle"
+        git(self.agent, "bundle", "create", "-q", str(bundle), f"{self.base}..HEAD")
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["vendor/lib"]), mbox, bundle)
+        self.assertEqual((outcome["status"], outcome["check"]["stage"]), ("pushed", "scope"))
+        self.assertIn(f"commit {self.stray} is not on a branch", outcome["check"]["reason"])
+
+    def test_a_new_submodule_is_refused(self):
+        self.task["allowed_paths"].append("vendor/other")
+        mbox, bundle, head = self.bump(self.new, path="vendor/other")
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["vendor/other"]), mbox, bundle)
+        self.assertEqual((outcome["status"], outcome["check"]["stage"]), ("pushed", "scope"))
+        self.assertIn("adding, removing or retyping a submodule", outcome["check"]["reason"])
+
+    def test_the_series_rebuilds_from_its_mbox_and_without_its_debug_commits(self):
+        from pipeline import handoff
+        mbox, bundle, head = self.bump(self.new, debug=True)
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["vendor/lib", WORKFLOW, "src/a.c"]),
+            mbox, bundle)
+        self.assertEqual(outcome["check"]["status"], "accepted", outcome["check"])
+        work = self.work()
+        rebuilt = fork_push.rebuild(work, fork=FORK, upstream="example/proj",
+                                    expected_head=self.base, base_sha=self.base, mbox=mbox,
+                                    operation="append")
+        self.assertEqual(git(work, "rev-parse", f"{rebuilt}^{{tree}}"),
+                         git(self.current, "rev-parse", f"{head}^{{tree}}"))
+        clean, removed = handoff.rebuild_without_debug(self.current, base=self.base, head=head)
+        self.assertEqual(len(removed), 1)
+        self.assertEqual(git(self.current, "ls-tree", clean, "vendor/lib").split()[:3],
+                         ["160000", "commit", self.new])
+
+
 if __name__ == "__main__":
     unittest.main()

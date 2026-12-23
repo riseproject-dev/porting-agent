@@ -35,7 +35,7 @@ The state records completed steps. A human wait can resume the incomplete step; 
 
 An uncredentialed rewrite task reshapes the reviewed, non-debug commits to the verified contribution rules and writes the pull-request title and description. It runs its own bounded review loop against the template, contributor instructions, commit conventions, and maintainer expectations.
 
-Trusted code verifies the series, final tree, attribution, measurable rules, template sections, commit count, and review-loop evidence. A malformed result, an open P0, a failed check, or a rewrite that needs a code change returns work to development with feedback. Nothing is posted to `riscv64` until a rewrite is accepted.
+Trusted code verifies the series, final tree, attribution, measurable rules, template sections, commit count, and review-loop evidence. Every commit of the rewrite passes the same scope check as a push to `riscv64-dev`, and holds only content of the base or of the approved series, so a submodule commit it records is one the check after the push already read from the submodule's repository. A malformed result, an open P0, a failed check, or a rewrite that needs a code change returns work to development with feedback. Nothing is posted to `riscv64` until a rewrite is accepted.
 
 ## Clean branch and CI
 

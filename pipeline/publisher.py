@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import fnmatch
 import os
+import posixpath
 import re
 import subprocess
 from collections import Counter
@@ -30,6 +31,7 @@ MAX_FILES = 300
 MAX_BLOB_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 8 * 1024 * 1024
 MAX_COMMITS = 50
+GITLINK_MODE = "160000"
 
 # Hard-coded, not inherited: a clean Git with nothing executable configured.
 SAFE_GIT_CONFIG = [
@@ -165,6 +167,11 @@ class Report:
     commits: list[dict] = field(default_factory=list)
     # The workflow files outside the scope that only ``{debug}`` commits change.
     debug_only: list[str] = field(default_factory=list)
+    # The submodules whose commit the candidate moves: ``path``, ``url`` (as
+    # ``.gitmodules`` records it at the base) and the new ``commit``. Where
+    # each submodule commit of the series comes from is read by the check
+    # after the push (``fork_push.gitlink_problems``).
+    gitlinks: list[dict] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -224,6 +231,7 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
                       if scope.debug_workflows and not scope.upstream_facing else None)
     total = 0
     seen: dict[str, str] = {}
+    submodules: dict[str, str] | None = None
     i = 0
     while i < len(fields) - 1:
         meta, path = fields[i], fields[i + 1]
@@ -241,10 +249,24 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
                 rep.problems.append(f"{path}: outside the approved patch surface")
         if any(fnmatch.fnmatchcase(path, g) for g in scope.workflow_globs):
             rep.touches_workflows = True
-        if status == "D":
+        if GITLINK_MODE in (old_mode, new_mode):
+            # Only an existing submodule may move to another commit: the
+            # path is a gitlink at the base and at the candidate, and
+            # ``.gitmodules`` is unchanged (checked below), so its URL is
+            # the base's. Adding, removing or retyping one is refused.
+            if status == "M" and old_mode == new_mode:
+                if submodules is None:
+                    submodules = submodule_urls(repo, base)
+                url = submodules.get(path)
+                if url is None:
+                    rep.problems.append(f"{path}: submodule has no .gitmodules entry at the base")
+                else:
+                    rep.gitlinks.append({"path": path, "url": url, "commit": new_sha})
+            else:
+                rep.problems.append(f"{path}: adding, removing or retyping a submodule "
+                                    "(gitlink) is not permitted")
             continue
-        if new_mode == "160000":
-            rep.problems.append(f"{path}: submodule (gitlink) not permitted")
+        if status == "D":
             continue
         if new_mode == "120000":
             rep.problems.append(f"{path}: symlink not permitted")
@@ -276,6 +298,68 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
         rep.problems.append(".gitmodules change not permitted")
     rep.final_tree = git(repo, "rev-parse", f"{candidate}^{{tree}}").strip()
     return rep
+
+
+def submodule_urls(repo: Path, rev: str) -> dict[str, str]:
+    """The URL of each submodule ``.gitmodules`` records at ``rev``, by its
+    path: read as data from the blob, with no include followed and nothing
+    fetched. Empty without a ``.gitmodules``; a file git cannot parse
+    records none."""
+    if not git(repo, "ls-tree", "--name-only", rev, "--", ".gitmodules").strip():
+        return {}
+    p = subprocess.run(["git", *SAFE_GIT_CONFIG, "-C", str(repo), "config", "--no-includes",
+                        "--blob", f"{rev}:.gitmodules", "-z", "--get-regexp",
+                        r"^submodule\..*\.(path|url)$"],
+                       capture_output=True, text=True, env=safe_env())
+    if p.returncode:
+        return {}
+    names: dict[str, dict[str, str]] = {}
+    for entry in filter(None, p.stdout.split("\0")):
+        key, _, value = entry.partition("\n")
+        name, _, item = key[len("submodule."):].rpartition(".")
+        names.setdefault(name, {})[item] = value
+    return {v["path"]: v["url"] for v in names.values() if v.get("path") and v.get("url")}
+
+
+def series_gitlinks(repo: Path, base: str, head: str) -> list[tuple[str, str]]:
+    """Each ``(path, commit)`` a commit of ``base..head`` sets a gitlink to,
+    in order and without repeats: the submodule commits the series records,
+    its intermediate commits included, which a check of the net change
+    alone would not see."""
+    out: list[tuple[str, str]] = []
+    for sha in filter(None, git(repo, "rev-list", "--reverse", "--no-merges",
+                                f"{base}..{head}").split()):
+        fields = git(repo, "diff-tree", "-r", "-z", "--no-renames", "--no-commit-id",
+                     f"{sha}^", sha).split("\0")
+        for i in range(0, len(fields) - 1, 2):
+            _old_mode, new_mode, _o, new_sha, _status = fields[i].lstrip(":").split()
+            if new_mode == GITLINK_MODE and (fields[i + 1], new_sha) not in out:
+                out.append((fields[i + 1], new_sha))
+    return out
+
+
+_REPO_PART = re.compile(r"[A-Za-z0-9_.-]+")
+
+
+def submodule_repository(url: str, superproject: str) -> str | None:
+    """The GitHub repository ``owner/name`` of a submodule ``url``: an
+    ``https://github.com/<owner>/<name>`` URL, or one relative to the
+    superproject ``owner/name`` (``../<name>.git``), as git resolves it.
+    ``None`` for any other URL (another host or protocol, credentials, a
+    port, a path that is not one repository)."""
+    if url.startswith(("./", "../")):
+        path = posixpath.normpath(posixpath.join("/" + superproject, url)).lstrip("/")
+    else:
+        match = re.fullmatch(r"https://github\.com/([^?#@:]+?)/?", url)
+        if not match:
+            return None
+        path = match.group(1)
+    if path.endswith(".git"):
+        path = path[:-4]
+    parts = path.split("/")
+    if len(parts) != 2 or any(p in (".", "..") or not _REPO_PART.fullmatch(p) for p in parts):
+        return None
+    return path
 
 
 def debug_workflow_paths(repo: Path, base: str, head: str, workflow_globs: list[str]):

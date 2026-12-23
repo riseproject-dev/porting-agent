@@ -19,10 +19,14 @@ Trusted code decides, without a token, in a fresh repository
 * the rewritten series rebuilds on the frozen base, under the App identity,
   to a deterministic head; it and every one of its commits pass the
   publisher's validation of an upstream-facing rewrite (scope, no debug
-  commit, no merge, no forbidden workflow content, no symlink, gitlink, or
-  new executable mode); each commit touches only paths the approved series
-  changes, every reviewed tree holds only content of the base or of the
-  approved series, and every reviewed tree is a tree of the approved series
+  commit, no merge, no forbidden workflow content, no symlink, no new
+  executable mode, no gitlink other than an existing submodule moved to
+  another commit with ``.gitmodules`` unchanged); each commit touches only
+  paths the approved series changes, every reviewed tree holds only content
+  of the base or of the approved series (so a submodule commit is one of
+  the approved series, which the check after the push read,
+  ``fork_push.gitlink_problems``, and is not read again), and every
+  reviewed tree is a tree of the approved series
   without its ``{debug}`` commits, in its order, so commits may be squashed
   and reworded but not reordered or split (``intermediate_problems``);
 * its tree is exactly the tree of the approved series without its
@@ -200,7 +204,8 @@ def intermediate_problems(work: Path, *, base: str, approved: str, clean: str,
     """Why a commit of the reviewed series, not only its head, may not be
     published upstream. Each commit passes the publisher's validation of an
     upstream-facing rewrite against the base (scope, forbidden workflow
-    content, symlinks, gitlinks, modes); each path a commit touches is a path
+    content, symlinks, gitlinks other than a submodule update, modes); each
+    path a commit touches is a path
     the approved series without its debug commits changes; and every file of
     every reviewed tree is the base's or one the approved series without its
     debug commits has in one of its trees (the same path, mode, and blob);

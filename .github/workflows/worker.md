@@ -1288,7 +1288,14 @@ secret that the same workflow file already references at the base, as
 publish step that mirrors the aarch64 one passes the same `TWINE_USERNAME` and
 `TWINE_PASSWORD`); it never introduces a secret name the file does not already
 reference, never adds one to a new workflow file, and never uses the `secrets`
-context any other way (`secrets['NAME']`, `toJSON(secrets)`, `secrets: inherit`). `patches.mbox`
+context any other way (`secrets['NAME']`, `toJSON(secrets)`, `secrets: inherit`). A
+submodule (gitlink) that exists at the base, at a path in `allowed_paths`, may be
+moved to another commit with `git update-index --cacheinfo 160000,<commit>,<path>`
+(never `git submodule update`: nothing of the submodule is checked out); every
+commit it is moved to must be on a branch or tag, or in the default branch's
+history, of the repository `.gitmodules` names at the base. Adding or removing a
+submodule, turning a file into one or back, and any change to `.gitmodules` are
+rejected the same way. `patches.mbox`
 must be the unedited `git format-patch --stdout` of the very commits of
 `series.bundle`: a series whose messages or diffs differ from the pushed
 commits is rejected the same way. For a repair backed by review feedback of the command authority,

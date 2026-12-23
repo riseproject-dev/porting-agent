@@ -52,7 +52,7 @@ A runner lost after push can leave a head discovered later without post-push che
 
 ## A failure of the pipeline after the agent is charged to the task
 
-Only selected post-agent pipeline failures reallocate without a charge; other infrastructure failures consume task budgets. Classify all contribution-independent post-agent failures consistently.
+Only selected post-agent pipeline failures reallocate without a charge; other infrastructure failures consume task budgets. Classify all contribution-independent post-agent failures consistently. A submodule repository that cannot be read when the push job checks a submodule commit is one such failure: the pushed patch is rejected and the repair is charged.
 
 ## The review loop's verdict is reported by the run it reviews
 

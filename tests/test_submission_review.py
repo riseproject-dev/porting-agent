@@ -420,6 +420,52 @@ class TestCheck(unittest.TestCase):
                          ("fail", ["rewrite: the series cannot meet the template"]))
 
 
+class TestSubmoduleUpdate(unittest.TestCase):
+    """A submission whose series moves an existing submodule: the rewrite
+    rebuilds it from its mbox and the approved series without its debug
+    commits, and passes."""
+
+    series, task, review, check, tearDown = (TestCheck.series, TestCheck.task, TestCheck.review,
+                                             TestCheck.check, TestCheck.tearDown)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = self.root = Path(self.tmp.name)
+        self.saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
+        fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
+        fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self.work = init_repo(root / "work")
+        old = commit_files(self.work, {"setup.py": "a\n", "ci.yml": "jobs: []\n"}, msg="first")
+        (self.work / ".gitmodules").write_text('[submodule "lib"]\n\tpath = vendor/lib\n'
+                                               "\turl = https://github.com/example/lib.git\n")
+        git(self.work, "add", ".gitmodules")
+        git(self.work, "update-index", "--add", "--cacheinfo", f"160000,{old},vendor/lib")
+        git(self.work, "commit", "-q", "-m", "base")
+        self.base = git(self.work, "rev-parse", "HEAD")
+        for name in ("riseproject-upstreaming/proj", "example/proj"):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            git(root, "init", "-q", "--bare", str(root / f"{name}.git"))
+        git(self.work, "push", "-q", str(root / "example/proj.git"), "HEAD:refs/heads/main")
+        git(self.work, "update-index", "--cacheinfo", f"160000,{self.base},vendor/lib")
+        git(self.work, "commit", "-q", "-m", "Move the library to riscv64 binaries")
+        commit_files(self.work, {"ci.yml": "jobs: [debug]\n"}, msg="{debug} lift the fork guard")
+        commit_files(self.work, {"setup.py": "c\n"}, msg="Test riscv64")
+        self.approved = git(self.work, "rev-parse", "HEAD")
+        git(self.work, "push", "-q", str(root / "riseproject-upstreaming/proj.git"),
+            "HEAD:refs/heads/riscv64-dev")
+        self.runs = 0
+        self.enterContext(unittest.mock.patch("scripts.review_loop.check",
+                                              return_value={"rounds": 2}))
+
+    def test_the_rewrite_of_a_submodule_update_passes(self):
+        mbox = self.series("Move the library to riscv64 binaries", "Test riscv64")
+        self.assertIn(f"+Subproject commit {self.base}".encode(), mbox)
+        task = dict(self.task(), allowed_paths=["setup.py", "ci.yml", "vendor/lib"])
+        out = self.check(mbox, task)
+        self.assertEqual((out["verdict"], out["reasons"]), ("pass", []))
+        self.assertEqual(out["clean_tree"], out["commits"][-1]["tree"])
+
+
 class TestReviewWork(unittest.TestCase):
     def test_the_submission_task_is_uncredentialed_and_writes_nothing(self):
         task = tasks.SUBMISSION_REWRITE
