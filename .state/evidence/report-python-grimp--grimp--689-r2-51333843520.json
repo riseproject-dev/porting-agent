@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-23T14:12:53.819822+00:00",
+  "contribution_id": "python-grimp--grimp/689",
+  "data": {
+    "artifact": {
+      "artifact_id": 17671502311,
+      "run_id": "51333843520"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+    "head_before": "9dace7cb611cb414ba991574a91f10ab18f70442",
+    "patch": {
+      "base": "9dace7cb611cb414ba991574a91f10ab18f70442",
+      "head": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-grimp--grimp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false to jobs.macos in .github/workflows/release.yml (all matrix entries use macos-latest; jobs.release stays tag-gated) and removed macos-latest from jobs.test.strategy.matrix.os in .github/workflows/main.yml.",
+          "evidence": "Workflow YAML and matrix assertions passed in linux/riscv64 container (exit 0, log sha256 dc47c5451239d8da054d204fca978410bc976106c64b3c741e171d56b90f3ba9); 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "When all matrix rows of a macOS job use macos-latest, job-level if: false avoids an empty matrix while preserving release.needs graph resolution.",
+          "outcome": "adopted",
+          "title": "Single {debug} commit disabling macos-latest jobs in release.yml and main.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1507560799-51168909755-1, and GitHub Actions job lists for fork runs 51168909755 (release.yml) and 51168909502 (main.yml).",
+          "why": "Classify every failing or cancelled job across all workflows before pushing a repair."
+        },
+        {
+          "what": "Appended one {debug} commit disabling jobs.macos (if: false) in .github/workflows/release.yml and removing macos-latest from jobs.test.strategy.matrix.os in .github/workflows/main.yml.",
+          "why": "Follow Rule 3 for no_runner cancellations on GitHub-hosted macos-* runners while keeping all non-debug commits and non-macOS CI jobs untouched."
+        },
+        {
+          "what": "Validated workflow YAML and matrix configuration inside the linux/riscv64 reproduction container and ran the 3-reviewer subagent review loop.",
+          "why": "Verify syntax, runner exclusions, intact riscv64 entries, and independent review sign-off before delivery."
+        }
+      ],
+      "contribution_id": "python-grimp--grimp/689",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Timed out at 1200s/1800s/900s in linux/riscv64 container (initial run built maturin from source under old pip 24.0; subsequent runs stalled during astral-sh/ruff git fetch and compilation under QEMU). Not blocking because this {debug}-only repair modifies no source or build files, and live CI run 51168909755 already passed linux and musllinux riscv64 wheel builds.",
+          "what": "Optional full local maturin wheel rebuild under QEMU timed out during pip/cargo fetch and compilation."
+        }
+      ],
+      "history_digest": "749a8435a9ddddb31868cd521ac2f5e8cf688715415c7ef6940abe6256103af6",
+      "open_items": [
+        "Observe fork development PR CI on head 9d3d8846b3be206bbdbfd2a3a7d58218fbdf7957 to confirm both release.yml and main.yml complete green with macos-latest jobs skipped/removed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "068e5af669605c727a17eed3f626986103a02dd22c2d87e5e3a5223b055e3c6b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 parallel independent reviewers (correctness/regressions: OK; tests/validation/CI: OK; simplicity/scope/security/conventions: OK). No P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Disabled macos-latest jobs on the fork in a single {debug} commit (9d3d8846b3be206bbdbfd2a3a7d58218fbdf7957) after GitHub Actions cancelled all 8 macos-latest jobs across release.yml (run 51168909755) and main.yml (run 51168909502) with no_runner while every Linux, musllinux (including riscv64), Windows, sdist, and lint job passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML and matrix validation in linux/riscv64 reproduction container",
+          "evidence": "exit 0; uname -m == riscv64; WORKFLOW_VALIDATION_OK (log sha256 dc47c5451239d8da054d204fca978410bc976106c64b3c741e171d56b90f3ba9).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop",
+          "evidence": "Round 1 on series 068e5af669605c727a17eed3f626986103a02dd22c2d87e5e3a5223b055e3c6b: 3 OK (correctness/regressions, tests/validation, simplicity/scope/security/conventions), 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-grimp--grimp/689@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T12:15:43.057950+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51333843520"
+    }
+  },
+  "digests": {
+    "report": "10cca041c5996011c62c7aa404f61ba1d267c3385d03eed07f35541bdba88c57"
+  },
+  "evidence_id": "report-python-grimp--grimp--689-r2-51333843520",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disabled macos-latest jobs on the fork in a single {debug} commit (9d3d8846b3be206bbdbfd2a3a7d58218fbdf7957) after GitHub Actions cancelled all 8 macos-latest jobs across release.yml (run 51168909755) and main.yml (run 51168909502) with no_runner while every Linux, musllinux (including riscv64), Windows, sdist, and lint job passed."
+}

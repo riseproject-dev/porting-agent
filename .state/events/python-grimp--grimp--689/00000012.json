@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T14:12:53.819822+00:00",
+  "cause": {
+    "id": "branch:6fea1f2ef7f5",
+    "type": "observation"
+  },
+  "contribution_id": "python-grimp--grimp/689",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51352610973
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

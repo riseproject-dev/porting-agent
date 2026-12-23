@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T14:12:53.819822+00:00",
+  "cause": {
+    "id": "51333843520",
+    "type": "result"
+  },
+  "contribution_id": "python-grimp--grimp/689",
+  "details": {
+    "branch_head": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+    "previous_head": "9dace7cb611cb414ba991574a91f10ab18f70442",
+    "report_evidence_id": "report-python-grimp--grimp--689-r2-51333843520",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51352610973
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
