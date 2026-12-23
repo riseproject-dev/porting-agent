@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T02:49:27.650108+00:00",
+  "cause": {
+    "id": "51209118814",
+    "type": "result"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: Testing `jax-ml/ml_dtypes` at `2bccc31997385b060825890aeb462a92a10841ba` on `linux/riscv64` passes 27,195 tests (including all 686 in `custom_complex_test.py`, confirming https://github.com/jax-ml/ml_dtypes/issues/404 is musl-only, with zero `FE_INVALID` warnings), but fails 67 tests in `ml_dtypes/tests/cast_test.py` (`_assert_fast_path_bit_exact`, added in https://github.com/jax-ml/ml_dtypes/commit/035edbc42d39a21054399e9c1d7fc76383dc696d). Since `allowed_paths` covers only `.github/workflows/wheels.yml`, should we widen scope to fix this RISC-V NaN canonicalization mismatch?\n\nRoot cause: RISC-V `fcvt.d.s`/`fcvt.s.d` canonicalize NaNs to positive qNaN (`0x7ff8000000000000`/`0x7fc00000`). `CastToCustomFloat<T>` (`ml_dtypes/_src/floats.cc:156-162`) reads `np.float32` and custom-float scalars via `NPY_DOUBLE`, and `cast_test.py:1199` calls `target(float(v))`, stripping negative NaN sign bits. Meanwhile, `ml_dtypes/_src/casts.cc` fast paths (`F32BitsToBf16Bits`, `F32BitsToByteFloatBits`, `ByteTypeLut`) convert directly without `double`, preserving negative NaN sign bits (`0xffc0` vs `0x7fc0` for `bfloat16`, `0xff` vs `0x7f` for `float8_e4m3fn`, `0x00` vs `0x08`/`0x20` for `float4`/`float6`).\n\nOptions:\n1. Widen scope (`architecture_correctness`) to include `ml_dtypes/_src/floats.cc` and `ml_dtypes/tests/cast_test.py` alongside `.github/workflows/wheels.yml`: read `float32`/custom-float scalars via `NPY_FLOAT` in `CastToCustomFloat<T>` and call `target(v)` at `cast_test.py:1199`.\n2. Widen scope to `ml_dtypes/tests/cast_test.py` and `.github/workflows/wheels.yml` only, relaxing `_assert_fast_path_bit_exact` on NaN sign bits.\n3. Park/defer until upstream resolves the RISC-V NaN canonicalization mismatch.\n\nRecommendation: Option 1. Reading `float32`/custom-float scalars via `NPY_FLOAT` aligns scalar and array casts on `riscv64` without weakening tests and removes an unnecessary `float -> double -> float` round-trip.",
+    "question_evidence_id": "question-jax-ml--ml_dtypes--691-r2-51209118814",
+    "reason": "QUESTION FOR A HUMAN: Testing `jax-ml/ml_dtypes` at `2bccc31997385b060825890aeb462a92a10841ba` on `linux/riscv64` passes 27,195 tests (including all 686 in `custom_complex_test.py`, confirming https://github.com/jax-ml/ml_dtypes/issues/404 is musl-only, with zero `FE_INVALID` warnings), but fails 67 tests in `ml_dtypes/tests/cast_test.py` (`_assert_fast_path_bit_exact`, added in https://github.com/jax-ml/ml_dtypes/commit/035edbc42d39a21054399e9c1d7fc76383dc696d). Since `allowed_paths` covers onl",
+    "report_evidence_id": "report-jax-ml--ml_dtypes--691-r2-51209118814",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51231097189
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

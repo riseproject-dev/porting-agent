@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-23T02:49:27.650108+00:00",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "data": {
+    "artifact": {
+      "artifact_id": 17621470203,
+      "run_id": "51209118814"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Testing `jax-ml/ml_dtypes` at `2bccc31997385b060825890aeb462a92a10841ba` on `linux/riscv64` passes 27,195 tests (including all 686 in `custom_complex_test.py`, confirming https://github.com/jax-ml/ml_dtypes/issues/404 is musl-only, with zero `FE_INVALID` warnings), but fails 67 tests in `ml_dtypes/tests/cast_test.py` (`_assert_fast_path_bit_exact`, added in https://github.com/jax-ml/ml_dtypes/commit/035edbc42d39a21054399e9c1d7fc76383dc696d). Since `allowed_paths` covers only `.github/workflows/wheels.yml`, should we widen scope to fix this RISC-V NaN canonicalization mismatch?\n\nRoot cause: RISC-V `fcvt.d.s`/`fcvt.s.d` canonicalize NaNs to positive qNaN (`0x7ff8000000000000`/`0x7fc00000`). `CastToCustomFloat<T>` (`ml_dtypes/_src/floats.cc:156-162`) reads `np.float32` and custom-float scalars via `NPY_DOUBLE`, and `cast_test.py:1199` calls `target(float(v))`, stripping negative NaN sign bits. Meanwhile, `ml_dtypes/_src/casts.cc` fast paths (`F32BitsToBf16Bits`, `F32BitsToByteFloatBits`, `ByteTypeLut`) convert directly without `double`, preserving negative NaN sign bits (`0xffc0` vs `0x7fc0` for `bfloat16`, `0xff` vs `0x7f` for `float8_e4m3fn`, `0x00` vs `0x08`/`0x20` for `float4`/`float6`).\n\nOptions:\n1. Widen scope (`architecture_correctness`) to include `ml_dtypes/_src/floats.cc` and `ml_dtypes/tests/cast_test.py` alongside `.github/workflows/wheels.yml`: read `float32`/custom-float scalars via `NPY_FLOAT` in `CastToCustomFloat<T>` and call `target(v)` at `cast_test.py:1199`.\n2. Widen scope to `ml_dtypes/tests/cast_test.py` and `.github/workflows/wheels.yml` only, relaxing `_assert_fast_path_bit_exact` on NaN sign bits.\n3. Park/defer until upstream resolves the RISC-V NaN canonicalization mismatch.\n\nRecommendation: Option 1. Reading `float32`/custom-float scalars via `NPY_FLOAT` aligns scalar and array casts on `riscv64` without weakening tests and removes an unnecessary `float -> double -> float` round-trip.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "2bccc31997385b060825890aeb462a92a10841ba",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "67 tests in ml_dtypes/tests/cast_test.py (_assert_fast_path_bit_exact at line 1127) fail on linux/riscv64 because CastToCustomFloat<T> (ml_dtypes/_src/floats.cc:156-162) and cast_test.py:1199 widen float32/custom-float scalars through double (triggering RISC-V fcvt.d.s NaN canonicalization), whereas casts.cc fast paths preserve negative NaN sign bits. Both files are outside allowed_paths ([.github/workflows/wheels.yml])."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Testing `jax-ml/ml_dtypes` at `2bccc31997385b060825890aeb462a92a10841ba` on `linux/riscv64` passes 27,195 tests (including all 686 in `custom_complex_test.py`, confirming https://github.com/jax-ml/ml_dtypes/issues/404 is musl-only, with zero `FE_INVALID` warnings), but fails 67 tests in `ml_dtypes/tests/cast_test.py` (`_assert_fast_path_bit_exact`, added in https://github.com/jax-ml/ml_dtypes/commit/035edbc42d39a21054399e9c1d7fc76383dc696d). Since `allowed_paths` covers only `.github/workflows/wheels.yml`, should we widen scope to fix this RISC-V NaN canonicalization mismatch?\n\nRoot cause: RISC-V `fcvt.d.s`/`fcvt.s.d` canonicalize NaNs to positive qNaN (`0x7ff8000000000000`/`0x7fc00000`). `CastToCustomFloat<T>` (`ml_dtypes/_src/floats.cc:156-162`) reads `np.float32` and custom-float scalars via `NPY_DOUBLE`, and `cast_test.py:1199` calls `target(float(v))`, stripping negative NaN sign bits. Meanwhile, `ml_dtypes/_src/casts.cc` fast paths (`F32BitsToBf16Bits`, `F32BitsToByteFloatBits`, `ByteTypeLut`) convert directly without `double`, preserving negative NaN sign bits (`0xffc0` vs `0x7fc0` for `bfloat16`, `0xff` vs `0x7f` for `float8_e4m3fn`, `0x00` vs `0x08`/`0x20` for `float4`/`float6`).\n\nOptions:\n1. Widen scope (`architecture_correctness`) to include `ml_dtypes/_src/floats.cc` and `ml_dtypes/tests/cast_test.py` alongside `.github/workflows/wheels.yml`: read `float32`/custom-float scalars via `NPY_FLOAT` in `CastToCustomFloat<T>` and call `target(v)` at `cast_test.py:1199`.\n2. Widen scope to `ml_dtypes/tests/cast_test.py` and `.github/workflows/wheels.yml` only, relaxing `_assert_fast_path_bit_exact` on NaN sign bits.\n3. Park/defer until upstream resolves the RISC-V NaN canonicalization mismatch.\n\nRecommendation: Option 1. Reading `float32`/custom-float scalars via `NPY_FLOAT` aligns scalar and array casts on `riscv64` without weakening tests and removes an unnecessary `float -> double -> float` round-trip.",
+        "expected_head": "2bccc31997385b060825890aeb462a92a10841ba",
+        "failure_cluster": "riscv64-nan-canonicalization-cast-test",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push or run GitHub Actions CI on the fork because local riscv64 reproduction failed 67 cast_test.py tests that require changes outside allowed_paths ([.github/workflows/wheels.yml]).",
+          "Did not run gh act (advisory; local direct riscv64 reproduction already identified the blocking test failures)."
+        ],
+        "validation_performed": [
+          "Built ml_dtypes-0.7.0-cp312-cp312-linux_riscv64.whl in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 with Python 3.12.16, GCC 14.2.0, Eigen 5.0.1, and numpy-2.5.5-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl.",
+          "Ran all 9 Python test suites on linux/riscv64: custom_complex_test.py (686 passed), custom_float_test.py (2561 passed, 46 skipped), dlpack_test.py (11 passed), finfo_test.py (90 passed), iinfo_test.py (32 passed), intn_test.py (1680 passed), metadata_test.py (2 passed), result_type_test.py (18149 passed, 4 skipped, 45 xfailed), cast_test.py (3984 passed, 83 skipped, 67 failed at cast_test.py:1127).",
+          "Verified directly on linux/riscv64 that float(np.uint32(0xFFC00000).view(np.float32)) produces 0x7ff8000000000000 (RISC-V fcvt.d.s canonical qNaN), causing bfloat16(neg_nan) to return 0x7fc0 while np.array([neg_nan]).astype(bfloat16) returns 0xffc0."
+        ]
+      }
+    },
+    "question_evidence_id": "question-jax-ml--ml_dtypes--691-r2-51209118814",
+    "report": {
+      "approaches": [
+        {
+          "description": "Built ml_dtypes from ./fork (with third_party/eigen 5.0.1 sourced from the PyPI 0.7.0 sdist because gitlab.com is blocked by the sandbox proxy) using Python 3.12.16 and numpy-2.5.5-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl from riseproject-dev/python-wheels GitHub releases (pypi.riseproject.dev is blocked by sandbox proxy), then ran all 9 Python test files.",
+          "evidence": "27,195 passed, 133 skipped, 45 xfailed, 67 failed (all in ml_dtypes/tests/cast_test.py:1127 _assert_fast_path_bit_exact). Log sha256: 5f94556a368d564582b5179971797904c68e9ab3aad0623c25d56889bd1b64d8.",
+          "lesson": "Post-0.7.0 commit 035edbc42d added bit-exact cast tests that fail on riscv64 because CastToCustomFloat<T> widens float32/custom-float scalars via NPY_DOUBLE, triggering RISC-V fcvt.d.s NaN canonicalization.",
+          "outcome": "failed",
+          "title": "Local linux/riscv64 wheel build and full pytest validation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream wheels.yml history, PRs #230/#250/#300/#306, commit e8d9322ae5, issue #404, and RISE numpy wheel index coverage.",
+          "why": "Verify the plan's native ubuntu-24.04-riscv topology, matrix.include pattern, and numpy wheel availability for cp311 through cp315t."
+        },
+        {
+          "what": "Built ml_dtypes-0.7.0-cp312-cp312-linux_riscv64.whl and ran all 9 Python test suites in the pinned linux/riscv64 Ubuntu 24.04 reproduction container.",
+          "why": "Validate that ml_dtypes builds and passes pytest -n auto on linux/riscv64 before proposing a .github/workflows/wheels.yml change."
+        }
+      ],
+      "contribution_id": "jax-ml--ml_dtypes/691",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "test_bfloat16_float32_fast_path_bit_exact (0xffc0 vs 0x7fc0), 52 cases of test_byte_custom_dtype_lut_fast_path_bit_exact, 7 cases of test_float32_to_byte_custom_float_fast_path_bit_exact, and 7 cases of test_bfloat16_to_byte_custom_float_fast_path_bit_exact. Direct probe confirmed float(np.uint32(0xFFC00000).view(np.float32)) == 0x7ff8000000000000 on riscv64.",
+          "what": "67 tests in ml_dtypes/tests/cast_test.py fail on linux/riscv64 at line 1127 (_assert_fast_path_bit_exact)."
+        }
+      ],
+      "history_digest": "afee69d9ca99462375b19ac19f0670db17e360de32e104e4ce4c1c812acbac80",
+      "open_items": [
+        "Human decision needed on widening scope to architecture_correctness (ml_dtypes/_src/floats.cc and ml_dtypes/tests/cast_test.py alongside .github/workflows/wheels.yml) so pytest -n auto passes on linux/riscv64."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Reproduced ml_dtypes build and full Python test suite on linux/riscv64 (Ubuntu 24.04, glibc 2.39, GCC 14.2.0, Python 3.12.16, numpy 2.5.5). 27,195 tests passed (including all 686 custom_complex_test.py tests, confirming #404 does not reproduce on glibc, with zero FE_INVALID warnings), but 67 tests in cast_test.py failed due to RISC-V fcvt.d.s NaN canonicalization in CastToCustomFloat<T> (ml_dtypes/_src/floats.cc:156-162) and cast_test.py:1199. Requested human clarification to widen scope beyond .github/workflows/wheels.yml.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment and Python 3.12.16 toolcache",
+          "evidence": "uname -m == riscv64, Python 3.12.16, pip 25.0.1; exit 0, log sha256 0bfc40f7fc3d192126c4c9bd20fff3afc84af1f709fd207f26787cd2e7f7fe3b.",
+          "result": "passed"
+        },
+        {
+          "check": "RISE index numpy wheel coverage for cp311-cp315t",
+          "evidence": "Fetched https://pypi.riseproject.dev/simple/numpy/: numpy 2.4.3 covers cp311 and numpy 2.5.5 covers cp312, cp313, cp314, cp314t, cp315, cp315t with manylinux_2_38_riscv64.manylinux_2_39_riscv64 tags.",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest suite on linux/riscv64 (9 test files)",
+          "evidence": "8 of 9 files passed (27,195 passed total, including custom_complex_test.py 686 passed with zero FE_INVALID warnings); cast_test.py failed 67/4134 tests at line 1127.",
+          "result": "failed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "jax-ml--ml_dtypes/691@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-23T00:13:56.583628+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "51209118814"
+    }
+  },
+  "digests": {
+    "report": "8d9c4d4a8848c2713c9f5b0f10a83d26d0f5c942cc183d7b1df3756872ccaf65"
+  },
+  "evidence_id": "report-jax-ml--ml_dtypes--691-r2-51209118814",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Reproduced ml_dtypes build and full Python test suite on linux/riscv64 (Ubuntu 24.04, glibc 2.39, GCC 14.2.0, Python 3.12.16, numpy 2.5.5). 27,195 tests passed (including all 686 custom_complex_test.py tests, confirming #404 does not reproduce on glibc, with zero FE_INVALID warnings), but 67 tests in cast_test.py failed due to RISC-V fcvt.d.s NaN canonicalization in CastToCustomFloat<T> (ml_dtypes/_src/floats.cc:156-162) and cast_test.py:1199. Requested human clarification to widen scope beyond .github/workflows/wheels.yml."
+}

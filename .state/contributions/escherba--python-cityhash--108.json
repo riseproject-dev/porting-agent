@@ -82,11 +82,12 @@
   "parked_reason": null,
   "paused": false,
   "paused_at": null,
+  "paused_at_commit": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "release_wait",
+  "phase": "released",
   "plan_evidence_id": "plan-escherba--python-cityhash--108-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -101,7 +102,11 @@
   "processed_review_ids": [],
   "project_id": "escherba--python-cityhash",
   "refresh": null,
-  "release_acceptance": null,
+  "release_acceptance": {
+    "as_of": "2026-12-23T02:49:27.650108+00:00",
+    "complete": true,
+    "evidence_id": "release-escherba--python-cityhash--108-2c55461f6624-0.4.11"
+  },
   "retirement": null,
   "revision": 3,
   "schema_version": 1,
@@ -121,7 +126,7 @@
     "number": 108,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/108"
   },
-  "updated_at": "2026-12-22T23:40:19.410737+00:00",
+  "updated_at": "2026-12-23T02:49:27.650108+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "28696ac34bd3c2c1c98d406216adddc5aee1eb66",

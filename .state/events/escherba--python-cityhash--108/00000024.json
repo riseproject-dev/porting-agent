@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-23T02:49:27.650108+00:00",
+  "cause": {
+    "id": "release-escherba--python-cityhash--108-2c55461f6624-0.4.11",
+    "type": "observation"
+  },
+  "contribution_id": "escherba--python-cityhash/108",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "cityhash": "0.4.11"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "cityhash": [
+        "cityhash-0.4.11-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "cityhash-0.4.11-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "cityhash-0.4.11-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "cityhash-0.4.11-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "cityhash-0.4.11-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "cityhash-0.4.11-cp38-cp38-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "cityhash-0.4.11-cp39-cp39-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51231097189
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "phase": "released"
+  }
+}
