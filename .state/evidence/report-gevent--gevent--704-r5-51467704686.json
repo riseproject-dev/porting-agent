@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-24T00:19:42.584311+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "data": {
+    "artifact": {
+      "artifact_id": 17719624528,
+      "run_id": "51467704686"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "a8821e97ac21b17e7aad1a3406beb78cd69e5003",
+    "head_before": "253149634de7822ce7785cfb67b7da5e5505efc7",
+    "patch": {
+      "base": "253149634de7822ce7785cfb67b7da5e5505efc7",
+      "head": "a8821e97ac21b17e7aad1a3406beb78cd69e5003",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gevent--gevent"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Keep the two non-debug commits and three existing {debug} commits untouched, and append one {debug} commit (03f31452fd0e3079c1c77626ed4d898122c3c7fe) removing manylinux_2_28_x86_64 and musllinux_1_2_x86_64 from jobs.manylinux.strategy.matrix.image and adding strategy.fail-fast: false.",
+          "evidence": "Validated in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba (exit 0, log sha256 1246b79a9ff778887e8ce823d2ab8f792238a6e1d9fc53179f9eb50e46f8f6ac); Round 1 review loop passed unanimously (3/3 Verdict: OK).",
+          "lesson": "Setting fail-fast: false alongside disabling the x86_64 rows ensures all 6 non-x86_64 QEMU wheel jobs (including both riscv64 rows) run to completion independently.",
+          "outcome": "adopted",
+          "title": "Append fork-only {debug} commit disabling x86_64 manylinux rows and setting fail-fast: false"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disabled manylinux_2_28_x86_64 and musllinux_1_2_x86_64 and set strategy.fail-fast: false in jobs.manylinux of .github/workflows/ci.yml in a fork-only {debug} commit.",
+          "why": "Follow owner @luhenry's Option 1 approval on riseproject-dev/porting-agent#704 after musllinux_1_2_x86_64 failed cp315 test_urllib2_localnet.py in fork run 51384769027 and cancelled the other 7 manylinux jobs via default fail-fast."
+        },
+        {
+          "what": "Validated .github/workflows/ci.yml and scripts/releases/make-manylinux in the ubuntu-24.04-riscv container and ran a 3-reviewer independent review loop.",
+          "why": "Verify YAML/matrix correctness on riscv64 and ensure no regressions or scope violations before pushing."
+        }
+      ],
+      "contribution_id": "gevent--gevent/704",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "18790cc8e23d10dd0e3637060b6bfc72b7572b680701c0ee82dcb1b63b92d0b2",
+      "open_items": [
+        "Observe GitHub Actions fork CI on the pushed head 03f31452fd0e3079c1c77626ed4d898122c3c7fe to confirm manylinux_2_39_riscv64, musllinux_1_2_riscv64, and all other enabled jobs pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d1403fbd6f79cdce084aa293c762381695653d9567399772e694b4154d523770"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/CI coverage, and simplicity/scope/owner-steering/security) against series.mbox (sha256 d1403fbd6f79cdce084aa293c762381695653d9567399772e694b4154d523770). All 3 returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit (03f31452fd0e3079c1c77626ed4d898122c3c7fe) to .github/workflows/ci.yml on top of 253149634de7822ce7785cfb67b7da5e5505efc7 per owner @luhenry's Option 1 approval on issue #704: disabled manylinux_2_28_x86_64 and musllinux_1_2_x86_64 and set fail-fast: false in jobs.manylinux. Validated in ubuntu-24.04-riscv and passed a 1-round 3-reviewer loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container validation of ci.yml YAML/matrix/fail-fast and make-manylinux syntax",
+          "evidence": "docker run --platform linux/riscv64 on ubuntu-24.04-riscv@sha256:e6639e0e... exited 0 (uname -m = riscv64, log sha256 1246b79a9ff778887e8ce823d2ab8f792238a6e1d9fc53179f9eb50e46f8f6ac).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox (d1403fbd...)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run of manylinux_2_39_riscv64 and musllinux_1_2_riscv64",
+          "evidence": "Deferred to fork CI after push of 03f31452fd0e3079c1c77626ed4d898122c3c7fe.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gevent--gevent/704@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T23:34:17.473919+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51467704686"
+    }
+  },
+  "digests": {
+    "report": "566365faf0b65e5abb6f8d203b529d5c25d2a1491250f6a86327e40a7abd021e"
+  },
+  "evidence_id": "report-gevent--gevent--704-r5-51467704686",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit (03f31452fd0e3079c1c77626ed4d898122c3c7fe) to .github/workflows/ci.yml on top of 253149634de7822ce7785cfb67b7da5e5505efc7 per owner @luhenry's Option 1 approval on issue #704: disabled manylinux_2_28_x86_64 and musllinux_1_2_x86_64 and set fail-fast: false in jobs.manylinux. Validated in ubuntu-24.04-riscv and passed a 1-round 3-reviewer loop cleanly."
+}
