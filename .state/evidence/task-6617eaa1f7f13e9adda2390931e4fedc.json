@@ -1,0 +1,155 @@
+{
+  "collected_at": "2026-12-24T01:08:50.260947+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/dist-builder.yml",
+      "changelog.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "feat:",
+          "docs:",
+          "test:",
+          "chore(deps):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6617eaa1f7f13e9adda2390931e4fedc",
+        "path": ".state/evidence/history-6617eaa1f7f13e9adda2390931e4fedc.json",
+        "sha256": "3e5f93f5917ff260c7add90501d51d00834671d611cad65dfd4fafb0faa9006c"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507558587-51472505060-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job '🍏 Build macOS wheel / 🍏 macOS (arm64)' did not execute (cancelled)",
+            "job '🍎 macOS (pypy-3.12) / 🐍 Python pypy-3.12' did not execute (cancelled)",
+            "job '🍎 macOS (3.14) / 🐍 Python 3.14' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/tests.yml run 51472505060 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`watchdog` 7.1.1 has zero mandatory runtime dependencies (only optional `PyYAML>=3.10` for the `watchmedo` extra) and 114 direct reverse dependents in the project graph. Comparing the graph with `setup.py` and `pyproject.toml`: the graph records `pyyaml` as a `dependsOn` edge without distinguishing that it is optional (`extras_require = {'watchmedo': ['PyYAML>=3.10']}`), and omits build-time `setuptools` (`pyproject.toml` `[build-system] requires`) and test-only dependencies (`requirements-tests.txt`: `flaky==3.8.1`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `pytest-timeout==2.4.0`, `pytest-xdist==3.9.0`). All build and test dependencies are pure Python on public PyPI, so no RISE index configuration is needed for building or testing `watchdog`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/dist-builder.yml",
+                "changelog.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/dist-builder.yml` is the sole workflow that builds Linux pure wheels via `python setup.py bdist_wheel --plat-name $platform` on `ubuntu-latest`. Adding `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` there enables `riscv64` wheel builds. `.github/workflows/wheel-builder.yml` builds macOS C-extension wheels only and needs no change.",
+                  "paths": [
+                    ".github/workflows/dist-builder.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "No test workflow changes are needed. `.github/workflows/tests.yml` runs Linux tests only on `ubuntu-latest` (`x86_64`) and does not run non-x86 Linux test jobs for `aarch64`, `ppc64le`, `s390x`, or `armv7l`. Editing `.github/workflows/dist-builder.yml` automatically triggers the `packaging` job in `tests.yml` via `.github/filters.yml`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build-and-publish.yml` automatically downloads all `python-package-distributions-*` artifacts produced by `dist-builder.yml`, validates them with `pipx run twine check dist/*`, and publishes them to PyPI via Trusted Publishing; no release workflow change is required.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `pyproject.toml`, `setup.cfg`, and `MANIFEST.in` contain no Linux architecture lists; `ext_modules` is empty on Linux (`sys.platform != 'darwin'`) and `[tool.cibuildwheel]` applies only to macOS.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/source/installation.rst` list supported OSes (`Linux 2.6+`) without CPU architecture tables, so no user docs change is needed. `changelog.rst` requires a `[ci]` bullet under `7.1.2-dev` per `@BoboTiG`'s review on `#1517`.",
+                  "paths": [
+                    "changelog.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/watchdog_fsevents.c` is macOS-only. Both Linux native interfaces (`src/watchdog/observers/inotify_c.py` and `src/watchdog/utils/statx.py`) use pure-Python `ctypes` bindings to `libc` with no architecture-specific constants or syscall numbers, verified passing 33/33 tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-gorakhargosh--watchdog--667-r1",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-gorakhargosh--watchdog--667-r1.json",
+            "sha256": "4ae005664c34733fa12c326c5bcf3e3458880a76c9850b3284f064dbe7017c77"
+          },
+          "summary": "Planned develop (configuration_integration) for gorakhargosh/watchdog following the owner's refresh directive on riseproject-dev/porting-agent#667: add 'manylinux_2_17_riscv64' and 'musllinux_1_1_riscv64' (omitting PyPI-rejected manylinux2014_riscv64) to .github/workflows/dist-builder.yml and a [ci] entry to changelog.rst."
+        }
+      ],
+      "requested_at": "2026-12-24T01:08:50.260947+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/gorakhargosh/watchdog\n\n### Packages\n\nwatchdog\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 35 (watchdog 7.1.1). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- Linux wheels are pure Python: only macOS gets C extensions. `.github/workflows/dist-builder.yml` runs `python setup.py bdist_wheel --plat-name <tag>` on `ubuntu-latest` for a hard-coded list of `py3-none-manylinux2014_*` and `manylinux_2_17_*` tags (x86_64, aarch64, i686, ppc64le, ppc64, s390x, armv7l). riscv64 would be one more retagged name in that loop; no runner, QEMU or image is involved.\n- Without such a wheel, riscv64 users install from the sdist, which needs no compiler on Linux. Weigh how little a riscv64-tagged pure wheel adds before choosing anything other than park.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "1b9e589cad869e76c3695f91bbe5675467427aa4a947e0b454e8ee494d224a7c",
+        "id": 7192954613,
+        "number": 667,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/667"
+      }
+    },
+    "contribution_id": "gorakhargosh--watchdog/667",
+    "dedupe_key": "gorakhargosh--watchdog/667@g1.r6:development_repair",
+    "distributions": [
+      "watchdog"
+    ],
+    "expected_head": "75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/gorakhargosh--watchdog",
+    "fork_name": "gorakhargosh--watchdog",
+    "fork_repository_id": 1507558587,
+    "generation": 1,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507558587-51472505060-1",
+      "plan-gorakhargosh--watchdog--667-r1"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 6,
+    "task": "development_repair",
+    "tracking_issue": 667,
+    "upstream": "gorakhargosh/watchdog",
+    "upstream_facing": false,
+    "upstream_repository_id": 1017451
+  },
+  "digests": {
+    "task_id": "6617eaa1f7f13e9adda2390931e4fedc68db15ffe3a98bae458b3305cc174ecd"
+  },
+  "evidence_id": "task-6617eaa1f7f13e9adda2390931e4fedc",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task gorakhargosh--watchdog/667@g1.r6:development_repair"
+}
