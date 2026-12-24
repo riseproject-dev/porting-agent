@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-24T10:56:00.212542+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "artifact": {
+      "artifact_id": 17761996126,
+      "run_id": "51568292236"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ab7342ea00aa2bbb723b9d3d768c57833a71f62b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist for upstream_revision on https://github.com/Chia-Network/chiapos/pull/589 (head ab7342ea00aa2bbb723b9d3d768c57833a71f62b):\n\n1. review-246388850-589-8029713728 (https://github.com/Chia-Network/chiapos/pull/589#issuecomment-8029713728): Upstream maintainer `@hoffmang9` (MEMBER) commented: \"We will get the runners installed and re-run shortly\". Verified via GitHub API that there are no PR reviews, no inline review comments, and no requested code or workflow changes. The only other PR comment (8027103336) is an automated Coveralls report confirming zero coverable lines changed. Action: no code change; pushing a new commit would unnecessarily churn the upstream PR while maintainers install the RISE RISC-V Runners GitHub App.\n2. ci-1506036920-51067801695-1: Fork CI run passed on the approved development head whose non-debug tree matches ab7342ea00aa2bbb723b9d3d768c57833a71f62b. On upstream PR #589, all four `Wheel - Ubuntu 3.11-3.14 RISC-V` jobs in https://github.com/Chia-Network/chiapos/actions/runs/51465995597 are queued awaiting runner installation, while the non-riscv64 wheel failures match pre-existing failures on upstream main (https://github.com/Chia-Network/chiapos/actions/runs/50841435739).\n3. plan-chia-network--chiapos--105-r0: Verified plan remains satisfied by commit ab7342ea00aa2bbb723b9d3d768c57833a71f62b touching only `.github/workflows/build-wheels.yml`, `pyproject.toml`, and `README.md`. Verified `pyproject.toml` riscv64 override inside the riscv64 reproduction container (`uname -m` = `riscv64`).",
+        "expected_head": "ab7342ea00aa2bbb723b9d3d768c57833a71f62b",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full wheel rebuild was not re-run because no code or workflow changes were made; all four riscv64 wheel jobs already passed in fork CI run https://github.com/riseproject-upstreaming/Chia-Network--chiapos/actions/runs/51067801504 on the identical non-debug tree.",
+          "gh act was not run because no workflow changes were made."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/history.json, and /tmp/gh-aw/agent/plan.json.",
+          "Inspected https://github.com/Chia-Network/chiapos/pull/589 comments, reviews, review threads, and check runs via github-authenticated MCP tools: confirmed zero reviews, zero inline review comments, and only the acknowledgement comment 8029713728 from @hoffmang9.",
+          "Verified ./fork is clean on branch riscv64 at ab7342ea00aa2bbb723b9d3d768c57833a71f62b.",
+          "Ran riscv64 container check (uname -m = riscv64) confirming pyproject.toml cibuildwheel override for *-manylinux_riscv64."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Comment 8029713728 from upstream maintainer hoffmang9 states they will install the RISE RISC-V runners and re-run CI shortly, requesting no code changes. Returned outcome=no_change with operation=none and a feedback_responses entry for comment 8029713728.",
+          "evidence": "https://github.com/Chia-Network/chiapos/pull/589#issuecomment-8029713728; 0 PR reviews; 0 inline review threads; 4 riscv64 wheel jobs queued in https://github.com/Chia-Network/chiapos/actions/runs/51465995597; container check exit 0 (log sha256 51610eb122b98fde6bb00f86a0a81360388f6edbbb22a592cd0dae8d8cac1cc8).",
+          "lesson": "Maintainer status acknowledgements confirming runner setup require no new commits; returning no_change avoids unnecessary branch churn.",
+          "outcome": "adopted",
+          "title": "Return no_change for maintainer runner-installation acknowledgement"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reviewed task history, verified plan, and live GitHub state of Chia-Network/chiapos#589 (comments, reviews, inline review threads, check runs).",
+          "why": "Determine whether maintainer comment 8029713728 or any new review/CI signal required a code or workflow revision on branch riscv64."
+        },
+        {
+          "what": "Ran a riscv64 container verification of uname -m and pyproject.toml cibuildwheel override.",
+          "why": "Confirm the checked-out riscv64 branch at ab7342ea00aa2bbb723b9d3d768c57833a71f62b is intact and provide reproduction evidence."
+        }
+      ],
+      "contribution_id": "chia-network--chiapos/105",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "21e785ba94ffcf5d9c07f492d1c76fbb753121165041e32b12279a59879cf87a",
+      "open_items": [
+        "Awaiting Chia-Network maintainers to install the RISE RISC-V Runners GitHub App and re-run CI on https://github.com/Chia-Network/chiapos/pull/589."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged upstream PR #589 comment 8029713728 from maintainer hoffmang9 ('We will get the runners installed and re-run shortly'). No code or workflow changes were requested and no reviews or inline comments exist; delivered no_change to avoid churning the upstream branch while maintainers install the RISE RISC-V runners.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "GitHub PR #589 comments, reviews, review threads, and check runs",
+          "evidence": "0 reviews, 0 review threads, comment 8029713728 is an acknowledgement only; 4 riscv64 wheel jobs queued in run 51465995597.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 container check (uname -m and pyproject.toml override parse)",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 51610eb122b98fde6bb00f86a0a81360388f6edbbb22a592cd0dae8d8cac1cc8",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "chia-network--chiapos/105@g0.r5:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-24T10:25:47.820078+00:00",
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "51568292236"
+    }
+  },
+  "digests": {
+    "report": "4a91a25c207c49d8af2ea46ab7197400c7482c987753d1c3930abbc8001cbca8"
+  },
+  "evidence_id": "report-chia-network--chiapos--105-r5-51568292236",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged upstream PR #589 comment 8029713728 from maintainer hoffmang9 ('We will get the runners installed and re-run shortly'). No code or workflow changes were requested and no reviews or inline comments exist; delivered no_change to avoid churning the upstream branch while maintainers install the RISE RISC-V runners."
+}
