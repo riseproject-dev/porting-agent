@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci_or_review",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1506167086-51107017495-1",
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-1150039181-1-a6dc7da4ed8f",
+    "merge_sha": "a6dc7da4ed8f9bd5781c4e868541e65242158c29",
+    "merged_at": "2026-12-24T01:38:25Z",
+    "target_ref": "main"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -81,7 +86,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "upstream_review",
+  "phase": "release_wait",
   "plan_evidence_id": "plan-pwndbg--capstone6pwndbg--98-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -119,7 +124,7 @@
     "number": 98,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/98"
   },
-  "updated_at": "2026-12-23T23:34:17.473919+00:00",
+  "updated_at": "2026-12-24T01:32:52.501174+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "26c5a775a3dee149356e4667af9686748888b524",

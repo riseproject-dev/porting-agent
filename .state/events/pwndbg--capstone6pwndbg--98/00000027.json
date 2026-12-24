@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-24T01:32:52.501174+00:00",
+  "cause": {
+    "id": "merge-1150039181-1-a6dc7da4ed8f",
+    "type": "observation"
+  },
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "details": {
+    "evidence_id": "merge-1150039181-1-a6dc7da4ed8f",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "a6dc7da4ed8f9bd5781c4e868541e65242158c29",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51482669976
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}
