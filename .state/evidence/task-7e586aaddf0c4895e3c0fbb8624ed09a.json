@@ -1,0 +1,151 @@
+{
+  "collected_at": "2026-12-24T10:45:19.245624+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      "_soundfile_data",
+      "build_wheels.py",
+      "setup.py",
+      "README.rst",
+      ".github/workflows/python-package.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "e8293394e6b712240f06aea5d074956481abf33e",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-7e586aaddf0c4895e3c0fbb8624ed09a",
+        "path": ".state/evidence/history-7e586aaddf0c4895e3c0fbb8624ed09a.json",
+        "sha256": "13795e33697957579adeb96080eddcdf732ca53cd59495cf11d40f5c360b3447"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`soundfile 0.14.0` has 3 runtime dependencies (`cffi`, `numpy`, `typing-extensions`) and 96 reverse dependencies in the graph. The graph matches `setup.py` `install_requires=['cffi>=1.0', 'numpy', 'typing-extensions']` and `python_requires='>=3.10'`; `setup.py` also declares `setup_requires=['cffi>=1.0']` (which pulls pure-Python `pycparser`) and CI uses `pytest` and `pyright` (not modeled in PyPI runtime edges). On linux/riscv64, `typing-extensions`, `pycparser`, `pytest`, `setuptools`, and `wheel` are pure-Python on public PyPI, while `cffi` and `numpy` lack public PyPI riscv64 wheels and are served by `https://pypi.riseproject.dev/simple`. Note that building `soundfile` wheels via `build_wheels.py` runs on `@bastibe`'s release host and does not require riscv64 wheels of `numpy` or `cffi`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                "_soundfile_data",
+                "build_wheels.py",
+                "setup.py",
+                "README.rst",
+                ".github/workflows/python-package.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`_soundfile_data` must be bumped from `a3e6f976` to `2ba21712` to include `libsndfile_riscv64.so`, `build_wheels.py` must add `'riscv64'` to `architectures['linux']`, and `setup.py` must emit a valid riscv64 manylinux tag in `bdist_wheel_half_pure.get_tag()`. `soundfile_build.py` is pure-Python CFFI ABI mode and needs no change.",
+                  "paths": [
+                    "_soundfile_data",
+                    "build_wheels.py",
+                    "setup.py"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/python-package.yml` tests `ubuntu-latest` x64, Windows x86/x64/arm64, and macOS, and explicitly excludes Linux `arm64`. Per the Linux aarch64 precedent and personal-account GitHub App constraints, adding `ubuntu-24.04-riscv` is not required for the initial patch (and would require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` for `numpy` and `cffi`); the path is included in case a CI adjustment or QEMU smoke test is needed.",
+                  "paths": [
+                    ".github/workflows/python-package.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "There is no GitHub Actions release workflow; `@bastibe` runs `python build_wheels.py` locally and uploads `dist/*` to PyPI. Adding `'riscv64'` to `architectures['linux']` in `build_wheels.py` integrates riscv64 directly into the existing release process.",
+                  "paths": [
+                    "build_wheels.py"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py` bundles `_soundfile_data/libsndfile_<arch>.so` and assigns the wheel platform tag; `riscv64` must use `manylinux_2_39_riscv64` (or `manylinux_2_36_riscv64`) instead of `manylinux_2_28_riscv64`, since `libsndfile_riscv64.so` requires `GLIBC_2.34` and there is no `manylinux_2_28` for riscv64. `MANIFEST.in` and `licensing/license_notes.md` need no changes.",
+                  "paths": [
+                    "setup.py",
+                    "_soundfile_data"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` lists prebuilt Linux wheel architectures (`Linux (64/AARCH64)`, updated by `@bastibe` in `3503941`) and is included directly by `doc/index.rst` for Read the Docs; update it to `Linux (64/AARCH64/RISCV64)`.",
+                  "paths": [
+                    "README.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native source changes are required in `bastibe/python-soundfile`: `soundfile.py` has no compiled C/assembly code and already constructs `_packaged_libname = 'libsndfile_' + _machine() + '.so'` on Linux, which resolves to `libsndfile_riscv64.so` on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-bastibe--python-soundfile--695-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-bastibe--python-soundfile--695-r0.json",
+            "sha256": "59154292a7b8fc05f7e9bf62036e0f040761f1d9de6d60c7dfcac88b5c3dcb30"
+          },
+          "summary": "Planned develop (configuration_integration) for bastibe/python-soundfile: release wheels are built locally via build_wheels.py + setup.py bundling _soundfile_data (bastibe/libsndfile-binaries). libsndfile_riscv64.so is already merged in bastibe/libsndfile-binaries@2ba21712 and verified on linux/riscv64 (GLIBC_2.34, libsndfile-1.2.2). Scoped patch bumps _soundfile_data, adds riscv64 to build_wheels.py, fixes the riscv64 manylinux tag in setup.py, and updates README.rst."
+        }
+      ],
+      "requested_at": "2026-12-24T10:45:19.245624+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/bastibe/python-soundfile\n\n### Packages\n\nsoundfile\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 79 (soundfile 0.14.0, `py2.py3-none` platform wheels for x86_64 and aarch64 only). The RISE index has riscv64 wheels for 0.14.0.\n\n- Release wheels are not built by GitHub Actions: `python-package.yml` only runs tests, and the wheels are `bdist_wheel` runs that bundle a prebuilt `libsndfile_<arch>.so` from the `_soundfile_data` submodule (https://github.com/bastibe/libsndfile-binaries), selected through `PYSOUNDFILE_PLATFORM` and `PYSOUNDFILE_ARCHITECTURE` in `setup.py`. Find out how `@bastibe` produces and uploads them before scoping anything.\n- libsndfile-binaries already ships `libsndfile_riscv64.so` since its `#41` (merged by `@bastibe`, 2026-01-11), cross-compiled in a `debian:12` container on `ubuntu-22.04` (the `build-libs-linux-riscv64` job, like the arm64 one). This repo's submodule is still pinned at `a3e6f97` (2025-01-02), which has no riscv64 library, so a submodule bump is part of the port.\n- `setup.py` tags every Linux wheel `manylinux_2_28_<arch>`; riscv64 has no `manylinux_2_28`, only `manylinux_2_39`. The single downstream patch, `0001-setup.py-update-to-match-manylinux-2_39.patch`, changes that tag. Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-soundfile.yml.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "4c44f9c37bc61d4fcedcfbb80231a2c668af922e66b3fd6a3b9f2a723d495ecc",
+        "id": 7192995235,
+        "number": 695,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/695"
+      }
+    },
+    "contribution_id": "bastibe--python-soundfile/695",
+    "dedupe_key": "bastibe--python-soundfile/695@g0.r3:development_patch",
+    "distributions": [
+      "soundfile"
+    ],
+    "expected_head": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/bastibe--python-soundfile",
+    "fork_name": "bastibe--python-soundfile",
+    "fork_repository_id": 1507557624,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-bastibe--python-soundfile--695-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_patch",
+    "tracking_issue": 695,
+    "upstream": "bastibe/python-soundfile",
+    "upstream_facing": false,
+    "upstream_repository_id": 12406971
+  },
+  "digests": {
+    "task_id": "7e586aaddf0c4895e3c0fbb8624ed09afca0f0a1f78b68eb524071ee5afafa88"
+  },
+  "evidence_id": "task-7e586aaddf0c4895e3c0fbb8624ed09a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task bastibe--python-soundfile/695@g0.r3:development_patch"
+}
