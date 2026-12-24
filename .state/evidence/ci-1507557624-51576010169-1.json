@@ -1,0 +1,298 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e8293394e6b712240f06aea5d074956481abf33e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "b023b867b19abb5548f321357b59e9abb6fba823",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406067363,
+        "name": "type-check",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068035,
+        "name": "test (ubuntu-latest, 3.14, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068067,
+        "name": "test (windows-latest, 3.10, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068093,
+        "name": "test (windows-latest, pypy-3.11, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068102,
+        "name": "test (windows-latest, 3.13, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068131,
+        "name": "test (ubuntu-latest, 3.14t, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068151,
+        "name": "test (windows-latest, 3.13, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068157,
+        "name": "test (windows-latest, 3.14, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068160,
+        "name": "test (windows-latest, 3.14t, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068165,
+        "name": "test (windows-latest, 3.11, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068179,
+        "name": "test (windows-latest, 3.10, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068187,
+        "name": "test (windows-latest, 3.12, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068190,
+        "name": "test (ubuntu-latest, pypy-3.10, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068193,
+        "name": "test (ubuntu-latest, 3.12, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068208,
+        "name": "test (ubuntu-latest, 3.10, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068218,
+        "name": "test (windows-latest, 3.11, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068220,
+        "name": "test (windows-latest, 3.12, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068225,
+        "name": "test (ubuntu-latest, 3.11, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068237,
+        "name": "test (ubuntu-latest, pypy-3.11, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068249,
+        "name": "test (windows-11-arm, 3.14t, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068259,
+        "name": "test (windows-latest, 3.14, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068268,
+        "name": "test (windows-11-arm, 3.12, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068288,
+        "name": "test (windows-latest, 3.14t, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068294,
+        "name": "test (windows-11-arm, 3.14, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068331,
+        "name": "test (windows-11-arm, 3.11, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068338,
+        "name": "test (windows-11-arm, 3.13, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159406068401,
+        "name": "test (ubuntu-latest, 3.13, x64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/bastibe--python-soundfile",
+    "repository_id": 1507557624,
+    "run_attempt": 1,
+    "run_id": 51576010169,
+    "test_merge_sha": null,
+    "workflow_id": 464331684,
+    "workflow_path": ".github/workflows/python-package.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-24T11:38:06.386343+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "debug_present": false,
+  "evidence_id": "ci-1507557624-51576010169-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python-package.yml run 51576010169 attempt 1: passed"
+}
