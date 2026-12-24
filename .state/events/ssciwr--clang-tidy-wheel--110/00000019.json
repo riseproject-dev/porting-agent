@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-24T06:20:23.720208+00:00",
+  "cause": {
+    "id": "ci-1506167315-51201535331-2",
+    "type": "observation"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+    "revision": 4,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51525500359
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
