@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-24T02:33:23.358137+00:00",
+  "cause": {
+    "id": "release-2102bc37b626-12432535cb75b05a",
+    "type": "observation"
+  },
+  "contribution_id": "timonwong--cyksuid/147",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "cyksuid: 2.1.1 contain the merge commit but carry no non-yanked linux riscv64 wheel",
+    "observation_key": "12432535cb75b05a",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51491768049
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {}
+}
