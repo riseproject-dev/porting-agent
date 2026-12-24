@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-24T00:28:47.654310+00:00",
+  "cause": {
+    "id": "51469284290",
+    "type": "result"
+  },
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "details": {
+    "branch_head": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+    "previous_head": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+    "report_evidence_id": "report-njzjz--nodejs-wheel--312-r2-51469284290",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51472674742
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

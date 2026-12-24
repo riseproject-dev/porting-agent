@@ -1,0 +1,96 @@
+{
+  "collected_at": "2026-12-24T00:28:47.654310+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "artifact": {
+      "artifact_id": 17720902891,
+      "run_id": "51469287677"
+    },
+    "changed_files": [
+      ".github/workflows/dist-builder.yml",
+      "changelog.rst"
+    ],
+    "head_after": "75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c",
+    "head_before": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "patch": {
+      "base": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+      "head": "75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gorakhargosh--watchdog"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended 'manylinux_2_17_riscv64' and 'musllinux_1_1_riscv64' (omitting PyPI-rejected manylinux2014_riscv64) to the ubuntu-latest loop in .github/workflows/dist-builder.yml and added a [ci] entry under 7.1.2-dev in changelog.rst in commit 6ef39866340fdb32e22d2f6611ffaefb994e250a.",
+          "evidence": "Built both riscv64 wheels in ubuntu-24.04-riscv (exit 0, log sha256 62a8a5c5106b6e90e2d539f718c32d3abd149cc8b2ff3038d966f203154cf3ca), installed manylinux_2_17_riscv64 wheel with --only-binary :all:, passed 79 pytest tests (1 skipped), verified YAML and rST (exit 0, log sha256 8421d203cb17bd66e92e9931a9777e867f3b1e240d5e26e21f05afdf119d8451), and passed 3-reviewer loop with 0 findings.",
+          "lesson": "Extending the ubuntu-latest --plat-name loop with PEP 600/656 riscv64 tags avoids PyPI rejection of manylinux2014_riscv64 and triggers packaging and docs CI automatically without debug commits.",
+          "outcome": "adopted",
+          "title": "Extend existing --plat-name loop in dist-builder.yml and update changelog.rst"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add manylinux_2_17_riscv64 and musllinux_1_1_riscv64 to .github/workflows/dist-builder.yml and a [ci] bullet to changelog.rst in one commit.",
+          "why": "Follows verified plan plan-gorakhargosh--watchdog--667-r1, owner refresh directive on riseproject-dev/porting-agent#667, upstream precedent #1517, commit_rules (max_commits: 1, ci: prefix), and series requirement changelog-entry."
+        }
+      ],
+      "contribution_id": "gorakhargosh--watchdog/667",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "222a4b2fe2ccbc65f7de80ff259d51ebbceedb6af31e52b1444599e02ad2ce0f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d06ce729689dd4aa6b0b5c5866e683c49b38e7e71949a1b5503f7d4198052fd5"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation, and simplicity/scope/security/conventions on series digest d06ce729689dd4aa6b0b5c5866e683c49b38e7e71949a1b5503f7d4198052fd5; all 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added manylinux_2_17_riscv64 and musllinux_1_1_riscv64 pure-wheel builds to .github/workflows/dist-builder.yml and a [ci] entry under 7.1.2-dev in changelog.rst in a single commit, validated on linux/riscv64 and approved cleanly by a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Build manylinux_2_17_riscv64 and musllinux_1_1_riscv64 wheels, verify sys_tags(), install wheel with --only-binary :all:, and run Linux pytest suites on linux/riscv64",
+          "evidence": "exit 0; 79 passed, 1 skipped (Windows-only); InotifyObserver and statx verified; log sha256 62a8a5c5106b6e90e2d539f718c32d3abd149cc8b2ff3038d966f203154cf3ca",
+          "result": "passed"
+        },
+        {
+          "check": "Validate .github/workflows/dist-builder.yml YAML/platform tags and changelog.rst reStructuredText syntax on linux/riscv64",
+          "evidence": "exit 0; PyYAML and docutils (halt_level=2) verified; log sha256 8421d203cb17bd66e92e9931a9777e867f3b1e240d5e26e21f05afdf119d8451",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions CI (packaging, Quality & Docs, test matrices)",
+          "evidence": "Runs automatically after trusted push to riseproject-upstreaming/gorakhargosh--watchdog riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gorakhargosh--watchdog/667@g1.r5:development_patch",
+      "generation": 1,
+      "requested_at": "2026-12-23T23:45:20.135811+00:00",
+      "revision": 5,
+      "task": "development_patch",
+      "worker_run_id": "51469287677"
+    }
+  },
+  "digests": {
+    "report": "59edd613c3527ae42c6846fec11cfd4e3b0186bb0abcfcc37c71a20f74477dd6"
+  },
+  "evidence_id": "report-gorakhargosh--watchdog--667-r5-51469287677",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added manylinux_2_17_riscv64 and musllinux_1_1_riscv64 pure-wheel builds to .github/workflows/dist-builder.yml and a [ci] entry under 7.1.2-dev in changelog.rst in a single commit, validated on linux/riscv64 and approved cleanly by a 3-reviewer review loop."
+}

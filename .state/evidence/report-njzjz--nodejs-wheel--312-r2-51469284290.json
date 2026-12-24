@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-24T00:28:47.654310+00:00",
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "data": {
+    "artifact": {
+      "artifact_id": 17720014078,
+      "run_id": "51469284290"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheel.yml"
+    ],
+    "head_after": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+    "head_before": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+    "patch": {
+      "base": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+      "head": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/njzjz--nodejs-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel (macosx_x86_64) and macos-15 (macosx_arm64) from build_wheels.strategy.matrix.include in .github/workflows/build_wheel.yml in commit 028710583fa25424f9ca8c653e6dbd000f8c9c64 while keeping commit a46c171f1c93ea9905e7144e01bf08fc9dd76f38 and CMakeLists.txt unchanged.",
+          "evidence": "linux/riscv64 repro exited 0 (log sha256 af66d4559f9f86d3db7ae55bcd8d74636451a11d54ae644aac0f0d9febcc8da1); 3/3 independent reviewers returned OK / OK with notes (0 P0, 0 P1, 1 P2 optional note).",
+          "lesson": "Disabling macos-* rows in a {debug} commit clears the deterministic no_runner cancellation without speculative CMakeLists.txt edits for transient codeload.github.com 429s.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit disabling macOS matrix rows on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Triage all 13 jobs in fork CI run 51168869990 against cilog-ci-1507559751-51168869990-1 and recent upstream njzjz/nodejs-wheel workflow runs.",
+          "why": "Distinguish no_runner cancellations, transient upstream/GitHub rate limits, and any genuine riscv64 failures before changing code."
+        },
+        {
+          "what": "Append a {debug} commit removing macos-15-intel and macos-15 rows from .github/workflows/build_wheel.yml and validate in the linux/riscv64 reproduction image.",
+          "why": "Rule 3 requires disabling all macos-* rows of a matrix in a {debug} commit when a GitHub-hosted macOS runner is cancelled with cause no_runner."
+        }
+      ],
+      "contribution_id": "njzjz--nodejs-wheel/312",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51168869990/job/158033198680 queued 8h13m and cancelled with cause no_runner.",
+          "what": "Build wheels for cp311-macosx_arm64 cancelled with no_runner on macos-15 in run 51168869990"
+        },
+        {
+          "evidence": "cilog-ci-1507559751-51168869990-1 shows HTTP/2 429 / HTTP/1.1 429 on 6 jobs (including manylinux_riscv64) downloading v24.22.2.tar.gz; also observed upstream in njzjz/nodejs-wheel runs 50861354536 and 51443468616.",
+          "what": "Transient HTTP 429 from codeload.github.com on 8 wheel build jobs in run 51168869990"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51168869990/job/158033199060 ran 2026-12-22T22:29:14Z to 2026-12-23T23:49:52Z; log not captured in cilog (6-job cap).",
+          "what": "Build wheels for cp311-musllinux_riscv64 failed after 25h 20m in run 51168869990"
+        }
+      ],
+      "history_digest": "7005d410f790aeb8eb99e5cb8241027ee7c2a9605551e097b017cc59405d9391",
+      "open_items": [
+        "Re-run fork CI on 028710583fa25424f9ca8c653e6dbd000f8c9c64 to validate manylinux_riscv64 and musllinux_riscv64 end-to-end and capture musllinux_riscv64 logs if it fails again.",
+        "Monitor whether codeload.github.com HTTP 429 rate limiting recurs on fork CI."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "repro.log verified workflow YAML, matrix rows, packaging, and sdist/cmd builds on linux/riscv64 but did not run a live HEAD/download check against https://github.com/nodejs/node/archive/refs/tags/v24.22.2.tar.gz.",
+            "resolution": "Deferred as optional P2 note: CMakeLists.txt is untouched, HTTP 429 from codeload.github.com is a transient GitHub rate limit also seen upstream, and fork CI will directly exercise the download.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Reproduction log did not probe codeload.github.com reachability for Node.js v24.22.2 tarball"
+          }
+        ],
+        "round_digests": [
+          "c9740c101c7b76961e4633e01e631d976cc963509885ab40734c5cc65c86f0a0"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions: OK; tests/validation: OK with notes [1 P2 optional note]; simplicity/scope/security: OK). No P0 or P1 findings were raised; stopped with optional_only on series digest c9740c101c7b76961e4633e01e631d976cc963509885ab40734c5cc65c86f0a0."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged fork CI run 51168869990: appended a {debug} commit disabling both GitHub-hosted macos-* rows (macos-15-intel, macos-15) in .github/workflows/build_wheel.yml after cp311-macosx_arm64 was cancelled with no_runner; documented transient codeload.github.com HTTP 429 rate-limit failures (also seen upstream) and the uncaptured 25h20m cp311-musllinux_riscv64 failure; verified on linux/riscv64 and passed a 1-round independent review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 workflow YAML/matrix, pyproject.toml, README equality, and sdist + cmd wheel build",
+          "evidence": "docker run --platform linux/riscv64 exited 0, log_sha256 af66d4559f9f86d3db7ae55bcd8d74636451a11d54ae644aac0f0d9febcc8da1",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel Node.js v24.22.2 manylinux_riscv64 and musllinux_riscv64 builds",
+          "evidence": "Deferred to native ubuntu-24.04-riscv fork CI (~24-25h per job).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "njzjz--nodejs-wheel/312@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T23:45:20.135811+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51469284290"
+    }
+  },
+  "digests": {
+    "report": "1535dcb75ff2c6e1b42fec9fade3224c259500766e8dc93f5ac9fdebf76fe8ee"
+  },
+  "evidence_id": "report-njzjz--nodejs-wheel--312-r2-51469284290",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged fork CI run 51168869990: appended a {debug} commit disabling both GitHub-hosted macos-* rows (macos-15-intel, macos-15) in .github/workflows/build_wheel.yml after cp311-macosx_arm64 was cancelled with no_runner; documented transient codeload.github.com HTTP 429 rate-limit failures (also seen upstream) and the uncaptured 25h20m cp311-musllinux_riscv64 failure; verified on linux/riscv64 and passed a 1-round independent review loop."
+}

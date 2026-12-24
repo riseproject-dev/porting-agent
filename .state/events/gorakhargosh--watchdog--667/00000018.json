@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-24T00:28:47.654310+00:00",
+  "cause": {
+    "id": "branch:75dd74c9ffe5",
+    "type": "observation"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51472674742
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "revision": 6
+  }
+}
