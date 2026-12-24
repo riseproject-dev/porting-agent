@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-24T01:22:35.657228+00:00",
+  "cause": {
+    "id": "release-9701b935a03e-1b656abd65136dc2",
+    "type": "observation"
+  },
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "cwcwidth: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "1b656abd65136dc2",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51481573900
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {}
+}
