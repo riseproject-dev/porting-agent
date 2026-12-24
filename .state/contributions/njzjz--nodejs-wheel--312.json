@@ -1,32 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-25T07:23:03.005271+00:00",
-    "dedupe_key": "njzjz--nodejs-wheel/312@g0.r3:development_repair",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-24T13:38:07.131279+00:00",
-    "reason_ids": [
-      "ci-1507559751-51472489775-1",
-      "plan-njzjz--nodejs-wheel--312-r0"
-    ],
-    "requested_at": "2026-12-24T13:23:03.005271+00:00",
-    "revision": 3,
-    "task": "development_repair",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/njzjz/nodejs-wheel\n\n### Packages\n\nnodejs-wheel-binaries\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 87 (nodejs-wheel-binaries 24.19.0). The RISE index has a riscv64 development build, 24.19.1.dev0+g0a3c599f0.d20260908.\n\n- The wheel compiles Node.js from source: `CMakeLists.txt` downloads the `nodejs/node` tag and runs its `configure` and `make` through scikit-build-core. That is a long build, which favours a native runner over QEMU.\n- Topology in `.github/workflows/build_wheel.yml`: x86_64 manylinux and musllinux on `ubuntu-latest`, aarch64 manylinux and musllinux on the native `ubuntu-24.04-arm`, `CIBW_ARCHS: all` with a per-row `platform_id`. riscv64 would be `ubuntu-24.04-riscv` rows for `manylinux_riscv64` and `musllinux_riscv64` (`manylinux_2_39` and `musllinux_1_2`). The repo builds two Node.js lines, `master` and `current` (`sync-branch.yml` syncs the first into the second); say which the change targets.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-nodejs-wheel-binaries.yml. Its one patch passes `--openssl-no-asm` to Node's `configure` on riscv64, because Node's `deps/openssl/openssl_asm.gypi` has no riscv64 branch and falls back to the x86_64 asm config with `-m64`; marked \"To upstream\", not yet submitted.\n- No riscv64 issue or PR found in this repo. A stale branch `more-linux-arches` (one commit by `@njzjz`, 2024-04-28, 90 commits behind `master`) tried aarch64, ppc64le and s390x under QEMU on `ubuntu-latest`; only aarch64 shipped, and natively.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 24.19.0 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core>=0.3.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n",
-      "description_digest": "55bc3ba26aa512ffa09adc89db492cd5a882674a8947bce750b99b72d32baef9",
-      "id": 6704290394,
-      "number": 312,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/312"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "failed_tasks": 2,
+    "failed_tasks": 3,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,13 +15,23 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 0,
+      "count": 1,
       "head_sha": "61ef88fadc8e8498a68d508304231b8524fbe7aa"
     },
     "spent_estimate_usd_cents": 0
   },
   "ci_bootstrap_head": null,
-  "ci_rerun": null,
+  "ci_rerun": {
+    "evidence_id": null,
+    "head_sha": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+    "runs": [
+      {
+        "from_attempt": 1,
+        "run_attempt": 2,
+        "run_id": 51472489775
+      }
+    ]
+  },
   "clean_head_ci_dispatch": null,
   "clean_head_ci_evidence_id": null,
   "clean_head_ci_since": null,
@@ -64,7 +53,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": "ci-1507559751-51472489775-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -87,7 +76,8 @@
   "processed_results": [
     17585025867,
     17591923606,
-    17720014078
+    17720014078,
+    17773564118
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -116,7 +106,7 @@
     "number": 312,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/312"
   },
-  "updated_at": "2026-12-24T13:38:07.131279+00:00",
+  "updated_at": "2026-12-24T13:58:23.992897+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "11762ea4a3585c5e10f576dbddf21564da61a7cf",

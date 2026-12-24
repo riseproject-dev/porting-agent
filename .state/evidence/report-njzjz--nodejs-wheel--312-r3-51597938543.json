@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-24T13:58:23.992897+00:00",
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "data": {
+    "artifact": {
+      "artifact_id": 17773564118,
+      "run_id": "51597938543"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Triage of fork CI run https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775 (head 61ef88fadc8e8498a68d508304231b8524fbe7aa, 0 prior reruns) shows that every failing job was caused by transient external HTTP/2 429 rate limiting from codeload.github.com while downloading the upstream Node.js v24.22.2 tarball, not by our patch series.\n\nChecklist of CI constraints in run 51472489775:\n- Build source distribution (https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775/job/159064892485): PASSED.\n- Build wheels for cp311-win_amd64 (https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775/job/159064892954): PASSED (49m 05s), confirming that v24.22.2.tar.gz downloads and builds cleanly on head 61ef88fadc8e8498a68d508304231b8524fbe7aa when codeload.github.com does not rate-limit the request.\n- Build wheels for cp311-manylinux_x86_64 (https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775/job/159064892916): FAILED in 57s at ExternalProject_Add nodejs-download with HTTP/2 429 from codeload.github.com on /nodejs/node/tar.gz/refs/tags/v24.22.2.\n- Build wheels for cp311-musllinux_x86_64 (https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775/job/159064893180): FAILED in 55s at nodejs-download with HTTP/2 429 from codeload.github.com.\n- Build wheels for cp311-manylinux_aarch64 (https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775/job/159064893145): FAILED in 56s at nodejs-download with HTTP/2 429 from codeload.github.com.\n- Build wheels for cp311-musllinux_aarch64 (https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775/job/159064893475): FAILED in 1m 37s at Build wheels (log omitted by 6-job cilog cap; matches the same ~1m download failure on an untouched ubuntu-24.04-arm row).\n- Build wheels for cp311-win_arm64 (https://github.com/riseproject-upstreaming [truncated: 2048 more characters]",
+        "expected_head": "61ef88fadc8e8498a68d508304231b8524fbe7aa",
+        "failure_cluster": "transient_codeload_http_429",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full cibuildwheel Node.js v24.22.2 manylinux_riscv64 and musllinux_riscv64 builds were not run locally under QEMU (~24h on native riscv64 hardware; exceeds local time budget) and await the rerun of failed jobs on native ubuntu-24.04-riscv fork CI."
+        ],
+        "validation_performed": [
+          "Verified fork checkout at 61ef88fadc8e8498a68d508304231b8524fbe7aa inside the linux/riscv64 reproduction container (uname -m == riscv64): YAML syntax and 8-row matrix of .github/workflows/build_wheel.yml (both ubuntu-24.04-riscv rows present, macos-* rows absent, riscv64-scoped timeout-minutes: 2880), byte-for-byte equality of README.md and cmd/README.md, .nvmrc == 24.22.2, and TOML validity of pyproject.toml (exit 0, log sha256 e238e6ed061fc84163af28446cfc19b84eee45409d1a84915c59af64ea9caaaa)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Left head 61ef88fadc8e8498a68d508304231b8524fbe7aa unchanged and returned outcome no_change (operation none) so trusted code reruns only the failed jobs while preserving green Build source distribution and Build wheels for cp311-win_amd64.",
+          "evidence": "cilog-ci-1507559751-51472489775-1.json shows HTTP/2 429 on /nodejs/node/tar.gz/refs/tags/v24.22.2 for all 6 captured failing jobs; cp311-win_amd64 succeeded on the same commit; reruns.count is 0; linux/riscv64 container check exited 0 (log sha256 e238e6ed061fc84163af28446cfc19b84eee45409d1a84915c59af64ea9caaaa).",
+          "lesson": "Transient codeload.github.com HTTP 429 failures affecting untouched upstream rows are not caused by the riscv64 series and should be retried via no_change before considering any upstream CMakeLists.txt URL change.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to rerun failed jobs after transient codeload.github.com HTTP 429"
+        },
+        {
+          "description": "Considered adding https://nodejs.org/dist/v${CMAKE_PROJECT_VERSION}/node-v${CMAKE_PROJECT_VERSION}.tar.gz as a fallback URL in ExternalProject_Add.",
+          "evidence": "CMakeLists.txt is untouched by the series, upstream uses github.com/nodejs/node/archive/refs/tags across all platforms, and 0 reruns have been attempted on head 61ef88fadc8e8498a68d508304231b8524fbe7aa.",
+          "lesson": "Do not make unsolicited cross-platform CMakeLists.txt changes for an external rate limit without first trying a rerun or asking a human.",
+          "outcome": "abandoned",
+          "title": "Modify CMakeLists.txt to add nodejs.org/dist fallback URL"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected all 11 jobs of fork CI run 51472489775 and all 6 captured logs in cilog-ci-1507559751-51472489775-1.json, and compared with upstream njzjz/nodejs-wheel runs 51443468616, 50861354536, and 49350629107.",
+          "why": "Determine whether any failure in run 51472489775 was caused by the riscv64 patch series or requires a code/workflow change."
+        },
+        {
+          "what": "Validated the unchanged checkout at 61ef88fadc8e8498a68d508304231b8524fbe7aa inside the linux/riscv64 reproduction container.",
+          "why": "Satisfy mandatory linux/riscv64 reproduction and confirm workflow YAML, matrix rows, README equality, .nvmrc, and pyproject.toml remain valid."
+        }
+      ],
+      "contribution_id": "njzjz--nodejs-wheel/312",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/njzjz--nodejs-wheel/actions/runs/51472489775 and cilog-ci-1507559751-51472489775-1.json (HTTP/2 429 on manylinux_x86_64, musllinux_x86_64, manylinux_aarch64, win_arm64, manylinux_riscv64, musllinux_riscv64; musllinux_aarch64 failed in 1m37s).",
+          "what": "7 of 8 wheel build jobs in fork CI run 51472489775 failed at ExternalProject_Add nodejs-download due to codeload.github.com HTTP/2 429"
+        }
+      ],
+      "history_digest": "483ea94ddd56480f38f0e590219b2459125fb166a1fad4468c12a23074c54600",
+      "open_items": [
+        "Observe rerun of failed jobs on 61ef88fadc8e8498a68d508304231b8524fbe7aa to validate full manylinux_riscv64 and musllinux_riscv64 builds end-to-end.",
+        "If codeload.github.com HTTP 429 persists across reruns, escalate via needs_clarification to ask whether to add a nodejs.org/dist fallback URL in CMakeLists.txt."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged fork CI run 51472489775 on head 61ef88fadc8e8498a68d508304231b8524fbe7aa: all 6 captured failing wheel jobs (including both riscv64 jobs) failed in 55s-4m17s with transient HTTP/2 429 from codeload.github.com while downloading Node.js v24.22.2.tar.gz, and cp311-musllinux_aarch64 failed in 1m37s at the same step, while cp311-win_amd64 and build_sdist passed. Delivered no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container validation of workflow YAML, 8-row matrix, README/cmd/README equality, .nvmrc, and pyproject.toml",
+          "evidence": "docker run --platform linux/riscv64 exited 0, log_sha256 e238e6ed061fc84163af28446cfc19b84eee45409d1a84915c59af64ea9caaaa",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel Node.js v24.22.2 manylinux_riscv64 and musllinux_riscv64 builds",
+          "evidence": "Deferred to native ubuntu-24.04-riscv fork CI rerun (~24h per job).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "njzjz--nodejs-wheel/312@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-24T13:23:03.005271+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51597938543"
+    }
+  },
+  "digests": {
+    "report": "1adec16221f839cbc7e4f06915fd34cda4f9125f4233c99b71e926694db23980"
+  },
+  "evidence_id": "report-njzjz--nodejs-wheel--312-r3-51597938543",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged fork CI run 51472489775 on head 61ef88fadc8e8498a68d508304231b8524fbe7aa: all 6 captured failing wheel jobs (including both riscv64 jobs) failed in 55s-4m17s with transient HTTP/2 429 from codeload.github.com while downloading Node.js v24.22.2.tar.gz, and cp311-musllinux_aarch64 failed in 1m37s at the same step, while cp311-win_amd64 and build_sdist passed. Delivered no_change so trusted code reruns the failed jobs."
+}
