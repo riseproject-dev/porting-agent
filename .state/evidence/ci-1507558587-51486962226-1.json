@@ -1,0 +1,304 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "c874515516f044b82cf4f8992026863cf7500906",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113077396,
+        "name": "🔍 Filter Changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113077843,
+        "name": "🧑‍🏭 Quality & Docs",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113166208,
+        "name": "😈 FreeBSD 14 (3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113166210,
+        "name": "😈 FreeBSD 14 (3.13t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113166242,
+        "name": "😈 FreeBSD 15 (3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113166509,
+        "name": "📦 Package Distributions / 📦 Package Distributions",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113166921,
+        "name": "🐧 Linux (3.13) / 🐍 Python 3.13",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113166966,
+        "name": "🐧 Linux (3.13t) / 🐍 Python 3.13t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167039,
+        "name": "🐧 Linux (3.14t) / 🐍 Python 3.14t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167070,
+        "name": "🐧 Linux (pypy-3.11) / 🐍 Python pypy-3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167078,
+        "name": "🐧 Linux (pypy-3.12) / 🐍 Python pypy-3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167107,
+        "name": "🐧 Linux (3.15) / 🐍 Python 3.15",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167148,
+        "name": "🐧 Linux (3.11) / 🐍 Python 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167157,
+        "name": "🐧 Linux (3.12) / 🐍 Python 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167161,
+        "name": "🐧 Linux (3.15t) / 🐍 Python 3.15t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167181,
+        "name": "🐧 Linux (3.14) / 🐍 Python 3.14",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167264,
+        "name": "🪟 Windows (3.13t) / 🐍 Python 3.13t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167294,
+        "name": "🪟 Windows (3.14t) / 🐍 Python 3.14t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167333,
+        "name": "🪟 Windows (pypy-3.12) / 🐍 Python pypy-3.12",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167361,
+        "name": "🪟 Windows (3.15t) / 🐍 Python 3.15t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167400,
+        "name": "🪟 Windows (3.14) / 🐍 Python 3.14",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167454,
+        "name": "🪟 Windows (3.12) / 🐍 Python 3.12",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167465,
+        "name": "🪟 Windows (3.13) / 🐍 Python 3.13",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167474,
+        "name": "🪟 Windows (3.11) / 🐍 Python 3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167506,
+        "name": "🪟 Windows (3.15) / 🐍 Python 3.15",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 159113167591,
+        "name": "🪟 Windows (pypy-3.11) / 🐍 Python pypy-3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 159113167890,
+        "name": "🍏 Build macOS wheel",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 159113168487,
+        "name": "🍎 macOS",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/gorakhargosh--watchdog",
+    "repository_id": 1507558587,
+    "run_attempt": 1,
+    "run_id": 51486962226,
+    "test_merge_sha": null,
+    "workflow_id": 464334574,
+    "workflow_path": ".github/workflows/tests.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-24T01:53:36.448182+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "debug_present": false,
+  "evidence_id": "ci-1507558587-51486962226-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/tests.yml run 51486962226 attempt 1: passed"
+}

@@ -1,0 +1,93 @@
+{
+  "collected_at": "2026-12-24T01:53:36.448182+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "artifact": {
+      "artifact_id": 17727558549,
+      "run_id": "51483183892"
+    },
+    "changed_files": [],
+    "head_after": "c874515516f044b82cf4f8992026863cf7500906",
+    "head_before": "75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c",
+    "patch": {
+      "base": "75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c",
+      "head": "c874515516f044b82cf4f8992026863cf7500906",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gorakhargosh--watchdog"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced the `if:` conditions of `macos-wheel` and `macos` in `.github/workflows/tests.yml` with `if: false` in commit c1c36e08855817fe76fc1fcef38b559d562b1696 appended on top of 75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c, leaving the single non-debug commit and all non-macOS jobs untouched.",
+          "evidence": "Verified YAML/workflow structure, built both riscv64 wheels, installed manylinux_2_17_riscv64 wheel, and passed 79/79 Linux pytest tests (1 Windows-only skipped) in ubuntu-24.04-riscv (exit 0, log sha256 e3e5a9a185b029d5630489e9ab214f6c2198d7452fbbe963ba6d69bf68d57736); 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "Disabling macos-latest jobs via `if: false` in a trailing `{debug}` commit on `.github/workflows/tests.yml` resolves fork `no_runner` cancellations cleanly without affecting downstream `needs:` or the upstream non-debug commit.",
+          "outcome": "adopted",
+          "title": "Append fork-only {debug} commit setting if: false on macos-wheel and macos in tests.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-wheel and macos jobs in .github/workflows/tests.yml with `if: false` in a single appended `{debug}` commit (`c1c36e08855817fe76fc1fcef38b559d562b1696`).",
+          "why": "CI run 51472505060 on head 75dd74c9ffe5ec70bd7a9ecbbecffabc0e6b863c passed every Linux, Windows, FreeBSD, Quality & Docs, Filter Changes, and Package Distributions job, and only cancelled the 11 macos-latest jobs with cause `no_runner`. Rule 3 requires disabling those runners in a fork-only `{debug}` commit."
+        }
+      ],
+      "contribution_id": "gorakhargosh--watchdog/667",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "repro1.log exit 1 (sha256 9e8cfc6f0d863e05af5e33a2a596ce4d8e3cc983bc8279a3c8f1195feeb79686); resolved by upgrading pip (`pip install -U pip`) inside the temporary venv before installing the wheel.",
+          "what": "First local wheel install in ubuntu-24.04-riscv failed because bundled pip 24.0 did not accept manylinux_2_17_riscv64 wheel tag."
+        }
+      ],
+      "history_digest": "3e5f93f5917ff260c7add90501d51d00834671d611cad65dfd4fafb0faa9006c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0454ffd20bc3abf1953c41e964f1a14720cfc48c3327f85ce3f2bc9a3b1bd959"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/validation, simplicity/scope/security/conventions) on series digest 0454ffd20bc3abf1953c41e964f1a14720cfc48c3327f85ce3f2bc9a3b1bd959; all 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit disabling macos-wheel and macos jobs in .github/workflows/tests.yml with `if: false` after all 11 macos-latest jobs were cancelled with cause no_runner in run 51472505060 while all other jobs passed. Validated on linux/riscv64 and passed 3-reviewer review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Validate .github/workflows/tests.yml and .github/workflows/dist-builder.yml YAML, build riscv64 wheels, install manylinux_2_17_riscv64 wheel, and run Linux pytest suites on linux/riscv64",
+          "evidence": "exit 0; 79 passed, 1 skipped in 87.21s; log sha256 e3e5a9a185b029d5630489e9ab214f6c2198d7452fbbe963ba6d69bf68d57736",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions CI run on new head c1c36e08855817fe76fc1fcef38b559d562b1696",
+          "evidence": "Runs automatically after trusted push to riseproject-upstreaming/gorakhargosh--watchdog riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gorakhargosh--watchdog/667@g1.r6:development_repair",
+      "generation": 1,
+      "requested_at": "2026-12-24T01:08:50.260947+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51483183892"
+    }
+  },
+  "digests": {
+    "report": "41978dce0fb4d2181f14abd9127037cad8bc377a8465df1c51b819a39aa0ceee"
+  },
+  "evidence_id": "report-gorakhargosh--watchdog--667-r6-51483183892",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit disabling macos-wheel and macos jobs in .github/workflows/tests.yml with `if: false` after all 11 macos-latest jobs were cancelled with cause no_runner in run 51472505060 while all other jobs passed. Validated on linux/riscv64 and passed 3-reviewer review loop with 0 findings."
+}
