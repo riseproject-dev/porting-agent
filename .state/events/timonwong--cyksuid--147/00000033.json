@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-24T02:53:51.862355+00:00",
+  "cause": {
+    "id": "release-timonwong--cyksuid--147-2102bc37b626-2.1.1",
+    "type": "observation"
+  },
+  "contribution_id": "timonwong--cyksuid/147",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "cyksuid": "2.1.1"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "cyksuid": [
+        "cyksuid-2.1.1-cp310-cp310-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp311-cp311-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp312-cp312-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp313-cp313-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp314-cp314-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp314-cp314t-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp315-cp315-musllinux_1_2_riscv64.whl",
+        "cyksuid-2.1.1-cp315-cp315t-musllinux_1_2_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51494306501
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "phase": "released"
+  }
+}
