@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-23T23:54:23.314961+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "artifact": {
+      "artifact_id": 17720555282,
+      "run_id": "51466241414"
+    },
+    "changed_files": [
+      ".github/workflows/build-riscv.yml"
+    ],
+    "head_after": "638017362caa68854a54843695fbfd3b3790f2f4",
+    "head_before": "434e7f05f542258f9b189dd400c86e86851dfcda",
+    "patch": {
+      "base": "434e7f05f542258f9b189dd400c86e86851dfcda",
+      "head": "638017362caa68854a54843695fbfd3b3790f2f4",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--chialisp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote from base_sha into 2 commits: (1) non-debug commit `c016e0f9c17db2d3c792fb6c5144c863a46b3f1f` updating `.github/workflows/build-riscv.yml` with `timeout-minutes: 120` and `--skip test_shapes_eight_way_dispatch_needs_three_checks` on `build_crate` while keeping `build_wheels`, `publish_wheels` (`github.token`, no `secrets.*`), and `check-commit-signing.yml` intact; (2) `{debug}` commit `a5ebbd2054fedf636a976c4384bf61ede81a8eac` disabling macOS jobs in `build-m1-wheel.yml` and `build-test.yml`.",
+          "evidence": "Container `uname -m` exit 0 (sha256 `94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059`); workflow YAML/policy validation exit 0 (sha256 `f359e1830a10a5922ba363356edeb72c319c0e20c5a1e36929c0a122f026f09c`); 3 fresh reviewers returned Verdict: OK with 0 findings.",
+          "lesson": "Skipping the single riscv64-hanging test with a 120-minute cap and disabling fork-unavailable macOS runners in a separate `{debug}` commit clears all deterministic CI blockers without weakening non-macOS or wheel coverage.",
+          "outcome": "adopted",
+          "title": "Skip hanging 8-way dispatch test with 120m timeout and disable macOS in {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited all workflow runs on head 434e7f05f542258f9b189dd400c86e86851dfcda and verified owner steering in history seq 14-15 and 23-24.",
+          "why": "Confirm every failing/cancelled job on the fork before rewriting so no deterministic failure remains."
+        },
+        {
+          "what": "Updated .github/workflows/build-riscv.yml (`build_crate`: `timeout-minutes: 120` and `cargo test --release -- --skip test_shapes_eight_way_dispatch_needs_three_checks`) in the single non-debug commit on base_sha.",
+          "why": "779 of 780 tests pass in ~46 minutes on ubuntu-24.04-riscv while test_shapes_eight_way_dispatch_needs_three_checks hit the 6-hour job timeout in run 51068019097 (owner steering seq 23)."
+        },
+        {
+          "what": "Added a separate `{debug}` commit disabling `build_wheels` (`if: false`) in `.github/workflows/build-m1-wheel.yml` and removing `macos-15-intel` from `build_wheels` and `test_wheels` matrices in `.github/workflows/build-test.yml`.",
+          "why": "GitHub-hosted macOS jobs (`macos-15` in run 51068019079 and `macos-15-intel` in run 51068019157) were cancelled with `no_runner` on the fork (Rule 3 and owner steering seq 23)."
+        }
+      ],
+      "contribution_id": "chia-network--chialisp/104",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/Chia-Network--chialisp/actions/runs/51068019097: 779/780 tests passed in ~46 min; `tests::compiler::library::shapes::test_shapes_eight_way_dispatch_needs_three_checks` (`src/tests/compiler/library/shapes.rs:247`) never finished (vs ~90 s on x86_64 release).",
+          "what": "`Build riscv64 crate and run tests` timed out after 6 hours on `ubuntu-24.04-riscv` at head 434e7f05f542258f9b189dd400c86e86851dfcda."
+        },
+        {
+          "evidence": "`Build wheel on Mac M1` (`macos-15`) in run 51068019079 (`build-m1-wheel.yml`) and `Test wheel on macos-15-intel Python 3.11/3.12/3.14` (`macos-15-intel`) in run 51068019157 (`build-test.yml`).",
+          "what": "GitHub-hosted macOS jobs were cancelled with `no_runner` on the fork."
+        }
+      ],
+      "history_digest": "2d85bc431aae5093b6d1cd0bc77dad239891159ae97bf9dfe389c64f93d85167",
+      "open_items": [
+        "Upstream riscv64 finding: `test_shapes_eight_way_dispatch_needs_three_checks` (`src/tests/compiler/library/shapes.rs:247`) hits the 6h timeout on `ubuntu-24.04-riscv` (run 51068019097) while 779/780 tests pass in ~46m vs ~90s on x86_64; raise with upstream in the PR.",
+        "Upstream maintainers must re-enable `.github/workflows/build-riscv.yml` in GitHub Actions settings after merge (currently `disabled_manually` upstream)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cc637178689e3c7721c9c390e82ae420d4dd012b929633fe5ca1f184b7eb7bcd"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round across 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions). All 3 verified the build_crate timeout/skip, exact test symbol match, clean macOS disabling in the {debug} commit without breaking downstream jobs, zero secrets.* references, untouched check-commit-signing.yml, and compliance with owner steering and commit conventions, returning Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64 series from base_sha (9d16044fb6c07905479ae5255486d5d4ffff18cd) per owner steering: updated .github/workflows/build-riscv.yml to set timeout-minutes: 120 on build_crate and skip test_shapes_eight_way_dispatch_needs_three_checks, and added a {debug} commit disabling macOS runner jobs in build-m1-wheel.yml and build-test.yml on the fork.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction container architecture check (`uname -m` == `riscv64`)",
+          "evidence": "Exit 0 in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba`, log sha256 `94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, job structure, scoped permissions, zero `secrets.*`, timeout/skip, and macOS disable checks in linux/riscv64 container",
+          "evidence": "Exit 0, log sha256 `f359e1830a10a5922ba363356edeb72c319c0e20c5a1e36929c0a122f026f09c`.",
+          "result": "passed"
+        },
+        {
+          "check": "Git series integrity (`base_sha..HEAD` = 2 commits, `changed_files` vs `expected_head`, `git bundle verify`)",
+          "evidence": "Non-debug commit `c016e0f9` + `{debug}` commit `a5ebbd20` on `9d16044f`; bundle verified; mbox sha256 `cc637178689e3c7721c9c390e82ae420d4dd012b929633fe5ca1f184b7eb7bcd`.",
+          "result": "passed"
+        },
+        {
+          "check": "1-round independent review loop across 3 fresh read-only reviewers",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Full QEMU-emulated `cargo test --release` and `maturin build --release`",
+          "evidence": "Skipped because no source code changed and native `ubuntu-24.04-riscv` CI in run 51068019097 already passed `build_wheels` (23m 24s) and 779/780 `build_crate` tests (~46m).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chialisp/104@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T23:24:56.766735+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51466241414"
+    }
+  },
+  "digests": {
+    "report": "cf69036411b794fa613c7091b67ef4edfdf97c9115253d19df3be977530d2ec7"
+  },
+  "evidence_id": "report-chia-network--chialisp--104-r6-51466241414",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64 series from base_sha (9d16044fb6c07905479ae5255486d5d4ffff18cd) per owner steering: updated .github/workflows/build-riscv.yml to set timeout-minutes: 120 on build_crate and skip test_shapes_eight_way_dispatch_needs_three_checks, and added a {debug} commit disabling macOS runner jobs in build-m1-wheel.yml and build-test.yml on the fork."
+}

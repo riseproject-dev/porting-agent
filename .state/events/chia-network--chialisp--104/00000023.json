@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T23:54:23.314961+00:00",
+  "cause": {
+    "id": "branch:638017362caa",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "638017362caa68854a54843695fbfd3b3790f2f4",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 6
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51466569103
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "revision": 7
+  }
+}
