@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-24T19:38:24.968447+00:00",
+  "cause": {
+    "id": "51652762869",
+    "type": "result"
+  },
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No code change is requested or needed on `CheetahTemplate3/cheetah3#102` (branch `riscv64`, head `518365a0c9259a6303f89a59adda2a1d964ce712`).\n\nChecklist of task constraints:\n1. Maintainer comment 8043532194 (`@phdru`, https://github.com/CheetahTemplate3/cheetah3/pull/102#issuecomment-8043532194): Reports testing the series on tag `3.5.0a1`. Verified via GitHub API on https://github.com/CheetahTemplate3/cheetah3/actions/runs/51647800874 that both `Python 3.14 @ Linux` and `Python 3.15 @ Linux` co",
+    "report_evidence_id": "report-cheetahtemplate3--cheetah3--143-r8-51652762869",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51654258197
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

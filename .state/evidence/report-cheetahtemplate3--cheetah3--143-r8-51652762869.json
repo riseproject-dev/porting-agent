@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-24T19:38:24.968447+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17795923040,
+      "run_id": "51652762869"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "518365a0c9259a6303f89a59adda2a1d964ce712",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No code change is requested or needed on `CheetahTemplate3/cheetah3#102` (branch `riscv64`, head `518365a0c9259a6303f89a59adda2a1d964ce712`).\n\nChecklist of task constraints:\n1. Maintainer comment 8043532194 (`@phdru`, https://github.com/CheetahTemplate3/cheetah3/pull/102#issuecomment-8043532194): Reports testing the series on tag `3.5.0a1`. Verified via GitHub API on https://github.com/CheetahTemplate3/cheetah3/actions/runs/51647800874 that both `Python 3.14 @ Linux` and `Python 3.15 @ Linux` completed with `success`, including `Build and publish wheel on Linux/riscv64` and `Publish wheel to Releases`. Wheels were uploaded to PyPI (https://pypi.org/project/ct3/3.5.0a1/#files) and GitHub Releases (https://github.com/CheetahTemplate3/cheetah3/releases/tag/3.5.0a1). No change requested.\n2. Maintainer comment 8043616208 (`@phdru`, https://github.com/CheetahTemplate3/cheetah3/pull/102#issuecomment-8043616208): Confirms PR #102 was merged into `next` at https://github.com/CheetahTemplate3/cheetah3/commit/2558a00803280abc90db85a22e5d428f671c2013 (along with an author-list commit `Docs(authors): Add Ludovic Henry and riseproject.dev`), and states the PR will be closed when `next` is merged into `master`. No change requested; pushing to `riscv64` would needlessly churn an already-merged branch.\n3. CI evidence `ci-1505954072-51086616045-1`: Already passed on fork CI (https://github.com/riseproject-upstreaming/CheetahTemplate3--cheetah3/actions/runs/51086616045). Re-verified `Cheetah._namemapper` build and 595 `Cheetah.Tests.NameMapper` tests directly in the pinned `linux/riscv64` reproduction image.\n4. Plan `plan-cheetahtemplate3--cheetah3--143-r0`: All planned paths (`.github/workflows/test-publish.yaml`, `devscripts/CI/ghactions-release`, `docs/news.rst`) are already implemented in `518365a0c9259a6303f89a59adda2a1d964ce712` and merged into upstream `next`.\n\nRecommended human action: No reply or push is strictly required (optional brief thank-you on PR #102); wait for `@phdr [truncated: 51 more characters]",
+        "expected_head": "518365a0c9259a6303f89a59adda2a1d964ce712",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "gh act workflow execution (unnecessary because no files were changed and upstream tag run 51647800874 already succeeded)."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR CheetahTemplate3/cheetah3#102 comments, reviews, and state via github-authenticated.",
+          "Verified upstream merge commit 2558a00803280abc90db85a22e5d428f671c2013 on next and tag 3.5.0a1 Actions run 51647800874 (Python 3.14 @ Linux and Python 3.15 @ Linux both succeeded).",
+          "Rebuilt Cheetah._namemapper and ran 595 Cheetah.Tests.NameMapper tests in the pinned linux/riscv64 reproduction image (exit 0, C_VERSION=True)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Both maintainer comments (8043532194 and 8043616208) are positive confirmation: @phdru tested the changes on tag 3.5.0a1, confirmed PyPI and GitHub Releases wheel uploads succeeded, and merged PR #102 into next at 2558a00803280abc90db85a22e5d428f671c2013, noting PR #102 will close once next merges into master. Leaving riscv64 unchanged avoids churning an already-merged PR.",
+          "evidence": "PR #102 comments 8043532194 and 8043616208, merge commit 2558a00803280abc90db85a22e5d428f671c2013, upstream run 51647800874 (2/2 jobs succeeded), and local riscv64 Docker test (595 tests passed, log sha256 4f90b5aa735c6a379b916596f03456d25458fddb41f9085cf593da814d66cd96).",
+          "lesson": "Maintainer confirmation and merge-to-integration-branch comments require no_change rather than pushing new commits.",
+          "outcome": "adopted",
+          "title": "Return no_change without modifying the riscv64 branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream PR #102 feedback, merge commit 2558a00 on next, and tag 3.5.0a1 workflow run 51647800874",
+          "why": "Determine whether either maintainer comment in review-107327233-102-8043616208 requested any code or workflow revision"
+        },
+        {
+          "what": "Re-verified Cheetah._namemapper build and NameMapper unit tests on linux/riscv64",
+          "why": "Confirm the existing head 518365a0c9259a6303f89a59adda2a1d964ce712 passes direct riscv64 reproduction with no changes"
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "f755c38cb30f37c979eb76e8624cc1df99feb99e8055210cc0e87b2140e572fe",
+      "open_items": [
+        "Wait for @phdru to merge next into master so CheetahTemplate3/cheetah3#102 closes as merged; human may optionally thank @phdru on the PR."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Returned no_change on upstream_revision for CheetahTemplate3/cheetah3#102 because maintainer @phdru confirmed tag 3.5.0a1 riscv64 wheels built and published cleanly (run 51647800874) and merged PR #102 into next at 2558a00803280abc90db85a22e5d428f671c2013, with no further code changes requested.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #102 state, comments, and reviews via github-authenticated",
+          "evidence": "Two comments from @phdru (8043532194, 8043616208), zero reviews, no change requests; PR open awaiting next -> master merge.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream merge commit 2558a00 and tag 3.5.0a1 Actions run 51647800874",
+          "evidence": "Commit 2558a00803280abc90db85a22e5d428f671c2013 merges pr/102 into next; run 51647800874 jobs Python 3.14 @ Linux and Python 3.15 @ Linux both succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 build and NameMapper test suite in pinned reproduction image",
+          "evidence": "docker run --platform linux/riscv64 exit 0; C_VERSION=True; Ran 595 tests in 3.449s OK; log sha256 4f90b5aa735c6a379b916596f03456d25458fddb41f9085cf593da814d66cd96.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r8:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-24T19:08:30.064708+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "51652762869"
+    }
+  },
+  "digests": {
+    "report": "41aa07927f3befae39486048c3a5a490629b171ccb44912c3ff70291632b68b0"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r8-51652762869",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Returned no_change on upstream_revision for CheetahTemplate3/cheetah3#102 because maintainer @phdru confirmed tag 3.5.0a1 riscv64 wheels built and published cleanly (run 51647800874) and merged PR #102 into next at 2558a00803280abc90db85a22e5d428f671c2013, with no further code changes requested."
+}
