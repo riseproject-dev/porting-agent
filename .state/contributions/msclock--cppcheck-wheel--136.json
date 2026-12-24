@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T20:34:28.581240+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-msclock--cppcheck-wheel--136-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -128,12 +122,24 @@
     "number": 136,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/136"
   },
-  "updated_at": "2026-12-22T20:34:28.581240+00:00",
+  "updated_at": "2026-12-24T13:23:03.005271+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "09704ce90df950625b2530a133cc941047d37bb8",
     "full_name": "msclock/cppcheck-wheel",
     "repository_id": 890282550
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166839,
+    "head_sha": "2a94f3449eb5a7326f344ee6b3d9b50cf325b888",
+    "id": 6028132627,
+    "number": 205,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/msclock/cppcheck-wheel/pull/205"
+  }
 }
