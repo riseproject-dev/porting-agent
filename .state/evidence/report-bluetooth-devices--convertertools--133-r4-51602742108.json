@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-24T14:38:03.080650+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "data": {
+    "artifact": {
+      "artifact_id": 17775918315,
+      "run_id": "51602742108"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failures on Bluetooth-Devices/convertertools#93, which our riscv64 wheel change did not cause and cannot work around with `{debug}` commits on an upstream-facing branch?\n\nIn https://github.com/Bluetooth-Devices/convertertools/actions/runs/51594679589 (`8016d62daafc4cdd0efe79ada4364fcff2df029a`), there is no maintainer review feedback yet, and all Linux, Windows, lint, commitlint, and 2 macOS test jobs passed. The only failures are pre-existing upstream issues unrelated to our post-release `jobs.build_wheels` change:\n- `benchmark` fails on `ubuntu-latest` (Ubuntu 26.04) with `Error: Unsupported system` in `CodSpeedHQ/action` `v4.0.1`. The same failure occurs on Bluetooth-Devices/convertertools#88 in https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131 (8 consecutive upstream runs since 2026-10-26). Dependabot PR Bluetooth-Devices/convertertools#89 already bumps `CodSpeedHQ/action` to `4.18.1`.\n- 8 of 10 `macOS-latest` test jobs were cancelled with 0 steps after 20-30 minutes queued (5 were cancelled the same way in https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131), causing `release-dry-run` to be skipped.\n\nOptions:\n1. Leave Bluetooth-Devices/convertertools#93 unchanged and wait for maintainers to review/merge it (or merge Bluetooth-Devices/convertertools#89 first and rerun CI).\n2. Add a commit pinning `jobs.benchmark` to `ubuntu-24.04` or updating `CodSpeedHQ/action` (out of riscv64 scope and overlaps with Bluetooth-Devices/convertertools#89).\n3. Pause or close Bluetooth-Devices/convertertools#93 until upstream CI on `main` is green.\n\nRecommendation: Option 1. Keeping Bluetooth-Devices/convertertools#93 strictly scoped to riscv64 wheels avoids conflicting with Bluetooth-Devices/convertertools#89.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "8016d62daafc4cdd0efe79ada4364fcff2df029a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream CI failure in jobs.benchmark (CodSpeedHQ/action v4.0.1 fails on ubuntu-latest / Ubuntu 26.04 with 'Error: Unsupported system' in both run 51594679589 and upstream PR #88 run 50869758131); {debug} commits are forbidden on upstream-facing branches and Dependabot PR #89 already proposes updating CodSpeedHQ/action.",
+          "Upstream GitHub-hosted macOS runner queueing cancellations: 8 of 10 macOS-latest test jobs cancelled with 0 steps after 20-30 minutes queued in run 51594679589 (same pattern as 5 cancelled macOS jobs in upstream PR #88 run 50869758131), skipping release-dry-run."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failures on Bluetooth-Devices/convertertools#93, which our riscv64 wheel change did not cause and cannot work around with `{debug}` commits on an upstream-facing branch?\n\nIn https://github.com/Bluetooth-Devices/convertertools/actions/runs/51594679589 (`8016d62daafc4cdd0efe79ada4364fcff2df029a`), there is no maintainer review feedback yet, and all Linux, Windows, lint, commitlint, and 2 macOS test jobs passed. The only failures are pre-existing upstream issues unrelated to our post-release `jobs.build_wheels` change:\n- `benchmark` fails on `ubuntu-latest` (Ubuntu 26.04) with `Error: Unsupported system` in `CodSpeedHQ/action` `v4.0.1`. The same failure occurs on Bluetooth-Devices/convertertools#88 in https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131 (8 consecutive upstream runs since 2026-10-26). Dependabot PR Bluetooth-Devices/convertertools#89 already bumps `CodSpeedHQ/action` to `4.18.1`.\n- 8 of 10 `macOS-latest` test jobs were cancelled with 0 steps after 20-30 minutes queued (5 were cancelled the same way in https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131), causing `release-dry-run` to be skipped.\n\nOptions:\n1. Leave Bluetooth-Devices/convertertools#93 unchanged and wait for maintainers to review/merge it (or merge Bluetooth-Devices/convertertools#89 first and rerun CI).\n2. Add a commit pinning `jobs.benchmark` to `ubuntu-24.04` or updating `CodSpeedHQ/action` (out of riscv64 scope and overlaps with Bluetooth-Devices/convertertools#89).\n3. Pause or close Bluetooth-Devices/convertertools#93 until upstream CI on `main` is green.\n\nRecommendation: Option 1. Keeping Bluetooth-Devices/convertertools#93 strictly scoped to riscv64 wheels avoids conflicting with Bluetooth-Devices/convertertools#89.",
+        "expected_head": "8016d62daafc4cdd0efe79ada4364fcff2df029a",
+        "failure_cluster": "upstream_preexisting_ci_failure",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run gh act (no workflow edits made; build_wheels is post-release only).",
+          "Did not run full 10-target cibuildwheel QEMU matrix locally."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR Bluetooth-Devices/convertertools#93 comments, reviews, and CI run https://github.com/Bluetooth-Devices/convertertools/actions/runs/51594679589 against upstream PR Bluetooth-Devices/convertertools#88 run https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131 and recent runs on main.",
+          "Reproduced linux/riscv64 wheel build (REQUIRE_CYTHON=1) and unit tests in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba: built convertertools-1.1.0-cp312-cp312-linux_riscv64.whl with impl.cpython-312-riscv64-linux-gnu.so and passed 9/9 pytest tests (log sha256 87fca5a4965e2da2e683c23506bd8cc868c7d63ce786d65c263b693af8bbb592)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-bluetooth-devices--convertertools--133-r4-51602742108",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified via GitHub Actions API that jobs.benchmark fails identically upstream (CodSpeedHQ/action v4.0.1 on Ubuntu 26.04: Error: Unsupported system) and that macOS-latest test jobs suffer identical runner-queue cancellations upstream, while Dependabot PR #89 already proposes bumping CodSpeedHQ/action to 4.18.1. Delivered needs_clarification with options and recommendation to leave PR #93 unchanged.",
+          "evidence": "Run 51594679589 (PR #93) vs run 50869758131 (PR #88, which does not touch ci.yml): identical step 6 failure in benchmark and 0-step macOS-latest cancellations; all 24 other PR #93 jobs (lint, commitlint, 10 ubuntu-latest tests, 10 windows-latest tests, 2 macOS-latest tests) passed.",
+          "lesson": "On an upstream-facing branch where {debug} commits are forbidden and a failing job is a deterministic pre-existing upstream breakage already tracked by a Dependabot PR, needs_clarification avoids both pointless reruns and out-of-scope workflow edits.",
+          "outcome": "adopted",
+          "title": "Compare upstream PR #93 CI run 51594679589 against upstream PR #88 run 50869758131 and deliver needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited upstream PR #93 conversation, reviews, and CI run 51594679589 against recent upstream CI runs on main.",
+          "why": "Determine whether any failure or maintainer comment requires a change to the upstream-facing riscv64 branch."
+        },
+        {
+          "what": "Reproduced the linux/riscv64 Cython wheel build and pytest suite in the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm the current head 8016d62 still builds and passes all tests on linux/riscv64."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--convertertools/133",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Step 6 'Run benchmarks' (CodSpeedHQ/action@653fdc30e6c40ffd9739e40c8a0576f4f4523ca1, v4.0.1) exited 1 with 'Error: Unsupported system' on ubuntu-latest (Ubuntu 26.04); identical failure in upstream PR #88 run 50869758131.",
+          "what": "Upstream CI job 'benchmark' failed in run 51594679589"
+        },
+        {
+          "evidence": "8 macOS-latest matrix jobs completed as cancelled with 0 steps after 20-30 min queued while 2 macOS-latest jobs passed; upstream PR #88 run 50869758131 had 5 macOS-latest jobs cancelled the same way.",
+          "what": "8 of 10 macOS-latest test jobs cancelled in run 51594679589, causing release-dry-run to be skipped"
+        }
+      ],
+      "history_digest": "109df4a0da7bb5f0d7f686b4b0feb11fa7e29a2cefa20cc6aeb478ed9af837f5",
+      "open_items": [
+        "Await human decision on tracking issue riseproject-dev/porting-agent#133 regarding pre-existing upstream benchmark and macOS-latest CI failures on Bluetooth-Devices/convertertools#93."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged upstream CI run 51594679589 on Bluetooth-Devices/convertertools#93 (head 8016d62). Confirmed zero maintainer feedback and verified that both failures (jobs.benchmark on Ubuntu 26.04 and 8 queued macOS-latest test cancellations) are pre-existing upstream issues unrelated to our post-release build_wheels change; requested human clarification instead of adding out-of-scope fixes or forbidden {debug} commits.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #93 reviews and comments check",
+          "evidence": "0 reviews, 1 comment (codecov[bot] reporting 100% coverage); no maintainer feedback.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream CI run comparison (run 51594679589 vs run 50869758131)",
+          "evidence": "Both runs fail in benchmark step 6 on Ubuntu 26.04 and have 0-step macOS-latest cancellations; all Linux/Windows/lint/commitlint jobs on PR #93 passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Local linux/riscv64 Cython wheel build and pytest in ubuntu-24.04-riscv container",
+          "evidence": "Built convertertools-1.1.0-cp312-cp312-linux_riscv64.whl with impl.cpython-312-riscv64-linux-gnu.so and passed 9/9 tests in tests/test_impl.py (exit 0, log sha256 87fca5a4965e2da2e683c23506bd8cc868c7d63ce786d65c263b693af8bbb592).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "bluetooth-devices--convertertools/133@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-24T13:58:23.992897+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "51602742108"
+    }
+  },
+  "digests": {
+    "report": "bb8c5b04af152a12e943b875127fdb2864f7bb5ed958d5ac461f3cf3650dffc7"
+  },
+  "evidence_id": "report-bluetooth-devices--convertertools--133-r4-51602742108",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged upstream CI run 51594679589 on Bluetooth-Devices/convertertools#93 (head 8016d62). Confirmed zero maintainer feedback and verified that both failures (jobs.benchmark on Ubuntu 26.04 and 8 queued macOS-latest test cancellations) are pre-existing upstream issues unrelated to our post-release build_wheels change; requested human clarification instead of adding out-of-scope fixes or forbidden {debug} commits."
+}

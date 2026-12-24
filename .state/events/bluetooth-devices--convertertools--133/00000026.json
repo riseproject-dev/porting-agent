@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-24T14:38:03.080650+00:00",
+  "cause": {
+    "id": "51602742108",
+    "type": "result"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failures on Bluetooth-Devices/convertertools#93, which our riscv64 wheel change did not cause and cannot work around with `{debug}` commits on an upstream-facing branch?\n\nIn https://github.com/Bluetooth-Devices/convertertools/actions/runs/51594679589 (`8016d62daafc4cdd0efe79ada4364fcff2df029a`), there is no maintainer review feedback yet, and all Linux, Windows, lint, commitlint, and 2 macOS test jobs passed. The only failures are pre-existing upstream issues unrelated to our post-release `jobs.build_wheels` change:\n- `benchmark` fails on `ubuntu-latest` (Ubuntu 26.04) with `Error: Unsupported system` in `CodSpeedHQ/action` `v4.0.1`. The same failure occurs on Bluetooth-Devices/convertertools#88 in https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131 (8 consecutive upstream runs since 2026-10-26). Dependabot PR Bluetooth-Devices/convertertools#89 already bumps `CodSpeedHQ/action` to `4.18.1`.\n- 8 of 10 `macOS-latest` test jobs were cancelled with 0 steps after 20-30 minutes queued (5 were cancelled the same way in https://github.com/Bluetooth-Devices/convertertools/actions/runs/50869758131), causing `release-dry-run` to be skipped.\n\nOptions:\n1. Leave Bluetooth-Devices/convertertools#93 unchanged and wait for maintainers to review/merge it (or merge Bluetooth-Devices/convertertools#89 first and rerun CI).\n2. Add a commit pinning `jobs.benchmark` to `ubuntu-24.04` or updating `CodSpeedHQ/action` (out of riscv64 scope and overlaps with Bluetooth-Devices/convertertools#89).\n3. Pause or close Bluetooth-Devices/convertertools#93 until upstream CI on `main` is green.\n\nRecommendation: Option 1. Keeping Bluetooth-Devices/convertertools#93 strictly scoped to riscv64 wheels avoids conflicting with Bluetooth-Devices/convertertools#89.",
+    "question_evidence_id": "question-bluetooth-devices--convertertools--133-r4-51602742108",
+    "reason": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failures on Bluetooth-Devices/convertertools#93, which our riscv64 wheel change did not cause and cannot work around with `{debug}` commits on an upstream-facing branch?\n\nIn https://github.com/Bluetooth-Devices/convertertools/actions/runs/51594679589 (`8016d62daafc4cdd0efe79ada4364fcff2df029a`), there is no maintainer review feedback yet, and all Linux, Windows, lint, commitlint, and 2 macOS test jobs passed. The only failur",
+    "report_evidence_id": "report-bluetooth-devices--convertertools--133-r4-51602742108",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51606133507
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
