@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-24T04:14:47.812965+00:00",
+  "cause": {
+    "id": "release-baseplate-admin--resvg-py--583-c71f3a272dab-0.6.0",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "resvg-py": "0.6.0"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "resvg-py": [
+        "resvg_py-0.6.0-cp310-abi3-manylinux_2_31_riscv64.whl",
+        "resvg_py-0.6.0-cp314-cp314t-manylinux_2_31_riscv64.whl",
+        "resvg_py-0.6.0-cp315-abi3.abi3t-manylinux_2_31_riscv64.whl",
+        "resvg_py-0.6.0-pp311-pypy311_pp73-manylinux_2_31_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51507233609
+  },
+  "schema_version": 1,
+  "sequence": 78,
+  "to": {
+    "phase": "released"
+  }
+}
