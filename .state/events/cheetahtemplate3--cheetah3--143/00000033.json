@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-24T19:08:30.064708+00:00",
+  "cause": {
+    "id": "review-107327233-102-8043616208",
+    "type": "observation"
+  },
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "details": {
+    "evidence_id": "review-107327233-102-8043616208",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 7
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51649854561
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 8
+  }
+}

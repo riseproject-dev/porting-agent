@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-24T19:08:30.064708+00:00",
+  "cause": {
+    "id": "cheetahtemplate3--cheetah3/143@g0.r8:upstream_revision",
+    "type": "tick"
+  },
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "upstream_review.fix_needed",
+    "task": "upstream_revision",
+    "to_state": "upstream_review.agent_running",
+    "verb": "request_review_revision",
+    "work": "cheetahtemplate3--cheetah3/143@g0.r8:upstream_revision"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_review_revision",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51649854561
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "agent_running"
+  }
+}
