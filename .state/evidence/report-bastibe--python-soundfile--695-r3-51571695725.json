@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-24T11:28:01.117273+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "artifact": {
+      "artifact_id": 17763479334,
+      "run_id": "51571695725"
+    },
+    "changed_files": [
+      ".github/workflows/python-package.yml"
+    ],
+    "head_after": "b023b867b19abb5548f321357b59e9abb6fba823",
+    "head_before": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+    "patch": {
+      "base": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+      "head": "b023b867b19abb5548f321357b59e9abb6fba823",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bastibe--python-soundfile"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 bumps _soundfile_data from a3e6f976 to 2ba21712 with git update-index --cacheinfo; Commit 2 scopes manylinux_2_39_riscv64 to riscv64 in setup.py, adds riscv64 to build_wheels.py, and updates README.rst; Commit 3 ({debug}) removes macos-latest and its 3 exclude entries from .github/workflows/python-package.yml.",
+          "evidence": "linux/riscv64 container verification exited 0 (log sha256 54f604b5a87d36860335b1a1b6be3e1cb18450b469e48690cf29eca2f7662e2f); 3/3 reviewers returned OK with zero findings on series sha256 98710350302980cd2752cbf4b1b4ebbbd3a6b0ee7bf769616ebcfb193b65d196.",
+          "lesson": "Copying cffi-1.16.0.dist-info alongside system python3-cffi-backend prevents setup_requires from rebuilding cffi; checking fork run 51168771987 caught the macos-latest no_runner cancellations proactively.",
+          "outcome": "adopted",
+          "title": "Rewrite series from base_sha with _soundfile_data bump, riscv64 packaging, and {debug} macOS disable"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, owner steering (Option 1 after scope gate 6b5ccf3), plan.json, and fork CI run 51168771987.",
+          "why": "Confirm the owner's decision to redeliver the 2-commit series with the _soundfile_data gitlink bump and check fork CI job outcomes."
+        },
+        {
+          "what": "Rebuilt the series on base_sha e829339: commit 1 bumps _soundfile_data to 2ba21712 via git update-index --cacheinfo; commit 2 updates setup.py, build_wheels.py, and README.rst; commit 3 ({debug}) disables macos-latest in .github/workflows/python-package.yml.",
+          "why": "Deliver the approved upstream changes cleanly while eliminating the 7 macos-latest no_runner cancellations observed in fork run 51168771987."
+        },
+        {
+          "what": "Validated build_wheels.py, native setup.py bdist_wheel, pip install, CFFI dlopen of bundled libsndfile_riscv64.so, and 16-bit PCM WAV roundtrip in the linux/riscv64 container.",
+          "why": "Prove wheel generation, tag correctness, bundling, installation, and runtime execution on riscv64 before review."
+        },
+        {
+          "what": "Ran Round 1 of the independent review loop with 3 parallel read-only reviewers.",
+          "why": "Verify correctness/regressions, CI/workflow security, and scope/conventions/steering compliance."
+        }
+      ],
+      "contribution_id": "bastibe--python-soundfile/695",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "setuptools setup_requires=['cffi>=1.0'] invoked pip wheel cffi because cffi-1.16.0.dist-info metadata was not yet copied into the venv site-packages; copying PKG-INFO and entry_points.txt into cffi-1.16.0.dist-info resolved it immediately.",
+          "what": "First container reproduction attempt timed out at 300s during python3 build_wheels.py."
+        }
+      ],
+      "history_digest": "13795e33697957579adeb96080eddcdf732ca53cd59495cf11d40f5c360b3447",
+      "open_items": [
+        "Observe GitHub Actions CI (.github/workflows/python-package.yml) on the fork PR to confirm all 27 ubuntu-latest, windows-latest, windows-11-arm, and type-check jobs pass cleanly without macos-latest cancellations."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "98710350302980cd2752cbf4b1b4ebbbd3a6b0ee7bf769616ebcfb193b65d196"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1: 3 parallel read-only reviewers (correctness/regressions, tests/CI/workflow security, simplicity/scope/conventions/owner steering) reviewed series sha256 98710350302980cd2752cbf4b1b4ebbbd3a6b0ee7bf769616ebcfb193b65d196 and all 3 returned OK with zero findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-bastibe--python-soundfile--695-r1-51154632332",
+          "new_evidence": "Owner steering Option 1 (https://github.com/riseproject-dev/porting-agent/issues/695#issuecomment-8030190088) confirmed pipeline commit 6b5ccf3 updated the trusted scope gate to admit existing submodule gitlink updates in allowed_paths when .gitmodules is unchanged and the target commit is on the submodule repo's default branch."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Rebuilt and delivered the 2 upstream commits for Linux riscv64 wheel support (_soundfile_data submodule bump to 2ba21712, plus setup.py, build_wheels.py, and README.rst) per owner Option 1 steering after scope gate commit 6b5ccf3, and added a fork-only {debug} commit disabling macos-latest matrix jobs cancelled with no_runner in run 51168771987. Verified on linux/riscv64 and approved by 3/3 reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 build_wheels.py (all 9 wheels + sdist), native setup.py bdist_wheel, pip install of manylinux_2_39_riscv64 wheel, CFFI dlopen (libsndfile-1.2.2), and 16-bit PCM WAV roundtrip",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv container (uname -m == riscv64), log sha256 54f604b5a87d36860335b1a1b6be3e1cb18450b469e48690cf29eca2f7662e2f.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/python-package.yml",
+          "evidence": "yaml.safe_load succeeded; all 10 remaining exclude entries match active matrix values.",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest suite and pyright inside local linux/riscv64 container",
+          "evidence": "numpy lacks public PyPI riscv64 wheels and sandbox egress restricts pypi.riseproject.dev; all 27 non-macOS CI jobs passed on 2d90621 in run 51168771987.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bastibe--python-soundfile/695@g0.r3:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-24T10:45:19.245624+00:00",
+      "revision": 3,
+      "task": "development_patch",
+      "worker_run_id": "51571695725"
+    }
+  },
+  "digests": {
+    "report": "fa95e90c1ce9e19f9dbc087a1ea83a0e7ce408c986a3063bdcd577246450c147"
+  },
+  "evidence_id": "report-bastibe--python-soundfile--695-r3-51571695725",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt and delivered the 2 upstream commits for Linux riscv64 wheel support (_soundfile_data submodule bump to 2ba21712, plus setup.py, build_wheels.py, and README.rst) per owner Option 1 steering after scope gate commit 6b5ccf3, and added a fork-only {debug} commit disabling macos-latest matrix jobs cancelled with no_runner in run 51168771987. Verified on linux/riscv64 and approved by 3/3 reviewers."
+}

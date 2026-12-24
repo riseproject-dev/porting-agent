@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-24T11:28:01.117273+00:00",
+  "cause": {
+    "id": "51571695725",
+    "type": "result"
+  },
+  "contribution_id": "bastibe--python-soundfile/695",
+  "details": {
+    "branch_head": "b023b867b19abb5548f321357b59e9abb6fba823",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "b023b867b19abb5548f321357b59e9abb6fba823",
+    "previous_head": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+    "report_evidence_id": "report-bastibe--python-soundfile--695-r3-51571695725",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51575036552
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
