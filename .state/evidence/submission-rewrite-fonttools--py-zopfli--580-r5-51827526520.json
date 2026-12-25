@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-25T18:36:00.912823+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "data": {
+    "approved_head": "a4f8506df96776d7c0698fe7db273e8eb9d37b87",
+    "artifact": {
+      "artifact_id": 17865391702,
+      "expires_at": "2027-01-24T18:29:50Z",
+      "run_id": "51827526520"
+    },
+    "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",
+    "body": "### Background\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt wheels on PyPI, users installing `zopfli` on `riscv64` fall back to building from source, which requires a C/C++ compiler toolchain.\n\nThis PR is part of the RISE ecosystem effort to provide prebuilt `linux/riscv64` wheels for widely used PyPI packages (tracked on the [RISE RISC-V Python wheels dashboard](https://pypi.riseproject.dev/dashboard/); `zopfli` is a direct dependency of `fonttools` and transitively used by downstream tools such as WeasyPrint), and we are not aware of a specific user requesting `zopfli` on `riscv64` yet.\n\n### Summary of changes\n\n- Add a `CPython abi3 on riscv64` matrix entry (`build: \"cp310-*\"`, `arch: riscv64`) to `build_arch_wheels` in `.github/workflows/ci.yml`, matching the existing `CPython abi3 on aarch64` row.\n- Builds and tests `cp310-abi3` wheels for both `manylinux` (`manylinux_2_39_riscv64`) and `musllinux` (`musllinux_1_2_riscv64`) under QEMU on the existing GitHub-hosted `ubuntu-latest` runner, running the `pytest` suite (`CIBW_TEST_COMMAND: pytest {package}/tests -v`).\n- No source changes, extra package indexes, or third-party runners/apps are required: all build and test dependencies resolve as pure-Python wheels from PyPI.\n- `deploy` already merges all artifacts from `build_arch_wheels`, so `riscv64` wheels will be published to PyPI automatically on future releases.\n- PyPy is intentionally omitted for `riscv64` because PyPy does not provide `linux/riscv64` builds.\n\n### CI cost and alternatives\n\n- **Infrastructure:** None beyond the existing GitHub-hosted `ubuntu-latest` + `docker/setup-qemu-action@v3` setup already used for `aarch64`.\n- **Build time:** In fork CI ([run 51420989617](https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51420989617/job/158889247243)), `CPython abi3 on riscv64` completed in 10m 15s, comparable to `CPython abi3 on aarch64` in the same run (10m 45s). In an earlier run ([run 51161543834](https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841154)), it took 10m 34s compared to 8m 56s for `aarch64`.\n- **Alternative:** If QEMU wall time on `ubuntu-latest` is ever a concern, native `ubuntu-24.04-riscv` runners are available via the [RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App, though QEMU keeps the workflow self-contained on standard GitHub-hosted runners just like `aarch64`.\n\n### Verification and fork CI notes\n\n- Fork CI ([run 51420989617](https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51420989617)) built and tested both `manylinux` and `musllinux` `cp310-abi3` `riscv64` wheels with `pytest` and uploaded the `wheels-riscv64-CPython abi3 on riscv64` artifact.\n- Locally in an Ubuntu 24.04 `linux/riscv64` container (GCC/G++ 13.3.0, Python 3.12.3), building a `cp310-abi3` wheel passed `abi3audit --strict` (baseline 3.10, 0 non-abi3 symbols) and all 61 `pytest` tests.\n- Two temporary fork-only commits were used during fork CI validation and are **not** included in this PR:\n  1. `manylinux2014 auto on ubuntu-latest` was disabled on the fork because unpinned `pip install cibuildwheel` (4.x) requested `pp311-pypy311_pp80` inside `manylinux2014_x86_64`, where only `pp311-pypy311_pp73` exists ([run 51161543834](https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834/job/158007841284)); left untouched here to keep this PR strictly scoped to `riscv64`.\n  2. `macos-15-intel` and `macos-latest` were disabled on the fork after GitHub cancelled them with no macOS runner available for the fork organization (both had passed earlier in [run 51161543834](https://github.com/riseproject-upstreaming/fonttools--py-zopfli/actions/runs/51161543834)).",
+    "candidate_tree": "886c3df6d4d0d1055f4162793dc4c2f171ee1c35",
+    "clean_tree": "55e18c928caa911a6012d8409520a9f973334afe",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel to CI build matrix\n\nAdd a CPython cp310 abi3 riscv64 entry to build_arch_wheels under QEMU,\nmatching the existing CPython abi3 aarch64 row. This builds and tests\nmanylinux and musllinux cp310-abi3 wheels for Linux riscv64 and uploads\nthem for release publishing.\n\nIn fork CI (CPython abi3 on riscv64 under QEMU on ubuntu-latest),\ncibuildwheel built and tested cp310-manylinux_riscv64 and\ncp310-musllinux_riscv64 wheels with pytest. Locally in a linux/riscv64\ncontainer (Ubuntu 24.04, GCC/G++ 13.3.0, Python 3.12.3), building a\ncp310-abi3 wheel passed abi3audit --strict and all 61 pytest tests.",
+        "tree": "55e18c928caa911a6012d8409520a9f973334afe"
+      }
+    ],
+    "head": "56dd4cc856d9ffd349149e3fee8002d7d9c466de",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "fa367db8abdd80991faa374a18a7ce76b0af77a264050a31500eb82790a5e6ec",
+    "text_digest": "c6ac27d90ad8b1c044e83c26a000945058ab8dd2f0d0b53d8669db02080898e2",
+    "title": "Add Linux riscv64 wheel to CI build matrix",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "fa367db8abdd80991faa374a18a7ce76b0af77a264050a31500eb82790a5e6ec"
+  },
+  "evidence_id": "submission-rewrite-fonttools--py-zopfli--580-r5-51827526520",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

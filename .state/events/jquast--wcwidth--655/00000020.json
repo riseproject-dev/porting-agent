@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T18:36:00.912823+00:00",
+  "cause": {
+    "id": "upstream-branch-65dc2a9e970ae3259c7dcb227f72566bde820970",
+    "type": "tick"
+  },
+  "contribution_id": "jquast--wcwidth/655",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml, .github/workflows/codspeed.yml, .github/workflows/wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "65dc2a9e970ae3259c7dcb227f72566bde820970",
+    "series_head": "99a6ad3e9406d69c4c5079c9cbb66efc564eb248",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51829591623
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

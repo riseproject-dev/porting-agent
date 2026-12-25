@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-25T18:36:00.912823+00:00",
+  "contribution_id": "indygreg--python-zstandard/662",
+  "data": {
+    "artifact": {
+      "artifact_id": 17866040723,
+      "run_id": "51827534163"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7"
+      },
+      "series": {
+        "bytes": 5748,
+        "sha256": "b508d7b76be710d7aaaeb119d9bba97f7a61fa990096373a3230e925fe7aaeb8",
+        "text": "From 37d2fd7dde62c222a4fb39c0bfcb17d607dbecbc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:56:06 +0000\nSubject: [PATCH 1/2] pyproject: install libffi headers via dnf and apk in\n cibuildwheel\n\nExtend [tool.cibuildwheel.linux].before-all to install libffi-devel via\ndnf (in addition to yum) and libffi-dev via apk on musllinux images.\nThis allows cffi to build cleanly from sdist in manylinux_2_39 and\nmusllinux_1_2 containers for architectures without prebuilt cffi wheels\non PyPI, such as riscv64.\n---\n pyproject.toml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 49a738c..7d218cf 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -71,7 +71,7 @@ test-groups = [\"dev\"]\n test-sources = [\"tests\"]\n \n [tool.cibuildwheel.linux]\n-before-all = \"if [ -x /usr/bin/yum ]; then yum install -y libffi-devel; fi\"\n+before-all = \"if command -v dnf >/dev/null 2>&1; then dnf install -y libffi-devel; elif command -v yum >/dev/null 2>&1; then yum install -y libffi-devel; elif command -v apk >/dev/null 2>&1; then apk add --no-cache libffi-dev; fi\"\n \n [tool.cibuildwheel.windows]\n # Environment variable syntax is different on Windows.\n-- \n2.56.1\n\n\nFrom 1c8ca2ef6f39f8d74f79f6dbd89e184e3c189b1e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:56:07 +0000\nSubject: [PATCH 2/2] ci: build and test Linux riscv64 wheels\n\nAdd riscv64 (manylinux_2_39 and musllinux_1_2) to the Linux cibuildwheel\nmatrix in .github/workflows/wheel.yml, following the existing ppc64le\nand s390x QEMU precedent on ubuntu-26.04.\n\nExclude manylinux_2_39 for existing architectures and older images for\nriscv64 so existing matrix rows are unchanged. Configure\nCIBW_MANYLINUX_RISCV64_IMAGE, CIBW_MUSLLINUX_RISCV64_IMAGE, QEMU setup,\nand the musllinux build frontend for riscv64.\n---\n .github/workflows/wheel.yml | 27 +++++++++++++++++++++++++--\n 1 file changed, 25 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/wheel.yml b/.github/workflows/wheel.yml\nindex 1e240ed..1c7f26c 100644\n--- a/.github/workflows/wheel.yml\n+++ b/.github/workflows/wheel.yml\n@@ -27,6 +27,7 @@ jobs:\n           - 'aarch64'\n           - 'i686'\n           - 'ppc64le'\n+          - 'riscv64'\n           - 's390x'\n           - 'x86_64'\n         abi:\n@@ -35,6 +36,7 @@ jobs:\n         image:\n           - 'manylinux2014'\n           - 'manylinux_2_28'\n+          - 'manylinux_2_39'\n           - 'musllinux_1_1'\n           - 'musllinux_1_2'\n         exclude:\n@@ -47,13 +49,32 @@ jobs:\n             image: 'manylinux2014'\n           - abi: 'musllinux'\n             image: 'manylinux_2_28'\n+          - abi: 'musllinux'\n+            image: 'manylinux_2_39'\n           # Remove some older ABIs that don't need to exist.\n           - arch: 'i686'\n             image: 'musllinux_1_1'\n           - arch: 'ppc64le'\n             image: 'musllinux_1_1'\n+          - arch: 'riscv64'\n+            image: 'manylinux2014'\n+          - arch: 'riscv64'\n+            image: 'manylinux_2_28'\n+          - arch: 'riscv64'\n+            image: 'musllinux_1_1'\n           - arch: 's390x'\n             image: 'musllinux_1_1'\n+          # manylinux_2_39 is only used for riscv64.\n+          - arch: 'aarch64'\n+            image: 'manylinux_2_39'\n+          - arch: 'i686'\n+            image: 'manylinux_2_39'\n+          - arch: 'ppc64le'\n+            image: 'manylinux_2_39'\n+          - arch: 's390x'\n+            image: 'manylinux_2_39'\n+          - arch: 'x86_64'\n+            image: 'manylinux_2_39'\n           # Switch to manylinux_2_28 on 3.14+.\n           - py: 'cp311'\n             image: 'manylinux_2_28'\n@@ -83,16 +104,18 @@ jobs:\n       CIBW_ARCHS: ${{ matrix.arch }}\n       CIBW_BUILD: ${{ matrix.py }}-${{ matrix.abi }}_${{ matrix.arch }}\n       # uv not present on musllinux cross-compiled images.\n-      CIBW_BUILD_FRONTEND: ${{ (matrix.abi == 'musllinux' && (matrix.arch == 'ppc64le' || matrix.arch == 's390x')) && 'build' || 'build[uv]' }}\n+      CIBW_BUILD_FRONTEND: ${{ (matrix.abi == 'musllinux' && (matrix.arch == 'ppc64le' || matrix.arch == 'riscv64' || matrix.arch == 's390x')) && 'build' || 'build[uv]' }}\n       CIBW_BUILD_VERBOSITY: '1'\n       CIBW_MANYLINUX_AARCH64_IMAGE: quay.io/pypa/${{ matrix.image }}_aarch64:latest\n       CIBW_MANYLINUX_I686_IMAGE: quay.io/pypa/${{ matrix.image }}_i686:latest\n       CIBW_MANYLINUX_PPC64LE_IMAGE: quay.io/pypa/${{ matrix.image }}_ppc64le:latest\n+      CIBW_MANYLINUX_RISCV64_IMAGE: quay.io/pypa/${{ matrix.image }}_riscv64:latest\n       CIBW_MANYLINUX_S390X_IMAGE: quay.io/pypa/${{ matrix.image }}_s390x:latest\n       CIBW_MANYLINUX_X86_64_IMAGE: quay.io/pypa/${{ matrix.image }}_x86_64:latest\n       CIBW_MUSLLINUX_AARCH64_IMAGE: quay.io/pypa/${{ matrix.image }}_aarch64:latest\n       CIBW_MUSLLINUX_I686_IMAGE: quay.io/pypa/${{ matrix.image }}_i686:latest\n       CIBW_MUSLLINUX_PPC64LE_IMAGE: quay.io/pypa/${{ matrix.image }}_ppc64le:latest\n+      CIBW_MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/${{ matrix.image }}_riscv64:latest\n       CIBW_MUSLLINUX_S390X_IMAGE: quay.io/pypa/${{ matrix.image }}_s390x:latest\n       CIBW_MUSLLINUX_X86_64_IMAGE: quay.io/pypa/${{ matrix.image }}_x86_64:latest\n     steps:\n@@ -106,7 +129,7 @@ jobs:\n           version: \"0.13.10\"\n \n       - name: Set up QEMU\n-        if: ${{ matrix.arch == 'ppc64le' || matrix.arch == 's390x' }}\n+        if: ${{ matrix.arch == 'ppc64le' || matrix.arch == 'riscv64' || matrix.arch == 's390x' }}\n         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n \n       - name: Build wheels\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 269fac9 (pyproject.toml libffi headers) and 56c4e61 (.github/workflows/wheel.yml riscv64 matrix) onto base_sha on branch rewrite while leaving riscv64 checked out. Kept both commits separate per project convention (one focused commit per concern) and verified both already satisfy all commit_rules.",
+          "evidence": "Intermediate and final trees match 269fac9^{tree} and 56c4e61^{tree} exactly; series.mbox sha256 b508d7b76be710d7aaaeb119d9bba97f7a61fa990096373a3230e925fe7aaeb8; all 3 reviewers approved.",
+          "lesson": "Well-shaped development commits require no rewording or squashing during submission_rewrite.",
+          "outcome": "adopted",
+          "title": "Preserve two-commit split on branch rewrite without code changes"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the two non-debug commits (269fac9, 56c4e61) onto base_sha 3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3 on branch rewrite, dropping both {debug} commits.",
+          "why": "Prepare a clean, cherry-pickable upstream series matching the approved non-debug trees and project commit conventions."
+        },
+        {
+          "what": "Drafted upstream PR title and body following docs/contributing.rst, plan contribution_guidelines, and upstream-engagement guidance, and ran a 3-reviewer review loop.",
+          "why": "Ensure the PR description explains motivation, maintenance cost, build times, alternatives, and fork CI adjustments accurately with no PR template omissions."
+        }
+      ],
+      "contribution_id": "indygreg--python-zstandard/662",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "001d673a6deacb6513eb7ca4f59aa6d4af6ee00401af9bf1495927298b702c84",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that s390x durations in fork CI run 51383883919 reflect the 7 s390x manylinux jobs since s390x musllinux jobs were disabled by a fork-only {debug} commit.",
+            "resolution": "Deferred as an optional phrasing note; the fork CI note in the Verification section already discloses that 7 s390x musllinux jobs were disabled on the fork.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "s390x timing scope in PR body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that macos-26 (arm64) hit no_runner while macos-26-intel was disabled alongside it after failing in test.yml.",
+            "resolution": "Deferred as an optional phrasing note; the parenthetical accurately summarizes the fork-only macOS disablement.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macOS fork-adjustment parenthetical precision"
+          }
+        ],
+        "round_digests": [
+          "b508d7b76be710d7aaaeb119d9bba97f7a61fa990096373a3230e925fe7aaeb8"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh reviewers (commit conventions/tree integrity, PR title/body/engagement, scope/reviewer expectations/security) on series digest b508d7b76be710d7aaaeb119d9bba97f7a61fa990096373a3230e925fe7aaeb8. Verdicts: OK, OK with notes (2 P2 phrasing notes), OK. Zero P0/P1 findings; stopped with optional_only.",
+        "text_digest": "34faa238b11a23d34a5da2954561531d06bdbb58a362c510184c255babd563cd"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for indygreg/python-zstandard: rebuilt the two non-debug commits on base_sha (branch rewrite) with exact tree equivalence and compliant commit messages, drafted the upstream PR title and description with RISE context, QEMU build-time comparisons, and fork CI disclosures, and passed a 3-reviewer review loop with zero P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equivalence of rewrite commits against approved non-debug commits",
+          "evidence": "git rev-parse rewrite~1^{tree} == 269fac9^{tree} and rewrite^{tree} == 56c4e61^{tree}.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI wheel.yml run 51383883919 job results and build-time metrics",
+          "evidence": "Queried via github-authenticated actions_list: 14/14 riscv64 jobs succeeded (14.4-24.8m, median 19.6m); 14/14 ppc64le (7.6-20.9m, median 14.9m); 7/7 s390x manylinux (12.5-32.0m, median 18.4m).",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer submission_rewrite review loop (commit conventions, PR text, scope/security)",
+          "evidence": "Round 1 returned 2 OK and 1 OK with notes (0 P0, 0 P1, 2 optional P2 phrasing notes deferred).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "indygreg--python-zstandard/662@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:55:08.514977+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51827534163"
+    }
+  },
+  "digests": {
+    "report": "6bd29a9b2a3972309475ec94f4924035820ad78ef44e76dfaa1d83c374f87154"
+  },
+  "evidence_id": "report-indygreg--python-zstandard--662-r3-51827534163",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for indygreg/python-zstandard: rebuilt the two non-debug commits on base_sha (branch rewrite) with exact tree equivalence and compliant commit messages, drafted the upstream PR title and description with RISE context, QEMU build-time comparisons, and fork CI disclosures, and passed a 3-reviewer review loop with zero P0/P1 findings."
+}

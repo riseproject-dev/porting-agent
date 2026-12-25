@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-25T18:36:00.912823+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "data": {
+    "artifact": {
+      "artifact_id": 17865391702,
+      "run_id": "51827526520"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a4f8506df96776d7c0698fe7db273e8eb9d37b87",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "a4f8506df96776d7c0698fe7db273e8eb9d37b87"
+      },
+      "series": {
+        "bytes": 1553,
+        "sha256": "fa367db8abdd80991faa374a18a7ce76b0af77a264050a31500eb82790a5e6ec",
+        "text": "From 33eca124163abb8515149c4741fd530396592390 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:15:34 +0000\nSubject: [PATCH] Add Linux riscv64 wheel to CI build matrix\n\nAdd a CPython cp310 abi3 riscv64 entry to build_arch_wheels under QEMU,\nmatching the existing CPython abi3 aarch64 row. This builds and tests\nmanylinux and musllinux cp310-abi3 wheels for Linux riscv64 and uploads\nthem for release publishing.\n\nIn fork CI (CPython abi3 on riscv64 under QEMU on ubuntu-latest),\ncibuildwheel built and tested cp310-manylinux_riscv64 and\ncp310-musllinux_riscv64 wheels with pytest. Locally in a linux/riscv64\ncontainer (Ubuntu 24.04, GCC/G++ 13.3.0, Python 3.12.3), building a\ncp310-abi3 wheel passed abi3audit --strict and all 61 pytest tests.\n---\n .github/workflows/ci.yml | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex fbba4f7..5811040 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -112,6 +112,10 @@ jobs:\n           - name: \"CPython abi3 on aarch64\"\n             build: \"cp310-*\"\n             arch: aarch64\n+          # riscv64 CPython: build cp310 abi3 wheel (no need to test on 3.11+ since already tested on x86_64)\n+          - name: \"CPython abi3 on riscv64\"\n+            build: \"cp310-*\"\n+            arch: riscv64\n           # aarch64 PyPy: build and test pp311\n           - name: \"PyPy 3.11 on aarch64\"\n             build: \"pp311-*\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 9ab72eeb472022ecebdade5a678c42d310743973, cherry-picked non-debug commit 54977c8cceb885170224d73772374aa0d48a3dbe (omitting {debug} commits 08e4edd9 and a4f8506d), and amended only the commit message while preserving exact tree 55e18c928caa911a6012d8409520a9f973334afe. Drafted the PR title and body covering RISE motivation, CI cost vs aarch64, native runner alternative, and fork-only {debug} disclosures.",
+          "evidence": "git rev-parse rewrite^{tree} == 54977c8c^{tree} (55e18c928caa911a6012d8409520a9f973334afe); series.mbox sha256 fa367db8abdd80991faa374a18a7ce76b0af77a264050a31500eb82790a5e6ec; Round 2 reviewers all returned OK.",
+          "lesson": "Verify pre-existing pyproject.toml cibuildwheel override selectors before attributing tool runs like abi3audit --strict to Linux CI.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked non-debug commit with maintainer-focused PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit of base_sha..expected_head onto base_sha on branch rewrite and drafted the upstream PR title and description.",
+          "why": "Prepare a clean, single-commit upstream submission matching fonttools/py-zopfli commit conventions and upstream-engagement guidelines."
+        },
+        {
+          "what": "Ran two rounds of parallel read-only reviewer checks (3 fresh reviewers per round) on series.mbox and text.md.",
+          "why": "Independently verify tree identity, commit conventions, factual accuracy, and PR description completeness before delivery."
+        }
+      ],
+      "contribution_id": "fonttools--py-zopfli/580",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "9eb041e695b95fb444d79265e06184be519368f5abe4616ad25e4d4f33e52ef6",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "pyproject.toml:13 uses select = \"cp*-{linux,macosx}*\", which does not match cp310-manylinux_* or cp310-musllinux_* in cibuildwheel. Round 1 series.mbox and text.md incorrectly attributed abi3audit --strict to Linux CI.",
+            "resolution": "Removed abi3audit --strict from CI descriptions in series.mbox and text.md and attributed it strictly to local linux/riscv64 container verification. Confirmed fixed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "False claim that Linux CI runs abi3audit --strict on riscv64 wheels"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 series.mbox joined fork CI and local container verification in one sentence, violating commits-and-series.md guidance to keep CI and local verification separate.",
+            "resolution": "Split fork CI verification and local linux/riscv64 container verification into two distinct sentences in the commit body. Confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI and local container verification conflated in commit message"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 text.md could be read as saying WeasyPrint directly depends on zopfli and did not state plainly that no specific user has requested zopfli on riscv64 yet.",
+            "resolution": "Reworded Background to state WeasyPrint uses zopfli transitively through fonttools and that we are not aware of a specific user requesting zopfli on riscv64 yet. Confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Precision in PR description Background paragraph"
+          }
+        ],
+        "round_digests": [
+          "b787f1c847554b55594bd47ae09811f998a677fbb31dd016f8a110ebef8f2c19",
+          "fa367db8abdd80991faa374a18a7ce76b0af77a264050a31500eb82790a5e6ec"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) flagged a P0/P1 factual error attributing abi3audit --strict to Linux CI, a P1 commit-body conflation of CI vs local testing, and a P2 wording precision note in the PR Background. All three were fixed in prose without changing the tree, and all 3 fresh Round 2 reviewers returned OK with zero findings.",
+        "text_digest": "c6ac27d90ad8b1c044e83c26a000945058ab8dd2f0d0b53d8669db02080898e2"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission for fonttools/py-zopfli by cherry-picking the single non-debug commit onto base_sha on branch rewrite (dropping both fork-only {debug} commits), polishing its commit message to match project conventions, and writing the upstream PR title and description. Passed a 2-round independent review loop with zero open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 54977c8cceb885170224d73772374aa0d48a3dbe",
+          "evidence": "Both resolve to tree 55e18c928caa911a6012d8409520a9f973334afe; git format-patch shows only +4 lines in .github/workflows/ci.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Project PR template, contributing instructions, and commit rules",
+          "evidence": "Verified no PR template or CONTRIBUTING files exist in fork checkout or fonttools/.github; 1 commit, imperative 42-char title, no trailing period, honest attribution.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI job timings and artifact names via github-authenticated actions_list",
+          "evidence": "Run 51420989617: CPython abi3 on riscv64 615s vs aarch64 645s, artifact wheels-riscv64-CPython abi3 on riscv64; Run 51161543834: riscv64 634s vs aarch64 536s.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "fonttools--py-zopfli/580@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:55:08.514977+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51827526520"
+    }
+  },
+  "digests": {
+    "report": "b09e2a30257f9cc6f64809ad89772a4d8346e6ecfaed2c1697311f14dd22765b"
+  },
+  "evidence_id": "report-fonttools--py-zopfli--580-r5-51827526520",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission for fonttools/py-zopfli by cherry-picking the single non-debug commit onto base_sha on branch rewrite (dropping both fork-only {debug} commits), polishing its commit message to match project conventions, and writing the upstream PR title and description. Passed a 2-round independent review loop with zero open findings."
+}

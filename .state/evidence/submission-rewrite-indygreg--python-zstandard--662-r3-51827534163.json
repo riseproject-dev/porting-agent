@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-25T18:36:00.912823+00:00",
+  "contribution_id": "indygreg--python-zstandard/662",
+  "data": {
+    "approved_head": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7",
+    "artifact": {
+      "artifact_id": 17866040723,
+      "expires_at": "2027-01-24T18:29:37Z",
+      "run_id": "51827534163"
+    },
+    "base_sha": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",
+    "body": "## Background\n\nPython officially supports `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)), and `zstandard` is among the most downloaded packages on PyPI (112 direct PyPI reverse dependencies) and is tracked on the [RISE Python wheel dashboard](https://pypi.riseproject.dev/dashboard/). Currently, PyPI `zstandard` 0.26.0 ships 46 Linux wheels across `x86_64`, `aarch64`, `ppc64le`, `s390x`, and `i686`, with no `riscv64` wheels, so users installing `zstandard` on `riscv64` fall back to a source build that requires a C compiler and `libffi` headers.\n\nThis PR is part of the RISE ecosystem effort to provide prebuilt `riscv64` wheels for widely used Python packages rather than a response to a specific user bug report. It addresses #288 and supersedes #289 (which is conflicted, omits `musllinux_1_2` and Python 3.15, and requires installing the third-party RISE runner GitHub App requested in #334). It also keeps existing architectures on their current manylinux/musllinux images, without requiring the broader image version bumps proposed in #330.\n\n## Summary of changes\n\n1. `pyproject.toml`: extend `[tool.cibuildwheel.linux].before-all` to install `libffi-devel` via `dnf` (in addition to `yum`) and `libffi-dev` via `apk` on musllinux containers. This allows `cffi` to build cleanly from sdist in `manylinux_2_39` and `musllinux_1_2` containers for architectures without prebuilt `cffi` wheels on PyPI (such as `riscv64`).\n2. `.github/workflows/wheel.yml`: add `riscv64` (`manylinux_2_39` and `musllinux_1_2` across `cp311`-`cp315t`, 14 matrix rows) on `ubuntu-26.04` via `docker/setup-qemu-action`, following the existing `ppc64le` and `s390x` precedent. Existing matrix rows for all other architectures are unchanged, and all workflow actions remain pinned by 40-character commit SHA for `zizmor`.\n\n## Maintenance cost and alternatives\n\n- **No extra setup or third-party infrastructure**: the `riscv64` jobs run on standard GitHub-hosted `ubuntu-26.04` runners via QEMU, using the same `docker/setup-qemu-action` and `cibuildwheel` setup already used for `ppc64le` and `s390x`.\n- **Build time**: in fork CI ([run 51383883919](https://github.com/riseproject-upstreaming/indygreg--python-zstandard/actions/runs/51383883919)), all 14 `riscv64` jobs (each building and running both the C and CFFI `pytest` suites) completed in 14.4 to 24.8 minutes (median 19.6 minutes), comparable to the existing QEMU jobs (`ppc64le`: 7.6 to 20.9 minutes, median 14.9 minutes; `s390x`: 12.5 to 32.0 minutes, median 18.4 minutes).\n- **Native runner alternative**: if faster native `riscv64` builds are preferred in the future, the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) (`ubuntu-24.04-riscv`) can be used by installing the RISE GitHub App, avoiding QEMU emulation overhead.\n\n## Verification\n\n- All 14 `riscv64` wheel jobs (`manylinux_2_39` and `musllinux_1_2`, `cp311` through `cp315t`), including both the C and CFFI `pytest` suites inside each wheel container, passed in fork CI ([run 51383883919](https://github.com/riseproject-upstreaming/indygreg--python-zstandard/actions/runs/51383883919)).\n- Local `linux/riscv64` C backend wheel build and `pytest` suite also passed (251 passed, 44 skipped).\n- Fork CI note: during development on the fork, temporary fork-only workflow adjustments (not included in this PR) disabled GitHub-hosted macOS jobs (unavailable on the fork) and 14 pre-existing upstream-failing jobs (7 `i686` manylinux and 7 `s390x` musllinux, tracked in #391 and #395).\n- No `docs/news.rst` entry is included, matching the repository convention of updating release notes at release time; happy to add one if preferred.\n",
+    "candidate_tree": "e5d4cc5d16a83bc171ded68e734bd63fafe1f9ef",
+    "clean_tree": "90a13afb110540ca106f0fa91bdea26e1545eb1d",
+    "commits": [
+      {
+        "message": "pyproject: install libffi headers via dnf and apk in cibuildwheel\n\nExtend [tool.cibuildwheel.linux].before-all to install libffi-devel via\ndnf (in addition to yum) and libffi-dev via apk on musllinux images.\nThis allows cffi to build cleanly from sdist in manylinux_2_39 and\nmusllinux_1_2 containers for architectures without prebuilt cffi wheels\non PyPI, such as riscv64.",
+        "tree": "56a45d12ac9481bd2c626964bf4ca9757b28996f"
+      },
+      {
+        "message": "ci: build and test Linux riscv64 wheels\n\nAdd riscv64 (manylinux_2_39 and musllinux_1_2) to the Linux cibuildwheel\nmatrix in .github/workflows/wheel.yml, following the existing ppc64le\nand s390x QEMU precedent on ubuntu-26.04.\n\nExclude manylinux_2_39 for existing architectures and older images for\nriscv64 so existing matrix rows are unchanged. Configure\nCIBW_MANYLINUX_RISCV64_IMAGE, CIBW_MUSLLINUX_RISCV64_IMAGE, QEMU setup,\nand the musllinux build frontend for riscv64.",
+        "tree": "90a13afb110540ca106f0fa91bdea26e1545eb1d"
+      }
+    ],
+    "head": "c492b9b5e759542314fa77ab932a8a3573331f25",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "b508d7b76be710d7aaaeb119d9bba97f7a61fa990096373a3230e925fe7aaeb8",
+    "text_digest": "34faa238b11a23d34a5da2954561531d06bdbb58a362c510184c255babd563cd",
+    "title": "ci: build and test Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "b508d7b76be710d7aaaeb119d9bba97f7a61fa990096373a3230e925fe7aaeb8"
+  },
+  "evidence_id": "submission-rewrite-indygreg--python-zstandard--662-r3-51827534163",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

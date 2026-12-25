@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-26T11:55:08.514977+00:00",
-    "dedupe_key": "indygreg--python-zstandard/662@g0.r3:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-25T18:05:08.005425+00:00",
-    "reason_ids": [
-      "plan-indygreg--python-zstandard--662-r0",
-      "ci-1507558992-51383883955-1"
-    ],
-    "requested_at": "2026-12-25T17:55:08.514977+00:00",
-    "revision": 3,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/indygreg/python-zstandard\n\n### Packages\n\nzstandard\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 23 (zstandard 0.26.0). The RISE index has riscv64 wheels up to 0.25.0.\n\n- `#289` (`@gounthar`, open, no review) adds six `manylinux_2_39` include entries on the native `ubuntu-24.04-riscv` runner; with tracking issue `#288` and `#334` (`@eshattow`, asking to install the RISE runner App), none has a reply from `@indygreg`, who released 0.26.0 on 2026-12-04 while they were open. Read them and decide whether to build on `#289` or replace it, not add a parallel PR.\n- Topology in `.github/workflows/wheel.yml`: one cibuildwheel matrix of `py` x `arch` x `image`; aarch64 runs natively on `ubuntu-26.04-arm`, ppc64le and s390x through `docker/setup-qemu-action` on `ubuntu-26.04`. riscv64 would follow the ppc64le/s390x rows, but the matrix still uses `manylinux2014`/`manylinux_2_28` and `musllinux_1_1`, so riscv64 (only `manylinux_2_39` and `musllinux_1_2`) cannot be just another `arch` value. `#330` (`@eshattow`, open) proposes raising the images, which would remove that mismatch.\n- The workflow only uploads artifacts; there is no publish job, so releases are uploaded from outside this workflow.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zstandard.yml (single patch for 0.25.0 and 0.26.0: drops `cpython-freethreading` from cibuildwheel `enable`, not riscv64-specific).\n",
-      "description_digest": "4a09cf72a339dd46714736daf2e6c8df98e24dda119264d040d4b5174c044b14",
-      "id": 7192947082,
-      "number": 662,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/662"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -103,7 +82,8 @@
   "processed_results": [
     17586001273,
     17593102615,
-    17684121486
+    17684121486,
+    17866040723
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -118,7 +98,7 @@
     ".github/workflows/wheel.yml",
     "pyproject.toml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-indygreg--python-zstandard--662-r3-51827534163",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -129,7 +109,7 @@
     "number": 662,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/662"
   },
-  "updated_at": "2026-12-25T18:05:08.005425+00:00",
+  "updated_at": "2026-12-25T18:36:00.912823+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",
