@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -74,7 +74,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "merged with https://github.com/manicmaniac/arc4/pull/123",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -87,10 +87,10 @@
     "reminded_at": null,
     "requested_at": "2026-12-25T06:13:18.084429+00:00"
   },
-  "phase": "upstream_review",
+  "phase": "parked",
   "plan_evidence_id": "plan-manicmaniac--arc4--28-r16",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "upstream_review",
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     15709273317,
@@ -125,7 +125,7 @@
     "number": 28,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
   },
-  "updated_at": "2026-12-25T06:13:18.084429+00:00",
+  "updated_at": "2026-12-25T06:52:14.602425+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
