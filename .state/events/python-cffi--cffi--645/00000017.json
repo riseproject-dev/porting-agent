@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T18:56:25.564455+00:00",
+  "cause": {
+    "id": "upstream-branch-a113847a5674cb9e0f7d5dd299ac5fd8b5f9cb8a",
+    "type": "tick"
+  },
+  "contribution_id": "python-cffi--cffi/645",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yaml",
+    "from_state": "handoff.preparing",
+    "head": "a113847a5674cb9e0f7d5dd299ac5fd8b5f9cb8a",
+    "series_head": "1b08dbda92f7007b0a21ec6d59172e81c4c638fa",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51832457342
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}
