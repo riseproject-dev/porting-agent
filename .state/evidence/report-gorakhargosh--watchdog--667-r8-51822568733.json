@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-25T17:55:08.514977+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "artifact": {
+      "artifact_id": 17863379391,
+      "run_id": "51822568733"
+    },
+    "changed_files": [
+      "changelog.rst"
+    ],
+    "head_after": "62315fc0fe664104685e43494d7b3304a30e5f55",
+    "head_before": "bfd8560d6c8b57f0b0ebcd79fda73f4375b21a23",
+    "patch": {
+      "base": "bfd8560d6c8b57f0b0ebcd79fda73f4375b21a23",
+      "head": "62315fc0fe664104685e43494d7b3304a30e5f55",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/gorakhargosh--watchdog"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated changelog.rst line 13 to append ` (`#1574 <https://github.com/gorakhargosh/watchdog/pull/1574>`__, thanks to @luhenry)` with the standard space between `workflow.` and `(` matching #1517 and all other 7.1.2-dev entries, committed on top of expected_head bfd8560d6c8b57f0b0ebcd79fda73f4375b21a23.",
+          "evidence": "Commit 72943f01c7b6ce1681772b53379a31ef2168785f; riscv64 build+test exit 0 (33 passed, log sha256 0ce2eb326185dcea9d6a6de85b94117df54bbb20b62c70dfa228f40680bb2bd8); docutils --strict exit 0 (log sha256 ef349e871fbc29c36d5c6abf87fc469d566e82304880b2a2b674720b67200693); 3/3 reviewers OK.",
+          "lesson": "Check surrounding entries in changelog.rst when applying GitHub suggestions so minor spacing typos in suggestions do not introduce formatting inconsistency.",
+          "outcome": "adopted",
+          "title": "Append a single docs commit updating changelog.rst with standard spacing"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Update the 7.1.2-dev [ci] bullet in changelog.rst with the PR #1574 link and contributor attribution.",
+          "why": "Address upstream review comment 5056240312 from collaborator @prateek-dagar on gorakhargosh/watchdog#1574."
+        },
+        {
+          "what": "Validate wheel builds, tests, and rST/Sphinx documentation rendering in the linux/riscv64 reproduction container.",
+          "why": "Confirm mandatory riscv64 reproduction and ensure changelog.rst renders cleanly with zero rST warnings."
+        }
+      ],
+      "contribution_id": "gorakhargosh--watchdog/667",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "log sha256 3f9c053e92022812514a9051c9ee4a39de62463f5e69c26abe600272c4acd1c1 (exit 1); upgrading pip to 26.3.1 in the venv resolved it and installed watchdog-7.1.2-py3-none-manylinux_2_17_riscv64.whl cleanly.",
+          "what": "Initial pip --only-binary :all: install in a fresh venv with Ubuntu 24.04 system pip 24.0 rejected manylinux_2_17_riscv64."
+        },
+        {
+          "evidence": "log sha256 2040b12ebbf1427048d11635a2a4b5b63f716b0514f3c400947a374f27523877 (exit 1); 29 warnings were all stdlib intersphinx targets with zero warnings on changelog.rst. Verified changelog.rst directly with docutils --strict --halt=warning (exit 0).",
+          "what": "sphinx-build -aEWnb failed on intersphinx inventory fetch from docs.python.org due to sandbox egress proxy 403."
+        }
+      ],
+      "history_digest": "1b8d773f269fa4d39f1c65f11fd86484b2791b708d6c3ecdbe73e0c1e7102d0f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6c6779255647fe9a7d735b7fa1c0b57b7271326ac68ef54a00a9e8cb61a9ed10"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness & regressions, tests & CI coverage, simplicity/scope/conventions) against series.mbox (sha256 6c6779255647fe9a7d735b7fa1c0b57b7271326ac68ef54a00a9e8cb61a9ed10). All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one commit to branch riscv64 updating changelog.rst line 13 with the PR #1574 link and @luhenry attribution requested by collaborator @prateek-dagar, validated on linux/riscv64 (wheel build, 33/33 pytest tests, strict docutils rST check) and passed 1 clean review round.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, sys_tags match, --only-binary install, and pytest (test_inotify_c.py, test_statx.py)",
+          "evidence": "exit 0, 33 passed in 9.54s, log sha256 0ce2eb326185dcea9d6a6de85b94117df54bbb20b62c70dfa228f40680bb2bd8",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 strict rST validation of changelog.rst (docutils --strict --halt=warning)",
+          "evidence": "exit 0, rendered link to https://github.com/gorakhargosh/watchdog/pull/1574 verified, log sha256 ef349e871fbc29c36d5c6abf87fc469d566e82304880b2a2b674720b67200693",
+          "result": "passed"
+        },
+        {
+          "check": "Sphinx docs build with remote intersphinx (sphinx-build -aEWnb)",
+          "evidence": "Blocked on docs.python.org 403 from sandbox egress proxy (29 stdlib intersphinx warnings, 0 warnings in changelog.rst); log sha256 2040b12ebbf1427048d11635a2a4b5b63f716b0514f3c400947a374f27523877",
+          "result": "failed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "gorakhargosh--watchdog/667@g1.r8:upstream_revision",
+      "generation": 1,
+      "requested_at": "2026-12-25T17:15:56.073915+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "51822568733"
+    }
+  },
+  "digests": {
+    "report": "7246badd3d402f49c29942b240aafb671949bbc789285203657e28c558047784"
+  },
+  "evidence_id": "report-gorakhargosh--watchdog--667-r8-51822568733",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one commit to branch riscv64 updating changelog.rst line 13 with the PR #1574 link and @luhenry attribution requested by collaborator @prateek-dagar, validated on linux/riscv64 (wheel build, 33/33 pytest tests, strict docutils rST check) and passed 1 clean review round."
+}

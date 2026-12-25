@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-25T17:55:08.514977+00:00",
+  "cause": {
+    "id": "51822568733",
+    "type": "result"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "branch_head": "62315fc0fe664104685e43494d7b3304a30e5f55",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "upstream_review.agent_running",
+    "head": "62315fc0fe664104685e43494d7b3304a30e5f55",
+    "previous_head": "bfd8560d6c8b57f0b0ebcd79fda73f4375b21a23",
+    "report_evidence_id": "report-gorakhargosh--watchdog--667-r8-51822568733",
+    "result_status": "pushed",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "record_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 8
+  },
+  "kind": "record_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51824938162
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 9
+  }
+}

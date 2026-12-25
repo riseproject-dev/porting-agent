@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "awaiting_submission",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-26T11:55:08.514977+00:00",
+    "dedupe_key": "python-cffi--cffi/645@g0.r3:submission_rewrite",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "plan-python-cffi--cffi--645-r0",
+      "ci-1507560749-51376721028-1"
+    ],
+    "requested_at": "2026-12-25T17:55:08.514977+00:00",
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/python-cffi/cffi\n\n### Packages\n\ncffi\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 3 (cffi 2.1.1). The RISE index has riscv64 wheels for 2.1.1.\n\n- riscv64 manylinux is already merged: `#227` (by `@justeph`, merged by `@mattip` on 2026-09-09) added `cp3*-manylinux_riscv64` rows to `.github/workflows/ci.yaml` with `CIBW_MANYLINUX_RISCV64_IMAGE` defaulting to `manylinux_2_39`. cffi 2.1.1 was uploaded on 2026-08-03, before that merge, so the next release is the first that can carry riscv64 wheels. Check whether anything is left to do before choosing anything other than park.\n- Topology in `ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`; ppc64le, s390x and riscv64 build through `docker/setup-qemu-action` on the x86_64 host, and are skipped on push and pull_request (`skip_slow_jobs`), so they only run on schedule or workflow_dispatch. Wheels come from the `upload-artifact` steps; there is no publish job in this workflow.\n- Maintainer positions: `@nitzmahone` (MEMBER) on `#186` was \"+0.5\", worried about stacking emulated builds that are not part of normal CI and can block releases; `@mattip` on `#234` accepted QEMU (\"if qemu is good enough for NumPy\") over the native RISE runner PR, which was closed. `#186` (`@ffgan`) and the duplicate issue `#233` are closed.\n- Open follow-up `#277` (`@threexc`, draft) adds riscv64 musllinux and stable ABI builds; `@mattip` asked for download evidence, pointed out 26 workflows already, and is inclined \"to leave riscv64-muslinux out of the mix for now\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml (patches only for 1.17.0 and 1.17.1: install test_zintegration snippets with no build isolation; none for 2.x).\n",
+      "description_digest": "d5e527c72f55f7d2059de872ddcb1b4602cecb971da1f11aa64ebd3f983742f0",
+      "id": 7192923370,
+      "number": 645,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
+    }
+  },
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 3,
+    "attempts_used": 4,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -41,7 +62,19 @@
     "repository_id": 1507560749
   },
   "generation": 0,
-  "handoff_approval": null,
+  "handoff_approval": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-8072866417",
+    "evidence_ids": [
+      "ci-1507560749-51376721028-1",
+      "plan-python-cffi--cffi--645-r0"
+    ],
+    "head": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+    "revision": 3
+  },
   "handoff_request": {
     "command_id": "observation-ci-1507560749-51376721028-1",
     "head": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
@@ -61,13 +94,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "submit_upstream",
-    "reminded_at": null,
-    "requested_at": "2026-12-23T18:11:23.123405+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-python-cffi--cffi--645-r0",
   "prerequisite_ids": [],
@@ -101,7 +128,7 @@
     "number": 645,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
   },
-  "updated_at": "2026-12-23T18:11:23.123405+00:00",
+  "updated_at": "2026-12-25T17:55:08.514977+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",

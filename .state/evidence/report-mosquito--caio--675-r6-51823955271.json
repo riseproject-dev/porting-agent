@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-25T17:55:08.514977+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "artifact": {
+      "artifact_id": 17863558945,
+      "run_id": "51823955271"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d5e03094eaef443b8aef3c7419e7d60d241da4f1"
+      },
+      "series": {
+        "bytes": 5343,
+        "sha256": "5793781b9626b0bda08a7cfce73b68e6efdb5c8f300d44a20bbe0db93725ed20",
+        "text": "From 10e06438a33e028b92b58df50b2b50d4e4afb450 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Fri, 25 Dec 2026 12:08:56 +0000\nSubject: [PATCH 1/3] Upgrade astral-sh/setup-uv to v7 in the wheels workflow\n\nastral-sh/setup-uv v5 does not provide linux/riscv64 binaries. Upgrade\nto v7 in .github/workflows/wheels.yml so the workflow can run on\nubuntu-24.04-riscv runners.\n---\n .github/workflows/wheels.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 0d8595c..0fa299f 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -14,7 +14,7 @@ jobs:\n         python: [cp310-cp310, cp311-cp311, cp312-cp312, cp313-cp313, cp314-cp314, cp314-cp314t, cp315-cp315, cp315-cp315t]\n     steps:\n       - uses: actions/checkout@v4\n-      - uses: astral-sh/setup-uv@v5\n+      - uses: astral-sh/setup-uv@v7\n       - name: Set version from release tag\n         if: github.event_name == 'release'\n         run: uv version --frozen \"${GITHUB_REF_NAME#v}\"\n@@ -44,7 +44,7 @@ jobs:\n         python: [\"3.10\", \"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\", \"3.14t\", \"3.15t\"]\n     steps:\n       - uses: actions/checkout@v4\n-      - uses: astral-sh/setup-uv@v5\n+      - uses: astral-sh/setup-uv@v7\n         with:\n           python-version: \"${{ matrix.python }}\"\n       - uses: dtolnay/rust-toolchain@stable\n-- \n2.56.1\n\n\nFrom 6591aab424f807881f32b127d7b83d1e47845c51 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Fri, 25 Dec 2026 12:08:58 +0000\nSubject: [PATCH 2/3] Select manylinux_2_39 on riscv64 in\n scripts/make-wheels.sh\n\nPyPA publishes manylinux_2_39_riscv64 rather than\nmanylinux_2_34_riscv64. Select platform=manylinux_2_39 when uname -m\nreports riscv64, and allow multi-tag wheel filenames (such as\nmanylinux_2_31_riscv64.manylinux_2_39_riscv64) in the import-check\nglob.\n---\n scripts/make-wheels.sh | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)\n\ndiff --git a/scripts/make-wheels.sh b/scripts/make-wheels.sh\nindex ad05183..30ad793 100644\n--- a/scripts/make-wheels.sh\n+++ b/scripts/make-wheels.sh\n@@ -11,6 +11,8 @@ fi\n if [[ -f /etc/alpine-release ]]; then\n     platform=musllinux_1_2\n     export RUSTFLAGS=\"${RUSTFLAGS:-} -C target-feature=-crt-static\"\n+elif [[ \"$(uname -m)\" == riscv64 ]]; then\n+    platform=manylinux_2_39\n else\n     platform=manylinux_2_34\n fi\n@@ -27,6 +29,6 @@ for abi in \"$@\"; do\n         --locked --release --compatibility \"$platform\" -i \"$python\" -o dist\n     # Import the installed wheel outside the source directory.\n     site=$(mktemp -d)\n-    uv pip install --python \"$python\" --target \"$site\" --no-deps dist/caio-*-\"$abi\"-\"$platform\"*.whl\n+    uv pip install --python \"$python\" --target \"$site\" --no-deps dist/caio-*-\"$abi\"-*\"$platform\"*.whl\n     (cd \"$site\" && \"$python\" -c 'import caio._native, caio.thread_aio')\n done\n-- \n2.56.1\n\n\nFrom 0715ad233ad39834e8c8473cce5a7b8366801f1a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Fri, 25 Dec 2026 12:09:00 +0000\nSubject: [PATCH 3/3] Add linux/riscv64 wheel builds to the wheels workflow\n\nBuild and import manylinux_2_39 wheels for riscv64 on\nubuntu-24.04-riscv from RISC-V GitHub Runners [1] via matrix.include,\nfollowing the native-runner-per-architecture pattern used for aarch64.\n\nOmit musllinux_1_2 on riscv64 for now because musl-hosted rustc\n(stable-riscv64gc-unknown-linux-musl) intermittently segfaults during\ncdylib thin-LTO compilation or hits the 6-hour job timeout, whereas\nmanylinux_2_39 builds reliably across all eight Python ABIs.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 11 ++++++++++-\n 1 file changed, 10 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 0fa299f..d637a9d 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -5,13 +5,22 @@ on:\n \n jobs:\n   wheels-linux:\n-    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}\n+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv' || 'ubuntu-latest' }}\n     strategy:\n       fail-fast: false\n       matrix:\n         arch: [x86_64, aarch64]\n         image: [manylinux_2_34, musllinux_1_2]\n         python: [cp310-cp310, cp311-cp311, cp312-cp312, cp313-cp313, cp314-cp314, cp314-cp314t, cp315-cp315, cp315-cp315t]\n+        include:\n+          - { arch: riscv64, image: manylinux_2_39, python: cp310-cp310 }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp311-cp311 }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp312-cp312 }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp313-cp313 }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp314-cp314 }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp314-cp314t }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp315-cp315 }\n+          - { arch: riscv64, image: manylinux_2_39, python: cp315-cp315t }\n     steps:\n       - uses: actions/checkout@v4\n       - uses: astral-sh/setup-uv@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked commits 1701eac7, 33bb3bc0, and 3e128fc3 onto base_sha 51789f90 on branch rewrite, dropping {debug} commit d5e03094, and amended commit 3's body to remove fork-internal run counts and avoid over-specifying the hang phase of the 6-hour musllinux_1_2 timeouts.",
+          "evidence": "All 3 commit tree SHAs match approved commits 1701eac7 (65441963), 33bb3bc0 (4ce8091f), and 3e128fc3 (10f2944d) byte-for-byte; commit_rules check passed; Round 1 review loop returned 2 OK and 1 OK with notes (0 P0, 0 P1).",
+          "lesson": "Upstream merges PRs with merge commits rather than squashing, so preserving the 3 single-concern commits keeps history clean and reviewable.",
+          "outcome": "adopted",
+          "title": "Keep 3 unsquashed commits on branch rewrite with tightened commit 3 message"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified repository PR templates, CONTRIBUTING files, commit conventions, and fork CI run 51782739128 timings.",
+          "why": "Confirm upstream contribution requirements and gather exact per-arch wheel build durations for the upstream PR description."
+        },
+        {
+          "what": "Cherry-picked the 3 non-debug commits (1701eac7, 33bb3bc0, 3e128fc3) onto base_sha on branch rewrite and tightened commit 3's body.",
+          "why": "Produce a clean upstream series without {debug} commits, with exact intermediate and final tree parity and accurate musllinux_1_2 failure phrasing."
+        },
+        {
+          "what": "Drafted the upstream PR title and description and ran a 3-reviewer independent review loop.",
+          "why": "Ensure upstream engagement disclosures (RISE runner app personal-account permissions, QEMU alternative, build times, demand transparency, fork CI note) and series fidelity meet all requirements."
+        }
+      ],
+      "contribution_id": "mosquito--caio/675",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "c8f2695549d306b2dbf75f3b20f7faef7b9e49b07f0afc653923b89866667350",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that 'roughly 10-15x slower than native' on line 20 of text.md could be read against ubuntu-24.04-riscv rather than native x86_64 builds.",
+            "resolution": "Optional P2 wording nuance; deferred to keep the Round 1 reviewed text unchanged.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Ambiguous 'native' baseline in QEMU slowdown phrasing in text.md"
+          }
+        ],
+        "round_digests": [
+          "5793781b9626b0bda08a7cfce73b68e6efdb5c8f300d44a20bbe0db93725ed20"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (commit rules/tree fidelity, upstream PR text/expectations, factual accuracy/workflow consistency) on series.mbox and text.md: 2 OK and 1 OK with notes (0 P0, 0 P1, 1 optional P2 deferred).",
+        "text_digest": "053cf33d8bef979082ce45505d245bba9dbae7eae794c5876bc4a8b0072cee42"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the 3 approved non-debug commits on base_sha (branch rewrite) dropping the fork-only {debug} macos-latest commit, tightened commit 3's musllinux_1_2 wording to resolve the deferred r3 P2 note, drafted the upstream PR title and description, and completed a 3-reviewer independent review loop (2 OK, 1 OK with notes; 0 P0, 0 P1, 1 optional P2).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree SHA parity between branch rewrite and approved non-debug commits on riscv64",
+          "evidence": "Trees match exactly: 65441963e76beac88d00ad97eb1a4c5ea774c791, 4ce8091f7527ffaf5989b552f9fab20a9550e523, 10f2944d169cd9adc9c3c28221aded8183f6df52",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and hygiene check on series.mbox and text.md",
+          "evidence": "3 commits: titles 55/58/53 chars <= 72, uppercase, no trailing period, body lines <= 72, no U+2014, no @ mentions, no AI attribution",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (Round 1)",
+          "evidence": "series_digest 5793781b9626b0bda08a7cfce73b68e6efdb5c8f300d44a20bbe0db93725ed20, text_digest 053cf33d8bef979082ce45505d245bba9dbae7eae794c5876bc4a8b0072cee42: 2 OK, 1 OK with notes (0 P0, 0 P1, 1 P2)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "mosquito--caio/675@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:24:57.624919+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51823955271"
+    }
+  },
+  "digests": {
+    "report": "4992144366a34515838aff2de9c176fa8b507abf8e371b84cf6a195eeeaf1ae4"
+  },
+  "evidence_id": "report-mosquito--caio--675-r6-51823955271",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the 3 approved non-debug commits on base_sha (branch rewrite) dropping the fork-only {debug} macos-latest commit, tightened commit 3's musllinux_1_2 wording to resolve the deferred r3 P2 note, drafted the upstream PR title and description, and completed a 3-reviewer independent review loop (2 OK, 1 OK with notes; 0 P0, 0 P1, 1 optional P2)."
+}

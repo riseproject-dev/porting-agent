@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-25T17:55:08.514977+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "approved_head": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+    "artifact": {
+      "artifact_id": 17863558945,
+      "expires_at": "2027-01-24T17:58:57Z",
+      "run_id": "51823955271"
+    },
+    "base_sha": "51789f90daa2042723c1a0701d83b2120269f901",
+    "body": "## Motivation\n\nPython now officially supports `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Currently, `caio` 1.0.0 publishes Linux wheels for `x86_64` and `aarch64`, so users installing `caio` on `riscv64` fall back to building the Rust/PyO3 extension from source, which requires a Rust toolchain and `maturin` and is slow on RISC-V hardware.\n\n`caio` is a direct dependency of downstream Python packages such as `aiofile` and is tracked on the [RISE Python riscv64 wheel dashboard](https://pypi.riseproject.dev/dashboard/). To be transparent about demand, we do not have a specific end-user report asking for `caio` on `riscv64`; this PR is part of broader RISE ecosystem wheel enablement so `caio` and its dependents install cleanly from PyPI on `riscv64`.\n\n## Summary of changes\n\n1. **Upgrade `astral-sh/setup-uv` from `v5` to `v7` in `.github/workflows/wheels.yml`**: `v5` does not provide `linux/riscv64` binaries.\n2. **Support `manylinux_2_39` on `riscv64` in `scripts/make-wheels.sh`**: PyPA publishes `quay.io/pypa/manylinux_2_39_riscv64` rather than `manylinux_2_34_riscv64`. Select `platform=manylinux_2_39` when `uname -m` is `riscv64`, and widen the isolated import-check glob (`dist/caio-*-\"$abi\"-*\"$platform\"*.whl`) to match multi-tag wheel filenames such as `manylinux_2_31_riscv64.manylinux_2_39_riscv64`.\n3. **Add `riscv64` `manylinux_2_39` builds to `wheels-linux` in `.github/workflows/wheels.yml`**: Add all eight Python ABIs (`cp310-cp310` through `cp315-cp315t`) via `matrix.include` on `ubuntu-24.04-riscv`, following the native-runner-per-architecture pattern used for `aarch64` (`ubuntu-24.04-arm`). `.github/workflows/publish.yml` downloads `pattern: 'wheel-*'` automatically, so no release-workflow changes are needed.\n\n`musllinux_1_2` is intentionally omitted on `riscv64` for now: during testing, musl-hosted `rustc` (`stable-riscv64gc-unknown-linux-musl`) intermittently segfaulted during `cdylib` thin-LTO compilation or hit the 6-hour job timeout, whereas `manylinux_2_39` built and passed the isolated import check reliably across all eight ABIs.\n\n## Runner setup, cost, and alternative\n\n- **RISE RISC-V Runners GitHub App**: The `ubuntu-24.04-riscv` runner is provided by [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/). Jobs targeting `ubuntu-24.04-riscv` will remain queued until the RISE RISC-V Runners GitHub App is installed on this repository (setup steps are at https://ci.riseproject.dev/). Because this repository is under a personal GitHub account, installing the app requests repository Administration read/write permission in order to register ephemeral self-hosted runners.\n- **Alternative (QEMU on GitHub-hosted runners)**: If you would rather not install a third-party GitHub App, we can switch the `riscv64` wheel builds to run under QEMU (`docker/setup-qemu-action`) on GitHub-hosted `ubuntu-latest` runners instead. That requires no external runner app, at the cost of much slower builds (roughly 10-15x slower than native) and emulated rather than native import verification.\n- **Build time**: On `ubuntu-24.04-riscv`, each of the 8 parallel `manylinux_2_39` jobs takes about 6.5-7.2 minutes (median 6m56s), compared to about 50-65 seconds for `x86_64` and `aarch64` `manylinux_2_34` jobs.\n\n## Validation\n\nAll 8 `riscv64` `manylinux_2_39` wheel builds and isolated import checks passed in fork CI (https://github.com/riseproject-upstreaming/mosquito--caio/actions/runs/51782739128), along with `lint`, `rust`, `tests`, and the `x86_64`, `aarch64`, and Windows wheel jobs.\n\n*Fork CI note*: `macos-latest` runners were temporarily disabled in a fork-only commit during development because GitHub Actions did not allocate macOS runners on the fork; that temporary commit is not included in this PR.\n",
+    "candidate_tree": "d1b859f0b48835c17bcf5c6c811a53baae0a0298",
+    "clean_tree": "10f2944d169cd9adc9c3c28221aded8183f6df52",
+    "commits": [
+      {
+        "message": "Upgrade astral-sh/setup-uv to v7 in the wheels workflow\n\nastral-sh/setup-uv v5 does not provide linux/riscv64 binaries. Upgrade\nto v7 in .github/workflows/wheels.yml so the workflow can run on\nubuntu-24.04-riscv runners.",
+        "tree": "65441963e76beac88d00ad97eb1a4c5ea774c791"
+      },
+      {
+        "message": "Select manylinux_2_39 on riscv64 in scripts/make-wheels.sh\n\nPyPA publishes manylinux_2_39_riscv64 rather than\nmanylinux_2_34_riscv64. Select platform=manylinux_2_39 when uname -m\nreports riscv64, and allow multi-tag wheel filenames (such as\nmanylinux_2_31_riscv64.manylinux_2_39_riscv64) in the import-check\nglob.",
+        "tree": "4ce8091f7527ffaf5989b552f9fab20a9550e523"
+      },
+      {
+        "message": "Add linux/riscv64 wheel builds to the wheels workflow\n\nBuild and import manylinux_2_39 wheels for riscv64 on\nubuntu-24.04-riscv from RISC-V GitHub Runners [1] via matrix.include,\nfollowing the native-runner-per-architecture pattern used for aarch64.\n\nOmit musllinux_1_2 on riscv64 for now because musl-hosted rustc\n(stable-riscv64gc-unknown-linux-musl) intermittently segfaults during\ncdylib thin-LTO compilation or hits the 6-hour job timeout, whereas\nmanylinux_2_39 builds reliably across all eight Python ABIs.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "10f2944d169cd9adc9c3c28221aded8183f6df52"
+      }
+    ],
+    "head": "96c66e9685472a2f5eb99815a000a4355804220c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "5793781b9626b0bda08a7cfce73b68e6efdb5c8f300d44a20bbe0db93725ed20",
+    "text_digest": "053cf33d8bef979082ce45505d245bba9dbae7eae794c5876bc4a8b0072cee42",
+    "title": "Add linux/riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "5793781b9626b0bda08a7cfce73b68e6efdb5c8f300d44a20bbe0db93725ed20"
+  },
+  "evidence_id": "submission-rewrite-mosquito--caio--675-r6-51823955271",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
