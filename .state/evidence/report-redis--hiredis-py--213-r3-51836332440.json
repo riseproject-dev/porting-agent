@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-25T19:40:35.448584+00:00",
+  "contribution_id": "redis--hiredis-py/213",
+  "data": {
+    "artifact": {
+      "artifact_id": 17868188058,
+      "run_id": "51836332440"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1"
+      },
+      "series": {
+        "bytes": 1370,
+        "sha256": "60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014",
+        "text": "From 8770f3573c2cc9d8ec54a62e69de1952b9fa106c Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:07:20 +0000\nSubject: [PATCH] ci: build Linux riscv64 wheels\n\nAdd riscv64 to CIBW_ARCHS_LINUX in REUSABLE-wheeler.yaml so the\nexisting ubuntu-latest QEMU cibuildwheel job builds manylinux and\nmusllinux riscv64 wheels alongside aarch64, ppc64le, and s390x.\n\nVerified locally on linux/riscv64 (Ubuntu 24.04, GCC 13.3.0, CPython\n3.12.16) by building the wheel and running the full pytest suite\n(65/65 passed on both default and -UNDEBUG builds), and in CI via\nwheelbuild-labeled.yaml.\n---\n .github/workflows/REUSABLE-wheeler.yaml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/REUSABLE-wheeler.yaml b/.github/workflows/REUSABLE-wheeler.yaml\nindex bddb523..ba893ca 100644\n--- a/.github/workflows/REUSABLE-wheeler.yaml\n+++ b/.github/workflows/REUSABLE-wheeler.yaml\n@@ -49,7 +49,7 @@ jobs:\n          env:\n            # configure cibuildwheel to build native archs ('auto'), and some\n            # emulated ones\n-           CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x\n+           CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x riscv64\n \n        - name: Build wheels on Windows ARM64\n          if: matrix.os == 'windows-11-arm'\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked ab3b62b9fc73833d857878e7cac778e975b6f11d onto base_sha 49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc on branch rewrite, dropped {debug} commits 5db7ae31100e and d53d9fb8b038, amended the commit message to match commit_rules and accurate local GCC 13.3.0 / CI evidence, and wrote the PR description with exact fork vs upstream timing comparison.",
+          "evidence": "rewrite^{tree} == ab3b62b9^{tree} (2d758d8a983de6ea50b146c29cec1a8f54016183); series sha256 60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014; text sha256 78664129d2e25693d7aeff13e81b698d332c5da478c5e34ffbc88d33a579e0ac; all 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Checking live GitHub Actions job timestamps for both the fork run (51337803954: 101m 52s) and latest upstream run (50071043521: 74m 00s) gives maintainers exact build-time cost data.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-pick with reworded message and concise upstream PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited contribution guidelines, commit conventions, PR templates, and recent PRs/reviews in redis/hiredis-py",
+          "why": "Ensure commit message formatting, PR description, and reviewer expectations match upstream conventions"
+        },
+        {
+          "what": "Rebuilt the non-debug commit on base_sha on branch rewrite via git cherry-pick and amended its message",
+          "why": "Drop both fork-only {debug} commits while preserving exact tree equivalence and correcting the local GCC version from 14 to 13.3.0"
+        },
+        {
+          "what": "Drafted upstream PR title and description with motivation, RISE links, exact build-time delta (+28m vs upstream run 50071043521), native runner alternative, and fork-only CI disclosure",
+          "why": "Meet upstream-engagement guidelines and recorded maintainer expectations without mentioning users or modifying code"
+        }
+      ],
+      "contribution_id": "redis--hiredis-py/213",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "5dfb60cfc27d91d0cf85a77c60b1312d265353e98258d68fec1eb1f2700426bd",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering commit messages/conventions/attribution, PR title/description/reviewer expectations, and tree equivalence/scope/security on series sha256 60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014 and text sha256 78664129d2e25693d7aeff13e81b698d332c5da478c5e34ffbc88d33a579e0ac. All 3 returned OK with 0 findings; loop stopped clean.",
+        "text_digest": "78664129d2e25693d7aeff13e81b698d332c5da478c5e34ffbc88d33a579e0ac"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for redis/hiredis-py: rebuilt the single non-debug commit on base_sha (branch rewrite) with exact tree equivalence, dropped both fork-only {debug} commits, updated the commit message to fix the GCC version (13.3.0) and separate local vs CI verification, drafted the upstream PR title and description following project conventions and upstream engagement guidelines, and completed a clean 3-reviewer review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite vs approved non-debug commit",
+          "evidence": "git rev-parse rewrite^{tree} == ab3b62b9fc73833d857878e7cac778e975b6f11d^{tree} == 2d758d8a983de6ea50b146c29cec1a8f54016183",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and convention compliance",
+          "evidence": "1 commit (max 1), title 30 chars (<= 72) with ci: prefix and no trailing period, body max line 68 chars (<= 72), no {debug} commits, honest attribution",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation for proposal.json and report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "3 fresh reviewers (commits/attribution, PR text/expectations, tree/scope/security) returned OK with 0 findings on series 60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "redis--hiredis-py/213@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T19:07:35.721296+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51836332440"
+    }
+  },
+  "digests": {
+    "report": "afb406081e495821fc28949e9ed0e970c220dd5da1fa3b4e29173a4187de48d9"
+  },
+  "evidence_id": "report-redis--hiredis-py--213-r3-51836332440",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for redis/hiredis-py: rebuilt the single non-debug commit on base_sha (branch rewrite) with exact tree equivalence, dropped both fork-only {debug} commits, updated the commit message to fix the GCC version (13.3.0) and separate local vs CI verification, drafted the upstream PR title and description following project conventions and upstream engagement guidelines, and completed a clean 3-reviewer review loop."
+}

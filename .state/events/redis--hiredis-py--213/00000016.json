@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-25T19:40:35.448584+00:00",
+  "cause": {
+    "id": "51836332440",
+    "type": "result"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "evidence_id": "submission-rewrite-redis--hiredis-py--213-r3-51836332440",
+    "from_state": "handoff.preparing",
+    "head": "2dc752e853382c69f36dddf289a4af5877c4d7e3",
+    "reasons": [],
+    "report_evidence_id": "report-redis--hiredis-py--213-r3-51836332440",
+    "to_state": "handoff.preparing",
+    "verb": "accept_submission_rewrite",
+    "verdict": "pass"
+  },
+  "from": {},
+  "kind": "accept_submission_rewrite",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51837503081
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {}
+}

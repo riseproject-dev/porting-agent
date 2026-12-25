@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-25T19:40:35.448584+00:00",
+  "contribution_id": "redis--hiredis-py/213",
+  "data": {
+    "approved_head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "artifact": {
+      "artifact_id": 17868188058,
+      "expires_at": "2027-01-24T19:40:52Z",
+      "run_id": "51836332440"
+    },
+    "base_sha": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
+    "body": "## Summary\n\nAdd `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/REUSABLE-wheeler.yaml` so the existing `ubuntu-latest` QEMU `cibuildwheel` job builds `manylinux` and `musllinux` `linux/riscv64` wheels alongside `aarch64`, `ppc64le`, and `s390x`.\n\n## Motivation\n\nPython and the packaging ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without pre-built wheels, installing `hiredis` on `linux/riscv64` falls back to compiling the C extension from source, which requires a C compiler and Python development headers.\n\n`hiredis` is among the most downloaded packages on PyPI (and a dependency of packages such as `redis`, `litellm`, `matrix-synapse`, and `open-webui`) and is tracked on the [RISE RISC-V Python wheels dashboard](https://pypi.riseproject.dev/dashboard/). This PR is part of ecosystem-wide RISC-V wheel enablement rather than a response to a specific user request filed on this repository.\n\n## Changes\n\n- `.github/workflows/REUSABLE-wheeler.yaml`: append `riscv64` to `CIBW_ARCHS_LINUX` (`auto aarch64 ppc64le s390x riscv64`).\n- No changes to callers (`wheelbuild-labeled.yaml`, `pypi-publish.yaml`), Tracebit configuration, OIDC Trusted Publishing, packaging metadata, or `CHANGELOG.md` (release notes are generated via `release-drafter`). The new `riscv64` wheels are uploaded inside the existing `ubuntu-latest-wheels` artifact and published automatically on release.\n\n## Cost and alternatives\n\n- **Runners and permissions**: No new runners, GitHub Apps, or secrets are needed. Builds run on the existing GitHub-hosted `ubuntu-latest` runner via `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1`, matching `aarch64`, `ppc64le`, and `s390x`.\n- **Build time**: In fork CI (`wheelbuild-labeled.yaml`), `Build wheels on ubuntu-latest` took 1h 42m (101m 52s) with `riscv64` enabled, compared to 1h 14m (74m 00s) in the latest upstream `wheelbuild-labeled.yaml` run ([run 50071043521](https://github.com/redis/hiredis-py/actions/runs/50071043521)) without `riscv64` -- roughly +28 minutes on the `ubuntu-latest` job. This only runs when `wheelbuild-labeled.yaml` is triggered via the `test-wheels` label or on release via `pypi-publish.yaml`; regular `integration.yaml` PR runs are unaffected.\n- **Alternative**: If the additional QEMU build time on `ubuntu-latest` is undesirable, `riscv64` wheels can alternatively be built natively on `ubuntu-24.04-riscv` via [RISC-V GitHub Runners](https://ci.riseproject.dev/), which requires installing the RISE RISC-V Runners GitHub App on the repository. Using the existing QEMU path keeps the change to one line and avoids adding third-party runner infrastructure.\n\n## Verification\n\n- **Local `linux/riscv64` testing** (Ubuntu 24.04, GCC 13.3.0, CPython 3.12.16): built the `hiredis` wheel and ran the full `pytest` suite (65/65 passed on both default and `-UNDEBUG` builds).\n- **Fork CI**: `wheelbuild-labeled.yaml` ([run 51337803954](https://github.com/riseproject-upstreaming/redis--hiredis-py/actions/runs/51337803954)) built and uploaded `ubuntu-latest-wheels` (25.7 MB) cleanly.\n  - Note on temporary fork-only CI adjustments (not included in this PR): during development CI on the fork, `wheelbuild-labeled.yaml` was temporarily triggered on `pull_request` without the `test-wheels` label (with unused `secrets: inherit` dropped), and `macos-latest` runners were temporarily disabled because GitHub-hosted macOS runners were unavailable on the fork.\n- Applying the `test-wheels` label to this PR will trigger `wheelbuild-labeled.yaml` upstream to verify the built wheels directly.",
+    "candidate_tree": "2f104839d9c77dc95841ea53912855deef514625",
+    "clean_tree": "2d758d8a983de6ea50b146c29cec1a8f54016183",
+    "commits": [
+      {
+        "message": "ci: build Linux riscv64 wheels\n\nAdd riscv64 to CIBW_ARCHS_LINUX in REUSABLE-wheeler.yaml so the\nexisting ubuntu-latest QEMU cibuildwheel job builds manylinux and\nmusllinux riscv64 wheels alongside aarch64, ppc64le, and s390x.\n\nVerified locally on linux/riscv64 (Ubuntu 24.04, GCC 13.3.0, CPython\n3.12.16) by building the wheel and running the full pytest suite\n(65/65 passed on both default and -UNDEBUG builds), and in CI via\nwheelbuild-labeled.yaml.",
+        "tree": "2d758d8a983de6ea50b146c29cec1a8f54016183"
+      }
+    ],
+    "head": "2dc752e853382c69f36dddf289a4af5877c4d7e3",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014",
+    "text_digest": "78664129d2e25693d7aeff13e81b698d332c5da478c5e34ffbc88d33a579e0ac",
+    "title": "ci: build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "60e13fdab4234b862ab8ebfd3631b5af4dd971f055142ac8604f017789842014"
+  },
+  "evidence_id": "submission-rewrite-redis--hiredis-py--213-r3-51836332440",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

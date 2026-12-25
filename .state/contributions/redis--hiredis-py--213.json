@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-26T13:07:35.721296+00:00",
-    "dedupe_key": "redis--hiredis-py/213@g0.r3:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-25T19:18:10.178048+00:00",
-    "reason_ids": [
-      "plan-redis--hiredis-py--213-r0",
-      "ci-1507561007-51337803954-1"
-    ],
-    "requested_at": "2026-12-25T19:07:35.721296+00:00",
-    "revision": 3,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/redis/hiredis-py\n\n### Packages\n\nhiredis\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 73 (hiredis 3.5.0). The RISE index has riscv64 wheels up to 3.4.2.\n\n- Topology in `.github/workflows/REUSABLE-wheeler.yaml` (called by `pypi-publish.yaml` and `wheelbuild-labeled.yaml`): a single `ubuntu-latest` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`, manylinux and musllinux. riscv64 would join that list under QEMU.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hiredis.yml (single patch: ships the vendored hiredis licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 3.5.0 (no riscv64 wheel on pypi.org; the snapshot analysed 3.4.2)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
-      "description_digest": "923e05df6e58738d7cf2831a927a98c5641fe61643729303a42bbdbbf21aea87",
-      "id": 6704003768,
-      "number": 213,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/213"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -103,7 +82,8 @@
   "processed_results": [
     17584785154,
     17587744009,
-    17664162186
+    17664162186,
+    17868188058
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -117,7 +97,7 @@
   "scope_paths": [
     ".github/workflows/REUSABLE-wheeler.yaml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-redis--hiredis-py--213-r3-51836332440",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -128,7 +108,7 @@
     "number": 213,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/213"
   },
-  "updated_at": "2026-12-25T19:18:10.178048+00:00",
+  "updated_at": "2026-12-25T19:40:35.448584+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
