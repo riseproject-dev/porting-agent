@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T20:12:57.018306+00:00",
+  "cause": {
+    "id": "package-comment-8075507431",
+    "type": "tick"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "9a1b6df730c0ce2fecc4bbbdfdaf3dc6dac1954c",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/213#issuecomment-8075507431",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51841562072
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

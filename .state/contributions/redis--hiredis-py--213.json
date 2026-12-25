@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507561007-51337803954-1",
-    "head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "command_id": "package-comment-8075507431",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/213#issuecomment-8075507431",
+    "head": "9a1b6df730c0ce2fecc4bbbdfdaf3dc6dac1954c",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1507561007-51337803954-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-25T20:12:57.018306+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-redis--hiredis-py--213-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 213,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/213"
   },
-  "updated_at": "2026-12-25T20:02:32.527918+00:00",
+  "updated_at": "2026-12-25T20:12:57.018306+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
