@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-25T11:05:07.486791+00:00",
+  "cause": {
+    "id": "release-stranger6667--css-inline--142-313be060dc09-1.0.2",
+    "type": "observation"
+  },
+  "contribution_id": "stranger6667--css-inline/142",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "css-inline": "1.0.2"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "css-inline": [
+        "css_inline-1.0.2-cp311-abi3-manylinux_2_31_riscv64.whl",
+        "css_inline-1.0.2-cp311-abi3-musllinux_1_2_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51774867155
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "phase": "released"
+  }
+}
