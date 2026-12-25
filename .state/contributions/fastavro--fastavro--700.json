@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T20:12:57.018306+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-fastavro--fastavro--700-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 700,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
   },
-  "updated_at": "2026-12-25T20:12:57.018306+00:00",
+  "updated_at": "2026-12-25T22:10:45.626454+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "39f0391d4c688aa780e55f49c441111f5becbffc",
     "full_name": "fastavro/fastavro",
     "repository_id": 3845895
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1507558160,
+    "head_sha": "5a3af2cfe0e2960e6d806b1081e999b6d545a564",
+    "id": 6054562346,
+    "number": 954,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/fastavro/fastavro/pull/954"
+  }
 }

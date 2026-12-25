@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T19:18:10.178048+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-python-cffi--cffi--645-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -121,12 +115,24 @@
     "number": 645,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
   },
-  "updated_at": "2026-12-25T19:18:10.178048+00:00",
+  "updated_at": "2026-12-25T22:10:45.626454+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
     "full_name": "python-cffi/cffi",
     "repository_id": 696427398
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1507560749,
+    "head_sha": "a113847a5674cb9e0f7d5dd299ac5fd8b5f9cb8a",
+    "id": 6054607519,
+    "number": 315,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/python-cffi/cffi/pull/315"
+  }
 }
