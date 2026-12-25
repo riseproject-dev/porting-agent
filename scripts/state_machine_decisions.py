@@ -3217,7 +3217,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "of the series and its own SHA, since GitHub dates it: the deterministic head the "
         "submission check computes still identifies the reviewed series and is checked as "
         "before, and the signed head is the head that is recorded (the pushed head of a "
-        "Result, `clean_head_sha`), so the upstream PR must point at it. A branch that already "
+        "Result, `clean_head_sha`), so the submission package names it. A branch that already "
         "holds a signed image of the series is a push that landed and is not written again. A "
         "series that cannot be signed writes nothing: a failed call, or a validation failure "
         "for a commit that is not on one parent or whose message is not UTF-8. A project that "
@@ -3270,6 +3270,25 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("parked.idle", "track_upstream_pr"),
                      ("parked.idle", "track_fork_pr"),
                      ("upstream_tracking.idle", "track_fork_pr")),
+    ),
+    Item(
+        "The branch identifies the upstream PR, not its head",
+        "Which pull request is the one a human opened from the submission package, when its "
+        "branch was updated from the base before the controller read it, or when it was merged "
+        "between two ticks?",
+        "The one whose head is the upstream branch `riscv64` of the contribution fork, against "
+        "the base branch of the contribution, by an authorized human. Its head may be any "
+        "commit, and `verify_upstream_pr` records the head it has. The open pull requests are "
+        "read first; when none matches, those merged since the package was posted are, and "
+        "`record_merge` follows on the next tick. One merged before the package belongs to an "
+        "earlier submission from the same branch and is not read as this one. A pull request "
+        "closed without a merge is no candidate, and several that match verify nothing. The "
+        "PR is looked for even when the branch is missing, since a merge may delete it.",
+        ("handoff.waiting_upstream_pr", "upstream_review.waiting_ci_or_review",
+         "release_wait.idle"),
+        edges=(("handoff.waiting_upstream_pr", "verify_upstream_pr"),
+               ("upstream_review.waiting_ci_or_review", "record_merge")),
+        highlighted=(("handoff.waiting_upstream_pr", "verify_upstream_pr"),),
     ),
 )
 

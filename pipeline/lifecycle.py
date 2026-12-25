@@ -624,8 +624,11 @@ BASE_BRANCH_GONE = "the upstream says that the base branch does not exist or was
 # The upstream PR the locked wait verifies targets the frozen base, or the
 # name GitHub redirects it to after a rename, when that branch still
 # contains the recorded base commit.
-UPSTREAM_PR_ON_BASE = ("an open PR against the upstream repository and the frozen base, or the name the upstream renamed it to when that branch "
+UPSTREAM_PR_ON_BASE = ("an open PR, or one merged since the package was posted, against the upstream repository and the frozen base, or the name the upstream renamed it to when that branch "
                        "contains the recorded base commit")
+# The head of the PR a human opened from the package: the repository and the
+# branch identify it, not the commit, which an update of the branch changes.
+UPSTREAM_PR_FROM_BRANCH = "its head is the upstream branch of the contribution fork, at any commit"
 # The automatic end of a wait that failed reads caused: reads succeed again.
 UPSTREAM_READ_AGAIN = "the upstream repository and its base branch are read again"
 # The automatic end of a wait that failed reads caused: the upstream is
@@ -1897,7 +1900,7 @@ LIFECYCLE: dict[str, State] = {
                 description="Recorded for audit only; it never changes phase or activity."),
             ("verify_upstream_pr", "upstream_review.waiting_ci_or_review"): Transition(
                 _O, None,
-                (UPSTREAM_PR_ON_BASE, "its head is the upstream branch of the contribution fork at the exact clean head",
+                (UPSTREAM_PR_ON_BASE, UPSTREAM_PR_FROM_BRANCH,
                  "a compatible human author"),
                 # The base is kept, unless the upstream renamed the frozen base
                 # before the PR was opened: GitHub redirects the recorded name to
@@ -1906,8 +1909,10 @@ LIFECYCLE: dict[str, State] = {
                 # `UPSTREAM_PR_ON_BASE`). The entry of such an event is written in
                 # plain words (`status_ledger.plain_message`).
                 _E(sets=("upstream_pr", "upstream.base_ref"), clears=("pending_human_action",)),
-                description="The base branch is kept, unless the upstream renamed it before the PR was opened; then the contribution follows the new "
-                            "name."),
+                description="The head of the PR is recorded as it is read, whether or not it is the clean head: the branch may have been updated "
+                            "from the base since the package was posted. A PR that is already merged is recorded too, and `record_merge` follows "
+                            "on the next tick. The base branch is kept, unless the upstream renamed it before the PR was opened; then the "
+                            "contribution follows the new name."),
             ("retract_submission", "development.fix_needed"): Transition(
                 _C, "/upstreaming retract-pr",
                 (EXACT_REVISION, "exact clean head"),
@@ -2634,7 +2639,7 @@ FLAGS: dict[str, Flag] = {
         "the stop is not folded. Phase, activity, evidence, and pending feedback are kept. The one exception: setting it in an `agent_running` state "
         "leads to the state in which the task is due again, `planning.idle`, `development.fix_needed`, or `upstream_review.fix_needed`; "
         "`handoff.preparing` is kept, since its cleared rewrite task is due again there. In `handoff.awaiting_submission` and `handoff.waiting_upstream_pr`, `resume_pause` keeps the plan, candidate "
-        "head, clean head, `handoff_request`, and the posted package. `verify_upstream_pr` binds to the exact head only, so the revision bump does "
+        "head, clean head, `handoff_request`, and the posted package. `verify_upstream_pr` binds to the upstream branch only, so the revision bump does "
         "not invalidate the posted package; `submit_upstream` and `retract_submission` also name the exact revision, so after the bump they name the "
         "new revision with the same head, as the tracking-issue entries offer them. A row that ends the contribution (`closed.idle`, "
         "`released.idle`) clears the flag.",

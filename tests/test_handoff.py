@@ -104,6 +104,7 @@ class FakeGitHub:
         self.dev_pr = {"id": 5437693983, "number": 1, "state": "open", "merged": False}
         self.comments: dict[int, dict] = {}
         self.upstream: list[dict] = []
+        self.closed: list[dict] = []
         # The pull requests of the fork that are open from `riscv64`.
         self.fork_prs: list[dict] = []
         self.ci_state = "success"
@@ -128,6 +129,8 @@ class FakeGitHub:
     # Reads of the controller (collect.Api.get).
     def get(self, path: str):
         self.calls.append(("GET", path))
+        if path.startswith("/repos/closeio/ciso8601/pulls?state=closed&"):
+            return copy.deepcopy(self.closed)
         if path.startswith(f"/repos/{CONTROL_REPO}/issues/comments/"):
             return copy.deepcopy(self.comments[int(path.rsplit("/", 1)[1])])
         for pr in self.upstream:
@@ -2241,11 +2244,9 @@ class TestPullRequestDiscovery(unittest.TestCase):
             "fork": upstream_pr(head={"repo": {"id": 2}}),
             "development branch": upstream_pr(head={"ref": "riscv64-dev", "sha": HEAD}),
             "ref": upstream_pr(head={"ref": "main"}),
-            "head": upstream_pr(head={"sha": HEAD}),
             "author": upstream_pr(user={"id": STRANGER["id"], "login": "stranger", "type": "User"}),
             "bot": upstream_pr(user={"id": OWNER["id"], "login": "x[bot]", "type": "Bot"}),
             "closed": upstream_pr(state="closed"),
-            "merged": upstream_pr(merged_at="2026-11-24T00:00:00Z"),
         }
         for name, pr in cases.items():
             with self.subTest(rejected=name):
@@ -2264,14 +2265,16 @@ class TestPullRequestDiscovery(unittest.TestCase):
         why = lambda **over: handoff.pull_mismatch(  # noqa: E731
             self.record, handoff.normalize_pull(upstream_pr(**over)), self.authority)
         self.assertIsNone(why())
-        self.assertEqual(why(state="closed"), "#205 is not open")
+        self.assertEqual(why(state="closed"), "#205 is closed without a merge")
+        self.assertIsNone(why(state="closed", merged_at="2026-11-24T00:00:00Z"))
         self.assertEqual(why(base={"repo": {"id": 1}}),
                          "#205 is not against the upstream repository")
         self.assertEqual(why(base={"ref": "main"}), "#205 targets the base 'main', not 'master'")
         self.assertEqual(why(head={"repo": {"id": 2}}), "#205 is not from the contribution fork")
         self.assertEqual(why(head={"ref": "riscv64-dev"}),
                          "#205 is from the branch 'riscv64-dev', not 'riscv64'")
-        self.assertEqual(why(head={"sha": HEAD}), f"#205 is at the head {HEAD}, not the clean head")
+        # The branch identifies the PR, whatever commit it is at.
+        self.assertIsNone(why(head={"sha": HEAD}))
         self.assertEqual(why(user={"type": "Bot"}), "#205 is not authored by an authorized human")
 
     def test_a_renamed_base_is_a_candidate_only_under_its_new_name(self):
@@ -2298,6 +2301,51 @@ class TestPullRequestDiscovery(unittest.TestCase):
         self.assertEqual(handoff.mismatch_text("f" * 40, record, ["#9 is not open"], 2),
                          f"the branch `riscv64` resolves to `{'f' * 40}`, not the requested head; "
                          "#9 is not open; 2 pull requests match; none is verified")
+
+    def test_a_pr_whose_branch_was_updated_is_verified_at_its_head(self):
+        world = through("handoff.waiting_upstream_pr")
+        updated = "f" * 40
+        world.gh.branches["riscv64"] = updated
+        world.gh.upstream = [upstream_pr(head={"sha": updated})]
+        out = world.tick(at(30))
+        self.assertEqual(world.kinds(out), ["verify_upstream_pr"])
+        self.assertEqual(world.state, "upstream_review.waiting_ci_or_review")
+        self.assertEqual(world.record["upstream_pr"]["head_sha"], updated)
+
+    def test_a_pr_merged_before_it_was_read_is_verified_then_recorded_merged(self):
+        for branch in ("updated", "deleted"):
+            with self.subTest(branch):
+                world = through("handoff.waiting_upstream_pr")
+                head = "f" * 40
+                if branch == "deleted":
+                    del world.gh.branches["riscv64"]
+                else:
+                    world.gh.branches["riscv64"] = head
+                merged = upstream_pr(head={"sha": head}, state="closed", merge_commit_sha="d" * 40,
+                                     merged_at=at(29).isoformat(), updated_at=at(29).isoformat())
+                world.gh.closed = [merged]
+                out = world.tick(at(30))
+                self.assertEqual(world.kinds(out), ["verify_upstream_pr"])
+                self.assertEqual(world.record["upstream_pr"]["head_sha"], head)
+                self.assertTrue(world.events[-1]["details"]["merged"])
+                world.gh.upstream = [merged]
+                out = world.tick(at(31))
+                self.assertEqual(world.kinds(out), ["record_merge"])
+                self.assertEqual(world.state, "release_wait.idle")
+                self.assertEqual(world.record["merge"]["merge_sha"], "d" * 40)
+
+    def test_a_closed_pr_that_is_not_of_this_submission_verifies_nothing(self):
+        old = "2026-01-01T00:00:00Z"
+        for name, pr in (
+                ("merged before the package",
+                 upstream_pr(state="closed", merged_at=old, updated_at=at(29).isoformat())),
+                ("closed without a merge",
+                 upstream_pr(state="closed", updated_at=at(29).isoformat()))):
+            with self.subTest(name):
+                world = through("handoff.waiting_upstream_pr")
+                world.gh.closed = [pr]
+                self.assertEqual(world.kinds(world.tick(at(30))), [])
+                self.assertEqual(world.state, "handoff.waiting_upstream_pr")
 
     def test_ambiguous_candidates_verify_nothing(self):
         world = through("handoff.waiting_upstream_pr")
@@ -3822,6 +3870,33 @@ class TestCollector(unittest.TestCase):
         api.paginate_all.return_value = {"message": "x"}
         with self.assertRaises(collect.CollectError):
             collect.upstream_pull_requests(api, record)
+
+    def test_merged_candidates_are_read_back_to_the_package(self):
+        since, new, old = "2026-11-24T10:00:00+00:00", "2026-11-24T11:00:00Z", "2026-11-23T00:00:00Z"
+        closed = lambda number, **over: upstream_pr(**{  # noqa: E731
+            "id": number, "number": number, "state": "closed", "merged_at": new,
+            "updated_at": new, **over})
+        first = [closed(1), closed(2, merged_at=None), closed(3, merged_at=old),
+                 closed(4, head={"ref": "main"}), closed(5, head={"repo": None})]
+        # A pull request that moved between two pages is returned once.
+        second = [closed(1), closed(6)]
+        pages = {1: first, 2: second}
+        for name, last, expected, reads in (("more to read", new, [1, 6], 2),
+                                            ("older than the package", old, [1], 1)):
+            with self.subTest(name), mock.patch.object(collect, "MERGED_PULLS_PAGE_SIZE", 5):
+                pages[1][-1]["updated_at"] = last
+                api = mock.Mock()
+                api.get.side_effect = lambda path: pages[int(path.rsplit("page=", 1)[1])]
+                prs = collect.merged_upstream_pull_requests(api, gate_record(), since)
+                self.assertEqual([p["number"] for p in prs], expected)
+                self.assertTrue(all(p["merged"] for p in prs))
+                self.assertEqual(api.get.call_count, reads)
+                self.assertIn("state=closed&sort=updated&direction=desc",
+                              api.get.call_args_list[0].args[0])
+        api = mock.Mock()
+        api.get.return_value = {"message": "x"}
+        with self.assertRaises(collect.CollectError):
+            collect.merged_upstream_pull_requests(api, gate_record(), since)
 
 
 if __name__ == "__main__":

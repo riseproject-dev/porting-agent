@@ -452,7 +452,7 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
                      "does not change: if the project expects a change there, withdraw the package.")
     lines.append("- If your account cannot open this pull request, another human who may post "
                  "`/upstreaming` commands here can open it from this package, but only "
-                 f"{_code(fork)} `{UPSTREAM_REF}` at the exact head is verified. Steps outside the "
+                 f"one from {_code(fork)} `{UPSTREAM_REF}` is verified. Steps outside the "
                  "series (such as signing a CLA) are yours to do before you submit.")
     lines += [
         "- **Contribution policy** (from the verified plan):",
@@ -490,15 +490,17 @@ def normalize_pull(pr: dict) -> dict:
 def pull_mismatch(record: dict, pr: dict, authority, base_ref: str | None = None) -> str | None:
     """Why ``pr`` is not the upstream PR the package asked for, or ``None``.
 
-    It must be open, against the recorded upstream repository and the frozen
-    base (or ``base_ref``, the name the upstream renamed it to), from the
-    controlled fork ref at the exact clean head, and authored by an
-    authorized human (a ``User`` account whose id is in the command
-    authority)."""
+    It must be open or merged, against the recorded upstream repository and
+    the frozen base (or ``base_ref``, the name the upstream renamed it to),
+    from the controlled fork ref, and authored by an authorized human (a
+    ``User`` account whose id is in the command authority). Its head may be
+    any commit: the repository and the branch identify the PR, and a human
+    or a maintainer may have updated that branch from the base since the
+    package was posted."""
     upstream, fork = record["upstream"], record.get("fork") or {}
     base = base_ref or upstream.get("base_ref")
-    if pr.get("state") != "open" or pr.get("merged"):
-        return f"#{pr.get('number')} is not open"
+    if pr.get("state") != "open" and not pr.get("merged"):
+        return f"#{pr.get('number')} is closed without a merge"
     if pr.get("base_repository_id") != upstream.get("repository_id"):
         return f"#{pr.get('number')} is not against the upstream repository"
     if pr.get("base_ref") != base:
@@ -507,8 +509,6 @@ def pull_mismatch(record: dict, pr: dict, authority, base_ref: str | None = None
         return f"#{pr.get('number')} is not from the contribution fork"
     if pr.get("head_ref") != UPSTREAM_REF:
         return f"#{pr.get('number')} is from the branch {pr.get('head_ref')!r}, not {UPSTREAM_REF!r}"
-    if pr.get("head_sha") != record.get("clean_head_sha"):
-        return f"#{pr.get('number')} is at the head {pr.get('head_sha')}, not the clean head"
     user = pr.get("user") or {}
     if user.get("type") != "User" or user.get("id") not in set(authority):
         return f"#{pr.get('number')} is not authored by an authorized human"

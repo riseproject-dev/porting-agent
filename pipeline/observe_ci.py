@@ -283,10 +283,18 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
             raise engine.TransitionRefused(refused, ("observe_ci", "_observe_clean_head_ci"))
 
 
-def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str,
+def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: dict,
+                         head: str | None,
                          *, policy: dict, now: str, audited: dict[str, set[str]]) -> None:
     """``handoff.waiting_upstream_pr``, the locked wait: read-only discovery
     of the upstream PR the package asked for.
+
+    The candidates are the open pull requests from the upstream branch and,
+    when none of them matches, those merged since the package was posted
+    (``collect.merged_upstream_pull_requests``): a PR can be merged before a
+    tick reads it. ``head`` is what the branch resolves to, or ``None`` when
+    it is missing, as after a merge that deleted it: a candidate is still
+    verified, and nothing else is decided from a missing branch.
 
     Exactly one candidate that satisfies every filter (``handoff.pull_mismatch``)
     takes ``verify_upstream_pr``. When none does, the candidates that satisfy
@@ -304,6 +312,10 @@ def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: d
     authority = policy["command_authority"]["actor_ids"]
     prs = collect.upstream_pull_requests(api, rec)
     matching, rejected = handoff.matching_upstream_prs(rec, prs, authority)
+    if not matching:
+        prs += collect.merged_upstream_pull_requests(
+            api, rec, rec["pending_human_action"]["requested_at"])
+        matching, rejected = handoff.matching_upstream_prs(rec, prs, authority)
     base_ref = rec["upstream"].get("base_ref")
     if not matching:
         renamed = handoff.renamed_base_candidates(rec, prs, authority)
@@ -316,14 +328,14 @@ def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: d
     if len(matching) == 1:
         pr = matching[0]
         details = {"pr_number": pr["number"], "url": pr["url"], "head": pr["head_sha"],
-                   "author": pr["user"]["login"]}
+                   "author": pr["user"]["login"], "merged": pr["merged"]}
         if base_ref != rec["upstream"].get("base_ref"):
             details.update({"base_ref": rec["upstream"].get("base_ref"), "renamed_to": base_ref,
                             "base_sha": rec["upstream"].get("base_sha")})
         match engine.dispatch(engine.try_apply_transition(
                 rec, "verify_upstream_pr", policy=policy, now=now,
                 cause_id=f"upstream-pr-{pr['id']}",
-                facts={"upstream_pr_open_on_base", "upstream_pr_at_clean_head",
+                facts={"upstream_pr_on_base", "upstream_pr_from_branch",
                        "upstream_pr_human_author"},
                 values={"upstream_pr": handoff.upstream_pr_value(pr),
                         "upstream.base_ref": base_ref},
@@ -338,6 +350,9 @@ def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: d
         entry["verified_upstream_pr"] = pr["number"]
         if base_ref != rec["upstream"].get("base_ref"):
             entry["base_branch_renamed"] = base_ref
+        return
+    if head is None:
+        entry["note"] = f"{UPSTREAM_REF} branch missing"
         return
     key = handoff.observation_key(head, rec, rejected, len(matching))
     mismatch = handoff.mismatch_text(head, rec, rejected, len(matching))
@@ -416,6 +431,13 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
                                          policy=policy, now=now, evidence=evidence)
                 obs.report.append(entry)
                 continue
+            if engine.state_key(rec) == "handoff.waiting_upstream_pr":
+                # Read before a missing branch is: the PR may be merged and
+                # its branch deleted.
+                _observe_upstream_pr(api, obs, entry, rec, head and head["head"], policy=policy,
+                                     now=now, audited=audited)
+                obs.report.append(entry)
+                continue
             if head is None:
                 # Nothing is decided from a missing branch: it is reported,
                 # and the next tick reads it again.
@@ -433,11 +455,6 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
             if watches_clean_head(rec):
                 _observe_clean_head_ci(api, obs, entry, rec, head["head"], contracts,
                                        policy=policy, now=now, evidence=evidence)
-                obs.report.append(entry)
-                continue
-            if engine.state_key(rec) == "handoff.waiting_upstream_pr":
-                _observe_upstream_pr(api, obs, entry, rec, head["head"], policy=policy, now=now,
-                                     audited=audited)
                 obs.report.append(entry)
                 continue
             if rec["phase"] == "handoff" and engine.state_key(rec) != "handoff.awaiting_submission":

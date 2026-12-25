@@ -1785,6 +1785,50 @@ def upstream_pull_requests(api: Api, record: dict, ref: str = UPSTREAM_REF) -> l
     return [handoff.normalize_pull(pr) for pr in pulls]
 
 
+# The closed pull requests of an upstream are read in pages of this size, most
+# recently updated first.
+MERGED_PULLS_PAGE_SIZE = 100
+
+
+def merged_upstream_pull_requests(api: Api, record: dict, since: str,
+                                  ref: str = UPSTREAM_REF) -> list[dict]:
+    """The pull requests of the upstream repository whose head is the branch
+    ``ref`` of the fork and that were merged at or after ``since``: a pull
+    request opened from the submission package and merged before the
+    controller verified it. One merged before belongs to an earlier
+    submission from the same branch.
+
+    The closed pull requests are read most recently updated first, up to the
+    first one last updated before ``since``: a merge updates the pull
+    request, so none after it was merged since. The head is matched as in
+    ``open_pulls_from``."""
+    from pipeline import handoff
+
+    def instant(value: Any) -> datetime:
+        try:
+            return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except ValueError:
+            raise CollectError("pull request inventory is malformed") from None
+
+    start, fork_id = instant(since), record["fork"]["repository_id"]
+    found: dict[int, dict] = {}
+    page = 1
+    while True:
+        query = urllib.parse.urlencode({"state": "closed", "sort": "updated", "direction": "desc",
+                                        "per_page": MERGED_PULLS_PAGE_SIZE, "page": page})
+        pulls = api.get(f"/repos/{record['upstream']['full_name']}/pulls?{query}")
+        if not isinstance(pulls, list) or not all(isinstance(pr, dict) for pr in pulls):
+            raise CollectError("pull request inventory is malformed")
+        for pr in pulls:
+            head = pr.get("head") or {}
+            if pr.get("merged_at") and instant(pr["merged_at"]) >= start \
+                    and head.get("ref") == ref and (head.get("repo") or {}).get("id") == fork_id:
+                found[pr["id"]] = pr
+        if len(pulls) < MERGED_PULLS_PAGE_SIZE or instant(pulls[-1].get("updated_at")) < start:
+            return [handoff.normalize_pull(pr) for pr in found.values()]
+        page += 1
+
+
 def fork_pull_requests(api: Api, fork: dict, ref: str) -> list[dict]:
     """The open pull requests of the fork itself whose head is its branch
     ``ref``. ``fork`` is the ``fork`` of the record (``name`` and
