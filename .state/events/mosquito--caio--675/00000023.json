@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-25T17:24:57.624919+00:00",
+  "cause": {
+    "id": "comment-8072228871",
+    "type": "command"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51820589964
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "preparing"
+  }
+}
