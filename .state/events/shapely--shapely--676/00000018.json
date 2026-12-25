@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-25T19:30:19.839179+00:00",
+  "cause": {
+    "id": "51835111964",
+    "type": "result"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "branch_head": "d075cf5e752084f10f637f637e24b02697f5f2b7",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d075cf5e752084f10f637f637e24b02697f5f2b7",
+    "previous_head": "bdf31f3999f7c0d1f99b6ec3c09355b7370ff3d3",
+    "report_evidence_id": "report-shapely--shapely--676-r6-51835111964",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51836254743
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

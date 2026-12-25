@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-25T19:30:19.839179+00:00",
+  "contribution_id": "shapely--shapely/676",
+  "data": {
+    "artifact": {
+      "artifact_id": 17867702714,
+      "run_id": "51835111964"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "d075cf5e752084f10f637f637e24b02697f5f2b7",
+    "head_before": "bdf31f3999f7c0d1f99b6ec3c09355b7370ff3d3",
+    "patch": {
+      "base": "bdf31f3999f7c0d1f99b6ec3c09355b7370ff3d3",
+      "head": "d075cf5e752084f10f637f637e24b02697f5f2b7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/shapely--shapely"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset to a0df2d5c, removed mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main and the stale actions/python-versions comment clause in .github/workflows/release.yml, amended the feature commit (3671a8a4), and cherry-picked the {debug} macOS disablement commit (023a219f).",
+          "evidence": "Net diff against expected_head bdf31f39 touches only .github/workflows/release.yml; pinned linux/riscv64 container check exited 0 (log sha256 ab52725177fffd94d84cc67c5b4b378e3a86a7d619292ddd5032fddd820190f8) confirming Python 3.14.10 + pip 26.2.2 in /opt/hostedtoolcache/Python/3.14.10/riscv64; all 3 reviewers returned OK.",
+          "lesson": "Python 3.14 is preinstalled in the ubuntu-24.04-riscv toolcache with pip 26.2.2, so actions/setup-python resolves it locally without setting mirror.",
+          "outcome": "adopted",
+          "title": "Rewrite series from base_sha removing mirror input and updating comment/message"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Fold removal of the mirror input from actions/setup-python into the non-debug riscv64 commit and replay the {debug} macOS disablement commit on top.",
+          "why": "Owner review comment 5056668376 requested removing the unnecessary mirror link; rewriting from base_sha keeps fixups folded into the feature commit and keeps {debug} commits after non-debug commits."
+        },
+        {
+          "what": "Verify toolcache Python 3.14 and workflow YAML/formatting in the pinned linux/riscv64 container.",
+          "why": "Confirm that actions/setup-python with python-version: \"3.14\" and no mirror resolves locally from the runner toolcache with pip >= 26.2 and that workflow YAML remains valid."
+        }
+      ],
+      "contribution_id": "shapely--shapely/676",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "4bc87c596e5b6d1d75b0a28d7a96f1e251d1025966ae98ff19d689974703a694",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9bbd3ec66952fabf475908fc378d5ff98f9cfe8a2c56bd177ff83df9cc81f430"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewers (correctness/regressions, tests/CI/review feedback compliance, simplicity/scope/security/conventions) against series.mbox (sha256 9bbd3ec66952fabf475908fc378d5ff98f9cfe8a2c56bd177ff83df9cc81f430). All 3 reviewers returned OK with zero findings, confirming comment 5056668376 is completely addressed, YAML/formatting/security/commit rules are satisfied, and the {debug} commit is preserved cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha to remove the unnecessary mirror input from actions/setup-python in .github/workflows/release.yml per owner review comment 5056668376, preserved the fork-only {debug} macOS runner disablement commit on top, validated toolcache Python 3.14.10 (pip 26.2.2) and workflow YAML on linux/riscv64, and passed a 1-round 3-reviewer loop with zero findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Toolcache Python 3.14 availability and pip version in pinned linux/riscv64 container",
+          "evidence": "uname -m = riscv64; /opt/hostedtoolcache/Python/3.14.10/riscv64/bin/python3 reported Python 3.14.10 and pip 26.2.2 (exit 0, log sha256 ab52725177fffd94d84cc67c5b4b378e3a86a7d619292ddd5032fddd820190f8).",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax, formatting, matrix rows, and Set up Python step assertions in linux/riscv64 container",
+          "evidence": "Verified .github/workflows/release.yml and .github/workflows/tests.yml parse cleanly with no trailing whitespace, single EOF newline, 2 riscv64 matrix rows, and no mirror input (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer parallel review loop on series.mbox",
+          "evidence": "1 round on series sha256 9bbd3ec66952fabf475908fc378d5ff98f9cfe8a2c56bd177ff83df9cc81f430; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run on rewritten head 023a219fda62e882348716305bd42801c36aede9",
+          "evidence": "Runs automatically on riseproject-upstreaming/shapely--shapely#1 after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "shapely--shapely/676@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-25T18:56:25.564455+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51835111964"
+    }
+  },
+  "digests": {
+    "report": "bda344c4a7710e82d75659bbb45f5d186445ad5244876c040daf1cecbed020d4"
+  },
+  "evidence_id": "report-shapely--shapely--676-r6-51835111964",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha to remove the unnecessary mirror input from actions/setup-python in .github/workflows/release.yml per owner review comment 5056668376, preserved the fork-only {debug} macOS runner disablement commit on top, validated toolcache Python 3.14.10 (pip 26.2.2) and workflow YAML on linux/riscv64, and passed a 1-round 3-reviewer loop with zero findings."
+}
