@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-25T17:15:56.073915+00:00",
+  "cause": {
+    "id": "upstream-pr-6051144508",
+    "type": "observation"
+  },
+  "contribution_id": "gevent--gevent/704",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "d43a21e5a22390fee60c195751b8f096300a067d",
+    "merged": false,
+    "pr_number": 2234,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/gevent/gevent/pull/2234",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51819673752
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}
