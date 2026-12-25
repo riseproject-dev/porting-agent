@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T23:20:23.783285+00:00",
+  "cause": {
+    "id": "upstream-branch-2e76dac64d14c483116ccce88f1ee4a731b57afa",
+    "type": "tick"
+  },
+  "contribution_id": "pycqa--isort/672",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml, .github/workflows/continuous-integration.yml",
+    "from_state": "handoff.preparing",
+    "head": "2e76dac64d14c483116ccce88f1ee4a731b57afa",
+    "series_head": "f9bf988478d9710a253f60f5b13701f54223fd4c",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51863049575
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

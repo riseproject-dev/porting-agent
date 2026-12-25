@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T23:20:23.783285+00:00",
+  "cause": {
+    "id": "reminder-7",
+    "type": "tick"
+  },
+  "contribution_id": "pschanely--crosshair/140",
+  "details": {
+    "bound_to": {
+      "head": "9282e4818637dd8a254756cbffcf476e578c85e0",
+      "revision": 7
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T23:10:55.756429+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51863049575
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}
