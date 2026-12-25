@@ -3229,6 +3229,48 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         highlighted=(("development.agent_running", "record_pushed_patch"),
                      ("handoff.preparing", "confirm_clean_head")),
     ),
+    Item(
+        "The upstream PR to follow is named by command",
+        "How does a contribution follow a change that reaches the upstream through another "
+        "pull request than the recorded one, such as one a maintainer opened and merged in "
+        "place of the PR of the fork, a new PR from the same branch, or an upstream work in "
+        "progress for which planning parked the request?",
+        "`/upstreaming track pr=NUMBER_OR_URL` records that pull request as the upstream PR, in "
+        "place of the recorded one if any. It applies in every state of `upstream_review` and "
+        "of `upstream_tracking`, and in `parked.idle`, and nowhere else. The PR must be one of "
+        "the upstream repository of the contribution, read in the tick and found open or "
+        "merged. What follows depends on whether the pipeline can work on the PR: it writes one "
+        "branch only, the upstream branch `riscv64` of the contribution fork. A PR from that "
+        "branch against the base branch of the contribution takes `track_fork_pr`, when the "
+        "record holds the bound upstream, the verified plan and the fork: the contribution "
+        "follows it in `upstream_review.waiting_ci_or_review` as it follows the PR a human "
+        "opened from the package, with its head as read, the revision bumped, and the CI "
+        "evidence of the head recorded before cleared. Any other PR takes `track_upstream_pr` "
+        "to `upstream_tracking.idle` and is for accounting only: the pipeline reads its state "
+        "and nothing else, requests no task for it and never writes to it. Its merge is "
+        "recorded as every merge is, and the release is then verified; a PR closed without a "
+        "merge waits for a person, who tracks another one, resumes once it is open again, or "
+        "parks. Both rules clear the requested task, the pending action and the reason of a "
+        "park, and keep the generation, the fork, the plan, the pending feedback, and a pause: "
+        "a parked contribution leaves the park without planning again. A tracked PR the "
+        "pipeline does not write never refuses the refresh of `parked.idle`.",
+        ("upstream_review.waiting_human", "parked.idle", "upstream_review.waiting_ci_or_review",
+         "upstream_tracking.idle", "upstream_tracking.waiting_human", "release_wait.idle"),
+        edges=(("upstream_review.waiting_human", "track_upstream_pr"),
+               ("upstream_review.waiting_human", "track_fork_pr"),
+               ("parked.idle", "track_upstream_pr"),
+               ("parked.idle", "track_fork_pr"),
+               ("upstream_tracking.idle", "track_fork_pr"),
+               ("upstream_tracking.idle", "record_merge"),
+               ("upstream_tracking.idle", "record_pr_closed_unmerged"),
+               ("upstream_tracking.waiting_human", "resume_tracking"),
+               ("upstream_tracking.waiting_human", "record_merge")),
+        highlighted=(("upstream_review.waiting_human", "track_upstream_pr"),
+                     ("upstream_review.waiting_human", "track_fork_pr"),
+                     ("parked.idle", "track_upstream_pr"),
+                     ("parked.idle", "track_fork_pr"),
+                     ("upstream_tracking.idle", "track_fork_pr")),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()

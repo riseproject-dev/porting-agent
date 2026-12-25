@@ -2345,7 +2345,8 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                                                "upstream_review.waiting_human",
                                                "upstream_review.fix_needed"))
         self.assertEqual(status_ledger.NOTICE_VERBS,
-                         {"follow_renamed_base", "resume_renamed_base", "resume_upstream_read"})
+                         {"follow_renamed_base", "resume_renamed_base", "resume_upstream_read",
+                          "track_upstream_pr", "track_fork_pr"})
 
     def test_a_pr_that_does_not_follow_the_rename_still_waits(self):
         rec = self.reviewing()

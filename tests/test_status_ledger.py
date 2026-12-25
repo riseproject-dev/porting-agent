@@ -159,7 +159,8 @@ class TestStatusLedger(unittest.TestCase):
                     verb = line.split()[1]
                     self.assertNotIn(verb, commands.RETIRED)
                     self.assertIn(verb, commands.GRAMMAR)
-                    parsed = commands.parse(line.replace("...", "x"))
+                    parsed = commands.parse(line.replace("...", "x")
+                                            .replace("NUMBER_OR_URL", "9"))
                     if verb not in ("pause", "park", "resume") or state in lifecycle.LIFECYCLE:
                         # Every other offer is a command the table takes here.
                         self.assertTrue(engine.command_verbs(record, parsed), line)

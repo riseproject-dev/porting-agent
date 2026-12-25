@@ -29,7 +29,7 @@ flowchart LR
 | Development | A worker proposes a bounded patch, reproduces it on riscv64, and submits it to fork CI. | [Development]({{ '/pipeline/development/' | relative_url }}) |
 | History | Later tasks receive prior plans, attempts, feedback, and relevant CI output. | [Reports and History]({{ '/pipeline/history/' | relative_url }}) |
 | Submission | A human authorizes a clean upstream-ready series and package. | [Submission and Handoff]({{ '/pipeline/submission/' | relative_url }}) |
-| Upstream | The controller observes review, merge, and release evidence. | [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#upstream-review-and-release) |
+| Upstream | The controller observes review, merge, and release evidence, also for a pull request a human has it track. | [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#upstream-review-and-release) |
 
 ## Branches
 

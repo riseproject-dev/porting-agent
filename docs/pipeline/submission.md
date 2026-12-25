@@ -56,3 +56,20 @@ To withdraw a package before the upstream PR is registered:
 ```
 
 Retraction returns the contribution to development and leaves `riscv64` for a later submission to replace.
+
+## Tracking another upstream pull request
+
+A change sometimes reaches the upstream through another pull request than the one the contribution follows: a maintainer opens their own, merges a copy and closes the one from the fork, or the pull request is opened again from the same branch. Planning may also park a request because the upstream already works on the port. An authorized human then names the pull request to follow:
+
+```text
+/upstreaming track pr=NUMBER_OR_URL [reason="..."]
+```
+
+`pr` is the number of a pull request of the upstream repository, or its URL. The pull request must be open or merged. The command applies while the contribution is in upstream review, already tracks a pull request, or is parked, and it replaces the recorded upstream PR if there is one. A parked contribution leaves the park without planning again.
+
+The pipeline can push to one branch only, `riscv64` of the contribution fork, and that decides what follows:
+
+- A pull request opened from `riscv64` of the fork, against the base branch of the contribution, is followed like the one it replaces. The pipeline reads its CI and reviews and answers them with revisions. This needs the verified plan of the contribution: for a request parked before development, such a pull request is tracked for accounting only.
+- Any other pull request is tracked for accounting only. The pipeline reads whether it is open, merged, or closed, and never pushes to it, answers its reviews, or reruns its CI. When it is merged, the contribution waits for the release like any other. When it is closed without a merge, the tracking issue asks a human to track another pull request, resume once it is open again, or park.
+
+Tracking the pull request of the fork later returns the contribution to the usual review. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#a-tracked-upstream-pr) defines the rows.

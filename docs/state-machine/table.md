@@ -12,7 +12,7 @@ permalink: /state-machine/table/
 
 The authoritative lifecycle definition is `pipeline/lifecycle.py`. Its `LIFECYCLE`, `RULES`, `FLAGS`, and `BUDGETS` data define every state, transition, guard, effect, command, and retry limit. This generated page is a compact state index, not a second copy of that definition.
 
-The source currently defines 23 states and 219 transitions. A contribution starts in `queued.idle` through `accept_request`. Run `uv run --locked python scripts/check-lifecycle.py` to validate the definition.
+The source currently defines 25 states and 246 transitions. A contribution starts in `queued.idle` through `accept_request`. Run `uv run --locked python scripts/check-lifecycle.py` to validate the definition.
 
 Budget exhaustion that enters a human wait names its counter in `pending_human_action.counter`; the matching resume starts that counter again. The authoritative guards and effects are in `pipeline/lifecycle.py`.
 
@@ -107,6 +107,16 @@ Kind: `running`.
 
 ### `upstream_review.waiting_human`
 {: #state-upstream_review-waiting_human }
+
+Kind: `human_wait`.
+
+### `upstream_tracking.idle`
+{: #state-upstream_tracking-idle }
+
+Kind: `auto_wait`.
+
+### `upstream_tracking.waiting_human`
+{: #state-upstream_tracking-waiting_human }
 
 Kind: `human_wait`.
 

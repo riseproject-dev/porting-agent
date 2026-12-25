@@ -16,6 +16,7 @@ TEMPLATES = {
     "refresh-override": commands.OVERRIDE_FORM,
     "submit-upstream": "/upstreaming submit-upstream revision=N head=FULL_SHA",
     "retract-pr": "/upstreaming retract-pr revision=N head=FULL_SHA",
+    "track": commands.TRACK_FORM,
     "pause": '/upstreaming pause revision=N [reason="..."]',
     "park": '/upstreaming park revision=N [reason="..."]',
     "abandon": '/upstreaming abandon revision=N [reason="..."]',

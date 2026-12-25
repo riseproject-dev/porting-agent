@@ -540,9 +540,20 @@ def _upstream_pr_on_controlled_ref(ctx: Context) -> str | None:
     return "the upstream PR head is not the controlled fork ref"
 
 
+@_record(lc.REVIEW_HOLDINGS, "review_holdings")
+def _review_holdings(ctx: Context) -> str | None:
+    problems = [why for name in ("bound", "plan", "fork")
+                if (why := lc.INVARIANTS[name].check(ctx.record))]
+    return "; ".join(problems) or None
+
+
 @_record("no open upstream PR", "no_open_upstream_pr")
 def _no_open_upstream_pr(ctx: Context) -> str | None:
-    if ctx.record.get("upstream_pr") is None or _asserted(ctx, "upstream_pr_not_open"):
+    # A PR whose head is not the upstream branch of the fork was tracked for
+    # accounting only: the pipeline does not write it, so it holds back no
+    # restart.
+    if ctx.record.get("upstream_pr") is None or _upstream_pr_on_controlled_ref(ctx) \
+            or _asserted(ctx, "upstream_pr_not_open"):
         return None
     return "an upstream PR is recorded and not observed closed"
 
@@ -999,13 +1010,15 @@ for _guard, _name in (
     (lc.BASE_RENAMED_IN_PR, "base_renamed_in_pr"),
     (lc.UPSTREAM_READ_AGAIN, "upstream_read_again"),
     (lc.UPSTREAM_BRANCH_FREE, "upstream_branch_free"),
+    (lc.TRACKED_PULL_READ, "tracked_pull_read"),
+    (lc.TRACKED_PULL_ON_FORK, "tracked_pull_on_fork"),
+    (lc.TRACKED_PULL_ELSEWHERE, "tracked_pull_elsewhere"),
 ):
     _fact(_guard, _name)
 
 # ``upstream_pr_open_or_merged`` is required only when the pending action is
 # ``pr_closed_unmerged``; the guard text states the condition.
-_register("for pr_closed_unmerged, the upstream PR is observed open again or merged",
-          "upstream_pr_open_or_merged", "fact",
+_register(lc.PR_OPEN_AGAIN, "upstream_pr_open_or_merged", "fact",
           lambda ctx: None
           if (ctx.record.get("pending_human_action") or {}).get("kind") != "pr_closed_unmerged"
           or _asserted(ctx, "upstream_pr_open_or_merged")
@@ -1018,7 +1031,8 @@ EXTRA_FACTS = frozenset({"upstream_pr_not_open", "provisioning_blocked",
 FACT_NAMES = frozenset(p.name for p in PREDICATES.values() if p.kind == "fact") | EXTRA_FACTS
 # Facts that state the opposite of each other; a caller that asserts both has
 # established neither.
-CONTRADICTORY_FACTS = (("candidate_head_failed", "candidate_head_not_failed"),
+CONTRADICTORY_FACTS = (("tracked_pull_on_fork", "tracked_pull_elsewhere"),
+                       ("candidate_head_failed", "candidate_head_not_failed"),
                        ("ci_failed_on_head", "head_not_failed"),
                        ("submission_rewrite_passed", "submission_rewrite_failed"),
                        ("base_branch_unread", "base_branch_missing"),
@@ -1134,6 +1148,13 @@ PIPELINE_VERBS: dict[str, str] = {
     "resume_upstream_review": "pipeline.steps.decide",
     "resume_upstream_revision": "pipeline.steps.decide",
     "resume_release_observation": "pipeline.steps.decide",
+    # The upstream PR a human names for the accounting of the contribution
+    # (`/upstreaming track`), and the resume of the wait once a tracked PR
+    # that was closed is open again; its merge and its closure are the verbs
+    # of upstream review.
+    "track_upstream_pr": "pipeline.steps.decide",
+    "track_fork_pr": "pipeline.steps.decide",
+    "resume_tracking": "pipeline.steps.decide",
     # The reminder of a pending human step.
     "record_reminder": "pipeline.steps.decide",
     # The stop after an unexpected error while one contribution was processed.
@@ -2168,6 +2189,7 @@ handles("observe_ci", "_record_merge", "record_merge", _OBS_STRICT)
 handles("observe_ci", "_observe_upstream_review",
         ("record_pr_closed_unmerged", "record_head_change", "record_upstream_ci_failure"), _OBS_STRICT)
 handles("observe_ci", "_observe_upstream_review", "record_upstream_ci_pass", D_OBS)
+handles("observe_ci", "_observe_tracked_pr", "record_pr_closed_unmerged", _OBS_STRICT)
 handles("observe_ci", "_observe_release", "record_release_incomplete", _ALL_BUG)
 handles("observe_ci", "_observe_release", ("require_release_intervention", "verify_release"),
         _ALL_BUG, PAUSED=SKIP)

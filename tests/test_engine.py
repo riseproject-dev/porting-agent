@@ -96,7 +96,7 @@ def scenario(state, verb, t):
     phase, activity = state.split(".")
     rec = contribution(phase=phase, activity=activity)
     kind = lc.LIFECYCLE[state].kind
-    if phase == "upstream_review":
+    if phase in ("upstream_review", "upstream_tracking"):
         rec["upstream_pr"] = copy.deepcopy(SAMPLE["upstream_pr"])
     if kind in ("gate", "locked", "human_wait"):
         named = sorted(lc.pending_kinds(state) - {""})
@@ -108,7 +108,8 @@ def scenario(state, verb, t):
     facts, counts, command = set(), {}, None
     if t.trigger == lc.Trigger.COMMAND:
         command = commands.Command(t.command.split()[-1],
-                                   {"revision": str(rec["revision"]), "reason": "r", "head": SHA_A})
+                                   {"revision": str(rec["revision"]), "reason": "r", "head": SHA_A}
+                                   | ({"pr": "9"} if t.command == lc.TRACK else {}))
     for guard in t.guard:
         predicate = engine.PREDICATES[guard]
         if predicate.kind == "fact":

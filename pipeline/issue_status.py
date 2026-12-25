@@ -66,7 +66,7 @@ DIRECT_READS = 20
 PHASE_STATUS = {
     "queued": TODO,
     "planning": IN_PROGRESS, "development": IN_PROGRESS,
-    "handoff": IN_REVIEW, "upstream_review": IN_REVIEW,
+    "handoff": IN_REVIEW, "upstream_review": IN_REVIEW, "upstream_tracking": IN_REVIEW,
     "release_wait": DONE, "released": DONE,
     "parked": NOT_PLANNED, "closed": NOT_PLANNED,
 }
@@ -89,7 +89,8 @@ BOARD_WAITING_FOR_SUBMISSION = "Waiting for Submission"
 BOARD_STATE_NAMES = {
     **dict.fromkeys(("queued.waiting_human", "planning.waiting_human",
                      "development.waiting_human", "handoff.waiting_human",
-                     "upstream_review.waiting_human"), BOARD_WAITING_HUMAN),
+                     "upstream_review.waiting_human",
+                     "upstream_tracking.waiting_human"), BOARD_WAITING_HUMAN),
     "handoff.awaiting_submission": BOARD_READY_TO_SUBMIT,
     # The submission is still being prepared (the rewrite, the upstream
     # branch, its tests): nothing is in review upstream yet.

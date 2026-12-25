@@ -34,6 +34,9 @@ _PATHS = r"[A-Za-z0-9_.*/?\[\]{},-]{1,500}"
 _OPERATIONS = r"(?:append|rewrite)(?:,(?:append|rewrite))?"
 # A Git branch name; ``intake.canonical_branch`` checks the rest of the rules.
 _BRANCH = r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}"
+# A pull request: its number, or its URL on GitHub. ``tracked_pull`` reads it.
+_PULL_URL = r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/pull/([0-9]{1,9})/?"
+_PR = rf"#?[0-9]{{1,9}}|{_PULL_URL.replace('(', '(?:')}"
 
 # verb -> {field: regex}; every listed field is required unless it is in
 # OPTIONAL for that verb; no other fields are allowed.
@@ -74,6 +77,11 @@ GRAMMAR: dict[str, dict[str, str]] = {
     # Withdraws the submission package of `handoff.waiting_upstream_pr`; it
     # names the exact revision and the exact clean head.
     "retract-pr": {"contribution": _ID, "revision": _INT, "head": _SHA},
+    # Names, in upstream review, the upstream pull request the contribution
+    # follows in place of the recorded one: ``pr`` is its number in the
+    # upstream repository, or its URL. One from the upstream branch of the
+    # contribution fork is worked on; any other is tracked and never written.
+    "track": {"contribution": _ID, "revision": _INT, "pr": _PR, "reason": _REASON},
     # The intake command, outside the lifecycle table.
     "authorize-followup": {"contribution": _ID, "revision": _INT, "proposal": _ID},
 }
@@ -89,6 +97,7 @@ OVERRIDE_FORM = ('/upstreaming refresh revision=N class=configuration_integratio
                  'paths=".github/workflows/*" reason="..."')
 REFRESH_FORM = '/upstreaming refresh revision=N [reason="..."]'
 BRANCH_FORM = '/upstreaming refresh revision=N branch=NAME [reason="..."]'
+TRACK_FORM = '/upstreaming track pr=NUMBER_OR_URL [reason="..."]'
 
 # The reply to a resume in `parked.idle` that has no pause to end: a new
 # generation starts with a refresh there.
@@ -140,6 +149,9 @@ OPTIONAL: dict[str, frozenset[str]] = {
 }
 OPTIONAL["refresh"] = OPTIONAL["refresh"] | {"head", "class", "paths", "branch"}
 OPTIONAL["resume"] = OPTIONAL["resume"] | {"paths", "operations"}
+# Tracking a pull request reads nothing of the work in progress, so a stale
+# revision, or none, is honored like a stop.
+OPTIONAL["track"] = OPTIONAL["track"] | {"revision"}
 
 _TOKEN_RE = re.compile(r'\s*([a-z][a-z-]*)=("((?:[^"\\]|\\.)*)"|[^\s"]+)')
 # Phones and some editors replace a typed straight quote by a typographic one
@@ -170,6 +182,17 @@ class Command:
     def revision(self) -> int | None:
         r = self.args.get("revision")
         return int(r) if r is not None else None
+
+
+def tracked_pull(command: Command) -> tuple[str | None, int]:
+    """The pull request a ``track`` command names: the repository its URL
+    names (``None`` for a bare number, which is a pull request of the
+    upstream repository of the contribution) and its number."""
+    value = command.args["pr"]
+    url = re.fullmatch(_PULL_URL, value)
+    if url:
+        return url.group(1), int(url.group(2))
+    return None, int(value.lstrip("#"))
 
 
 def looks_like_command(body: str) -> bool:

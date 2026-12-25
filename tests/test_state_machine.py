@@ -80,7 +80,8 @@ class TestLifecycleTable(unittest.TestCase):
     def test_rules_expand_into_the_table(self):
         self.assertEqual(set(lc.RULES), {"park_contribution", "abandon", "record_reminder",
                                          "record_late_effect", "record_source_unavailable",
-                                         "withdraw_deleted_issue"})
+                                         "withdraw_deleted_issue", "track_upstream_pr",
+                                         "track_fork_pr"})
         # `handoff.preparing` reads the base only before its rewrite task is
         # requested: it has a row of its own, guarded by that step.
         self.assertEqual(set(lc.rule_states("record_source_unavailable")),

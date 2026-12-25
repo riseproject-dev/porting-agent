@@ -980,9 +980,17 @@ def _commands_by_issue(comments: Iterable[dict], policy: dict,
     verb: a comment that ``commands.parse`` accepts, by an actor of
     ``command_authority``, whose comment id is not in ``consumed`` (the
     command ledger). The latest comment of a verb wins."""
+    out: dict[int, dict[str, commands.Command]] = {}
+    for number, command in _posted_commands(comments, policy, consumed):
+        out.setdefault(number, {})[command.verb] = command
+    return out
+
+
+def _posted_commands(comments: Iterable[dict], policy: dict, consumed: Iterable[int]):
+    """Yield ``(issue number, command)`` for every command the controller
+    can still take (``_commands_by_issue``), in the order of the comments."""
     authority = set(policy["command_authority"]["actor_ids"])
     seen = set(consumed)
-    out: dict[int, dict[str, commands.Command]] = {}
     for item in comments:
         comment = item.get("comment") or {}
         if comment.get("id") in seen or (comment.get("user") or {}).get("id") not in authority:
@@ -991,8 +999,81 @@ def _commands_by_issue(comments: Iterable[dict], policy: dict,
             command = commands.parse(comment.get("body") or "")
         except commands.CommandError:
             continue
-        out.setdefault(int(item["issue_number"]), {})[command.verb] = command
+        yield int(item["issue_number"]), command
+
+
+# The phases in which `/upstreaming track` applies (``lifecycle.TRACK_STATES``).
+TRACK_PHASES = frozenset(pattern.split(".")[0] for pattern in lifecycle.TRACK_STATES)
+
+
+def tracked_pulls(api: Api, contributions: Iterable[dict], policy: dict,
+                  comments: Iterable[dict] = (), consumed: Iterable[int] = ()) -> dict[str, dict]:
+    """The pull request each posted ``/upstreaming track`` names, as GitHub
+    reports it now, by ``tracked_pull_key``: its state, whether it is merged,
+    its base, its head and its author. Errors are data: a pull request that
+    cannot be used is ``{"error": ...}``, with which the controller refuses
+    the command and takes every other command of the tick.
+
+    A command is read as in ``upstream_snapshots``: ``commands.parse``
+    accepts it, it is by an actor of ``command_authority``, and its comment
+    id is not in ``consumed``; whether its row then applies is decided by the
+    controller, and only a contribution in a phase the command applies in
+    (``TRACK_PHASES``: upstream review, a tracked pull request, a park) has
+    its pull request read. The pull request is read in
+    the upstream repository of the contribution the issue tracks; a URL that names another repository is
+    refused unread, and so is anything GitHub does not report as a pull
+    request of that repository."""
+    by_issue = {c["tracking_issue"]["number"]: c for c in contributions
+                if c["phase"] in TRACK_PHASES}
+    out: dict[str, dict] = {}
+    for number, command in _posted_commands(comments, policy, consumed):
+        record = by_issue.get(number)
+        if command.verb != "track" or record is None:
+            continue
+        repository, pull = commands.tracked_pull(command)
+        key = tracked_pull_key(number, command)
+        if key in out:
+            continue
+        upstream = record["upstream"]["full_name"]
+        if repository is not None and repository.lower() != upstream.lower():
+            out[key] = {"error": f"`{repository}#{pull}` is not a pull request of the upstream "
+                                 f"repository `{upstream}`"}
+            continue
+        try:
+            data = api.get(f"/repos/{upstream}/pulls/{pull}")
+        except CollectError as error:
+            out[key] = {"error": f"`{upstream}` has no pull request #{pull}"
+                        if error.status == 404
+                        else f"pull request #{pull} of `{upstream}` could not be read: "
+                             f"{str(error)[:200]}"}
+            continue
+        head, base = (data.get("head") or {}, data.get("base") or {}) \
+            if isinstance(data, dict) else ({}, {})
+        user = data.get("user") or {} if isinstance(data, dict) else {}
+        if not isinstance(data, dict) or not isinstance(data.get("id"), int) \
+                or data.get("number") != pull or not isinstance(head.get("sha"), str) \
+                or not isinstance(head.get("ref"), str) or not isinstance(base.get("ref"), str):
+            out[key] = {"error": f"pull request #{pull} of `{upstream}` could not be read: "
+                                 "GitHub did not report a pull request"}
+            continue
+        merged_at = data.get("merged_at")
+        out[key] = {"id": data["id"], "number": pull,
+                    "url": f"https://github.com/{upstream}/pull/{pull}",
+                    "state": data.get("state"),
+                    "merged": bool(data.get("merged") or merged_at), "merged_at": merged_at,
+                    "base_ref": base["ref"],
+                    "base_repository_id": (base.get("repo") or {}).get("id"),
+                    "head_ref": head["ref"], "head_sha": head["sha"],
+                    # The fork of a merged pull request may be deleted.
+                    "head_repository_id": (head.get("repo") or {}).get("id") or 0,
+                    "author": str(user.get("login") or "")[:39]}
     return out
+
+
+def tracked_pull_key(issue_number: int, command: commands.Command) -> str:
+    """The key of ``tracked_pulls`` for a ``track`` command posted on the
+    tracking issue ``issue_number``."""
+    return f"{int(issue_number)}:{command.args['pr']}"
 
 
 def _refresh_branch(c: dict, command: commands.Command) -> str | None | bool:

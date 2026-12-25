@@ -26,6 +26,7 @@ PHASES = {
     "queued": ("Todo", "Todo"),
     "planning": ("In progress", "In Development"), "development": ("In progress", "In Development"),
     "handoff": ("In review", "In Review"), "upstream_review": ("In review", "In Review"),
+    "upstream_tracking": ("In review", "In Review"),
     "release_wait": ("Done", "Done"), "released": ("Done", "Done"),
     "parked": ("Not planned", "Parked"), "closed": ("Not planned", None),
 }
@@ -35,6 +36,7 @@ BOARD_OVERRIDES = {
     "queued.waiting_human": "Waiting for Human", "planning.waiting_human": "Waiting for Human",
     "development.waiting_human": "Waiting for Human", "handoff.waiting_human": "Waiting for Human",
     "upstream_review.waiting_human": "Waiting for Human",
+    "upstream_tracking.waiting_human": "Waiting for Human",
     "handoff.awaiting_submission": "Ready to Submit",
     "handoff.preparing": "In Development",
     "handoff.waiting_upstream_pr": "Waiting for Submission",

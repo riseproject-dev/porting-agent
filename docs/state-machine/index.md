@@ -887,6 +887,27 @@ flowchart TB
 
 GitHub retargets an open PR when its base branch is renamed. Once the verified upstream PR targets the new name and that branch still contains the recorded base commit, the record follows the rename and the tracking issue states it. A contribution that already waits because of the rename leaves the wait the same way, without a resume.
 
+### Tracking case: the change reaches the upstream through a PR the pipeline cannot write
+
+```mermaid
+flowchart TB
+    subgraph upstream_tracking["upstream_tracking"]
+        upstream_tracking_idle["upstream_tracking.idle"]
+        upstream_tracking_waiting_human["upstream_tracking.waiting_human"]
+    end
+    subgraph release_wait["release_wait"]
+        release_wait_idle["release_wait.idle"]
+    end
+
+    start_1(( )) --> upstream_tracking_idle
+    upstream_tracking_idle -->|record_merge| release_wait_idle
+    upstream_tracking_idle -->|record_pr_closed_unmerged| upstream_tracking_waiting_human
+    upstream_tracking_waiting_human -->|resume_tracking<br/>/upstreaming resume| upstream_tracking_idle
+    upstream_tracking_waiting_human -->|record_merge| release_wait_idle
+```
+
+In upstream review or after a park, `/upstreaming track pr=...` names a pull request of the upstream repository to follow, in place of the recorded one if any. One the pipeline cannot write, since its head is not the upstream branch of the contribution fork (the maintainers opened it in place of the PR of the pipeline, it comes from another fork or branch, or it is the upstream work in progress for which planning parked the request), is tracked for accounting only (the rule `track_upstream_pr`): no task is requested, and reviews, CI and head changes of the PR are not acted on. Its merge enters `release_wait`, like the merge of a PR the pipeline prepared. Its closure without a merge waits for a human, who tracks another PR, resumes once it is open again, parks, or abandons. Tracking the PR of the upstream branch of the contribution fork returns to upstream review (the rule `track_fork_pr`).
+
 ### Failure case 7: release is missing, incomplete, or waiting for operator action
 
 ```mermaid
@@ -910,7 +931,7 @@ Release observation waits without invoking a worker until the evidence satisfies
 
 ## Rules that apply in many states
 
-Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
+Eight transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
 
 ### Rule: park by command
 
@@ -939,6 +960,34 @@ flowchart TB
 ```
 
 Every state that can be parked, and `parked.idle` itself: a contribution that is no longer needed ends in one command. `handoff.waiting_upstream_pr` and `release_wait` cannot be abandoned.
+
+### Rule: track an upstream PR the pipeline cannot write
+
+```mermaid
+flowchart TB
+    any["every state of upstream_review and of upstream_tracking, and parked.idle"]
+    subgraph upstream_tracking["upstream_tracking"]
+        upstream_tracking_idle["upstream_tracking.idle"]
+    end
+
+    any -->|track_upstream_pr<br/>/upstreaming track| upstream_tracking_idle
+```
+
+Every state of upstream review, the states that track a PR already, and `parked.idle`: the PR the command names becomes the upstream PR of the contribution, and it is tracked for accounting only, since its head is not the upstream branch of the contribution fork.
+
+### Rule: follow the upstream PR of the contribution fork
+
+```mermaid
+flowchart TB
+    any["every state of upstream_review and of upstream_tracking, and parked.idle"]
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+    end
+
+    any -->|track_fork_pr<br/>/upstreaming track| upstream_waiting_ci_or_review
+```
+
+The same states and the same command, for a PR whose head is the upstream branch of the contribution fork: the pipeline can write it, so the contribution follows it in upstream review, from the state that observes it. The record holds what upstream review works with; one parked before development does not, and its PR is tracked for accounting only.
 
 ### Rule: reminders of a pending human step
 
@@ -1003,7 +1052,10 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming resume` | `resume_planning` | `planning.waiting_human` | `planning.idle` |
 | `/upstreaming resume` | `resume_provisioning` | `queued.waiting_human` | `queued.idle` |
 | `/upstreaming resume` | `resume_release_observation` | `release_wait.waiting_human` | `release_wait.idle` |
+| `/upstreaming resume` | `resume_tracking` | `upstream_tracking.waiting_human` | `upstream_tracking.idle` |
 | `/upstreaming resume` | `resume_upstream_review` | `upstream_review.waiting_human` | `upstream_review.waiting_ci_or_review` |
 | `/upstreaming resume` | `resume_upstream_revision` | `upstream_review.waiting_human` | `upstream_review.fix_needed` |
 | `/upstreaming retract-pr` | `retract_submission` | `handoff.waiting_upstream_pr` | `development.fix_needed` |
 | `/upstreaming submit-upstream` | `submit_upstream` | `handoff.awaiting_submission` | `handoff.preparing` |
+| `/upstreaming track` | `track_fork_pr` | every state of `upstream_review` and of `upstream_tracking`, and `parked.idle` | `upstream_review.waiting_ci_or_review` |
+| `/upstreaming track` | `track_upstream_pr` | every state of `upstream_review` and of `upstream_tracking`, and `parked.idle` | `upstream_tracking.idle` |

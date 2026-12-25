@@ -2272,6 +2272,7 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
                 run_readings: dict[str, dict] | None = None, manual: bool = False,
                 upstream_snapshots: dict | None = None, provision: dict | None = None,
                 effect_outcomes: dict[str, dict] | None = None,
+                tracked_pulls: dict[str, dict] | None = None,
                 skip: frozenset[str] = frozenset(), pypi=None,
                 pipeline: str | None = None, durable: bool = True) -> TickOutput:
     """Every step of the tick for the contributions of one tracking issue
@@ -2493,6 +2494,7 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
                                            handoff_observations=handoff_observations,
                                            upstream_pr_observations=upstream_pr_observations,
                                            upstream_branch_pulls=upstream_branch_pulls,
+                                           tracked_pulls=tracked_pulls or {},
                                            observed_dev_heads=observed_dev_heads,
                                            pushed_heads=pushed_heads,
                                            tracking_issues=tracking_issues or {},
@@ -3071,6 +3073,9 @@ def _run(options: TickOptions, scratch: Path) -> int:
     with step("read the upstream sources"):
         source_snapshots = {} if options.offline else collect.upstream_snapshots(
             api, snapshot.contributions.values(), issues, policy, comments, snapshot.consumed)
+    with step("read the tracked pull requests"):
+        tracked_pulls = {} if options.offline else collect.tracked_pulls(
+            api, snapshot.contributions.values(), policy, comments, snapshot.consumed)
     with step("read the label acceptances"):
         acceptances = {} if options.offline else collect.label_acceptances(
             api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"])
@@ -3097,7 +3102,8 @@ def _run(options: TickOptions, scratch: Path) -> int:
                 manual=options.manual, acceptances=acceptances,
                 tracking_issues=issue_snapshots, deleted_issues=frozenset(deleted_issues),
                 upstream_snapshots=source_snapshots, provision=provision_outcomes,
-                effect_outcomes=effect_outcomes, durable=is_durable,
+                effect_outcomes=effect_outcomes, tracked_pulls=tracked_pulls,
+                durable=is_durable,
             )
     except isolation.TickFailure as failure:
         # A pipeline failure: nothing is written, so nothing is committed.

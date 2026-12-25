@@ -58,6 +58,10 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   head and CI run; upstream CI is never rerun;
 * in ``upstream_review.waiting_human``, read the upstream PR and take
   ``record_merge`` once it is merged, whatever the wait is for;
+* in ``upstream_tracking.*``, read the tracked upstream PR, which is not from
+  the upstream branch of the fork and which the pipeline never writes, and take ``record_merge`` or, from
+  ``upstream_tracking.idle``, ``record_pr_closed_unmerged``
+  (``_observe_tracked_pr``);
 * in ``release_wait.idle``, read the official release evidence and take
   ``verify_release``, ``require_release_intervention``, or
   ``record_release_incomplete`` (``release.decide``);
@@ -379,6 +383,12 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
                 entry = {"contribution": cid}
                 _observe_release(api, obs, entry, rec, contracts=contracts, policy=policy,
                                  now=now, audited=audited, pypi=pypi or collect.pypi_project)
+                obs.report.append(entry)
+            continue
+        if tracks_pull(rec):
+            with isolation.contribution(cid, "observation"):
+                entry = {"contribution": cid}
+                _observe_tracked_pr(api, obs, entry, rec, policy=policy, now=now)
                 obs.report.append(entry)
             continue
         if reads_upstream_pr_state(rec):
@@ -1495,6 +1505,49 @@ def _observe_upstream_review_wait(api: collect.Api, obs: Observation, entry: dic
         _record_merge(obs, entry, rec, pr, policy=policy, now=now)
         return
     entry["note"] = "upstream_review.waiting_human: the upstream PR is not merged"
+
+
+def tracks_pull(record: dict) -> bool:
+    """Whether ``record`` tracks an upstream PR for accounting only (the
+    phase `upstream_tracking`): its fork is not observed."""
+    return record["phase"] == lifecycle.state_phase(lifecycle.TRACKING)
+
+
+def _observe_tracked_pr(api: collect.Api, obs: Observation, entry: dict, rec: dict, *,
+                        policy: dict, now: str) -> None:
+    """Observe a tracked upstream PR (``tracks_pull``) by the rows of its
+    states: a merged PR takes ``record_merge``, from the wait too, and one
+    closed without a merge takes ``record_pr_closed_unmerged`` from
+    ``upstream_tracking.idle``. Nothing else is decided: the reviews, the
+    CI and the head of a PR the pipeline does not write are not read. The
+    PR read is reported in ``entry["upstream_pr"]``, from which the
+    controller decides whether ``resume_tracking`` finds it open again. A
+    failed read decides nothing and is reported, so it holds back no command
+    of the tick (a track of another PR, ``park``, ``abandon``)."""
+    try:
+        pr = collect.upstream_pull(api, rec)
+    except collect.CollectError as error:
+        entry["upstream_pr_unavailable"] = str(error)[:300]
+        return
+    entry["upstream_pr"] = {"number": pr["number"], "state": pr["state"], "merged": pr["merged"],
+                            "head": pr["head_sha"]}
+    if pr["merged"]:
+        _record_merge(obs, entry, rec, pr, policy=policy, now=now)
+        return
+    if pr["state"] == "open" or engine.state_key(rec) != lifecycle.TRACKING:
+        entry["note"] = f"{engine.state_key(rec)}: the tracked upstream PR is not merged"
+        return
+    match engine.dispatch(engine.try_apply_transition(
+            rec, "record_pr_closed_unmerged", policy=policy, now=now,
+            cause_id=f"upstream-pr-{pr['id']}", facts={"upstream_pr_closed_unmerged"},
+            details={"pr_number": pr["number"]}), ("observe_ci", "_observe_tracked_pr")):
+        case engine.Applied() as out:
+            _stage(obs, out)
+            entry["activity"] = "waiting_human"
+        case engine.Skip(refused):
+            _deferred(entry, refused)
+        case engine.Bug(refused):
+            raise engine.TransitionRefused(refused, ("observe_ci", "_observe_tracked_pr"))
 
 
 def reads_upstream_branch_pulls(record: dict) -> bool:

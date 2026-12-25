@@ -35,6 +35,8 @@ Transient upstream reads count at most once per configured time slot and require
 
 When repairs are exhausted, a human can add direction and `/upstreaming resume`, request complete replanning with `/upstreaming refresh`, or `/upstreaming park`. Resume never replans by itself.
 
+When the upstream PR was closed without a merge because the change went upstream through another pull request, `/upstreaming track pr=NUMBER_OR_URL` has the contribution follow that one instead. It applies during upstream review and after a park, also for a request planning parked because the upstream already works on the port. See [Tracking another upstream pull request]({{ '/pipeline/submission/' | relative_url }}#tracking-another-upstream-pull-request).
+
 Controller effects read first, write only absent state, and read back. A failed or ambiguous call takes no lifecycle row; a later tick starts from another read, preventing duplicate PRs, branches, and package comments. Repeated effect failures wait for a human. Inspect the Controller summary, correct the cause, then resume.
 
 Provisioning failures follow the same pattern. Temporary failures retry; a definite fork conflict, invalid fork, or refused configuration waits immediately. Correct the fork or App installation, then resume. A failed App-token mint never falls back to `GITHUB_TOKEN`: provisioning mint failures fail the controller run, while other effect mints fail only their effect.

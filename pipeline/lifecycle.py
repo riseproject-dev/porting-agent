@@ -595,6 +595,7 @@ PARK = "/upstreaming park"
 ABANDON = "/upstreaming abandon"
 RESUME = "/upstreaming resume"
 REFRESH = "/upstreaming refresh"
+TRACK = "/upstreaming track"
 
 INITIAL_STATE = "queued.idle"
 INITIAL_VERB = "accept_request"
@@ -647,6 +648,37 @@ UPSTREAM_READ_KINDS = (BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)
 # the recorded base commit.
 BASE_RENAMED_IN_PR = ("the upstream renamed the base branch, the open upstream PR now targets the new name, and the new name's history contains the "
                       "recorded base commit")
+# An upstream PR a human names with `/upstreaming track`, in upstream review
+# or after a park, as the one the contribution follows: a PR the maintainers
+# opened in place of the recorded one, a PR from another fork or branch, an
+# upstream work in progress for which planning parked the request, or a new
+# PR from the upstream branch of the contribution fork. The collector reads
+# the PR the command names in the upstream repository of the record before
+# the controller takes the command; a PR closed without a merge is refused.
+#
+# The pipeline writes one branch only, the upstream branch of the
+# contribution fork. A PR from that branch against the base branch of the
+# contribution is one it can work on, when the record holds what upstream
+# review works with (`REVIEW_HOLDINGS`): the contribution follows it as it
+# follows the PR a human opened from the package (`track_fork_pr`, to
+# `upstream_review.waiting_ci_or_review`). Any other PR is one it cannot
+# work on, and is tracked for accounting only (`track_upstream_pr`): the
+# phase `upstream_tracking` requests no task and answers no review or CI
+# failure, and only the merge and the closure of the PR are observed.
+TRACKING = "upstream_tracking.idle"
+TRACKING_WAIT = "upstream_tracking.waiting_human"
+TRACKED_PULL_READ = ("the command names a pull request of the upstream repository of the contribution, which the controller read in this tick "
+                     "and found open or merged")
+TRACKED_PULL_ON_FORK = ("its head is the upstream branch of the contribution fork and its base is the base branch of the contribution")
+TRACKED_PULL_ELSEWHERE = ("its head is not the upstream branch of the contribution fork, its base is not the base branch of the "
+                          "contribution, or the record does not hold what upstream review works with")
+# What a record holds in upstream review, which a record parked before it
+# may lack: the bound upstream, the verified plan and its scope, and the fork.
+REVIEW_HOLDINGS = "the bound upstream, the verified plan and its scope, and the fork are recorded"
+# The states in which a human names the upstream PR to follow: those of
+# upstream review, those that track a PR already, and the park.
+TRACK_STATES = ("upstream_review.*", "upstream_tracking.*", "parked.idle")
+PR_OPEN_AGAIN = "for pr_closed_unmerged, the upstream PR is observed open again or merged"
 REMINDER_KEY = "human_sla_business_days.reminder"
 REMINDER_KINDS = ("gate", "human_wait", "locked")
 
@@ -2007,7 +2039,7 @@ LIFECYCLE: dict[str, State] = {
             ("resume_upstream_review", "upstream_review.waiting_ci_or_review"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, pending_is("pr_closed_unmerged", "answer_reviewer", "upstream_head_changed"),
-                 "for pr_closed_unmerged, the upstream PR is observed open again or merged"),
+                 PR_OPEN_AGAIN),
                 _E(revision="bump", clears=("pending_human_action", "pending_feedback_evidence_ids")),
                 description="No revision task is requested. The pending feedback is cleared: after `answer_reviewer` a human answered it, and this "
                             "is the one resume that clears feedback; the other two pending actions are entered from `upstream_review.waiting_ci_or_review`, "
@@ -2033,6 +2065,39 @@ LIFECYCLE: dict[str, State] = {
                             "answers it. The upstream PR is read on every "
                             "tick of this wait."),
         }),
+    TRACKING: State(
+        "auto_wait", False, False,
+        "An upstream PR that `/upstreaming track` named, in upstream review or after a park, is tracked for accounting only. Its head is not "
+        "the upstream branch of the contribution fork, the one branch the pipeline writes, so the pipeline never writes it: no task is requested, and its reviews, "
+        "its CI and its head are not acted on. Only its merge and its closure are observed; nobody using the porting agent has to act.",
+        transitions={
+            ("record_merge", "release_wait.idle"): Transition(
+                _O, None,
+                ("the upstream PR is merged",),
+                _E(sets=("merge",)),
+                description="The tracked PR is merged: the official release is observed, as for a PR the pipeline prepared."),
+            ("record_pr_closed_unmerged", TRACKING_WAIT): Transition(
+                _O, None, ("the upstream PR is closed without merge",), _E(sets=("pending_human_action=pr_closed_unmerged",)),
+                description="A human reads why, and tracks another PR, resumes once this one is open again, or stops."),
+        }),
+    TRACKING_WAIT: State(
+        "human_wait", False, False,
+        "The tracked upstream PR was closed without a merge; someone using the porting agent decides what follows: track another PR (the PR "
+        "of the contribution fork returns to upstream review), resume once this one is open again, park, or abandon.",
+        transitions={
+            ("resume_tracking", TRACKING): Transition(
+                _C, RESUME,
+                (EXACT_REVISION, PR_OPEN_AGAIN),
+                _E(revision="bump", clears=("pending_human_action",)),
+                description="The tracked PR is observed open again: it is tracked again, for accounting only. A PR that is still closed "
+                            "refuses the resume; `/upstreaming track` names another PR from the wait."),
+            ("record_merge", "release_wait.idle"): Transition(
+                _O, None,
+                ("the upstream PR is merged",),
+                _E(sets=("merge",), clears=("pending_human_action",)),
+                description="The tracked PR was opened again and merged during the wait: the merge settles it, and the official release is "
+                            "observed. The tracked PR is read on every tick of this wait."),
+        }),
     "release_wait.idle": State(
         "auto_wait", False, False,
         "The upstream PR is merged; the official release is observed: PyPI coverage of a recorded target contract, else the first PyPI release of "
@@ -2051,7 +2116,9 @@ LIFECYCLE: dict[str, State] = {
         }),
     "released.idle": State("terminal", False, False, "Verified official release coverage satisfies the acceptance contract."),
     "parked.idle": State(
-        "generation_end", False, False, "The generation ended without success; a clean restart is possible.",
+        "generation_end", False, False,
+        "The generation ended without success; a clean restart is possible. An upstream PR that carries the change another way is tracked "
+        "from here by `/upstreaming track`.",
         transitions={
             ("restart_generation", "queued.idle"): Transition(
                 _C, REFRESH,
@@ -2065,7 +2132,10 @@ LIFECYCLE: dict[str, State] = {
                             "refused and changes nothing. "
                             "`upstream.base_ref` is the optional `branch` of the command, else "
                             "the target branch the request asked for at intake, else none (the "
-                            "upstream default branch is bound). Accepted while paused."),
+                            "upstream default branch is bound). A recorded upstream PR whose head is "
+                            "not the upstream branch of the contribution fork, one that was tracked "
+                            "for accounting only, never refuses the restart: the pipeline does not "
+                            "write it. Accepted while paused."),
         }),
     "closed.idle": State(
         "terminal", False, False, "No further work: withdrawn, not applicable, already satisfied, or abandoned. The reason is `terminal_reason`."),
@@ -2235,6 +2305,7 @@ INVARIANTS: dict[str, Invariant] = {
 # record, the invariant holds on it.
 IMPLIES: dict[str, tuple[str, ...]] = {
     UPSTREAM_BOUND: ("bound",),
+    REVIEW_HOLDINGS: ("bound", "plan", "fork"),
     NOT_PAUSED: ("not_paused",),
     "development PR and head recorded": ("dev_pr",),
 }
@@ -2270,6 +2341,44 @@ RULES: dict[str, Rule] = {
         "every state in which `park_contribution` applies, and `parked.idle`",
         kinds=("auto_wait", "running", "human_wait", "gate", "locked", "generation_end"),
         exclude=("handoff.waiting_upstream_pr", "release_wait.*", "upstream_review.*"), include=("upstream_review.waiting_human",)),
+    "track_upstream_pr": Rule(
+        TRACKING,
+        Transition(
+            _C, TRACK,
+            (ANY_REVISION, TRACKED_PULL_READ, TRACKED_PULL_ELSEWHERE),
+            _E(task="clear", sets=("upstream_pr",), clears=("pending_human_action", "parked_reason", "previous_phase")),
+            description="Records the pull request the command names (`pr=`, a number or a URL of the upstream repository) as the upstream "
+                        "PR of the contribution, in place of the one recorded if any, for accounting only: the change reaches the "
+                        "upstream through a PR the pipeline cannot work on, since its head is not the upstream branch of the "
+                        "contribution fork. `upstream_pr.registered_by` is the author of the command. The requested task and the held "
+                        "Result are cleared; a run of the cleared task that still delivers a Result is recorded as a late effect. The "
+                        "pending human action and the reason of a park are cleared; everything else the record holds (the plan, the "
+                        "fork, the development PR, the upstream branch, the pending feedback, the evidence) is kept as it is, and "
+                        "nothing is written to the fork or to the PR. From `parked.idle` the generation is kept: no planning runs. A PR "
+                        "closed without a merge is refused. Accepted while paused; the pause is kept."),
+        "every state of `upstream_review` and of `upstream_tracking`, and `parked.idle`",
+        states=TRACK_STATES),
+    "track_fork_pr": Rule(
+        "upstream_review.waiting_ci_or_review",
+        Transition(
+            _C, TRACK,
+            (ANY_REVISION, TRACKED_PULL_READ, TRACKED_PULL_ON_FORK, REVIEW_HOLDINGS),
+            _E(revision="bump", task="clear", sets=("upstream_pr",),
+               clears=("pending_human_action", "last_ci_evidence_id", "parked_reason", "previous_phase")),
+            description="The pull request the command names is from the upstream branch of the contribution fork, the branch the pipeline "
+                        "writes, against the base branch of the contribution: it becomes the upstream PR, in place of the one recorded if "
+                        "any, and the contribution follows it as it follows the PR a human opened from the package. Its CI, its "
+                        "reviews, its head, its merge and its closure are observed, and a revision task answers them. "
+                        "`upstream_pr.head_sha` is the head the controller read, and the CI evidence of the head recorded before is "
+                        "cleared, so CI is read again for this PR. The requested task and the held Result are cleared, and the revision "
+                        "is bumped, so a run of the cleared task that still delivers a Result is recorded as a late effect. The pending "
+                        "human action and the reason of a park are cleared; the pending feedback is kept, and the next revision task "
+                        "carries it. From `parked.idle` the generation and its budgets are kept: the review continues where the park "
+                        "left it, and no planning runs. A record that lacks the bound upstream, the plan or the fork (one parked before "
+                        "development) cannot be worked on: its PR is tracked for accounting only. A PR closed without a merge is "
+                        "refused. Accepted while paused; the pause is kept."),
+        "every state of `upstream_review` and of `upstream_tracking`, and `parked.idle`",
+        states=TRACK_STATES),
     "record_reminder": Rule(
         SELF,
         Transition(
@@ -2491,6 +2600,10 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "upstream_review.fix_needed": (*_DEV, "upstream_pr", "no_pending"),
     "upstream_review.agent_running": (*_DEV, "upstream_pr", "task", "no_pending", "not_paused"),
     "upstream_review.waiting_human": (*_DEV, "upstream_pr", "pending"),
+    # A PR is tracked also for a record parked before development, which holds
+    # no plan and may hold no fork: the pipeline never writes a tracked PR.
+    TRACKING: ("upstream_pr", "no_pending"),
+    TRACKING_WAIT: ("upstream_pr", "pending"),
     "release_wait.idle": ("merge", "no_pending"),
     "release_wait.waiting_human": ("merge", "pending"),
     "released.idle": ("merge", "not_paused"),
@@ -2560,7 +2673,7 @@ FLAGS: dict[str, Flag] = {
             "upstream_review.agent_running": "upstream_review.fix_needed",
         },
         {
-            _C: "`resume`, `park`, `refresh`, `retract-pr`, and `abandon` "
+            _C: "`resume`, `park`, `refresh`, `retract-pr`, `abandon`, and `track` "
                 "apply; other commands are rejected. `resume` clears the flag first: it takes "
                 "`resume_pause`. In a human wait a second `resume` then leaves the wait.",
             _O: "An observation that keeps the state and the revision is folded and saved (an "
@@ -3354,6 +3467,23 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "branch still contains the recorded base commit, the record follows the rename and the tracking issue states it. A contribution "
                      "that already waits because of the rename leaves the wait the same way, without a resume."),
             Diagram(
+                "Tracking case: the change reaches the upstream through a PR the pipeline cannot write",
+                (TRACKING, TRACKING_WAIT, "release_wait.idle"),
+                ((TRACKING, "record_merge"),
+                 (TRACKING, "record_pr_closed_unmerged"),
+                 (TRACKING_WAIT, "resume_tracking"),
+                 (TRACKING_WAIT, "record_merge")),
+                start=TRACKING,
+text="In upstream review or after a park, `/upstreaming track pr=...` names a pull request of the upstream repository to "
+                     "follow, in place of the recorded one if any. One the pipeline cannot write, since its head is not the upstream branch of the contribution "
+                     "fork (the maintainers opened it in place of the PR of the pipeline, it comes from another fork or branch, or it is "
+                     "the upstream work in progress for which planning parked the request), is "
+                     "tracked for accounting only (the rule `track_upstream_pr`): no task is requested, and reviews, CI and head "
+                     "changes of the PR are not acted on. Its merge enters `release_wait`, like the merge of a PR the pipeline prepared. "
+                     "Its closure without a merge waits for a human, who tracks another PR, resumes once it is open again, parks, or "
+                     "abandons. Tracking the PR of the upstream branch of the contribution fork returns to upstream review (the rule "
+                     "`track_fork_pr`)."),
+            Diagram(
                 "Failure case 7: release is missing, incomplete, or waiting for operator action",
                 ("release_wait.idle", "release_wait.waiting_human", "released.idle"),
                 (("release_wait.idle", "record_release_incomplete"),
@@ -3366,7 +3496,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     ),
     DiagramSection(
         "Rules that apply in many states",
-        "Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single "
+        "Eight transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single "
         "node that stands for every state the rule applies in.",
         (
             Diagram(
@@ -3376,6 +3506,18 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Rule: abandon by command", ("closed.idle",), (), rule="abandon",
                 text="Every state that can be parked, and `parked.idle` itself: a contribution that is no longer needed ends in one command. "
                      "`handoff.waiting_upstream_pr` and `release_wait` cannot be abandoned."),
+            Diagram(
+                "Rule: track an upstream PR the pipeline cannot write", (TRACKING,), (), rule="track_upstream_pr",
+                text="Every state of upstream review, the states that track a PR already, and `parked.idle`: the PR the command names becomes the "
+                     "upstream PR of the contribution, and it is tracked for accounting only, since its head is not the upstream branch "
+                     "of the contribution fork."),
+            Diagram(
+                "Rule: follow the upstream PR of the contribution fork", ("upstream_review.waiting_ci_or_review",), (),
+                rule="track_fork_pr",
+                text="The same states and the same command, for a PR whose head is the upstream branch of the contribution fork: the "
+                     "pipeline can write it, so the contribution follows it in upstream review, from the state that observes it. The "
+                     "record holds what upstream review works with; one parked before development does not, and its PR is tracked for "
+                     "accounting only."),
             Diagram(
                 "Rule: reminders of a pending human step", (), (), rule="record_reminder",
                 text="The rule covers the `gate`, `human_wait`, and `locked` kinds. In `handoff.waiting_upstream_pr` the reminder text carries the "
@@ -3407,7 +3549,8 @@ DIAGRAM_PHASE_IDS = {"upstream_review": "upstream"}
 # Setting a field in ``REVISION_SET_FIELDS`` or clearing one in
 # ``REVISION_CLEAR_FIELDS`` changes the requested or approved work; so does
 # a recorded head (``REVISION_OBSERVED_FIELDS`` set by an observation, or by
-# a Result that read the head back).
+# a Result that read the head back), and so does a command that names the
+# upstream PR upstream review works on (``track_fork_pr``).
 REVISION_SET_FIELDS = ("scope_paths", "pending_feedback_evidence_ids", "refresh")
 REVISION_CLEAR_FIELDS = ("scope_paths", "plan_evidence_id", "handoff_request",
                          "handoff_approval", "clean_head_sha")
@@ -3486,6 +3629,8 @@ def must_bump(edge: Edge) -> bool:
     if sets & set(REVISION_SET_FIELDS) or clears & set(REVISION_CLEAR_FIELDS):
         return True
     if t.trigger in (Trigger.OBSERVATION, Trigger.RESULT) and sets & set(REVISION_OBSERVED_FIELDS):
+        return True
+    if t.trigger == Trigger.COMMAND and "upstream_pr" in sets and state_phase(edge.target) == "upstream_review":
         return True
     target = LIFECYCLE.get(edge.target)
     return bool(t.trigger == Trigger.RESULT and e.task == "clear" and edge.target != edge.source
@@ -4626,7 +4771,7 @@ def _check_diagrams(problems: list[str]) -> None:
 # command, every tick row and every Result row but ``record_late_effect`` is
 # refused while paused.
 PAUSED_COMMANDS = frozenset(f"/upstreaming {name}" for name in (
-    "resume", "park", "refresh", "retract-pr", "abandon"))
+    "resume", "park", "refresh", "retract-pr", "abandon", "track"))
 
 
 def masked_while_paused(verb: str, t: Transition, source: str, target: str) -> bool:

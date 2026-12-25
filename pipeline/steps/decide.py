@@ -69,6 +69,11 @@ class Inputs:
     # refresh of `handoff.waiting_human`. A contribution whose read failed is
     # absent.
     upstream_branch_pulls: dict[str, list[str]] = field(default_factory=dict)
+    # The pull request each posted `/upstreaming track` names, as the
+    # collector read it (``collect.tracked_pulls``, by
+    # ``collect.tracked_pull_key``): a command whose pull request was not
+    # read, or cannot be tracked, is refused.
+    tracked_pulls: dict[str, dict] = field(default_factory=dict)
     acceptances: dict[int, int] = field(default_factory=dict)     # issue id -> accepting actor id
     # The task ids (``active_task.dedupe_key``) of a task that returned a
     # Result in this tick or that has a run already. Such a task is never
@@ -123,6 +128,8 @@ def _actionable(c: dict) -> str | None:
         return None   # a task was already requested for this contribution; wait for its outcome
     if c["activity"] in ("agent_running", "waiting_human", "waiting_ci", "waiting_ci_or_review"):
         return None
+    if lifecycle.state_phase(engine.state_key(c)) == lifecycle.state_phase(lifecycle.TRACKING):
+        return None   # a tracked PR is observed only; the pipeline never writes it
     if c["phase"] == "upstream_review" and c["activity"] == "fix_needed":
         return "upstream_revision"
     if engine.state_key(c) == lifecycle.SUBMISSION_PREPARING:
@@ -1624,12 +1631,64 @@ def scope_grant(rec: dict, cmd: Command, receipt: dict, now: str) -> dict | None
             **({"reason": cmd.args["reason"]} if cmd.args.get("reason") else {})}
 
 
+def tracked_pull_problem(rec: dict, pull: dict | None) -> str | None:
+    """Why the pull request a `/upstreaming track` names cannot be tracked,
+    or ``None``: ``pull`` is what the collector read for the command
+    (``collect.tracked_pulls``). It was read, in the upstream repository the
+    record is bound to, and it is open or merged: a pull request closed
+    without a merge accounts for nothing."""
+    if pull is None:
+        return ("the pull request was not read in this tick; post the command again: "
+                f"`{commands.TRACK_FORM}`")
+    if pull.get("error"):
+        return str(pull["error"])
+    bound = rec["upstream"].get("repository_id")
+    if bound is not None and pull.get("base_repository_id") != bound:
+        return (f"pull request #{pull['number']} is not against the recorded upstream repository "
+                f"`{rec['upstream']['full_name']}`")
+    if pull.get("state") != "open" and not pull.get("merged"):
+        return (f"pull request #{pull['number']} of `{rec['upstream']['full_name']}` is closed "
+                "without a merge; name one that is open or merged")
+    return None
+
+
+def tracked_pull_on_fork(rec: dict, pull: dict) -> bool:
+    """Whether the pull request a `/upstreaming track` names is one the
+    pipeline can work on: its head is the upstream branch (`riscv64`) of the
+    contribution fork, the one branch the pipeline writes, its base is the
+    base branch of the contribution, and the record holds what upstream
+    review works with (the bound upstream, the plan, the fork), which one
+    parked before development lacks. The contribution then follows it in
+    upstream review (``track_fork_pr``); any other pull request is tracked
+    for accounting only (``track_upstream_pr``)."""
+    fork = (rec.get("fork") or {}).get("repository_id")
+    return fork is not None and pull.get("head_repository_id") == fork \
+        and pull.get("head_ref") == branches.UPSTREAM_REF \
+        and pull.get("base_ref") == rec["upstream"].get("base_ref") \
+        and not any(lifecycle.INVARIANTS[name].check(rec) for name in ("bound", "plan", "fork"))
+
+
+# The rows a `/upstreaming track` takes.
+TRACK_VERBS = frozenset({"track_upstream_pr", "track_fork_pr"})
+
+
+def tracked_upstream_pr(pull: dict, actor: dict) -> dict:
+    """The ``upstream_pr`` that a row of ``TRACK_VERBS`` records for
+    ``pull``, registered by the author of the command."""
+    return {"id": int(pull["id"]), "number": int(pull["number"]), "url": str(pull["url"]),
+            "head_repository_id": int(pull["head_repository_id"]), "head_ref": pull["head_ref"],
+            "head_sha": pull["head_sha"], "base_ref": pull["base_ref"],
+            "registered_by": {"id": int(actor["id"]), "login": str(actor["login"])}}
+
+
 def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict,
-                    policy: dict, now: str) -> dict:
+                    policy: dict, now: str, tracked_pull: dict | None = None) -> dict:
     """The values of the fields a command's row sets that the engine cannot
     derive: the refresh a refresh records, the admission override of a
-    restart, the scope grant of a resume, and the approval of a
-    submission."""
+    restart, the scope grant of a resume, the approval of a submission, and
+    the pull request a track names."""
+    if verb in TRACK_VERBS:
+        return {"upstream_pr": tracked_upstream_pr(tracked_pull, receipt["actor"])}
     if verb in GRANT_VERBS:
         grant = scope_grant(rec, cmd, receipt, now)
         return {"scope_grant": grant} if grant is not None else {}
@@ -1683,7 +1742,8 @@ PROVISIONING_WAITS = frozenset({(lifecycle.PROVISIONING_EXHAUSTED, "github_failu
 
 
 def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None,
-                   branch_pulls: list[str] | None = None) -> frozenset[str]:
+                   branch_pulls: list[str] | None = None,
+                   tracked_pull: dict | None = None) -> frozenset[str]:
     """The facts a command establishes by itself, or with the upstream PR the
     observation of this tick read. A human `/upstreaming resume` of a
     provisioning wait the controller entered is the human's assertion that
@@ -1692,9 +1752,17 @@ def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None,
     `upstream_review.waiting_ci_or_review` then records the merge), a refresh from
     `parked.idle` of a record that names an upstream PR needs it observed
     closed or merged, and a refresh of `handoff.waiting_human` needs no pull
-    request observed open from `riscv64` (``branch_pulls`` read and empty)."""
+    request observed open from `riscv64` (``branch_pulls`` read and empty).
+    A track needs the pull request it names read, open or merged
+    (``tracked_pull_problem``), and takes the row of what the pipeline can
+    do with it (``tracked_pull_on_fork``)."""
     pending = rec.get("pending_human_action") or {}
     state = engine.state_key(rec)
+    if cmd.verb == "track":
+        if tracked_pull_problem(rec, tracked_pull):
+            return frozenset()
+        return frozenset({"tracked_pull_read", "tracked_pull_on_fork"
+                          if tracked_pull_on_fork(rec, tracked_pull) else "tracked_pull_elsewhere"})
     if cmd.verb == "refresh" and state == "handoff.waiting_human" and branch_pulls == []:
         return frozenset({"upstream_branch_free"})
     if cmd.verb == "resume" and state == "queued.waiting_human" \
@@ -1702,7 +1770,8 @@ def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None,
         return frozenset({"prerequisite_corrected"})
     if upstream_pr is not None:
         is_open = upstream_pr.get("state") == "open" and not upstream_pr.get("merged")
-        if cmd.verb == "resume" and state == "upstream_review.waiting_human" \
+        if cmd.verb == "resume" \
+                and state in ("upstream_review.waiting_human", lifecycle.TRACKING_WAIT) \
                 and (is_open or upstream_pr.get("merged")):
             return frozenset({"upstream_pr_open_or_merged"})
         if cmd.verb == "refresh" and state == "parked.idle" and not is_open:
@@ -1727,11 +1796,12 @@ class _NotTaken(ValueError):
 def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
                          policy: dict, now: str,
                          upstream_pr: dict | None = None,
-                         branch_pulls: list[str] | None = None) -> engine.Applied | Rejected:
+                         branch_pulls: list[str] | None = None,
+                         tracked_pull: dict | None = None) -> engine.Applied | Rejected:
     """Apply a command to a record in a table state, as the table defines it:
     the one row the command takes now (``engine.try_apply_command``), or the
     reply that names why none is taken."""
-    facts = _command_facts(rec, cmd, upstream_pr, branch_pulls)
+    facts = _command_facts(rec, cmd, upstream_pr, branch_pulls, tracked_pull)
 
     def prepare(verb: str) -> dict:
         unread = _unread_field(cmd, verb, engine.state_key(rec))
@@ -1740,7 +1810,7 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
         if cmd.verb in engine.HELD_COMMANDS:
             raise _NotTaken(engine.HELD_COMMANDS[cmd.verb])
         try:
-            values = _command_values(rec, verb, cmd, receipt, policy, now)
+            values = _command_values(rec, verb, cmd, receipt, policy, now, tracked_pull)
         except ValueError as error:
             raise _NotTaken(str(error)) from None
         details = {}
@@ -1756,6 +1826,16 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
             details["admission_override"] = values["admission_override"]
         if values.get("scope_grant"):
             details["scope_grant"] = values["scope_grant"]
+        if verb in TRACK_VERBS:
+            # What is tracked, in place of what, and why the human said so.
+            details.update({"pr_number": tracked_pull["number"], "url": tracked_pull["url"],
+                            "head": tracked_pull["head_sha"],
+                            "pr_state": "merged" if tracked_pull["merged"] else "open",
+                            "author": tracked_pull["author"]})
+            if (rec.get("upstream_pr") or {}).get("number") not in (None, tracked_pull["number"]):
+                details["replaces_pr_number"] = rec["upstream_pr"]["number"]
+            if cmd.args.get("reason"):
+                details["reason"] = cmd.args["reason"]
         return {"values": values, "details": details}
 
     try:
@@ -1770,6 +1850,9 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
             return out
         case engine.Reply(refused):
             why = _refusal(rec, cmd, refused.detail)
+            if cmd.verb == "track" and engine.refusal_kind(refused) == engine.Refusal.FACT_MISSING:
+                # The reply names what is wrong with the pull request.
+                why = tracked_pull_problem(rec, tracked_pull) or why
             if branch_pulls and lifecycle.UPSTREAM_BRANCH_FREE in why:
                 # The refusal names the pull requests a person closes first.
                 why += f" (open: {', '.join(branch_pulls[:5])})"
@@ -1778,14 +1861,18 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
 
 def apply_command(rec: dict, cmd: Command, receipt: dict, *, policy: dict,
                   now: str, upstream_pr: dict | None = None,
-                  branch_pulls: list[str] | None = None) -> engine.Applied | Rejected:
+                  branch_pulls: list[str] | None = None,
+                  tracked_pull: dict | None = None) -> engine.Applied | Rejected:
     """Apply an authenticated command to the record it concerns: through the
     transition engine where the table defines it (``engine.takes_command``);
     the intake command ``authorize-followup`` otherwise. ``upstream_pr`` is
     the upstream PR as the observation of this tick read it, if it did, and
-    ``branch_pulls`` the open pull requests from `riscv64` it read."""
+    ``branch_pulls`` the open pull requests from `riscv64` it read;
+    ``tracked_pull`` is the pull request a track names, as the collector
+    read it."""
     if engine.takes_command(rec, cmd.verb):
-        return _apply_table_command(rec, cmd, receipt, policy, now, upstream_pr, branch_pulls)
+        return _apply_table_command(rec, cmd, receipt, policy, now, upstream_pr, branch_pulls,
+                                    tracked_pull)
     return authorize_followup(rec, cmd, command_id=receipt["command_id"], now=now)
 
 
@@ -1837,9 +1924,12 @@ def _apply(cmd: Command, receipt: dict, by_id: dict, inputs: Inputs,
     # the row cannot use (`engine.CommandRefused`); any other error raised
     # here is a programming error, a processing error of the contribution.
     try:
+        tracked = inputs.tracked_pulls.get(
+            collect.tracked_pull_key(receipt["issue_number"], cmd)) if cmd.verb == "track" else None
         out = apply_command(rec, cmd, receipt, policy=policy, now=now,
                             upstream_pr=inputs.upstream_pr_observations.get(rec["contribution_id"]),
-                            branch_pulls=inputs.upstream_branch_pulls.get(rec["contribution_id"]))
+                            branch_pulls=inputs.upstream_branch_pulls.get(rec["contribution_id"]),
+                            tracked_pull=tracked)
     except engine.CommandRefused as e:
         return dict(receipt, result="rejected", reason=str(e))
     if isinstance(out, Rejected):

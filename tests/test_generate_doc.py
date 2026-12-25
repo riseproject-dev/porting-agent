@@ -156,7 +156,8 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         headings = re.findall(r'<th scope="rowgroup" colspan="6">(.*?) <span', rendered)
         self.assertEqual(headings, ["Requested", "Planning / Development", "Ready for upstream",
-                                    "Upstream review", "Waiting for release", "Parked",
+                                    "Upstream review / Tracked upstream PR",
+                                    "Waiting for release", "Parked",
                                     "Released / Closed", "Other"])
         self.assertIn('Planning / Development <span class="status-group__count">(6)</span>',
                       rendered)

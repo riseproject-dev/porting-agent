@@ -682,6 +682,8 @@ _TEMPLATES = {
     "/upstreaming abandon": '/upstreaming abandon revision={revision} reason="..."',
     "/upstreaming submit-upstream": "/upstreaming submit-upstream revision={revision} head={head}",
     "/upstreaming retract-pr": "/upstreaming retract-pr revision={revision} head={head}",
+    "/upstreaming track": ('/upstreaming track revision={revision} pr=NUMBER_OR_URL '
+                           'reason="..."'),
     # The resume that grants the scope of the write tasks that follow
     # (``controller.scope_grant``): offered where a worker asked a question,
     # never by the table lines, since its verb is not a command.
@@ -824,8 +826,23 @@ PENDING_ENTRIES = {
                                        "this command:", "resume")),
     "upstream_head_changed": ("The upstream PR changed under the pipeline.",
                               _resume_or_park("Check the PR.")),
-    "pr_closed_unmerged": ("The upstream PR was closed without a merge.",
-                           _one("Read why, then post this command to stop here:", "park")),
+    "pr_closed_unmerged": (
+        "The upstream PR was closed without a merge.",
+        Steps("Read why.",
+              (("If another pull request carries the change (one of the maintainers, or a new "
+                "one from `riscv64` of the fork), have it followed instead, post this with its "
+                "number or URL:", "track"),
+               ("Or, to stop here, post:", "park")))),
+    # The same pending action for a tracked PR, which the pipeline does not
+    # write: it is followed again once it is open again.
+    "upstream_tracking.pr_closed_unmerged": (
+        "The tracked upstream PR was closed without a merge.",
+        Steps("Read why.",
+              (("If another pull request carries the change (the one from `riscv64` of the fork "
+                "returns to the usual review), have it tracked instead, post this with its "
+                "number or URL:", "track"),
+               ("Or, once the pull request is open again, post:", "resume"),
+               ("Or, to stop here, post:", "park")))),
     "repair_budget_exhausted": ("The agent could not fix the upstream PR in its tries.",
                                 Steps("Fix the PR by hand, or stop here.",
                                       (("To fix it, push the fix to the PR by hand: no command "
@@ -872,6 +889,7 @@ WAIT_ENTRIES = {
     "development.waiting_human": "Development stopped.",
     "handoff.waiting_human": "Preparing the upstream submission stopped.",
     "upstream_review.waiting_human": "The upstream PR needs a person.",
+    "upstream_tracking.waiting_human": "The tracked upstream PR needs a person.",
     "release_wait.waiting_human": "The release check needs a person.",
 }
 # The events outside the table, in plain words.
@@ -1436,6 +1454,20 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
     if kind == "record_merge":
         return ("The upstream PR was merged.", "Nothing to do.",
                 ["The pipeline now waits for the release."], None)
+    if kind in ("track_upstream_pr", "track_fork_pr"):
+        url = _link(details.get("url"))
+        number = details.get("pr_number")
+        name = f"[upstream PR {number}]({url})" if url and isinstance(number, int) \
+            else "the upstream PR named in the command"
+        if kind == "track_fork_pr":
+            return (f"This contribution now follows {name}, opened from its own `riscv64` "
+                    "branch.", "Nothing to do.",
+                    ["The pipeline works on this pull request as on the one it replaces: it "
+                     "reads its CI and its reviews, and answers them on `riscv64`."], None)
+        return (f"This contribution now tracks {name}, which is not from its own `riscv64` "
+                "branch.", "Nothing to do.",
+                ["The pipeline only watches this pull request and never writes to it; once it "
+                 "is merged, the pipeline waits for the release."], None)
     if kind in RECORDED_ENTRIES:
         return RECORDED_ENTRIES[kind], "Nothing to do.", [], None
     if target in lifecycle.LIFECYCLE and lifecycle.LIFECYCLE[target].kind in HUMAN_KINDS:
@@ -1600,7 +1632,10 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
 #   it was opened, when `verify_upstream_pr` names the rename), or a wait
 #   that failed reads caused ended once the upstream was read again;
 # - a wait for an unavailable upstream (`UNAVAILABLE_KINDS`), also when it
-#   replaces another wait of the same state.
+#   replaces another wait of the same state;
+# - the upstream PR a command had tracked (`track_upstream_pr`,
+#   `track_fork_pr`): the entry names the PR the contribution follows from
+#   then on, and whether the pipeline works on it.
 #
 # An event whose own comment on the tracking issue already tells the human
 # what to do (`OWN_COMMENT_VERBS`) gets no entry: `confirm_submission_package`
@@ -1611,7 +1646,7 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
 
 HUMAN_KINDS = frozenset(lifecycle.REMINDER_KINDS)
 END_KINDS = frozenset({"generation_end", "terminal"})
-NOTICE_VERBS = RENAMED_BASE_KINDS | READ_AGAIN_KINDS
+NOTICE_VERBS = RENAMED_BASE_KINDS | READ_AGAIN_KINDS | {"track_upstream_pr", "track_fork_pr"}
 OWN_COMMENT_VERBS = frozenset({"confirm_submission_package"})
 REMINDER_VERBS = frozenset(
     verb for verb, rule in lifecycle.RULES.items()

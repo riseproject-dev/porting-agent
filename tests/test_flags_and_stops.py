@@ -53,7 +53,7 @@ def table_record(state, *, paused=False, pending=None):
                           scope_paths=["a"], scope_coverage_complete=True)
     if phase == "queued":
         record["fork"] = None
-    if phase in ("upstream_review", "release_wait", "released"):
+    if phase in ("upstream_review", "upstream_tracking", "release_wait", "released"):
         record["upstream_pr"] = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
                                  "head_repository_id": 2, "head_ref": "riscv64",
                                  "head_sha": SHA_A, "base_ref": "main", "registered_by": OWNER}

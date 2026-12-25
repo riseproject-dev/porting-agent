@@ -25,7 +25,7 @@ def record_in(state: str, revision: int = 3) -> dict:
                        scope_coverage_complete=True)
     if phase in ("queued", "planning", "provisioning"):
         rec["fork"] = None
-    if phase in ("upstream_review", "release_wait", "released"):
+    if phase in ("upstream_review", "upstream_tracking", "release_wait", "released"):
         rec["upstream_pr"] = copy.deepcopy(UPSTREAM_PR)
     if phase == "parked":
         rec.update(parked_reason="x", previous_phase="development")
