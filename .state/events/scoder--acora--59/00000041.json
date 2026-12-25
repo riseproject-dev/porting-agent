@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T15:15:09.599808+00:00",
+  "cause": {
+    "id": "reminder-10",
+    "type": "tick"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "from_state": "upstream_review.waiting_human",
+    "pending_human_action": "answer_reviewer",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T15:09:50.194439+00:00",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51804962029
+  },
+  "schema_version": 1,
+  "sequence": 41,
+  "to": {}
+}
