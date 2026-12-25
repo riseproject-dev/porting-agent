@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-25T20:02:32.527918+00:00",
+  "cause": {
+    "id": "reminder-5",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-fmt/117",
+  "details": {
+    "bound_to": {
+      "head": "0219c0739582099960f79b0c45d42f4aac9f273b",
+      "revision": 5
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "mismatch": null,
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/117#issuecomment-7965650939",
+    "pending_human_action": "open_upstream_pr",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T19:55:45.456914+00:00",
+    "submitter": "luhenry",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51839698579
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {}
+}

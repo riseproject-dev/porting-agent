@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T20:02:32.527918+00:00",
+  "cause": {
+    "id": "reminder-5",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+  "details": {
+    "bound_to": {
+      "head": "cd211cda0adf8195bd82aeee21fac2fd6a3c572c",
+      "revision": 5
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T19:55:45.456914+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51839698579
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T20:02:32.527918+00:00",
+  "cause": {
+    "id": "ci-1507561007-51337803954-1",
+    "type": "observation"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "clean_head": "9a1b6df730c0ce2fecc4bbbdfdaf3dc6dac1954c",
+    "evidence_id": "ci-1507561007-51337803954-1",
+    "from_state": "handoff.preparing",
+    "head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51839698579
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}
