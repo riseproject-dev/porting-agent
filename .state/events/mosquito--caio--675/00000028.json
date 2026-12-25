@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T18:24:46.005955+00:00",
+  "cause": {
+    "id": "package-comment-8073472795",
+    "type": "tick"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "db399e114defc30c1f64f90a873eb9054ec244ab",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/675#issuecomment-8073472795",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51828234940
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

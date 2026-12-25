@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-25T18:24:46.005955+00:00",
+  "contribution_id": "jquast--wcwidth/655",
+  "data": {
+    "artifact": {
+      "artifact_id": 17866080114,
+      "run_id": "51827531626"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "4268d874e4b834bec5a4d087b7b43ae3eb852a6e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "4268d874e4b834bec5a4d087b7b43ae3eb852a6e"
+      },
+      "series": {
+        "bytes": 3548,
+        "sha256": "38195b86572fdbfc20b76b68ad5364454700ce083cc8f99e8972c08c9cc108d4",
+        "text": "From 0c0c95370d2a5140f28ff1a9920918c379221abe Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:18:41 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd Linux riscv64 to the cibuildwheel release matrix following the\nexisting aarch64 native-runner precedent:\n\n- .github/workflows/wheels.yml: add an ubuntu-24.04-riscv row\n  (archs: riscv64) next to ubuntu-24.04-arm using RISC-V GitHub\n  Runners [1], so cibuildwheel builds and runs pytest natively on\n  riscv64 hardware.\n- pyproject.toml: add \"riscv64\" to [tool.cibuildwheel.linux] archs,\n  leaving manylinux-riscv64-image unset so cibuildwheel@v4.3.5 uses\n  manylinux_2_39 and musllinux_1_2 for cp310-abi3, cp314t, and cp315t.\n- tox.ini: register qemu-riscv64 alongside qemu-aarch64 in\n  [testenv:build-wheels] for local x86_64 wheel builds.\n\nTested locally in a linux/riscv64 container (GCC 13.3.0, Python\n3.12.3): all 181 libwcwidth C11 tests pass, the cp310-abi3 wheel builds\nwith _wcwidth_c.abi3.so and passes 2,049 pytest tests (14 skipped), and\ncibuildwheel 4.3.5 emits all 4 riscv64 identifiers accepted by\nbin/check-release.py. Tested in fork CI with cibuildwheel@v4.3.5 on\nubuntu-24.04-riscv: all 4 riscv64 wheels built and passed pytest in\n18m 32s.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 2 ++\n pyproject.toml               | 2 +-\n tox.ini                      | 3 ++-\n 3 files changed, 5 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 8603778..1e1d51f 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -36,6 +36,8 @@ jobs:\n             archs: x86_64 i686\n           - os: ubuntu-24.04-arm\n             archs: aarch64\n+          - os: ubuntu-24.04-riscv\n+            archs: riscv64\n           - os: macos-latest\n             archs: arm64\n           - os: macos-26-intel\ndiff --git a/pyproject.toml b/pyproject.toml\nindex d8819bb..c3e7d2a 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -79,7 +79,7 @@ test-requires = \"pytest pytest-cov\"\n test-command = \"python -m pytest {project}/tests --verbose --durations=10 --import-mode=importlib --no-cov\"\n \n [tool.cibuildwheel.linux]\n-archs = [ \"x86_64\", \"i686\", \"aarch64\" ]\n+archs = [ \"x86_64\", \"i686\", \"aarch64\", \"riscv64\" ]\n # Each arch has a native runner in wheels.yml, so nothing ships emulated and\n # untested.  manylinux2014 (glibc 2.17) rather than cibuildwheel's\n # manylinux_2_28 default: it reaches older distros and installs on newer ones.\ndiff --git a/tox.ini b/tox.ini\nindex da9c371..4601066 100644\n--- a/tox.ini\n+++ b/tox.ini\n@@ -219,9 +219,10 @@ skip_install = true\n deps = -r requirements-wheels.txt\n allowlist_externals = docker, sh\n commands_pre =\n-    # Register aarch64 binfmt handlers only when the host has none; installing\n+    # Register aarch64 and riscv64 binfmt handlers only when the host has none; installing\n     # them from your distribution instead is documented in docs/intro.rst.\n     - sh -c 'test -e /proc/sys/fs/binfmt_misc/qemu-aarch64 || docker run --rm --privileged tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64'\n+    - sh -c 'test -e /proc/sys/fs/binfmt_misc/qemu-riscv64 || docker run --rm --privileged tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install riscv64'\n commands =\n     cibuildwheel --output-dir {toxinidir}/wheelhouse {posargs}\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 441aad3cf5164ed0d3453f4fb9c9bfc4db15662f, cherry-picked 25402a74d701da2a672aeb2df25cec116c25e947 (leaving out all 4 {debug} commits), amended the commit message to include fork CI verification alongside local verification while keeping RISC-V GitHub Runners [1] reference, and drafted PR text covering motivation, RISE links, GitHub App permissions, QEMU alternative, exact build times from GitHub Actions API, and temporary fork adjustments.",
+          "evidence": "Tree SHA 47b2c65e7bc8ee9b7d0bd121d3f43061f765a3fe matches approved non-debug commit 25402a74d701da2a672aeb2df25cec116c25e947^{tree}; series_digest=38195b86572fdbfc20b76b68ad5364454700ce083cc8f99e8972c08c9cc108d4; text_digest=e4af50e1e4ea630a6d28590446fe9c6d2a6679ac0b1151de1aaf8653387d5e1d; fork CI runs 51384802564 (wheels.yml, ubuntu-24.04-riscv 18m 32s) and 51384802478 (ci.yml) verified via GitHub Actions API.",
+          "lesson": "Fetching sibling workflow run timings directly from GitHub Actions API provides exact per-runner build-time comparisons for upstream maintainers.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and refine message and PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on base_sha (branch rewrite) and drafted the upstream PR title and description.",
+          "why": "Strip fork-only {debug} workflow commits while preserving the exact approved non-debug tree and meeting jquast/wcwidth commit conventions, contributing instructions, and upstream engagement guidelines."
+        },
+        {
+          "what": "Ran 1 round of 3 parallel independent read-only reviewers over series.mbox and text.md.",
+          "why": "Verify commit conventions, attribution, tree integrity, PR description completeness, scope, security, and alignment with project guidelines before delivery."
+        }
+      ],
+      "contribution_id": "jquast--wcwidth/655",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "3185278537b03e0174f85fd658aea2546e92652f8ac4f49ced1cb22664e507ff",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted that wheels.yml run 51384802564 (job 158763658444, 18m 32s and sibling runner timings) and ci.yml run 51384802478 on 4268d874e4b834bec5a4d087b7b43ae3eb852a6e are not embedded in history.json, so a read-only local review could not re-fetch them.",
+            "resolution": "Confirmed all cited run IDs, job ID, and per-runner durations were read directly from GitHub Actions API (actions_list on riseproject-upstreaming/jquast--wcwidth); no edit needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Sibling fork CI run IDs and per-runner timings not recorded in history.json"
+          }
+        ],
+        "round_digests": [
+          "38195b86572fdbfc20b76b68ad5364454700ce083cc8f99e8972c08c9cc108d4"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (commit conventions/attribution/tree integrity, PR description/upstream engagement, and correctness/scope/security). Verdicts: OK, OK, OK with notes. No P0 or P1 findings; 1 P2 verification note about API-fetched sibling CI run IDs confirmed accurate.",
+        "text_digest": "e4af50e1e4ea630a6d28590446fe9c6d2a6679ac0b1151de1aaf8653387d5e1d"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for jquast/wcwidth: cherry-picked the single non-debug commit onto base_sha on branch rewrite (dropping all 4 {debug} workflow commits), refined its commit message with separated local and fork CI verification, drafted the upstream PR title and description, and completed 1 review-loop round with 3 independent reviewers (0 P0, 0 P1, 1 P2 note).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree identity against approved non-debug commit",
+          "evidence": "git -C fork rev-parse HEAD^{tree} == 25402a74d701da2a672aeb2df25cec116c25e947^{tree} == 47b2c65e7bc8ee9b7d0bd121d3f43061f765a3fe",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution check",
+          "evidence": "Single commit 'Add Linux riscv64 wheel builds' (30 chars, no trailing period, no unauthorized trailers, author riseproject-upstreaming[bot]).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer submission_rewrite review loop (Round 1)",
+          "evidence": "All 3 reviewers returned OK / OK with notes (0 P0, 0 P1, 1 P2 note confirming API-fetched run IDs).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "jquast--wcwidth/655@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:55:08.514977+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51827531626"
+    }
+  },
+  "digests": {
+    "report": "06d96749a3111a4ffae6d4cec8c6ad7b674898a57d9f5c873178a961e8a6b6fe"
+  },
+  "evidence_id": "report-jquast--wcwidth--655-r4-51827531626",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for jquast/wcwidth: cherry-picked the single non-debug commit onto base_sha on branch rewrite (dropping all 4 {debug} workflow commits), refined its commit message with separated local and fork CI verification, drafted the upstream PR title and description, and completed 1 review-loop round with 3 independent reviewers (0 P0, 0 P1, 1 P2 note)."
+}

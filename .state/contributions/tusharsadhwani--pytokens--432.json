@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "c2433a4b0abd98f4c4699cf784516bce006cafce",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/wheels.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-25T18:24:46.005955+00:00",
+  "clean_head_sha": "c2433a4b0abd98f4c4699cf784516bce006cafce",
   "contribution_id": "tusharsadhwani--pytokens/432",
   "created_at": "2026-12-22T18:00:49.348428+00:00",
   "debug_commits": [],
@@ -125,7 +131,7 @@
     "number": 432,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/432"
   },
-  "updated_at": "2026-12-25T18:15:37.496845+00:00",
+  "updated_at": "2026-12-25T18:24:46.005955+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "e087823ddf4ac81e048a0874fbdf7cdd856579ea",

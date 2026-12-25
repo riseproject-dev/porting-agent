@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-25T18:24:46.005955+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17865775256,
+      "run_id": "51827523652"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "9f6eac6823712e912a51e432e343cb6e08da4dd3"
+      },
+      "series": {
+        "bytes": 5237,
+        "sha256": "db55b5d61e50b798cc72c55aa7fbe22af3f3856406ff36a9b06b2eed2c7cd87e",
+        "text": "From 416b8163d2d6153b5c498af0274f4f40a01f353b Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 16:55:00 +0000\nSubject: [PATCH 1/3] fix rf_add_library for cmake 4.5\n\nPass ${ARGN} instead of ${ARGV} to python_add_library in rf_add_library\nso the target name is not forwarded as a source file. Raising the CMake\npolicy range to 3.15...4.5 in f91239d broke sdist wheel builds under\nCMake 4.5 (https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799)\nwith \"Cannot find source file: _initialize\".\n\nApplies the same fix as rapidfuzz/RapidFuzz@9ea396b.\n---\n src/cydifflib/CMakeLists.txt | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/src/cydifflib/CMakeLists.txt b/src/cydifflib/CMakeLists.txt\nindex 4799ae1..3c7c64d 100644\n--- a/src/cydifflib/CMakeLists.txt\n+++ b/src/cydifflib/CMakeLists.txt\n@@ -20,7 +20,7 @@ endfunction(create_cython_target)\n \n function(rf_add_library name)\n   if(CMAKE_VERSION VERSION_LESS 3.17)\n-    python_add_library(${name} MODULE ${ARGV})\n+    python_add_library(${name} MODULE ${ARGN})\n     get_property(\n       suffix\n       TARGET ${name}\n@@ -30,7 +30,7 @@ function(rf_add_library name)\n     endif()\n     set_property(TARGET ${name} PROPERTY SUFFIX \".${Python_SOABI}${suffix}\")\n   else()\n-    python_add_library(${name} MODULE WITH_SOABI ${ARGV})\n+    python_add_library(${name} MODULE WITH_SOABI ${ARGN})\n   endif()\n endfunction(rf_add_library)\n \n-- \n2.56.1\n\n\nFrom 56581959ade86519ec5fc71e9cb30dd645bbffee Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 16:55:02 +0000\nSubject: [PATCH 2/3] upgrade cibuildwheel to v3.4.1\n\nUpgrade pypa/cibuildwheel from v2.23.2 to v3.4.1 in build_wheels_linux.\ncibuildwheel added Linux riscv64 support in v3.1.2, and v3.4.1 is the\nlatest 3.x release while preserving Python 3.9 support.\n\nUnder cibuildwheel v3, arch: auto becomes 64-bit-only (dropping Linux\ni686 wheels, which also avoids DNS resolution failures inside\nmanylinux2014_i686 on current ubuntu-latest runners) and the default\nLinux image moves from manylinux2014 to manylinux_2_28 (matching\nrapidfuzz/RapidFuzz). Set CIBW_ENABLE to \"pypy pypy-eol\" so the\nexisting pp39-*, pp310-*, and pp311-* matrix jobs continue building\nPyPy wheels.\n\nLeave build_wheels_pyodide on pypa/cibuildwheel@v2.23.2 since riscv64\nonly needs the upgrade in build_wheels_linux.\n---\n .github/workflows/build.yml | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex 400161c..d67c69d 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -149,6 +149,7 @@ jobs:\n     env:\n       CIBW_ARCHS_LINUX: ${{matrix.arch}}\n       CIBW_BUILD: ${{matrix.python_tag}}\n+      CIBW_ENABLE: \"pypy pypy-eol\"\n       CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"\n       CIBW_TEST_REQUIRES: pytest\n       CIBW_TEST_COMMAND: pytest {package}/tests\n@@ -169,7 +170,7 @@ jobs:\n         name: Set up QEMU\n \n       - name: Build wheel\n-        uses: pypa/cibuildwheel@v2.23.2\n+        uses: pypa/cibuildwheel@v3.4.1\n         with:\n           package-dir: cydifflib.tar.gz\n           output-dir: wheelhouse\n-- \n2.56.1\n\n\nFrom d2aa2a90b417b56c8d81cbcc0def4b35e74b5406 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 16:55:04 +0000\nSubject: [PATCH 3/3] add riscv64 linux wheel builds\n\nAdd riscv64 to the build_wheels_linux matrix in\n.github/workflows/build.yml using the existing ubuntu-latest + QEMU\nsetup. Exclude PyPy tags (pp39-*, pp310-*, pp311-*) for riscv64 and\nadd riscv64 to CIBW_TEST_SKIP to match the other emulated Linux\narchitectures (aarch64, ppc64le, s390x).\n---\n .github/workflows/build.yml | 10 ++++++++--\n 1 file changed, 8 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex d67c69d..c2fdf96 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -130,7 +130,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        arch: [auto, aarch64, ppc64le, s390x]\n+        arch: [auto, aarch64, ppc64le, s390x, riscv64]\n         python_tag: [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp312-*\", \"cp313-*\", \"pp39-*\", \"pp310-*\", \"pp311-*\"]\n         exclude:\n           # PyPy builds not available for these platforms\n@@ -146,11 +146,17 @@ jobs:\n             python_tag: \"pp310-*\"\n           - arch: s390x\n             python_tag: \"pp311-*\"\n+          - arch: riscv64\n+            python_tag: \"pp39-*\"\n+          - arch: riscv64\n+            python_tag: \"pp310-*\"\n+          - arch: riscv64\n+            python_tag: \"pp311-*\"\n     env:\n       CIBW_ARCHS_LINUX: ${{matrix.arch}}\n       CIBW_BUILD: ${{matrix.python_tag}}\n       CIBW_ENABLE: \"pypy pypy-eol\"\n-      CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"\n+      CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x,riscv64},*musllinux_*}\"\n       CIBW_TEST_REQUIRES: pytest\n       CIBW_TEST_COMMAND: pytest {package}/tests\n       CIBW_BUILD_VERBOSITY: 3\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked d2738514 (CMake 4.5 rf_add_library fix), 01e6e11e (cibuildwheel v3.4.1 upgrade in build_wheels_linux), and 830945e3 (riscv64 Linux wheel builds) onto base_sha f91239d8, shortened titles to 30-32 chars (within main max 38), wrapped bodies to <=72 chars, and wrote a PR description covering RISE motivation, cibuildwheel v3 changes, exact QEMU timings vs s390x/ppc64le, native ubuntu-24.04-riscv alternative, and fork-only CI disclosures.",
+          "evidence": "All 3 commit trees verified byte-for-byte identical to the approved non-debug commits (1d77ef0b, 6c9624a3, 8052e917); series.mbox sha256 db55b5d61e50b798cc72c55aa7fbe22af3f3856406ff36a9b06b2eed2c7cd87e; text_digest de3db7274cbfc5c6a8882ff9857040b5b2138077ae124227b7db296a4f20d982; Round 1 review 3/3 passed (2 OK, 1 OK with 1 optional P2 note).",
+          "lesson": "Preserving the 3-commit structure with concise titles and wrapped bodies satisfies main's commit conventions and owner steering without altering any code or trees.",
+          "outcome": "adopted",
+          "title": "3-commit non-debug cherry-pick rewrite with wrapped messages and maintainer-focused PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json, history.json, fork git history, upstream PRs, rapidfuzz/.github, rapidfuzz/RapidFuzz riscv64 PRs (#474, #475, #482), and fork CI run 51387620384 job durations.",
+          "why": "Verify contribution guidelines, PR template absence, commit conventions, reviewer expectations, and exact CI timings before reshaping the series and writing the PR text."
+        },
+        {
+          "what": "Rebuilt the 3 non-debug commits on base_sha f91239d8 on branch rewrite via git cherry-pick and message-only git commit --amend, omitting the 2 fork-only {debug} commits.",
+          "why": "Produce a clean upstream series whose intermediate and final trees match the approved non-debug commits identically while following main's concise imperative commit style."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran Round 1 of 3 parallel independent reviewers.",
+          "why": "Verify tree fidelity, commit conventions, owner steering, contributing guidelines, and upstream engagement quality before writing porting-out/."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "9a6acf1bcf005de938afc3971b54134d80aa04f21d497ad2525ba9631217502a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Commit 2 notes leaving build_wheels_pyodide on v2.23.2 without mentioning build_wheels_windows and build_wheels_macos, which also stay on v2.23.2.",
+            "resolution": "Deferred as optional P2: statement is factually accurate, build_wheels_pyodide is the only other ubuntu-latest wheel job, and it reflects owner steering.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit 2 body singles out build_wheels_pyodide among unchanged cibuildwheel jobs"
+          }
+        ],
+        "round_digests": [
+          "db55b5d61e50b798cc72c55aa7fbe22af3f3856406ff36a9b06b2eed2c7cd87e"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewers (tree fidelity/attribution, commit conventions/steering, PR text/contributing guidelines/expectations) on series.mbox sha256 db55b5d61e50b798cc72c55aa7fbe22af3f3856406ff36a9b06b2eed2c7cd87e and text_digest de3db7274cbfc5c6a8882ff9857040b5b2138077ae124227b7db296a4f20d982. Results: 2 OK, 1 OK with 1 optional P2 note (deferred); 0 P0 and 0 P1 findings.",
+        "text_digest": "de3db7274cbfc5c6a8882ff9857040b5b2138077ae124227b7db296a4f20d982"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for rapidfuzz/CyDifflib from approved head 9f6eac6823712e912a51e432e343cb6e08da4dd3 on base f91239d8f04835292188d0755b84512372ba38ac. Cherry-picked the 3 non-debug commits onto branch rewrite with identical trees, refined commit subjects and wrapped bodies to match main conventions, wrote the upstream PR title and description, and passed Round 1 independent review across 3 parallel reviewers (2 OK, 1 OK with 1 optional P2 note).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality of all 3 rewrite commits against approved non-debug commits",
+          "evidence": "git rev-parse tree matched for all 3 commits: 1d77ef0b2cb5d07fb9eb9059262a0de4df29c283, 6c9624a3f1838b7ed8b332471c410d45adbd24f5, 8052e917c414d45aacbd3e0d42554cbaadba6b74",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and formatting check on final non-debug tree",
+          "evidence": "python3 yaml.safe_load passed on .github/workflows/build.yml (241 lines, no tabs); src/cydifflib/CMakeLists.txt (40 lines, no tabs)",
+          "result": "passed"
+        },
+        {
+          "check": "Hygiene check on series.mbox and PR text (ASCII/no U+2014, no @ mentions in PR text, no AI mentions)",
+          "evidence": "Verified via Python script and reviewer grep checks: zero U+2014, zero @ in text.md, zero AI mentions",
+          "result": "passed"
+        },
+        {
+          "check": "Round 1 independent review loop (3 parallel reviewers)",
+          "evidence": "2/3 Verdict OK, 1/3 Verdict OK with notes (1 optional P2 note deferred); 0 P0, 0 P1 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:55:08.514977+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "51827523652"
+    }
+  },
+  "digests": {
+    "report": "e9080d4d42243354e3d39fdd8a6f3819cb4dfc99cb0449b0f2d20086e9d24380"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r8-51827523652",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for rapidfuzz/CyDifflib from approved head 9f6eac6823712e912a51e432e343cb6e08da4dd3 on base f91239d8f04835292188d0755b84512372ba38ac. Cherry-picked the 3 non-debug commits onto branch rewrite with identical trees, refined commit subjects and wrapped bodies to match main conventions, wrote the upstream PR title and description, and passed Round 1 independent review across 3 parallel reviewers (2 OK, 1 OK with 1 optional P2 note)."
+}

@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-25T18:24:46.005955+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "approved_head": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+    "artifact": {
+      "artifact_id": 17865775256,
+      "expires_at": "2027-01-24T18:26:53Z",
+      "run_id": "51827523652"
+    },
+    "base_sha": "f91239d8f04835292188d0755b84512372ba38ac",
+    "body": "## Motivation\n\nPython and its packaging ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, installing `cydifflib` on `linux/riscv64` falls back to a source build, which requires a C++17 compiler, CMake, and Ninja.\n\n`cydifflib` is tracked on the [RISE RISC-V Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) (and is a dependency of downstream packages such as `hdx-python-utilities`) as a package with no runtime dependencies and pure-Python build and test dependencies on PyPI. To be transparent about demand: we are not aware of a specific end-user issue requesting `cydifflib` on `riscv64`; this PR is part of the RISE Project's effort to broaden `linux/riscv64` wheel availability across the Python ecosystem.\n\n## Changes\n\n1. **`fix rf_add_library for cmake 4.5`** (`src/cydifflib/CMakeLists.txt`): Pass `${ARGN}` instead of `${ARGV}` to `python_add_library` in `rf_add_library`, applying the same fix as [rapidfuzz/RapidFuzz commit 9ea396b](https://github.com/rapidfuzz/RapidFuzz/commit/9ea396b70f7aab38e92ee8e48b4dc2454f34d02e). This resolves the pre-existing `build_sdist` failure under CMake 4.5 on `main` ([run 49905968799](https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799)).\n2. **`upgrade cibuildwheel to v3.4.1`** (`.github/workflows/build.yml`): Upgrade `pypa/cibuildwheel` from `v2.23.2` to `v3.4.1` in `build_wheels_linux` (keeping `build_wheels_pyodide` on `v2.23.2`). `cibuildwheel` added Linux `riscv64` support in `v3.1.2`, and `v3.4.1` is the latest 3.x release while preserving Python 3.9 support.\n   - Notable `cibuildwheel` v3 default changes for Linux: `arch: auto` becomes 64-bit-only (dropping Linux `i686` wheels, which also avoids DNS resolution failures inside `manylinux2014_i686` on current `ubuntu-latest` runners), and the default Linux image moves from `manylinux2014` to `manylinux_2_28` (matching `rapidfuzz/RapidFuzz`).\n   - Sets `CIBW_ENABLE: \"pypy pypy-eol\"` in `build_wheels_linux` so existing `pp39-*`, `pp310-*`, and `pp311-*` PyPy wheel builds continue working under `cibuildwheel` v3.\n3. **`add riscv64 linux wheel builds`** (`.github/workflows/build.yml`): Add `riscv64` to the `build_wheels_linux` matrix (`cp39-*` through `cp313-*`), exclude PyPy tags (`pp39-*`, `pp310-*`, `pp311-*`) for `riscv64`, and add `riscv64` to `CIBW_TEST_SKIP` to match the other emulated Linux architectures (`aarch64`, `ppc64le`, `s390x`).\n\nNo runtime dependencies are added and no Python or Cython source files are modified.\n\n## CI cost and runner options\n\nThis change uses the existing `ubuntu-latest` + QEMU setup in `build_wheels_linux`, so no additional runner configuration is required.\n\nIn fork CI ([run 51387620384](https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51387620384)), the 5 `riscv64` jobs (`cp39-*` through `cp313-*`) completed in **8m02s to 9m54s** (average ~9m06s), in line with the existing emulated `s390x` jobs (**6m20s to 10m49s**, average ~9m00s) and `ppc64le` jobs (**5m02s to 8m16s**, average ~6m15s).\n\nBecause the `rapidfuzz` organization already has the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) app installed (as used in `rapidfuzz/RapidFuzz`), if you prefer native `ubuntu-24.04-riscv` runners over QEMU, this PR can be switched to `ubuntu-24.04-riscv` instead.\n\n## Verification\n\n- **Fork CI** ([run 51387620384](https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51387620384)): `build_sdist`, all 31 `build_wheels_linux` jobs (all 5 `riscv64` CPython 3.9-3.13 jobs, plus `auto`, `aarch64`, `ppc64le`, `s390x`, and PyPy 3.9-3.11), and `build_wheels_windows` passed.\n- **Local `linux/riscv64` container test**: Built the sdist and `cydifflib-1.2.0-cp312-cp312-linux_riscv64.whl` on Ubuntu 24.04 `riscv64` (GCC 13.3.0, CMake 3.28.3, Ninja 1.13.2) and ran `pytest` (29 passed).\n- **Temporary fork-only CI adjustments (not included in this PR)**: During fork CI validation, `build_wheels_macos` was temporarily disabled (hosted `macos-13`/`macos-14` runners were unavailable on the fork) and `build_wheels_pyodide` was temporarily disabled (`pypa/cibuildwheel` `v2.23.2` hits a pre-existing HTTP 404 fetching `pyodide-cross-build-environments.json` from `pyodide/pyodide` `main`).",
+    "candidate_tree": "03145f08aacd7ae9be8980efcf83ca9ab1cd98d1",
+    "clean_tree": "8052e917c414d45aacbd3e0d42554cbaadba6b74",
+    "commits": [
+      {
+        "message": "fix rf_add_library for cmake 4.5\n\nPass ${ARGN} instead of ${ARGV} to python_add_library in rf_add_library\nso the target name is not forwarded as a source file. Raising the CMake\npolicy range to 3.15...4.5 in f91239d broke sdist wheel builds under\nCMake 4.5 (https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799)\nwith \"Cannot find source file: _initialize\".\n\nApplies the same fix as rapidfuzz/RapidFuzz@9ea396b.",
+        "tree": "1d77ef0b2cb5d07fb9eb9059262a0de4df29c283"
+      },
+      {
+        "message": "upgrade cibuildwheel to v3.4.1\n\nUpgrade pypa/cibuildwheel from v2.23.2 to v3.4.1 in build_wheels_linux.\ncibuildwheel added Linux riscv64 support in v3.1.2, and v3.4.1 is the\nlatest 3.x release while preserving Python 3.9 support.\n\nUnder cibuildwheel v3, arch: auto becomes 64-bit-only (dropping Linux\ni686 wheels, which also avoids DNS resolution failures inside\nmanylinux2014_i686 on current ubuntu-latest runners) and the default\nLinux image moves from manylinux2014 to manylinux_2_28 (matching\nrapidfuzz/RapidFuzz). Set CIBW_ENABLE to \"pypy pypy-eol\" so the\nexisting pp39-*, pp310-*, and pp311-* matrix jobs continue building\nPyPy wheels.\n\nLeave build_wheels_pyodide on pypa/cibuildwheel@v2.23.2 since riscv64\nonly needs the upgrade in build_wheels_linux.",
+        "tree": "6c9624a3f1838b7ed8b332471c410d45adbd24f5"
+      },
+      {
+        "message": "add riscv64 linux wheel builds\n\nAdd riscv64 to the build_wheels_linux matrix in\n.github/workflows/build.yml using the existing ubuntu-latest + QEMU\nsetup. Exclude PyPy tags (pp39-*, pp310-*, pp311-*) for riscv64 and\nadd riscv64 to CIBW_TEST_SKIP to match the other emulated Linux\narchitectures (aarch64, ppc64le, s390x).",
+        "tree": "8052e917c414d45aacbd3e0d42554cbaadba6b74"
+      }
+    ],
+    "head": "421ff778b93dd8e4ca876243fecc2de595f65c32",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "db55b5d61e50b798cc72c55aa7fbe22af3f3856406ff36a9b06b2eed2c7cd87e",
+    "text_digest": "de3db7274cbfc5c6a8882ff9857040b5b2138077ae124227b7db296a4f20d982",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "db55b5d61e50b798cc72c55aa7fbe22af3f3856406ff36a9b06b2eed2c7cd87e"
+  },
+  "evidence_id": "submission-rewrite-rapidfuzz--cydifflib--146-r8-51827523652",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
