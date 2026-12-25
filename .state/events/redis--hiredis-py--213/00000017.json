@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T19:51:08.212481+00:00",
+  "cause": {
+    "id": "upstream-branch-9a1b6df730c0ce2fecc4bbbdfdaf3dc6dac1954c",
+    "type": "tick"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/REUSABLE-wheeler.yaml, .github/workflows/integration.yaml, .github/workflows/wheelbuild-labeled.yaml",
+    "from_state": "handoff.preparing",
+    "head": "9a1b6df730c0ce2fecc4bbbdfdaf3dc6dac1954c",
+    "series_head": "2dc752e853382c69f36dddf289a4af5877c4d7e3",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51838529570
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

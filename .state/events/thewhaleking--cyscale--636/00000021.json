@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T19:51:08.212481+00:00",
+  "cause": {
+    "id": "reminder-5",
+    "type": "tick"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "bound_to": {
+      "head": "6bb2cf0ee6fe101357bc69a127cc4e7e07bddc03",
+      "revision": 5
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T19:42:52.547319+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51838529570
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {}
+}
