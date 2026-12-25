@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-25T22:58:13.853253+00:00",
+  "contribution_id": "shapely--shapely/676",
+  "data": {
+    "artifact": {
+      "artifact_id": 17877432554,
+      "run_id": "51859706302"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d075cf5e752084f10f637f637e24b02697f5f2b7",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d075cf5e752084f10f637f637e24b02697f5f2b7"
+      },
+      "series": {
+        "bytes": 3940,
+        "sha256": "51d24de2830e8dc25b3599e9a1f922796c56c5e53cfc92932678fcc6819e6090",
+        "text": "From ee587e05a4482dd22f675907b7462186ad0ac8fc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Fri, 25 Dec 2026 19:28:21 +0000\nSubject: [PATCH] BLD: build linux riscv64 wheels on github actions\n\nAdd manylinux_2_39_riscv64 and musllinux_1_2_riscv64 rows to\nbuild_wheels_linux in .github/workflows/release.yml on the native\nubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1],\nfollowing the existing ubuntu-24.04-arm (aarch64) precedent.\n\nSet CIBW_MANYLINUX_RISCV64_IMAGE and CIBW_MUSLLINUX_RISCV64_IMAGE to the\nGEOS base images built from ci/Dockerfile. Set up Python 3.14 from the\nrunner toolcache via actions/setup-python on riscv64 rows so\npypa/cibuildwheel v4.4.0 runs with pip >= 26.2 instead of falling back to\nsystem python3 (pip 24.0), since pypa/cibuildwheel only runs setup-python\nautomatically on X64 and ARM64 runners. Scope\nPIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\nPIP_PREFER_BINARY=true to CIBW_ENVIRONMENT and CIBW_TEST_ENVIRONMENT on\nriscv64 rows so numpy resolves as a binary wheel until PyPI ships\nriscv64 numpy wheels (https://github.com/numpy/numpy/issues/30216).\n\nValidated locally in a linux/riscv64 Ubuntu 24.04 container by building\nGEOS 3.14.1 and shapely against Python 3.12.16, running\npytest --pyargs shapely.tests, and checking cibuildwheel 4.4.0 build\nidentifiers for manylinux_riscv64, musllinux_riscv64, and x86_64.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 21 +++++++++++++++++++++\n 1 file changed, 21 insertions(+)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 18f8d48..47a3799 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -83,6 +83,14 @@ jobs:\n             baseimage: musllinux_1_2_aarch64\n             cibw_build: \"*musllinux_aarch64\"\n             arch: aarch64\n+          - os: ubuntu-24.04-riscv\n+            baseimage: manylinux_2_39_riscv64\n+            cibw_build: \"*manylinux_riscv64\"\n+            arch: riscv64\n+          - os: ubuntu-24.04-riscv\n+            baseimage: musllinux_1_2_riscv64\n+            cibw_build: \"*musllinux_riscv64\"\n+            arch: riscv64\n     env:\n       basetag: 2026.10.26-1\n \n@@ -121,6 +129,14 @@ jobs:\n         run: cp ci/wheelbuilder/LICENSE_GEOS .\n         shell: bash\n \n+      # pypa/cibuildwheel only runs setup-python on X64/ARM64; system python3 on\n+      # ubuntu-24.04-riscv has pip 24.0 (<26.2)\n+      - name: Set up Python\n+        if: matrix.arch == 'riscv64'\n+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n+        with:\n+          python-version: \"3.14\"\n+\n       - name: Build wheels\n         uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0\n         # While reviewing dependabot updates, check the Security Scan status at\n@@ -133,6 +149,11 @@ jobs:\n           CIBW_MUSLLINUX_X86_64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n           CIBW_MANYLINUX_AARCH64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n           CIBW_MUSLLINUX_AARCH64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n+          # NumPy does not yet publish riscv64 wheels on PyPI (https://github.com/numpy/numpy/issues/30216)\n+          CIBW_ENVIRONMENT: ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}\n+          CIBW_TEST_ENVIRONMENT: ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}\n \n       - name: Upload artifacts\n         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 27ebd6f6753ddc8d6d4c02fa683fe2247a70a7b0 onto base_sha on branch rewrite (commit ee587e05a4482dd22f675907b7462186ad0ac8fc) with no code changes. Drafted PR title and body with fork CI timings from run 51836528542, RISE runner app disclosure, and QEMU alternative. Fixed Round 1 P0 (removed inaccurate zizmor claim on pre-commit run) and P1 (added GitHub App permission and 24-hour queue cancellation detail), then re-verified in Round 2.",
+          "evidence": "git rev-parse rewrite^{tree} == 27ebd6f6^{tree} (c286fa98068b532a1bd3c4798194c5b0af8dfd9f); series.mbox sha256 51d24de2830e8dc25b3599e9a1f922796c56c5e53cfc92932678fcc6819e6090; text_digest 1b7c7a84cf2001ce900804fdb78bc640c9ab94c9135d8e66caaea4a8fb18f8ed; Round 2 reviewers confirmed P0 and P1 resolved.",
+          "lesson": "Verify .pre-commit-config.yaml before stating which linters ran in a pre-commit workflow, and always include the exact GitHub App permission and 24-hour queue timeout in the runner disclosure.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and polish PR description via 2-round review loop"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the approved non-debug series on base_sha (d2ae6305a5e88adfe0815aa4d212a488e7266dd9) on branch rewrite and verify tree identity.",
+          "why": "Drop the fork-only {debug} macOS runner disablement commit while keeping the exact approved tree and commit conventions."
+        },
+        {
+          "what": "Draft the upstream PR title and description following CONTRIBUTING.md, plan contribution_guidelines, and upstream-engagement.md, then run the multi-reviewer review loop.",
+          "why": "Ensure factual accuracy, maintainer expectations, runner/app disclosures, and clean commit conventions before upstream submission."
+        }
+      ],
+      "contribution_id": "shapely--shapely/676",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "fc58909a4a9b36b62632dbca42afd48e54dbac854af6c9c3b6a890fc1dcc15aa",
+      "open_items": [
+        "Human submitter note (P2): shapely/shapely CONTRIBUTING.md requires human-only attribution, upfront AI disclosure, and issue-first consensus for AI-assisted PRs (no upstream riscv64 issue exists). Handle authorship, disclosure, and issue discussion when submitting."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 26 stated 'pre-commit (including zizmor)', but .pre-commit-config.yaml only configures pre-commit-hooks, ruff, doc8, and cffconvert, not zizmor.",
+            "resolution": "Removed '(including `zizmor`)' from text.md; Round 2 reviewer verified the fix against .pre-commit-config.yaml.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Inaccurate claim that pre-commit CI run included zizmor"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 19 omitted the organization permission (Self-hosted runners: read and write) and 24-hour queue cancellation behavior required by upstream-engagement.md.",
+            "resolution": "Added third-party runner clarification, organization permission, and 24-hour queue cancellation detail to text.md; Round 2 reviewer confirmed resolved.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Missing RISE GitHub App permission and 24-hour queue timeout in runner disclosure"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "CONTRIBUTING.md requires human-only attribution, upfront AI disclosure, and issue-first consensus for AI-generated PRs; no upstream riscv64 issue exists yet.",
+            "resolution": "Recorded in open_items for the human submitter to handle attribution, policy disclosure, and issue discussion when opening the upstream PR.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Upstream CONTRIBUTING.md AI-policy considerations for human submitter"
+          }
+        ],
+        "round_digests": [
+          "51d24de2830e8dc25b3599e9a1f922796c56c5e53cfc92932678fcc6819e6090",
+          "51d24de2830e8dc25b3599e9a1f922796c56c5e53cfc92932678fcc6819e6090"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewers on series.mbox (sha256 51d24de2830e8dc25b3599e9a1f922796c56c5e53cfc92932678fcc6819e6090) and text.md (sha256 bc91803ec1769577501823b4895492b3b8b70ce4ffcbe18df48e051125fafc1f), finding 1 P0 (inaccurate zizmor claim on pre-commit run), 1 P1 (missing GitHub App permission/queue timeout), and 1 P2 (human-submitter CONTRIBUTING.md AI policy note). Both P0 and P1 were fixed in text.md (sha256 1b7c7a84cf2001ce900804fdb78bc640c9ab94c9135d8e66caaea4a8fb18f8ed). Round 2 ran 2 fresh parallel reviewers who confirmed both P0 and P1 resolved with zero new defects, leaving only the report-only P2 note.",
+        "text_digest": "1b7c7a84cf2001ce900804fdb78bc640c9ab94c9135d8e66caaea4a8fb18f8ed"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for shapely/shapely: cherry-picked the single approved non-debug commit onto base_sha on branch rewrite (identical tree c286fa98068b532a1bd3c4798194c5b0af8dfd9f, omitting the fork-only {debug} macOS commit), drafted the PR title and description, and completed a 2-round independent review loop resolving 1 P0 and 1 P1 finding.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite branch and approved non-debug commit",
+          "evidence": "rewrite^{tree} and 27ebd6f6753ddc8d6d4c02fa683fe2247a70a7b0^{tree} both equal c286fa98068b532a1bd3c4798194c5b0af8dfd9f.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs on approved head d075cf5e752084f10f637f637e24b02697f5f2b7",
+          "evidence": "Build and publish run 51836528542 (manylinux_2_39_riscv64 45.0m, musllinux_1_2_riscv64 47.1m), pre-commit run 51836528708, and Tests run 51836528540 all succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers) raised 1 P0, 1 P1, 1 P2; Round 2 (2 fresh reviewers) confirmed P0 and P1 fixed with 0 new defects and only the report-only P2 note remaining.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "shapely--shapely/676@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T22:30:03.948583+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "51859706302"
+    }
+  },
+  "digests": {
+    "report": "ffbf5a807aa0fd69453d6f59cbfc47adefcc38c98e8cbcd334b1113ce5602ffe"
+  },
+  "evidence_id": "report-shapely--shapely--676-r7-51859706302",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for shapely/shapely: cherry-picked the single approved non-debug commit onto base_sha on branch rewrite (identical tree c286fa98068b532a1bd3c4798194c5b0af8dfd9f, omitting the fork-only {debug} macOS commit), drafted the PR title and description, and completed a 2-round independent review loop resolving 1 P0 and 1 P1 finding."
+}
