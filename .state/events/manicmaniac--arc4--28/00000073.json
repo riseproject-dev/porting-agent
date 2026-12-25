@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-25T08:48:14.309685+00:00",
+  "cause": {
+    "id": "release-manicmaniac--arc4--28-fdcf114d2976-0.6.1",
+    "type": "observation"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "arc4": "0.6.1"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "arc4": [
+        "arc4-0.6.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "arc4-0.6.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "arc4-0.6.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "arc4-0.6.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "arc4-0.6.1-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51757531126
+  },
+  "schema_version": 1,
+  "sequence": 73,
+  "to": {
+    "phase": "released"
+  }
+}

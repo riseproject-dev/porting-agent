@@ -82,11 +82,12 @@
   "parked_reason": null,
   "paused": false,
   "paused_at": null,
+  "paused_at_commit": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "release_wait",
+  "phase": "released",
   "plan_evidence_id": "plan-manicmaniac--arc4--28-r16",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -105,7 +106,11 @@
   "processed_review_ids": [],
   "project_id": "manicmaniac--arc4",
   "refresh": null,
-  "release_acceptance": null,
+  "release_acceptance": {
+    "as_of": "2026-12-25T08:48:14.309685+00:00",
+    "complete": true,
+    "evidence_id": "release-manicmaniac--arc4--28-fdcf114d2976-0.6.1"
+  },
   "retirement": null,
   "revision": 25,
   "schema_version": 1,
@@ -124,7 +129,7 @@
     "number": 28,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
   },
-  "updated_at": "2026-12-25T08:39:09.304954+00:00",
+  "updated_at": "2026-12-25T08:48:14.309685+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
