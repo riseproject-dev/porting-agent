@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T23:09:21.896634+00:00",
+  "cause": {
+    "id": "upstream-branch-758e6909b6a9decc0ccffb8f3ec981f7a414cb79",
+    "type": "tick"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml, .github/workflows/tests.yml",
+    "from_state": "handoff.preparing",
+    "head": "758e6909b6a9decc0ccffb8f3ec981f7a414cb79",
+    "series_head": "63db259a5a49be001cb5168379d275f937719dc9",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51861635985
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}
