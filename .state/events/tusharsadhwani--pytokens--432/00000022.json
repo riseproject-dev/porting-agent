@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T18:45:57.684766+00:00",
+  "cause": {
+    "id": "package-comment-8073869197",
+    "type": "tick"
+  },
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "c2433a4b0abd98f4c4699cf784516bce006cafce",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/432#issuecomment-8073869197",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51830936889
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

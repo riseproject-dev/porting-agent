@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-25T18:45:57.684766+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "approved_head": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+    "artifact": {
+      "artifact_id": 17865369343,
+      "expires_at": "2027-01-24T18:40:30Z",
+      "run_id": "51827529180"
+    },
+    "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "body": "PR #227 added `riscv64` manylinux rows to `.github/workflows/ci.yaml`, but was authored before commit `5dda062` dropped Python 3.9 and added Python 3.15/3.15t. As a result, `cp39-manylinux_riscv64` fails on every weekly scheduled CI run (for example, [run 50895923883](https://github.com/python-cffi/cffi/actions/runs/50895923883)), `cp315` and `cp315t` riscv64 wheels are omitted, `cp314` and `cp314t` omit `test_args: '{package}/src/c'`, and `omit` expressions on `cp310`, `cp314`, and `cp314t` differ from `ppc64le` and `s390x`.\n\n### Changes\n\nAlign the `# riscv64 manylinux` matrix rows in `.github/workflows/ci.yaml` with `ppc64le` and `s390x`:\n\n- Remove the unsupported `cp39-manylinux_riscv64` row.\n- Add `cp315-manylinux_riscv64` and `cp315t-manylinux_riscv64` rows.\n- Add `test_args: '{package}/src/c'` to `cp314`, `cp314t`, `cp315`, and `cp315t`.\n- Align `omit` expressions on `cp310`, `cp314`, and `cp314t` with `ppc64le` and `s390x`.\n\n### Motivation\n\nPython officially supports `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)), and `cffi` is a core C extension (with over a hundred direct reverse dependents) tracked on the [RISE riscv64 Python wheel dashboard](https://pypi.riseproject.dev/dashboard/). Fixing the stale `cp39` failure and adding `cp315`/`cp315t` ensures the next release builds and publishes complete `cp310`-`cp315t` `riscv64` manylinux wheels without failing release workflow runs.\n\n### Runner topology and CI cost\n\n- Keeps `riscv64` on QEMU emulation on GitHub-hosted `ubuntu-26.04` runners (`manylinux_2_39`), matching `ppc64le` and `s390x`, with no third-party runner app required and no `musllinux_riscv64` rows added.\n- All `riscv64` rows remain skipped on `push` and `pull_request` via `skip_slow_jobs`, running only on `schedule` and `workflow_dispatch`.\n- Build and test time: in fork CI run [51376721028](https://github.com/riseproject-upstreaming/python-cffi--cffi/actions/runs/51376721028), all 8 `cp310`-`cp315t` `riscv64` jobs completed in 5m32s-10m50s each (`cp314` in 7m31s and `cp314t` in 5m32s, down from 53m and 71m without `test_args: '{package}/src/c'` in upstream run [50895923883](https://github.com/python-cffi/cffi/actions/runs/50895923883)), comparable to `ppc64le` and `s390x` in run 50895923883.\n\n### Verification\n\n- Fork CI run [51376721028](https://github.com/riseproject-upstreaming/python-cffi--cffi/actions/runs/51376721028) built and tested all 8 `riscv64` manylinux rows (`cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`), all passing.\n- Temporary fork-only adjustments used for that validation run (not included in this PR): removing `omit` on the 8 `riscv64` rows so they ran on the fork PR, and disabling macOS-hosted jobs (`macos`, `ios`, and the `macos-26` `pytest-run-parallel` row, and removing `macos`/`ios` from `merge_artifacts` and `check` `needs`) whose GitHub-hosted macOS runners were unavailable on the fork.",
+    "candidate_tree": "e7ada7bb664b6044436b3bf92b8f8e933da9e69f",
+    "clean_tree": "9848b76f92a848bf17f7aa5274f15eb5a8368a08",
+    "commits": [
+      {
+        "message": "ci: update riscv64 manylinux matrix for Python 3.10-3.15\n\nPR #227 was authored before commit 5dda062 dropped Python 3.9 and added\nPython 3.15/3.15t, leaving a failing cp39-manylinux_riscv64 job in\nweekly scheduled CI runs and omitting cp315/cp315t riscv64 wheels.\n\nAlign the riscv64 manylinux matrix rows with ppc64le and s390x:\n- remove the unsupported cp39-manylinux_riscv64 row\n- add cp315-manylinux_riscv64 and cp315t-manylinux_riscv64 rows\n- pass test_args: '{package}/src/c' on cp314, cp314t, cp315 and cp315t\n- align omit expressions on cp310, cp314 and cp314t\n\nVerified all eight cp310-cp315t riscv64 manylinux jobs on fork CI.",
+        "tree": "9848b76f92a848bf17f7aa5274f15eb5a8368a08"
+      }
+    ],
+    "head": "1b08dbda92f7007b0a21ec6d59172e81c4c638fa",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9",
+    "text_digest": "83244ab74a1a805621adb0e95315800c07c1eb49a8e97a911de72bb86044faad",
+    "title": "ci: update riscv64 manylinux matrix for Python 3.10-3.15",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9"
+  },
+  "evidence_id": "submission-rewrite-python-cffi--cffi--645-r3-51827529180",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

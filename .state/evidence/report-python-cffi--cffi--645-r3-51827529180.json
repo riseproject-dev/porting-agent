@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-25T18:45:57.684766+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "artifact": {
+      "artifact_id": 17865369343,
+      "run_id": "51827529180"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a"
+      },
+      "series": {
+        "bytes": 2997,
+        "sha256": "1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9",
+        "text": "From 1ac896cd815995bf1cad9344c300afe1476fce7e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:31:13 +0000\nSubject: [PATCH] ci: update riscv64 manylinux matrix for Python 3.10-3.15\n\nPR #227 was authored before commit 5dda062 dropped Python 3.9 and added\nPython 3.15/3.15t, leaving a failing cp39-manylinux_riscv64 job in\nweekly scheduled CI runs and omitting cp315/cp315t riscv64 wheels.\n\nAlign the riscv64 manylinux matrix rows with ppc64le and s390x:\n- remove the unsupported cp39-manylinux_riscv64 row\n- add cp315-manylinux_riscv64 and cp315t-manylinux_riscv64 rows\n- pass test_args: '{package}/src/c' on cp314, cp314t, cp315 and cp315t\n- align omit expressions on cp310, cp314 and cp314t\n\nVerified all eight cp310-cp315t riscv64 manylinux jobs on fork CI.\n---\n .github/workflows/ci.yaml | 9 +++++----\n 1 file changed, 5 insertions(+), 4 deletions(-)\n\ndiff --git a/.github/workflows/ci.yaml b/.github/workflows/ci.yaml\nindex 31e5d98..6fba9d1 100644\n--- a/.github/workflows/ci.yaml\n+++ b/.github/workflows/ci.yaml\n@@ -144,13 +144,14 @@ jobs:\n           - { spec: cp315t-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n \n           # riscv64 manylinux\n-          - { spec: cp39-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n-          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n+          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n           - { spec: cp311-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n           - { spec: cp312-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n           - { spec: cp313-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n-          - { spec: cp314-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }\n-          - { spec: cp314t-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }\n+          - { spec: cp314-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n+          - { spec: cp314t-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n+          - { spec: cp315-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n+          - { spec: cp315t-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n \n   linux:\n     needs: [python_sdist, make_linux_matrix]\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3, cherry-picked the sole non-debug commit bc5f95499105f5d948014182935327761b8f3748 (tree 9848b76f92a848bf17f7aa5274f15eb5a8368a08), amended only the commit message to include fork CI verification, and drafted the upstream PR text with motivation, RISE links, QEMU topology, verified CI timings, and full disclosure of excluded fork-only {debug} adjustments.",
+          "evidence": "Tree identity verified against bc5f95499105 (9848b76f92a848bf17f7aa5274f15eb5a8368a08); series_digest 1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9; text_digest 83244ab74a1a805621adb0e95315800c07c1eb49a8e97a911de72bb86044faad; Round 3 reviewers returned 2/2 OK with zero findings.",
+          "lesson": "Keep PR timing claims strictly verifiable against local artifacts and avoid unbacked parenthetical ranges that conflict with plan summaries.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked commit on rewrite branch with verified PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the non-debug series on base_sha (branch rewrite) and draft the upstream PR title and description.",
+          "why": "Deliver a clean single-commit upstream submission matching python-cffi/cffi commit conventions, reviewer expectations, and upstream-engagement guidelines with no {debug} commits or code changes."
+        }
+      ],
+      "contribution_id": "python-cffi--cffi/645",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "8a07a79ac154c204d7f8aa4eef0eb024eac46d386e7a3f115270555cbd08b25d",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 Reviewer 2 flagged that 5m32s-10m50s was not in local files and ~6-8 minutes for cp314/cp314t was imprecise alongside 5m32s-10m50s.",
+            "resolution": "Updated text.md with exact cp314 (7m31s) and cp314t (5m32s) timings and supplied raw run 51376721028 job output to Round 2 reviewers, who verified all 8 fork timings.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI timings and cp314/cp314t duration consistency in text.md"
+          },
+          {
+            "closed_in_round": 3,
+            "detail": "Round 2 Reviewer 1 flagged (~4-7 minutes in run 50895923883) as unverified in local files and conflicting with plan.json's 6-8 minutes summary.",
+            "resolution": "Dropped the parenthetical range in text.md ('comparable to ppc64le and s390x in run 50895923883'); Round 3 Reviewer 1 confirmed resolved.",
+            "round": 2,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unverified ppc64le/s390x parenthetical duration range in text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md mentioned disabling macOS/iOS jobs but omitted removing macos-26 from pytest-run-parallel and macos/ios from merge_artifacts/check needs.",
+            "resolution": "Expanded the verification bullet in text.md to list all temporary fork-only adjustments from {debug} commit 2837a5e; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Incomplete disclosure of temporary fork-only macOS adjustments in text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Phrasing could be read as saying reverse dependents rather than cffi are tracked on the RISE dashboard.",
+            "resolution": "Parenthesized '(with over a hundred direct reverse dependents)' so 'tracked on the RISE dashboard' unambiguously modifies cffi; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Ambiguous modifier in Motivation section of text.md"
+          }
+        ],
+        "round_digests": [
+          "1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9",
+          "1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9",
+          "1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9"
+        ],
+        "rounds": 3,
+        "stopped_because": "clean",
+        "summary": "Ran 3 rounds of independent read-only reviewers (3 in Round 1, 2 in Round 2, 2 in Round 3) on series digest 1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9 and text.md. Round 1 raised 1 P1 and 2 P2 findings on text.md; Round 2 confirmed the fork timings and both P2s fixed and raised 1 P1 on the ppc64le/s390x parenthetical range; Round 3 confirmed all findings resolved with 2/2 OK and zero open findings.",
+        "text_digest": "83244ab74a1a805621adb0e95315800c07c1eb49a8e97a911de72bb86044faad"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for python-cffi/cffi on branch rewrite from base_sha eeefe7ca1bcf: cherry-picked the single approved non-debug commit bc5f95499105 (dropping both {debug} commits), amended the message to note fork CI verification, wrote the upstream PR title and description, and passed a 3-round independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit bc5f95499105",
+          "evidence": "git rev-parse rewrite^{tree} == bc5f95499105^{tree} == 9848b76f92a848bf17f7aa5274f15eb5a8368a08.",
+          "result": "passed"
+        },
+        {
+          "check": "patches.mbox matches git format-patch --stdout base_sha",
+          "evidence": "Byte-for-byte match, sha256 1a1dcca7d9d2fb8657a3d1179c29027d4353ddb1b17c664ea3a1cb56ac339ef9.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51376721028 job durations via github-authenticated actions_list",
+          "evidence": "All 8 riscv64 jobs succeeded in 5m32s-10m50s (cp314: 7m31s, cp314t: 5m32s).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules, PR template (none_found), and upstream-engagement hygiene",
+          "evidence": "1 commit, 56-char title, no trailing period, body <= 71 chars, no @-mentions, no U+2014, no AI mentions.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "python-cffi--cffi/645@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:55:08.514977+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51827529180"
+    }
+  },
+  "digests": {
+    "report": "7e3cce072ec8024f3eb874acd0422dab274fa484da4140a7c40edc8f35bf77b8"
+  },
+  "evidence_id": "report-python-cffi--cffi--645-r3-51827529180",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for python-cffi/cffi on branch rewrite from base_sha eeefe7ca1bcf: cherry-picked the single approved non-debug commit bc5f95499105 (dropping both {debug} commits), amended the message to note fork CI verification, wrote the upstream PR title and description, and passed a 3-round independent review loop cleanly."
+}

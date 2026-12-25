@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T18:45:57.684766+00:00",
+  "cause": {
+    "id": "upstream-branch-fabb47ab08d37332e3ec0aee5cd3c8f8ff7505bf",
+    "type": "tick"
+  },
+  "contribution_id": "indygreg--python-zstandard/662",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/external-zstd.yml, .github/workflows/pypy.yml, .github/workflows/test.yml, .github/workflows/wheel.yml",
+    "from_state": "handoff.preparing",
+    "head": "fabb47ab08d37332e3ec0aee5cd3c8f8ff7505bf",
+    "series_head": "c492b9b5e759542314fa77ab932a8a3573331f25",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51830936889
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

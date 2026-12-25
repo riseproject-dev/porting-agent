@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "9b6462a6c09aff73ec0e5acc5f58ad59ce1fb96e",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-25T18:45:57.684766+00:00",
+  "clean_head_sha": "9b6462a6c09aff73ec0e5acc5f58ad59ce1fb96e",
   "contribution_id": "fonttools--py-zopfli/580",
   "created_at": "2026-12-22T18:00:49.348428+00:00",
   "debug_commits": [],
@@ -112,7 +118,7 @@
     "number": 580,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/580"
   },
-  "updated_at": "2026-12-25T18:36:00.912823+00:00",
+  "updated_at": "2026-12-25T18:45:57.684766+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",
