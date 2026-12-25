@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-25T08:27:50.291999+00:00",
+  "cause": {
+    "id": "comment-8061029269",
+    "type": "command"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "author": "manicmaniac",
+    "from_state": "parked.idle",
+    "head": "017ee0128e6e3e0b3c6c9e52a976be59d95ece55",
+    "pr_number": 123,
+    "pr_state": "merged",
+    "reason": "merged upstream as #123 instead of #122",
+    "replaces_pr_number": 122,
+    "to_state": "upstream_tracking.idle",
+    "url": "https://github.com/manicmaniac/arc4/pull/123",
+    "verb": "track_upstream_pr"
+  },
+  "from": {
+    "parked_reason": "merged with https://github.com/manicmaniac/arc4/pull/123",
+    "phase": "parked"
+  },
+  "kind": "track_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51755142221
+  },
+  "schema_version": 1,
+  "sequence": 71,
+  "to": {
+    "parked_reason": null,
+    "phase": "upstream_tracking"
+  }
+}
