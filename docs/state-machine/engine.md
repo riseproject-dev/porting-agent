@@ -105,6 +105,8 @@ Use `/upstreaming pause`, `resume`, `park`, `refresh`, `abandon`, `submit-upstre
 
 The tracking issue receives lifecycle events that need human action; the status page presents all committed events and state. Both are projections of the ledger, never alternate write paths.
 
+The entry of a verified release links each release it names: the PyPI page of that version of the distribution, or the GitHub release for a contribution without PyPI distributions.
+
 ## Tracking issue status and labels
 
 Issue and project status follow the table state. The controller restores the expected status and labels on later ticks; do not change them by hand to steer a contribution.

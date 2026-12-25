@@ -19,6 +19,7 @@ from pipeline import (
     isolation,
     lifecycle,
     provisioning,
+    release,
     schemas,
 )
 from pipeline.common import CONTROL_REPO
@@ -276,6 +277,27 @@ def _link(url) -> str | None:
         else None
 
 
+# A PyPI project name and a version, as they stand in a PyPI address.
+_PYPI_PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+!-]*")
+
+
+def _release_links(details: dict) -> list[str]:
+    """Each release a `verify_release` event names, linked to its page: the
+    GitHub release the event recorded, else the PyPI page of that version of
+    the distribution. A release with no valid address is named unlinked."""
+    releases = details.get("releases")
+    out = []
+    for name, version in sorted(releases.items()) if isinstance(releases, dict) else ():
+        if details.get("channel") == release.GITHUB_RELEASE:
+            url = _link(details.get("release_url"))
+        else:
+            url = f"https://pypi.org/project/{name}/{version}/" if all(
+                _PYPI_PART.fullmatch(str(part)) for part in (name, version)) else None
+        text = f"`{_quotable(name)} {_quotable(version)}`"
+        out.append(comment_links.link(url, text) if url else text)
+    return out
+
+
 def _head(value) -> str:
     return f"`{_quotable(value)}`"
 
@@ -432,9 +454,7 @@ def _observed(event: dict, record: dict | None = None) -> str:
         if details.get(key):
             parts.append(f"Observed: `{_quotable(details[key])}`.")
     if kind == "verify_release" and isinstance(details.get("releases"), dict):
-        parts.append("Releases: " + ", ".join(
-            f"`{_quotable(n)} {_quotable(v)}`"
-            for n, v in sorted(details["releases"].items())) + ".")
+        parts.append("Releases: " + ", ".join(_release_links(details)) + ".")
     if kind == "close_planning" and isinstance(details.get("pypi"), dict):
         parts.append("PyPI: " + "; ".join(
             _close_finding(name, entry) for name, entry in sorted(details["pypi"].items())
@@ -1445,7 +1465,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         return (what, _fill(_one("Nothing to do. To start again, post this command:", "refresh"),
                             record), bullets[:2], None)
     if target in ("closed.idle", "released.idle"):
-        what = {"verify_release": "The riscv64 release is out.",
+        released = ", ".join(_release_links(details)) if kind == "verify_release" else ""
+        what = {"verify_release": "The riscv64 release is out" + (f": {released}." if released else "."),
                 "close_planning": "Planning found that nothing is left to port, so this was closed.",
                 "withdraw_request": "The request was withdrawn.",
                 "abandon": "This contribution was abandoned as requested."

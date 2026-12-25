@@ -871,6 +871,40 @@ class TestTheShortEntry(unittest.TestCase):
         self.assertTrue(shown.startswith("Reminder: CI passed, so this contribution can go upstream."))
         self.assertIn(f"/upstreaming submit-upstream revision=6 head={SHA_A}", shown)
 
+    def released(self, **details):
+        record = contribution(phase="released", activity="idle", revision=2)
+        event = table_event("verify_release", "release_wait.idle", "released.idle")
+        event["details"].update(details)
+        body = status_ledger.render(event, record, "https://github.com/run")
+        return self.check(body), body
+
+    def test_a_pypi_release_is_linked_to_the_page_of_its_version(self):
+        link = "[`arc4 0.6.1`](https://pypi.org/project/arc4/0.6.1/)"
+        for channel in ({"channel": "pypi_riscv64_wheel"}, {}):   # a target contract names none
+            shown, body = self.released(releases={"arc4": "0.6.1"}, **channel)
+            self.assertTrue(shown.startswith(f"The riscv64 release is out: {link}.\n"), shown)
+            self.assertIn(f"Releases: {link}.", body)
+        shown, _ = self.released(releases={"b": "2.0", "a": "1.0"})
+        self.assertIn("out: [`a 1.0`](https://pypi.org/project/a/1.0/), "
+                      "[`b 2.0`](https://pypi.org/project/b/2.0/).", shown)
+
+    def test_a_github_release_is_linked_to_its_recorded_page(self):
+        url = "https://github.com/example/proj/releases/tag/v1.1.0"
+        shown, _ = self.released(channel="github_release", releases={"example/proj": "v1.1.0"},
+                                 release_url=url)
+        self.assertTrue(shown.startswith(
+            f"The riscv64 release is out: [`example/proj v1.1.0`]({url})."), shown)
+
+    def test_a_release_without_a_valid_address_is_named_unlinked(self):
+        shown, _ = self.released(channel="github_release", releases={"example/proj": "v1.1.0"},
+                                 release_url=None)
+        self.assertTrue(shown.startswith("The riscv64 release is out: `example/proj v1.1.0`."), shown)
+        shown, body = self.released(releases={"a](http://evil.example)": "1.0"})
+        self.assertNotIn("](http://evil", shown.replace("`a](http://evil.example) 1.0`", ""))
+        self.assertNotIn("pypi.org", body)
+        shown, _ = self.released()
+        self.assertTrue(shown.startswith("The riscv64 release is out.\n"), shown)
+
     def test_the_parked_reason_is_one_whole_readable_line(self):
         record = contribution(phase="parked", activity="idle", revision=2,
                               parked_reason="@everyone <!-- x --> [l](http://evil.example) "
