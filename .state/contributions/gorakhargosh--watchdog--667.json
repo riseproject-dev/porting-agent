@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 7
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507558587-51486962226-1",
-    "head": "c874515516f044b82cf4f8992026863cf7500906",
+    "command_id": "package-comment-8066473037",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/667#issuecomment-8066473037",
+    "head": "bfd8560d6c8b57f0b0ebcd79fda73f4375b21a23",
     "revision": 7
   },
   "last_ci_evidence_id": "ci-1507558587-51486962226-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-25T12:37:16.903662+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-gorakhargosh--watchdog--667-r1",
   "prerequisite_ids": [],
@@ -120,7 +127,7 @@
     "number": 667,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/667"
   },
-  "updated_at": "2026-12-25T12:26:36.572914+00:00",
+  "updated_at": "2026-12-25T12:37:16.903662+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
