@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T12:05:34.978771+00:00",
+  "cause": {
+    "id": "upstream-branch-7999fdbb604ec6658046cf307e62525c8655c985",
+    "type": "tick"
+  },
+  "contribution_id": "bastibe--python-soundfile/695",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python-package.yml",
+    "from_state": "handoff.preparing",
+    "head": "7999fdbb604ec6658046cf307e62525c8655c985",
+    "series_head": "678bcede412bfc44faea12882cd96e3c5093af74",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51782173219
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}

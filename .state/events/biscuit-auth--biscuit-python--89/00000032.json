@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T12:05:34.978771+00:00",
+  "cause": {
+    "id": "reminder-5",
+    "type": "tick"
+  },
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "details": {
+    "from_state": "upstream_review.waiting_human",
+    "pending_human_action": "answer_reviewer",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T12:00:24.232749+00:00",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51782173219
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {}
+}

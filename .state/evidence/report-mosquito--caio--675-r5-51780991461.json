@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-25T12:05:34.978771+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "artifact": {
+      "artifact_id": 17847453170,
+      "run_id": "51780991461"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+    "head_before": "435080a8e44c9f1522054371205152899eb375b7",
+    "patch": {
+      "base": "435080a8e44c9f1522054371205152899eb375b7",
+      "head": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mosquito--caio"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept base matrix arch ([x86_64, aarch64]), image ([manylinux_2_34, musllinux_1_2]), and python lists identical to upstream master, removed the exclude block, and added 8 flow-mapping include entries ({ arch: riscv64, image: manylinux_2_39, python: <abi> }) in commit 3, then cherry-picked the {debug} commit as commit 4.",
+          "evidence": "linux/riscv64 container YAML and matrix expansion check exited 0 (uname -m = riscv64, 40 cells: 32 base + 8 riscv64 include, 40 unique wheel-* artifact names, log sha256 2d282d8c10cfd10ff78cfcdf290ad417767a9654b0dc81bb067448931f7eb4ff); 3-reviewer independent loop returned 3 OK (0 P0, 0 P1, 0 P2).",
+          "lesson": "Using matrix.include keeps the existing x86_64/aarch64 matrix untouched and avoids multi-entry exclude lists when an architecture uses a different manylinux image.",
+          "outcome": "adopted",
+          "title": "Use matrix.include for riscv64 in wheels-linux via series rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote commit 3 (Add linux/riscv64 wheel builds to the wheels workflow) on top of commits 1 and 2 from base_sha to use matrix.include for the 8 riscv64 manylinux_2_39 entries, and cherry-picked the {debug} macos-latest commit on top.",
+          "why": "Address command authority review comment #5054676403 ('Use `include` for riscv64 instead') while keeping a clean upstream-ready commit series without fixup commits."
+        }
+      ],
+      "contribution_id": "mosquito--caio/675",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "16a2c0b4c105f12fe56c9ddc220bf58691d8fbce30d0ef7ca7706a319dd29440",
+      "open_items": [
+        "Verify all 72 fork CI jobs (including all 8 riscv64 manylinux_2_39 wheel legs) pass after pushing the rewritten head 0e9414b0."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ac53d34d7c279f1d2889d0a023e373ccfd58ba424f5f1f23b4702e9a11d92e7b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 (digest ac53d34d7c279f1d2889d0a023e373ccfd58ba424f5f1f23b4702e9a11d92e7b): 3 parallel reviewers covering correctness/regressions, release path/CI coverage/security, and simplicity/scope/commit conventions all returned OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote commit 3 in .github/workflows/wheels.yml to add riscv64 manylinux_2_39 wheel builds via matrix.include instead of matrix.exclude per review comment #5054676403 from @luhenry, preserving commits 1 and 2 and re-applying the fork-only {debug} macos-latest commit on top.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container YAML syntax, matrix.include non-merging expansion (40 cells), unique artifact names, and bash -n scripts/make-wheels.sh",
+          "evidence": "exit 0, uname -m = riscv64, log sha256 2d282d8c10cfd10ff78cfcdf290ad417767a9654b0dc81bb067448931f7eb4ff",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify on porting-out/series.bundle and net diff against expected_head",
+          "evidence": "series.bundle verified okay for 51789f90..0e9414b0; net changed_files = [.github/workflows/wheels.yml]",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop on series.mbox",
+          "evidence": "Round 1 digest ac53d34d7c279f1d2889d0a023e373ccfd58ba424f5f1f23b4702e9a11d92e7b: 3 OK (0 P0, 0 P1, 0 P2)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--caio/675@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-25T11:34:10.349275+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51780991461"
+    }
+  },
+  "digests": {
+    "report": "8672f6e4efe04a9320100e9bfc43efc6f8ef29b53b64992a8c71e4092b730187"
+  },
+  "evidence_id": "report-mosquito--caio--675-r5-51780991461",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote commit 3 in .github/workflows/wheels.yml to add riscv64 manylinux_2_39 wheel builds via matrix.include instead of matrix.exclude per review comment #5054676403 from @luhenry, preserving commits 1 and 2 and re-applying the fork-only {debug} macos-latest commit on top."
+}

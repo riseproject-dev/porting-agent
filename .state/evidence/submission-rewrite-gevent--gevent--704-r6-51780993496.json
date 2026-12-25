@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-25T12:05:34.978771+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "data": {
+    "approved_head": "a8821e97ac21b17e7aad1a3406beb78cd69e5003",
+    "artifact": {
+      "artifact_id": 17846742772,
+      "expires_at": "2027-01-24T12:07:37Z",
+      "run_id": "51780993496"
+    },
+    "base_sha": "08f09eda118b6ee050f93fe645711f5d7051c2ed",
+    "body": "### Motivation\n\nPython and the broader packaging ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt wheels on PyPI, installing `gevent` on `linux/riscv64` falls back to a source build, which is slow and requires a C toolchain, Cython, and native development headers.\n\n`gevent` is one of the most downloaded packages on PyPI and is tracked on the [RISE RISC-V Python wheel dashboard](https://pypi.riseproject.dev/dashboard/). This PR is part of the RISE ecosystem effort to add upstream `riscv64` wheel builds for top PyPI packages rather than a response to a specific user bug report.\n\n### Changes\n\n- `scripts/releases/make-manylinux`: guard the `/opt/python/cp{315,314,313,312,311,310}*` loop with `[ -d \"$variant\" ] || continue` so images that do not ship all listed CPython versions (such as `manylinux_2_39_riscv64`, which starts at CPython 3.11 and omits `cp310`) skip unmatched globs cleanly under `set -e`.\n- `.github/workflows/ci.yml`: add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to `jobs.manylinux.strategy.matrix.image`, following the existing `aarch64`, `ppc64le`, `s390x`, and `musllinux_1_2_aarch64` rows. Both reuse the existing `ubuntu-latest` QEMU setup and `scripts/releases/make-manylinux` (`SLOW_BUILD=1`, `-O1`, c-ares disabled, `gevent.tests.test__core` smoke test, and PyPI publication on tag pushes).\n\n### CI cost and alternatives\n\n- **No extra infrastructure or GitHub App**: both jobs run on the existing GitHub-hosted `ubuntu-latest` runners under QEMU, with no third-party runners or new secrets.\n- **Build times** in fork CI ([run 51469349552](https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51469349552)):\n  - `musllinux_1_2_riscv64`: ~42 min (vs. ~35 min for `musllinux_1_2_aarch64`)\n  - `manylinux_2_39_riscv64`: ~96 min (vs. ~36 min for `manylinux_2_28_aarch64`, ~55 min for `manylinux_2_28_s390x`, and ~57 min for `manylinux_2_28_ppc64le`)\n- **Alternatives**: if the ~96 min QEMU build time for `manylinux_2_39_riscv64` is too long, native `ubuntu-24.04-riscv` runners are available through the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App, or `musllinux_1_2_riscv64` can be dropped if only `manylinux_2_39_riscv64` is desired.\n\n### Testing\n\n- Fork CI ([run 51469349552](https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51469349552)) built wheels, ran `auditwheel repair`, passed `libev-cext`/`libuv`/`libev-cffi` import smoke checks, and passed `python -m gevent.tests.test__core` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n- Note on fork CI evidence: to let the `manylinux` job run to completion on the fork, temporary fork-only workflow adjustments (not included in this PR) disabled `macos-14` (unsupported on the fork), disabled the `ubuntu-latest` CPython jobs and `test_no_embed` that already fail on `master` (along with `coveralls_finish`), disabled Windows `3.15-dev` (`test_urllib2_localnet.py` HTTP 407 on CPython 3.15.3), and disabled `manylinux_2_28_x86_64`/`musllinux_1_2_x86_64` with `fail-fast: false` (same CPython 3.15.3 `test_urllib2_localnet.py` failure).\n\nHappy to add a `docs/changes/` news fragment or a `docs/install.rst` note if preferred.\n",
+    "candidate_tree": "ad509eb7b3a9d18c118e9ed596b3f10403df168c",
+    "clean_tree": "c14cd1af7c8efa42622e3f28050449cdf4ae8345",
+    "commits": [
+      {
+        "message": "Skip missing Python directories in make-manylinux\n\nImages that do not ship all listed CPython versions (such as\nmanylinux_2_39_riscv64, which starts at CPython 3.11 and omits cp310)\nleave unmatched globs like /opt/python/cp310* unexpanded in the variant\nloop, causing the script to fail under set -e.\n\nGuard the loop with [ -d \"$variant\" ] || continue so missing\ninterpreter directories are skipped cleanly.",
+        "tree": "5e333ae9d4bd6730991d8f66c50ecb20f37cf4a3"
+      },
+      {
+        "message": "ci.yml: add riscv64 manylinux and musllinux wheel builds\n\nAdd manylinux_2_39_riscv64 and musllinux_1_2_riscv64 to the manylinux\nQEMU wheel matrix, following the existing aarch64, ppc64le, s390x, and\nmusllinux_1_2_aarch64 rows.\n\nBoth rows run under the existing ubuntu-latest QEMU setup through\nscripts/releases/make-manylinux with the same SLOW_BUILD settings (-O1,\nc-ares disabled, test__core smoke test) and publish to PyPI on tag\npushes.",
+        "tree": "c14cd1af7c8efa42622e3f28050449cdf4ae8345"
+      }
+    ],
+    "head": "a786992ac693926054db6aedc39b310d9c78387e",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "e6978ca1d2621aad5649630dbf29eec0328085985578f319e91396445b18e09d",
+    "text_digest": "2be43e5a964bc22b223ef058a59afca122bdab8a99a45161de1f01f8d1e1ce13",
+    "title": "Add linux/riscv64 manylinux and musllinux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "e6978ca1d2621aad5649630dbf29eec0328085985578f319e91396445b18e09d"
+  },
+  "evidence_id": "submission-rewrite-gevent--gevent--704-r6-51780993496",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

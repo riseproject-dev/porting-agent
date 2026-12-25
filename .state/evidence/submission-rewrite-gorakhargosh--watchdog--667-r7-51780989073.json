@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-25T12:05:34.978771+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "approved_head": "c874515516f044b82cf4f8992026863cf7500906",
+    "artifact": {
+      "artifact_id": 17847681255,
+      "expires_at": "2027-01-24T12:05:03Z",
+      "run_id": "51780989073"
+    },
+    "base_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "body": "`.github/workflows/dist-builder.yml` currently builds pure-Python platform wheels for `x86_64`, `aarch64`, `i686`, `ppc64`, `ppc64le`, `s390x`, and `armv7l`, leaving `linux/riscv64` users without a matching wheel. Without a prebuilt wheel, `linux/riscv64` users fall back to building from the sdist, and `--only-binary :all:` installs fail.\n\nPython now officially supports `linux/riscv64` ([RISE background](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)), and `watchdog` is one of the most downloaded packages on PyPI and tracked on the [RISE riscv64 wheel dashboard](https://pypi.riseproject.dev/dashboard/). This PR is part of ecosystem-wide RISC-V wheel coverage rather than a response to a specific downstream user report we know of.\n\n### Change\n\n- Append `manylinux_2_17_riscv64` (PEP 600) and `musllinux_1_1_riscv64` (PEP 656) to the existing `--plat-name` loop in `.github/workflows/dist-builder.yml`.\n- Omit `manylinux2014_riscv64`: PEP 599 does not include `riscv64` and PyPI Warehouse rejects that tag at upload time, while `manylinux_2_17_riscv64` and `musllinux_1_1_riscv64` are accepted by PyPI and match all `glibc >= 2.17` and `musl >= 1.1` `linux/riscv64` systems.\n- Add a `[ci]` entry under `7.1.2-dev` in `changelog.rst`, following `#1517`.\n\n### CI cost and infrastructure\n\n- No new runner, GitHub App, QEMU emulation, or CI job is needed. Both wheels are built on the existing `ubuntu-latest` runner inside the `Package Distributions` job (the full job completed in ~15 seconds in fork CI, with the pure-wheel loop taking ~5 seconds).\n- Note on fork CI: during development on the fork, the `macos-wheel` and `macos` jobs in `.github/workflows/tests.yml` were temporarily disabled in a fork-only commit because GitHub-hosted `macos-latest` runners were unavailable (`no_runner`). That temporary commit is not part of this PR.\n\n### Verification\n\n- **Fork CI (`tests.yml`):** `Filter Changes`, `Quality & Docs` (`mypy`, `ruff` lint/format, and Sphinx docs build), `Package Distributions`, and all Linux, Windows, and FreeBSD test jobs passed.\n- **Local `linux/riscv64` container (Ubuntu 24.04, Python 3.12.3, glibc 2.39):** built both `py3-none-manylinux_2_17_riscv64.whl` and `py3-none-musllinux_1_1_riscv64.whl`, verified `py3-none-manylinux_2_17_riscv64` is in `packaging.tags.sys_tags()`, installed the wheel with `--only-binary :all:`, confirmed `InotifyObserver` and `statx` availability, and ran `pytest` on `tests/test_inotify_c.py`, `tests/test_statx.py`, `tests/test_emitter.py`, and `tests/test_events.py` (79 passed, 1 Windows-only skipped).",
+    "candidate_tree": "4d24f4f8802c301d0771938bb396d1ef5421c61d",
+    "clean_tree": "20b777d1325cb22b2fc0f82b3d58333f42af8012",
+    "commits": [
+      {
+        "message": "ci: build riscv64 pure wheels in dist-builder\n\nAdd manylinux_2_17_riscv64 and musllinux_1_1_riscv64 platform tags to the\npure-wheel build loop in .github/workflows/dist-builder.yml, matching the\nexisting Linux architectures.\n\nmanylinux2014_riscv64 is intentionally omitted because PEP 599 does not\ninclude riscv64 and PyPI Warehouse rejects that tag at upload time, whereas\nmanylinux_2_17_riscv64 (PEP 600) and musllinux_1_1_riscv64 (PEP 656) are\naccepted by PyPI and match glibc >= 2.17 and musl >= 1.1 riscv64 systems.\n\nAdd a [ci] entry under 7.1.2-dev in changelog.rst following #1517.\n\nValidated locally in a linux/riscv64 Ubuntu 24.04 container (Python 3.12.3):\nbuilt both riscv64 wheels, verified py3-none-manylinux_2_17_riscv64 is in\npackaging.tags.sys_tags(), installed the wheel with --only-binary :all:,\nconfirmed InotifyObserver and statx availability, ran pytest on\ntest_inotify_c.py, test_statx.py, test_emitter.py, and test_events.py\n(79 passed, 1 skipped), and validated dist-builder.yml YAML and\nchangelog.rst rST syntax.",
+        "tree": "20b777d1325cb22b2fc0f82b3d58333f42af8012"
+      }
+    ],
+    "head": "8d7c512625fcf5634261f8c4d1c043f313695686",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1fc151a8c579ad6d4b1ff67bce29fdc765a857e94b683390c34c10b9a4514b7a",
+    "text_digest": "8561c567d61e5f4a2c913464c91e428c8e35182131af48fbe6c4a04c23d1c518",
+    "title": "ci: build riscv64 pure wheels in dist-builder",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1fc151a8c579ad6d4b1ff67bce29fdc765a857e94b683390c34c10b9a4514b7a"
+  },
+  "evidence_id": "submission-rewrite-gorakhargosh--watchdog--667-r7-51780989073",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

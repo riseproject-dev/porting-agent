@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-25T12:05:34.978771+00:00",
+  "cause": {
+    "id": "branch:d5e03094eaef",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51782173219
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "revision": 6
+  }
+}

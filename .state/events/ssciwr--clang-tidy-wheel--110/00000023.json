@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T12:05:34.978771+00:00",
+  "cause": {
+    "id": "upstream-branch-7f911aaad4a3eb821234a2026b078541f46c8c09",
+    "type": "tick"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "7f911aaad4a3eb821234a2026b078541f46c8c09",
+    "series_head": "79651c700dda72f38ba18d282277a950da8f1461",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51782173219
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}
