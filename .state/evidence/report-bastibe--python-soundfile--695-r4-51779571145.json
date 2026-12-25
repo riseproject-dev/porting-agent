@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-25T11:55:39.167465+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "artifact": {
+      "artifact_id": 17846726863,
+      "run_id": "51779571145"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "b023b867b19abb5548f321357b59e9abb6fba823",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "b023b867b19abb5548f321357b59e9abb6fba823"
+      },
+      "series": {
+        "bytes": 3658,
+        "sha256": "482dde9b9b638490109612d443df0361449bc1dce8119f24bd5084135f8e840b",
+        "text": "From 3d03380f68fc89f8b48c828364cafdd70d38a43b Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 24 Dec 2026 11:31:35 +0000\nSubject: [PATCH 1/2] Update _soundfile_data submodule to include\n libsndfile_riscv64.so\n\nBump _soundfile_data (bastibe/libsndfile-binaries) from a3e6f976 to\n2ba21712 (bastibe/libsndfile-binaries#41) so precompiled\nlibsndfile_riscv64.so is available for Linux riscv64 wheels.\n---\n _soundfile_data | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/_soundfile_data b/_soundfile_data\nindex a3e6f97..2ba2171 160000\n--- a/_soundfile_data\n+++ b/_soundfile_data\n@@ -1 +1 @@\n-Subproject commit a3e6f9769d0c7e91d2d036cf0fdbe5b4bbf18b87\n+Subproject commit 2ba21712b2776f33dfc14b0470d6fd17f15682d6\n-- \n2.56.1\n\n\nFrom 786092155e4e38dd594bebdbe5592388a8dafc6a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 24 Dec 2026 11:31:39 +0000\nSubject: [PATCH 2/2] Add Linux riscv64 wheel support\n\nEnable prebuilt Linux riscv64 wheels alongside x86_64 and aarch64:\n\n- Tag Linux riscv64 wheels as manylinux_2_39_riscv64 in setup.py\n  (riscv64 has no manylinux_2_28 standard and libsndfile_riscv64.so\n  requires GLIBC_2.34; x86_64 and aarch64 remain manylinux_2_28_<arch>).\n- Add riscv64 to architectures['linux'] in build_wheels.py.\n- Document RISCV64 alongside 64/AARCH64 in README.rst.\n\nVerified in a linux/riscv64 Ubuntu 24.04 container: build_wheels.py\nproduces soundfile-0.14.0-py2.py3-none-manylinux_2_39_riscv64.whl\nbundling _soundfile_data/libsndfile_riscv64.so (keeping x86_64 and\naarch64 manylinux_2_28 tags unchanged), pip installs the wheel cleanly,\nand CFFI dlopen loads the bundled library (libsndfile-1.2.2) and passes\na WAV write/read roundtrip.\n---\n README.rst      | 2 +-\n build_wheels.py | 2 +-\n setup.py        | 5 ++++-\n 3 files changed, 6 insertions(+), 3 deletions(-)\n\ndiff --git a/README.rst b/README.rst\nindex 6e64d07..2d2240c 100644\n--- a/README.rst\n+++ b/README.rst\n@@ -66,7 +66,7 @@ library libsndfile.\n \n In a modern Python, you can use ``pip install soundfile`` to download\n and install the latest release of the ``soundfile`` module and its\n-dependencies. On Windows (64/32/ARM64) and OS X (Intel/ARM) and Linux (64/AARCH64)\n+dependencies. On Windows (64/32/ARM64) and OS X (Intel/ARM) and Linux (64/AARCH64/RISCV64)\n this will also install a current version of the library libsndfile. If\n you install the source module, you need to install libsndfile using\n your distribution's package manager, for example ``sudo apt install\ndiff --git a/build_wheels.py b/build_wheels.py\nindex 2f03786..c4c393f 100644\n--- a/build_wheels.py\n+++ b/build_wheels.py\n@@ -3,7 +3,7 @@ import shutil\n \n architectures = dict(darwin=['x86_64', 'arm64'],\n                      win32=['x86', 'x64', 'arm64'],\n-                     linux=['x86_64', 'arm64'],\n+                     linux=['x86_64', 'arm64', 'riscv64'],\n                      noplatform='noarch')\n \n def cleanup():\ndiff --git a/setup.py b/setup.py\nindex 89cde3d..33f05b7 100644\n--- a/setup.py\n+++ b/setup.py\n@@ -65,7 +65,10 @@ else:\n                 else:\n                     pep600_architecture = architecture0\n \n-                oses = 'manylinux_2_28_{}'.format(pep600_architecture)\n+                if pep600_architecture == 'riscv64':\n+                    oses = 'manylinux_2_39_riscv64'\n+                else:\n+                    oses = 'manylinux_2_28_{}'.format(pep600_architecture)\n             else:\n                 pythons = 'py2.py3'\n                 oses = 'any'\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked _soundfile_data bump (369884dd -> 3d03380f) and Linux riscv64 wheel support (21e8414c -> 78609215) onto base_sha e8293394, omitting {debug} commit b023b867. Kept the two-commit split matching the project's merge-commit workflow and refined PR text after Round 1 review.",
+          "evidence": "Trees match approved commits byte-for-byte (92716a66 and bb6ec7a4); series.mbox sha256 482dde9b9b638490109612d443df0361449bc1dce8119f24bd5084135f8e840b; text_digest 015f8d8cea91c3cc6cb15ad1e8e4a4f1789608537531aa25a7c6bd75c70e4eaf; Round 2 reviewers returned 2/2 OK.",
+          "lesson": "Distinguish platform wheels (8) from total wheels including py2.py3-none-any (9) and specify CFFI for container roundtrip tests when pytest/NumPy was not run locally.",
+          "outcome": "adopted",
+          "title": "Two-commit cherry-pick rewrite on branch rewrite with upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json, fork/CONTRIBUTING.rst, git log, and recent upstream PRs (#471, #478, #498).",
+          "why": "Verify commit conventions, PR template absence, contributing instructions, and maintainer expectations before shaping the submission."
+        },
+        {
+          "what": "Created branch rewrite from base_sha e8293394, cherry-picked the two non-debug commits (369884dd, 21e8414c) without code changes, and amended commit 2's body to note the GLIBC_2.34 requirement.",
+          "why": "Drop the fork-only {debug} commit (b023b867) while preserving exact intermediate and final trees and clean commit messages."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran 2 rounds of independent read-only reviews.",
+          "why": "Validate tree equivalence, commit rules, upstream engagement details, and factual accuracy against recorded evidence."
+        }
+      ],
+      "contribution_id": "bastibe--python-soundfile/695",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "1be03019a733172d46b45727da3a255147729c42788f499f6465e9d4abc36871",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 25 wrote 'all 9 platform wheels plus the sdist', whereas build_wheels.py builds 8 platform wheels plus 1 py2.py3-none-any wheel (9 wheels total) plus sdist.",
+            "resolution": "Updated text.md to 'all 9 wheels (8 platform wheels and `py2.py3-none-any`) plus the sdist'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate wheel count wording in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 26 did not specify 'via CFFI' for the local container WAV write/read roundtrip, which could be misread as a NumPy/pytest run.",
+            "resolution": "Updated text.md to 'ran a 16-bit PCM WAV write/read roundtrip via CFFI'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Ambiguous WAV roundtrip phrasing in PR description"
+          }
+        ],
+        "round_digests": [
+          "482dde9b9b638490109612d443df0361449bc1dce8119f24bd5084135f8e840b",
+          "482dde9b9b638490109612d443df0361449bc1dce8119f24bd5084135f8e840b"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 parallel read-only reviewers: series integrity/trees, commit messages/conventions, PR text/upstream engagement): 2 OK, 1 OK with notes (P1 wheel count wording, P2 CFFI roundtrip phrasing in text.md). Both fixed in text.md. Round 2 (2 parallel read-only reviewers): 2/2 OK with zero findings on series sha256 482dde9b9b638490 and text_digest 015f8d8cea91c3cc.",
+        "text_digest": "015f8d8cea91c3cc6cb15ad1e8e4a4f1789608537531aa25a7c6bd75c70e4eaf"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the 2-commit upstream submission series for bastibe/python-soundfile on branch rewrite from base_sha e8293394, dropping the fork-only {debug} commit, refining commit 2's message, and drafting the upstream PR title and description. Reviewed across 2 independent rounds; both Round 1 PR-text findings were fixed and confirmed clean in Round 2.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree equivalence against approved non-debug commits",
+          "evidence": "git rev-parse HEAD~1^{tree} == 92716a665a16c730d51ae2ad29bf2bd0583ec409; HEAD^{tree} == bb6ec7a42694d5f1452bae7e3622255c5e07a66c; git diff --stat HEAD riscv64 shows only .github/workflows/python-package.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and contribution guidelines compliance",
+          "evidence": "Titles 65 and 31 chars (<=72), no trailing period, capitalized imperative, no fabricated trailers, no AI mentions, no U+2014; verified by Round 1 and Round 2 reviewers.",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; digests match patches.mbox and proposal title/body.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "bastibe--python-soundfile/695@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T11:23:49.769294+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51779571145"
+    }
+  },
+  "digests": {
+    "report": "2b852fc95ae48d182c6acf4235c58c6660ad1222ac1b0f72d1727e4fc566cb77"
+  },
+  "evidence_id": "report-bastibe--python-soundfile--695-r4-51779571145",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the 2-commit upstream submission series for bastibe/python-soundfile on branch rewrite from base_sha e8293394, dropping the fork-only {debug} commit, refining commit 2's message, and drafting the upstream PR title and description. Reviewed across 2 independent rounds; both Round 1 PR-text findings were fixed and confirmed clean in Round 2."
+}

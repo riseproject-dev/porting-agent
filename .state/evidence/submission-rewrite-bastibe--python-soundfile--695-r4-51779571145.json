@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-25T11:55:39.167465+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "approved_head": "b023b867b19abb5548f321357b59e9abb6fba823",
+    "artifact": {
+      "artifact_id": 17846726863,
+      "expires_at": "2027-01-24T11:55:36Z",
+      "run_id": "51779571145"
+    },
+    "base_sha": "e8293394e6b712240f06aea5d074956481abf33e",
+    "body": "## Motivation\n\nPython and the broader Python ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, running `pip install soundfile` on `linux/riscv64` falls back to the `py2.py3-none-any` wheel, which does not bundle `libsndfile` and requires users to install it separately via their distribution package manager.\n\n`soundfile` is one of the most downloaded packages on PyPI and is tracked on the [RISE riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/). Precompiled `libsndfile_riscv64.so` is already merged in `bastibe/libsndfile-binaries` (https://github.com/bastibe/libsndfile-binaries/pull/41, commit `2ba21712`), so this PR connects that binary to `python-soundfile`'s wheel build and packaging.\n\n## Summary of Changes\n\n1. **Submodule update (`_soundfile_data`)**: Bump `_soundfile_data` from `a3e6f976` to `2ba21712` (`bastibe/libsndfile-binaries#41`) to include `libsndfile_riscv64.so`.\n2. **Wheel packaging and documentation (`setup.py`, `build_wheels.py`, `README.rst`)**:\n   - Emit `manylinux_2_39_riscv64` for Linux `riscv64` wheels in `setup.py` (`riscv64` has no `manylinux_2_28` standard and `libsndfile_riscv64.so` requires `GLIBC_2.34`). Existing `x86_64`, `aarch64`, macOS, and Windows wheel tags are unchanged.\n   - Add `'riscv64'` to `architectures['linux']` in `build_wheels.py`.\n   - Update the Installation section in `README.rst` to list `Linux (64/AARCH64/RISCV64)`.\n\n## Maintenance Impact\n\n- No GitHub Actions workflow changes, no new runners or third-party GitHub Apps, and no extra CI runtime (following the existing Linux `aarch64` precedent).\n- Local release builds via `python build_wheels.py` produce one additional wheel (`soundfile-<version>-py2.py3-none-manylinux_2_39_riscv64.whl`) bundling `_soundfile_data/libsndfile_riscv64.so` without requiring a riscv64 host or cross-compiler.\n\n## Verification\n\n- **Linux riscv64 wheel build and runtime test** (in a `linux/riscv64` Ubuntu 24.04 container):\n  - `python3 build_wheels.py` built all 9 wheels (8 platform wheels and `py2.py3-none-any`) plus the sdist, including `soundfile-0.14.0-py2.py3-none-manylinux_2_39_riscv64.whl` bundling `_soundfile_data/libsndfile_riscv64.so`, while keeping `x86_64` and `aarch64` tagged `manylinux_2_28_<arch>`.\n  - Installed the `manylinux_2_39_riscv64` wheel with `pip`, verified CFFI `dlopen` loads the bundled `libsndfile_riscv64.so` (`libsndfile-1.2.2`), and ran a 16-bit PCM WAV write/read roundtrip via CFFI.\n- **GitHub Actions CI**: All 27 `ubuntu-latest`, `windows-latest`, `windows-11-arm`, and `type-check` jobs passed in fork validation (https://github.com/riseproject-upstreaming/bastibe--python-soundfile/actions/runs/51576010169). Note: `macos-latest` matrix rows were temporarily disabled in a fork-only debug commit during fork validation because hosted macOS runners were unavailable on the fork; that debug commit is excluded from this PR.",
+    "candidate_tree": "d977757b82ccc01a3aa16a1b7a56782c4376b5f7",
+    "clean_tree": "bb6ec7a42694d5f1452bae7e3622255c5e07a66c",
+    "commits": [
+      {
+        "message": "Update _soundfile_data submodule to include libsndfile_riscv64.so\n\nBump _soundfile_data (bastibe/libsndfile-binaries) from a3e6f976 to\n2ba21712 (bastibe/libsndfile-binaries#41) so precompiled\nlibsndfile_riscv64.so is available for Linux riscv64 wheels.",
+        "tree": "92716a665a16c730d51ae2ad29bf2bd0583ec409"
+      },
+      {
+        "message": "Add Linux riscv64 wheel support\n\nEnable prebuilt Linux riscv64 wheels alongside x86_64 and aarch64:\n\n- Tag Linux riscv64 wheels as manylinux_2_39_riscv64 in setup.py\n  (riscv64 has no manylinux_2_28 standard and libsndfile_riscv64.so\n  requires GLIBC_2.34; x86_64 and aarch64 remain manylinux_2_28_<arch>).\n- Add riscv64 to architectures['linux'] in build_wheels.py.\n- Document RISCV64 alongside 64/AARCH64 in README.rst.\n\nVerified in a linux/riscv64 Ubuntu 24.04 container: build_wheels.py\nproduces soundfile-0.14.0-py2.py3-none-manylinux_2_39_riscv64.whl\nbundling _soundfile_data/libsndfile_riscv64.so (keeping x86_64 and\naarch64 manylinux_2_28 tags unchanged), pip installs the wheel cleanly,\nand CFFI dlopen loads the bundled library (libsndfile-1.2.2) and passes\na WAV write/read roundtrip.",
+        "tree": "bb6ec7a42694d5f1452bae7e3622255c5e07a66c"
+      }
+    ],
+    "head": "678bcede412bfc44faea12882cd96e3c5093af74",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "482dde9b9b638490109612d443df0361449bc1dce8119f24bd5084135f8e840b",
+    "text_digest": "015f8d8cea91c3cc6cb15ad1e8e4a4f1789608537531aa25a7c6bd75c70e4eaf",
+    "title": "Add Linux riscv64 wheel support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "482dde9b9b638490109612d443df0361449bc1dce8119f24bd5084135f8e840b"
+  },
+  "evidence_id": "submission-rewrite-bastibe--python-soundfile--695-r4-51779571145",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

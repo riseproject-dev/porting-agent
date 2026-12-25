@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-25T11:55:39.167465+00:00",
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "data": {
+    "artifact": {
+      "artifact_id": 17846777062,
+      "run_id": "51779568969"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "c64298eb91e7dad31c27b9e189e2590bfe40a97f"
+      },
+      "series": {
+        "bytes": 1821,
+        "sha256": "7cc3ddccd77e687d68e539d951eeb68631c26641047056e47c119dafd98f5927",
+        "text": "From f5717480da8f20c970cb821a7385ace22c1842f6 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 23:49:04 +0000\nSubject: [PATCH] Add riscv64 arch to release.yml workflow\n\nAdd manylinux and musllinux riscv64 wheel builds to the release workflow\nusing the native ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1],\nmatching the existing native ubuntu-24.04-arm entries.\n\nScope timeout-minutes on build-wheels to 1080 minutes (18 hours) for\nubuntu-24.04-riscv while keeping the default 360 minutes for all other\nrunners: compiling LLVM clang-tidy natively on ubuntu-24.04-riscv took\n764 minutes (12h 44m) for manylinux and 969 minutes (16h 9m) for\nmusllinux in fork CI, exceeding GitHub Actions' default 6-hour job limit.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 7 +++++++\n 1 file changed, 7 insertions(+)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 4a941fa..334460f 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -24,6 +24,7 @@ jobs:\n   build-wheels:\n     name: \"Build wheels on ${{ matrix.os }} :: platform=${{ matrix.platform }} arch=${{ matrix.arch }}\"\n     runs-on: ${{ matrix.os }}\n+    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04-riscv' && 1080 || 360 }}\n \n     strategy:\n       matrix:\n@@ -52,6 +53,12 @@ jobs:\n           - os: ubuntu-24.04-arm\n             platform: \"musllinux\"\n             arch: \"armv7l\"\n+          - os: ubuntu-24.04-riscv\n+            platform: \"manylinux\"\n+            arch: \"riscv64\"\n+          - os: ubuntu-24.04-riscv\n+            platform: \"musllinux\"\n+            arch: \"riscv64\"\n           # Windows\n           - os: windows-latest\n             platform: \"win\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha a1435bc10475, cherry-picked non-debug commit 890a297eac9b (excluding {debug} commits 6f63de3e2fb9 and c64298eb91e7), amended the commit body to cite exact measured fork CI durations (764 min / 12h 44m manylinux, 969 min / 16h 9m musllinux), and drafted the upstream PR title and body.",
+          "evidence": "git rev-parse rewrite^{tree} == 890a297eac9b^{tree} == cddbbf8ab41e336e51a0ffb66b200602aae1619d; series.mbox sha256 7cc3ddccd77e687d68e539d951eeb68631c26641047056e47c119dafd98f5927; Round 2 reviewers both returned OK.",
+          "lesson": "Using exact h:m durations and exact GitHub App permission names ('Self-hosted runners: read and write') avoids rounding slips and vague prerequisite wording.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and refine commit message and PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug series on base_sha and draft upstream PR title and description",
+          "why": "Strip both fork-only {debug} commits, match ssciwr/clang-tidy-wheel commit conventions and reviewer expectations, and provide motivation, runner app prerequisites, build-time costs, and fork CI evidence."
+        },
+        {
+          "what": "Run 2-round independent review loop on series.mbox and text.md",
+          "why": "Verify tree identity, commit conventions, and upstream PR description accuracy before publishing."
+        }
+      ],
+      "contribution_id": "ssciwr--clang-tidy-wheel/110",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "279e1c6db3eeb2f1995b90c17bbbc9d106b4bbb9b7241663972ba0dcc2d18ee7",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:15 said 'repository runner permissions' instead of the org permission 'Self-hosted runners: read and write', omitted the direct GitHub App URL and 24-hour queue cancellation note, and did not state ubuntu-24.04-riscv is third-party bare-metal (not GitHub-hosted).",
+            "resolution": "Updated text.md:15 with third-party bare-metal wording, direct https://github.com/apps/rise-risc-v-runners link, exact 'Self-hosted runners: read and write' permission, and 24-hour queue cancellation note; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate GitHub App permission wording and missing runner hosting/install details in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "series.mbox:14 wrote '969 minutes (~16.1 hours)' whereas 969/60 = 16.15 hours.",
+            "resolution": "Amended commit message on branch rewrite to exact '764 minutes (12h 44m)' and '969 minutes (16h 9m)'; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Minor rounding slip in musllinux duration in commit message"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:16 wrote 'building LLVM 23.1.8.0' instead of LLVM '23.1.8' (23.1.8.0 is the wheel version written to clang-tidy_version.txt).",
+            "resolution": "Changed text.md:16 to 'building LLVM 23.1.8' while keeping 23.1.8.0 for clang-tidy_version.txt; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Imprecise LLVM version label in PR build-time bullet"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:24 said the fork had no macOS runner available, whereas only macos-latest hit no_runner in run 51065395270 while macos-15-intel passed.",
+            "resolution": "Reworded text.md:24 to specify that macos-latest had no runner available on the fork; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Slightly imprecise fork macOS runner disable explanation"
+          }
+        ],
+        "round_digests": [
+          "8389f9064d4828ca44b61b56c6f9f6da5faa1feb7543b83d308e79d4a51b5365",
+          "7cc3ddccd77e687d68e539d951eeb68631c26641047056e47c119dafd98f5927"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds (3 reviewers in Round 1, 2 in Round 2). Round 1 confirmed exact tree identity and commit conventions, raising 1 P1 (GitHub App permission/install details in PR body) and 3 P2 precision notes. Applied all 4 text-only fixes and confirmed all resolved with 0 findings in Round 2.",
+        "text_digest": "203151792d6d5a5559b5bc3b393329525c8646056223d5906b3ab5a00cfbc0ef"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission for ssciwr/clang-tidy-wheel from approved head c64298eb91e7: cherry-picked the single non-debug commit onto base a1435bc10475 on branch rewrite with identical tree cddbbf8ab41e, refined the commit message with measured fork CI durations, drafted the upstream PR title and description, and passed a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite and approved non-debug commit 890a297eac9b",
+          "evidence": "Both resolve to tree cddbbf8ab41e336e51a0ffb66b200602aae1619d; riscv64 branch untouched at c64298eb91e7dad31c27b9e189e2590bfe40a97f.",
+          "result": "passed"
+        },
+        {
+          "check": "Repository guidelines and upstream PR precedent inspection",
+          "evidence": "Verified no CONTRIBUTING, PR template, or CODEOWNERS in fork or ssciwr/.github; checked PRs #90, #106, #134 and ssciwr/clang-format-wheel#168 and fork CI run 51201535331 jobs/artifacts.",
+          "result": "passed"
+        },
+        {
+          "check": "Two-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers): 0 P0, 1 P1, 3 P2; all 4 fixed; Round 2 (2 reviewers): both OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "ssciwr--clang-tidy-wheel/110@g0.r4.rerun1:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T11:23:49.769294+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51779568969"
+    }
+  },
+  "digests": {
+    "report": "fadbee43d15a7f7e86646ea677615e47b117bab83dfc90688d9e3da9f000fdf9"
+  },
+  "evidence_id": "report-ssciwr--clang-tidy-wheel--110-r4-51779568969",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission for ssciwr/clang-tidy-wheel from approved head c64298eb91e7: cherry-picked the single non-debug commit onto base a1435bc10475 on branch rewrite with identical tree cddbbf8ab41e, refined the commit message with measured fork CI durations, drafted the upstream PR title and description, and passed a 2-round independent review loop."
+}
