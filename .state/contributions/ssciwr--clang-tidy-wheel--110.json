@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -90,14 +90,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T12:26:36.572914+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-ssciwr--clang-tidy-wheel--110-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -132,12 +126,24 @@
     "number": 110,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/110"
   },
-  "updated_at": "2026-12-25T12:26:36.572914+00:00",
+  "updated_at": "2026-12-25T22:30:03.948583+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a1435bc1047506274f72993ca7d3d5aa76cd00c4",
     "full_name": "ssciwr/clang-tidy-wheel",
     "repository_id": 507850024
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506167315,
+    "head_sha": "7f911aaad4a3eb821234a2026b078541f46c8c09",
+    "id": 6054725444,
+    "number": 135,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/ssciwr/clang-tidy-wheel/pull/135"
+  }
 }

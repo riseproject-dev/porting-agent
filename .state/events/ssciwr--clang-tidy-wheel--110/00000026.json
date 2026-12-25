@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-25T22:30:03.948583+00:00",
+  "cause": {
+    "id": "upstream-pr-6054725444",
+    "type": "observation"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "7f911aaad4a3eb821234a2026b078541f46c8c09",
+    "merged": false,
+    "pr_number": 135,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/ssciwr/clang-tidy-wheel/pull/135",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51857243607
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}
