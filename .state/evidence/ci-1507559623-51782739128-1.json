@@ -1,0 +1,748 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "51789f90daa2042723c1a0701d83b2120269f901",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714464,
+        "name": "lint (mypy)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714683,
+        "name": "wheels / wheels-desktop (windows-latest, 3.15t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714694,
+        "name": "rust (windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714715,
+        "name": "lint (lint)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714748,
+        "name": "rust (ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714770,
+        "name": "distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714943,
+        "name": "wheels / wheels-desktop (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714969,
+        "name": "wheels / wheels-desktop (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085714992,
+        "name": "wheels / wheels-desktop (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715024,
+        "name": "wheels / wheels-desktop (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715025,
+        "name": "wheels / wheels-desktop (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715132,
+        "name": "wheels / wheels-desktop (windows-latest, 3.14t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715133,
+        "name": "wheels / wheels-desktop (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715374,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715434,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715446,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715450,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715452,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp314-cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715463,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715467,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715474,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp315-cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715483,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715489,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715495,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715508,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715510,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715541,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715542,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp314-cp314t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715543,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp315-cp315t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715544,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp315-cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715548,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715549,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp314-cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715553,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715559,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp315-cp315t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715587,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715603,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715606,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715607,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715633,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715639,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715643,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715647,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715657,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715668,
+        "name": "wheels / wheels-linux (riscv64, manylinux_2_39, cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715671,
+        "name": "wheels / wheels-linux (x86_64, manylinux_2_34, cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715686,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715693,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715728,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715736,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715794,
+        "name": "wheels / wheels-linux (aarch64, musllinux_1_2, cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715796,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp314-cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715800,
+        "name": "wheels / wheels-linux (aarch64, manylinux_2_34, cp315-cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085715895,
+        "name": "wheels / wheels-linux (x86_64, musllinux_1_2, cp314-cp314t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883158,
+        "name": "free-threaded-python-only (3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883249,
+        "name": "free-threaded-python-only (3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883427,
+        "name": "tests (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883430,
+        "name": "tests (ubuntu-latest, 3.14t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883431,
+        "name": "tests (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883435,
+        "name": "tests (ubuntu-latest, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883439,
+        "name": "tests (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883450,
+        "name": "tests (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883458,
+        "name": "tests (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883464,
+        "name": "tests (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883475,
+        "name": "tests (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883482,
+        "name": "tests (windows-latest, 3.14t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883501,
+        "name": "tests (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883514,
+        "name": "tests (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883569,
+        "name": "tests (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883593,
+        "name": "tests (windows-latest, 3.15t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883647,
+        "name": "tests (ubuntu-latest, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160085883739,
+        "name": "tests (ubuntu-latest, 3.15t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160088357157,
+        "name": "coverage",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/mosquito--caio",
+    "repository_id": 1507559623,
+    "run_attempt": 1,
+    "run_id": 51782739128,
+    "test_merge_sha": null,
+    "workflow_id": 464337537,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-25T12:16:01.891348+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "debug_present": false,
+  "evidence_id": "ci-1507559623-51782739128-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51782739128 attempt 1: passed"
+}
