@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507558992-51383883955-1",
-    "head": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7",
+    "command_id": "package-comment-8074279251",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/662#issuecomment-8074279251",
+    "head": "fabb47ab08d37332e3ec0aee5cd3c8f8ff7505bf",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1507558992-51383883955-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-25T19:07:35.721296+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-indygreg--python-zstandard--662-r0",
   "prerequisite_ids": [],
@@ -115,7 +122,7 @@
     "number": 662,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/662"
   },
-  "updated_at": "2026-12-25T18:56:25.564455+00:00",
+  "updated_at": "2026-12-25T19:07:35.721296+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",

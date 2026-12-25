@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T19:07:35.721296+00:00",
+  "cause": {
+    "id": "package-comment-8074278232",
+    "type": "tick"
+  },
+  "contribution_id": "fonttools--py-zopfli/580",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "9b6462a6c09aff73ec0e5acc5f58ad59ce1fb96e",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/580#issuecomment-8074278232",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51833470806
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

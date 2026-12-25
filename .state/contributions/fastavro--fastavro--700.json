@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "awaiting_submission",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-26T13:07:35.721296+00:00",
+    "dedupe_key": "fastavro--fastavro/700@g0.r3:submission_rewrite",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "plan-fastavro--fastavro--700-r0",
+      "ci-1507558160-51357985469-1"
+    ],
+    "requested_at": "2026-12-25T19:07:35.721296+00:00",
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/fastavro/fastavro\n\n### Packages\n\nfastavro\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 85 (fastavro 1.14.0). The RISE index has riscv64 wheels up to 1.13.1.\n\n- Topology in `.github/workflows/build_linux.yml`: one job on `ubuntu-latest` with `docker/setup-qemu-action`, matrix `qemu: [x86_64, aarch64]` x `libc: [manylinux, musllinux]` x Python, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`. aarch64 is emulated, so riscv64 would join the `qemu` list on the same x86_64 host, on `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastavro.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "c9b8fb82e76f555647944b859e03af4344235858c256eeff59989b9f66e56b8f",
+      "id": 7193002615,
+      "number": 700,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
+    }
+  },
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 3,
+    "attempts_used": 4,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -41,7 +62,19 @@
     "repository_id": 1507558160
   },
   "generation": 0,
-  "handoff_approval": null,
+  "handoff_approval": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-8074113009",
+    "evidence_ids": [
+      "ci-1507558160-51357985469-1",
+      "plan-fastavro--fastavro--700-r0"
+    ],
+    "head": "4f6a7ef0949daf90ffdd0b7677fd0d5d13e5ea9f",
+    "revision": 3
+  },
   "handoff_request": {
     "command_id": "observation-ci-1507558160-51357985469-1",
     "head": "4f6a7ef0949daf90ffdd0b7677fd0d5d13e5ea9f",
@@ -61,13 +94,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "submit_upstream",
-    "reminded_at": null,
-    "requested_at": "2026-12-23T15:38:12.706419+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-fastavro--fastavro--700-r0",
   "prerequisite_ids": [],
@@ -102,7 +129,7 @@
     "number": 700,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
   },
-  "updated_at": "2026-12-23T15:38:12.706419+00:00",
+  "updated_at": "2026-12-25T19:07:35.721296+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "39f0391d4c688aa780e55f49c441111f5becbffc",

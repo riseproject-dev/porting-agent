@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507558332-51420989617-1",
-    "head": "a4f8506df96776d7c0698fe7db273e8eb9d37b87",
+    "command_id": "package-comment-8074278232",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/580#issuecomment-8074278232",
+    "head": "9b6462a6c09aff73ec0e5acc5f58ad59ce1fb96e",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1507558332-51420989617-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-25T19:07:35.721296+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-fonttools--py-zopfli--580-r0",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 580,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/580"
   },
-  "updated_at": "2026-12-25T18:56:25.564455+00:00",
+  "updated_at": "2026-12-25T19:07:35.721296+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",
