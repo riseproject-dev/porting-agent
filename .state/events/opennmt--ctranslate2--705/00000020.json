@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-25T18:15:37.496845+00:00",
+  "cause": {
+    "id": "branch:d9d326a888ad",
+    "type": "observation"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d9d326a888ad779aa25a93347521d41248348a18",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51827543254
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "revision": 6
+  }
+}

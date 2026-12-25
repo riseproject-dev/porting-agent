@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-25T18:15:37.496845+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17864517287,
+      "run_id": "51826260641"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "d9d326a888ad779aa25a93347521d41248348a18",
+    "head_before": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+    "patch": {
+      "base": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+      "head": "d9d326a888ad779aa25a93347521d41248348a18",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/OpenNMT--CTranslate2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset to commit 2 (8efaa802), cherry-picked commit 3 (de779907) with --no-commit, renamed build-and-test-cpp-arm64 to build-and-test-cpp-arm64-and-riscv64 at lines 199, 850, and 884 of .github/workflows/ci.yml, committed with updated commit message (8489f096), and cherry-picked the {debug} commit (fb52ebfb) on top.",
+          "evidence": "linux/riscv64 container validation exited 0 (uname -m=riscv64, 16 jobs parsed, all needs resolved, log sha256 2bd1b0d3342da745f43febe71ffa6ddd244598d3244b03ae4fc8123fc45f74b7); net diff vs expected_head is strictly 3 lines in .github/workflows/ci.yml; 3-reviewer loop returned 3 OK with 0 findings.",
+          "lesson": "Using rg --hidden caught the two downstream needs: references in .github/workflows/ci.yml (publish-python-wheels-on-pypi and build-and-push-docker-images) that must be updated alongside the job key.",
+          "outcome": "adopted",
+          "title": "Rename job and needs references folded into riscv64 commit via rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Renamed build-and-test-cpp-arm64 to build-and-test-cpp-arm64-and-riscv64 and updated its needs references in publish-python-wheels-on-pypi and build-and-push-docker-images in .github/workflows/ci.yml, folded into commit 3 via rewrite from base_sha.",
+          "why": "Address owner review comment 5056384416 on development PR #1 while preserving max_commits=3 non-debug commits and keeping the trailing {debug} commit last."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "1185037fc7f720748f63b712cf0511c6abce8e37842972e5abfc682fd538a827",
+      "open_items": [
+        "Observe fork CI on the new head fb52ebfb4d5df429b8637de599b418eab5f66de3 to confirm build-and-test-cpp-arm64-and-riscv64 passes."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1f35d870239010ffcca57c5a785d0a8ed5af0d3af5d621280350d947aa07f70d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/commit-rules) on series.mbox (sha256 1f35d870239010ffcca57c5a785d0a8ed5af0d3af5d621280350d947aa07f70d). All 3 returned OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Renamed job build-and-test-cpp-arm64 to build-and-test-cpp-arm64-and-riscv64 in .github/workflows/ci.yml (including both downstream needs references) per owner review comment 5056384416, folded into the riscv64 commit via rewrite from base_sha, validated YAML and needs graph in the linux/riscv64 container, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container YAML syntax and job/needs graph check on .github/workflows/ci.yml",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (arch=riscv64, 16 jobs, all needs resolved; log sha256 2bd1b0d3342da745f43febe71ffa6ddd244598d3244b03ae4fc8123fc45f74b7).",
+          "result": "passed"
+        },
+        {
+          "check": "Net diff vs expected_head and commit_rules compliance",
+          "evidence": "git diff --name-only --no-renames e2a4be03d5b4d3708658809b0b438786562a9d4e fb52ebfb4d5df429b8637de599b418eab5f66de3 returned ['.github/workflows/ci.yml']; 3 non-debug commits + 1 {debug} commit.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run of renamed job build-and-test-cpp-arm64-and-riscv64",
+          "evidence": "Deferred to fork CI after push; identical job steps passed in run 51384639615.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:46:14.472163+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51826260641"
+    }
+  },
+  "digests": {
+    "report": "6dd0f823e84b9352bb5b952ce97b7dce6bb27744d5df3a99866fe040408defe8"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r5-51826260641",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Renamed job build-and-test-cpp-arm64 to build-and-test-cpp-arm64-and-riscv64 in .github/workflows/ci.yml (including both downstream needs references) per owner review comment 5056384416, folded into the riscv64 commit via rewrite from base_sha, validated YAML and needs graph in the linux/riscv64 container, and passed a 3-reviewer review loop cleanly."
+}

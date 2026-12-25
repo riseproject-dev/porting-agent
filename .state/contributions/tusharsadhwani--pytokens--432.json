@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-26T11:46:14.472163+00:00",
-    "dedupe_key": "tusharsadhwani--pytokens/432@g0.r4:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-25T17:55:08.514977+00:00",
-    "reason_ids": [
-      "plan-tusharsadhwani--pytokens--432-r0",
-      "ci-1507561530-51387055678-1"
-    ],
-    "requested_at": "2026-12-25T17:46:14.472163+00:00",
-    "revision": 4,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/tusharsadhwani/pytokens\n\n### Packages\n\npytokens\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 47 (pytokens 0.4.1, mypyc-compiled wheels, plus a `py3-none-any` wheel). The RISE index has riscv64 wheels for 0.4.1.\n\n- riscv64 users already get the pure `py3-none-any` wheel; the compiled wheels are a speed-up.\n- Topology in `.github/workflows/wheels.yml`: a generated matrix of `cibuildwheel --print-build-identifiers` per platform, each on a native runner (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64). riscv64 would be one more `--archs riscv64` line on `ubuntu-24.04-riscv`, plus `linux.manylinux-riscv64-image = \"manylinux_2_39\"` in `[tool.cibuildwheel]` (which pins `manylinux_2_28` for the others and skips `*-musllinux_aarch64`).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pytokens.yml (cibuildwheel, no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 0.4.1 (no riscv64 wheel on pypi.org)\n- build requirements: `mypy`, `setuptools>=69`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-pytokens`\n",
-      "description_digest": "e40be9ea7be8d9f6906fbbe648e7bf91d544bd7f97bb223934af76a595ee4c09",
-      "id": 6704632679,
-      "number": 432,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/432"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -104,7 +83,8 @@
     17586006205,
     17591812873,
     17629703742,
-    17686291267
+    17686291267,
+    17865371561
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -134,7 +114,7 @@
     "pyproject.toml",
     ".github/workflows/tox.yml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-tusharsadhwani--pytokens--432-r4-51826258296",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -145,7 +125,7 @@
     "number": 432,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/432"
   },
-  "updated_at": "2026-12-25T17:55:08.514977+00:00",
+  "updated_at": "2026-12-25T18:15:37.496845+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "e087823ddf4ac81e048a0874fbdf7cdd856579ea",

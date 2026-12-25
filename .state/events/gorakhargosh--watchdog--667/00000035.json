@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T18:15:37.496845+00:00",
+  "cause": {
+    "id": "release-4787afea06a5-5495d5b99f006049",
+    "type": "observation"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "watchdog: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "5495d5b99f006049",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51827543254
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {}
+}

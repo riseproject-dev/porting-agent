@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-25T18:15:37.496845+00:00",
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "data": {
+    "artifact": {
+      "artifact_id": 17865371561,
+      "run_id": "51826258296"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "25f8ea46030440476d759b8b186e1acd891079a2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "25f8ea46030440476d759b8b186e1acd891079a2"
+      },
+      "series": {
+        "bytes": 3169,
+        "sha256": "9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f",
+        "text": "From 5a9bb5762f3e1e4c22af68766487d6a818c32605 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 16:52:22 +0000\nSubject: [PATCH 1/2] Pin Tox workflow runner to ubuntu-24.04\n\nubuntu-latest has moved to Ubuntu 26.04, where actions/setup-python does\nnot provide Python 3.9 for x64, causing the Python 3.9 tests job to fail\nat setup.\n\nPin the Tox workflow job to ubuntu-24.04 so the Python 3.9 through 3.15\ntest matrix continues to run.\n---\n .github/workflows/tox.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/tox.yml b/.github/workflows/tox.yml\nindex 827ec48..b457f61 100644\n--- a/.github/workflows/tox.yml\n+++ b/.github/workflows/tox.yml\n@@ -8,7 +8,7 @@ on:\n \n jobs:\n   build:\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     strategy:\n       matrix:\n         include:\n-- \n2.56.1\n\n\nFrom 0b02ae6c493aaf7282c2b5973c7b55eee2e3013e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 16:52:24 +0000\nSubject: [PATCH 2/2] Build wheels for Linux riscv64\n\nAdd Linux riscv64 wheel builds to the cibuildwheel matrix using the\nubuntu-24.04-riscv runner from RISC-V GitHub Runners [1], following\nthe existing aarch64 (ubuntu-24.04-arm) pattern.\n\nConfigure [tool.cibuildwheel] in pyproject.toml to use manylinux_2_39\nfor riscv64 and skip *-musllinux_riscv64 to match aarch64.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 2 ++\n pyproject.toml               | 3 ++-\n 2 files changed, 4 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 54d472e..6a0a293 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -32,6 +32,8 @@ jobs:\n             | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-latest\"})' \\\n             && cibuildwheel --print-build-identifiers --platform linux --archs aarch64 \\\n             | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-24.04-arm\"})' \\\n+            && cibuildwheel --print-build-identifiers --platform linux --archs riscv64 \\\n+            | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-24.04-riscv\"})' \\\n             && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \\\n             | pyp 'json.dumps({\"only\": x, \"os\": \"macos-latest\"})' \\\n             && cibuildwheel --print-build-identifiers --platform windows \\\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 2b6bc7d..86a1011 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -61,12 +61,13 @@ exclude = \"setup.py|venv|build\"\n build-frontend = \"build\"\n linux.manylinux-x86_64-image = \"manylinux_2_28\"\n linux.manylinux-aarch64-image = \"manylinux_2_28\"\n+linux.manylinux-riscv64-image = \"manylinux_2_39\"\n linux.musllinux-x86_64-image = \"musllinux_1_2\"\n linux.musllinux-aarch64-image = \"musllinux_1_2\"\n \n enable = []\n \n-skip = [\"cp313t-*\", \"*-win32\", \"*-musllinux_aarch64\"]\n+skip = [\"cp313t-*\", \"*-win32\", \"*-musllinux_aarch64\", \"*-musllinux_riscv64\"]\n \n [tool.cibuildwheel.environment]\n MYPYC_OPT_LEVEL = \"3\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha e087823ddf4ac81e048a0874fbdf7cdd856579ea and cherry-picked 4bb6469b (tox.yml ubuntu-24.04 pin) and 73de5bbd (Linux riscv64 wheels), omitting 25f8ea46 ({debug} PR matrix). Kept both commits separate because upstream squashes on merge, commits-and-series.md keeps prerequisite CI fixes separate, and the owner explicitly requested a prerequisite commit.",
+          "evidence": "git diff 73de5bbd rewrite returned empty; commit trees match byte-for-byte (a8c3ee30f069a450e2705d4a07d1f389e3935a4c and 056e448383a196755fcea4d74accdf7b434aadb1); series sha256 9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f.",
+          "lesson": "Cleanly developed commits that already follow upstream conventions need no rewording or squashing during submission_rewrite.",
+          "outcome": "adopted",
+          "title": "Keep 2-commit non-debug series via git cherry-pick on base_sha"
+        },
+        {
+          "description": "Updated PR body to name the exact personal-repository GitHub App permission (Administration: read and write) and 24-hour queue cancellation, add an explicit honest demand statement, and clarify the QEMU 10-15x slowdown baseline as relative to native x86_64 builds (10+ min/wheel).",
+          "evidence": "Round 2 reviewers (2/2) confirmed all 3 Round 1 P1 findings resolved and returned OK with 0 findings; text_digest 2e442b6b3a6e83f7b7bda26d33b25ea21f5c8d4fe97639ee9d221976de0ae61e.",
+          "lesson": "Explicitly naming personal-account GitHub App permissions and stating proactive demand up front prevents maintainer pushback.",
+          "outcome": "adopted",
+          "title": "Refine PR description after Round 1 review findings"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the 2 non-debug commits of e087823d..25f8ea46 on base_sha e087823d in branch rewrite",
+          "why": "Drop the fork-only {debug} commit while keeping the prerequisite tox.yml ubuntu-24.04 pin and the riscv64 wheel commit in order with identical trees."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify with a 2-round independent review loop",
+          "why": "Ensure compliance with upstream commit conventions, README.md contributing instructions, reviewer expectations, and RISE upstream-engagement guidelines."
+        }
+      ],
+      "contribution_id": "tusharsadhwani--pytokens/432",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "4ea4afa1079b310cd46c066bab0178f92001cb4718bde0b0c0e6716098877432",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said 'repository runner permissions' instead of explicitly naming 'Administration: read and write' and noting 24-hour queue cancellation.",
+            "resolution": "Updated Runner app bullet in text.md to state GitHub requires 'Administration: read and write' for personal repositories and jobs cancel after 24h while queued; verified OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Understated personal-account GitHub App permission disclosure in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "PR body did not state that this is proactive ecosystem work with no known specific user requesting compiled riscv64 wheels for pytokens yet.",
+            "resolution": "Added explicit sentence in Motivation stating proactive ecosystem work and no known specific user request yet; verified OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Missing honest demand statement in Motivation section"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Saying '10-15x slower than native hardware' right after native riscv64 timings (~7 min) could be misread as 70-105 min instead of ~10+ min relative to native x86_64 (~1 min).",
+            "resolution": "Clarified wording to 'roughly 10-15x slower than native x86_64 builds (10+ minutes per wheel)'; verified OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Ambiguous QEMU build-time comparison baseline in PR body"
+          }
+        ],
+        "round_digests": [
+          "9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f",
+          "9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds of fresh read-only reviewers on series digest 9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f. Round 1 (3 reviewers) found 0 series issues and 3 P1 PR-body disclosure/clarity findings. All 3 were fixed in text.md; Round 2 (2 reviewers) confirmed all 3 resolved and returned 2/2 OK with 0 findings.",
+        "text_digest": "2e442b6b3a6e83f7b7bda26d33b25ea21f5c8d4fe97639ee9d221976de0ae61e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for tusharsadhwani/pytokens by cherry-picking the 2 non-debug commits onto base_sha e087823d (dropping the trailing {debug} fork-CI commit), verifying byte-for-byte tree equivalence, drafting the upstream PR title and description, and completing 2 review-loop rounds (all Round 1 P1 text findings fixed and verified OK in Round 2).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite branch against approved non-debug commits",
+          "evidence": "git diff 73de5bbd60ae5f030b80b2ec3e4247a324b4195f rewrite was empty; intermediate and final tree SHAs match approved commits exactly.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream commit conventions, rules, attribution, and absence of {debug} commits",
+          "evidence": "Verified against plan.json commit_conventions and task.json commit_rules; Round 1 and Round 2 reviewers confirmed OK.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI evidence cited in PR description",
+          "evidence": "Verified via github-authenticated actions_list: wheels.yml run 51387055033 (16/16 passed, 9 riscv64 wheels, 395-648s each) and tox.yml run 51387055678 (7/7 passed).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "tusharsadhwani--pytokens/432@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-25T17:46:14.472163+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51826258296"
+    }
+  },
+  "digests": {
+    "report": "47899331ac366a5ef60e479eb8b0ae034adc157bec8dc90cb8f44dc0e61bc682"
+  },
+  "evidence_id": "report-tusharsadhwani--pytokens--432-r4-51826258296",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for tusharsadhwani/pytokens by cherry-picking the 2 non-debug commits onto base_sha e087823d (dropping the trailing {debug} fork-CI commit), verifying byte-for-byte tree equivalence, drafting the upstream PR title and description, and completing 2 review-loop rounds (all Round 1 P1 text findings fixed and verified OK in Round 2)."
+}

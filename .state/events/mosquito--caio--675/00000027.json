@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T18:15:37.496845+00:00",
+  "cause": {
+    "id": "ci-1507559623-51782739128-1",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "clean_head": "db399e114defc30c1f64f90a873eb9054ec244ab",
+    "evidence_id": "ci-1507559623-51782739128-1",
+    "from_state": "handoff.preparing",
+    "head": "d5e03094eaef443b8aef3c7419e7d60d241da4f1",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51827543254
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

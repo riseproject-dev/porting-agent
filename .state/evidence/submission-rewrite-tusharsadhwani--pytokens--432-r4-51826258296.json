@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-25T18:15:37.496845+00:00",
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "data": {
+    "approved_head": "25f8ea46030440476d759b8b186e1acd891079a2",
+    "artifact": {
+      "artifact_id": 17865371561,
+      "expires_at": "2027-01-24T18:19:12Z",
+      "run_id": "51826258296"
+    },
+    "base_sha": "e087823ddf4ac81e048a0874fbdf7cdd856579ea",
+    "body": "This PR adds compiled Linux `riscv64` wheel builds to CI:\n\n- Add `riscv64` to the `cibuildwheel` matrix in `.github/workflows/wheels.yml` using the `ubuntu-24.04-riscv` runner from [RISC-V GitHub Runners](https://ci.riseproject.dev/), matching the existing `aarch64` (`ubuntu-24.04-arm`) entry.\n- Configure `[tool.cibuildwheel]` in `pyproject.toml` with `linux.manylinux-riscv64-image = \"manylinux_2_39\"` and skip `*-musllinux_riscv64` (matching `aarch64`).\n- Pin `.github/workflows/tox.yml` to `ubuntu-24.04` in a separate prerequisite commit so the `Python 3.9 tests` job keeps working now that `ubuntu-latest` has moved to Ubuntu 26.04 (where `actions/setup-python` does not provide Python 3.9). Happy to drop this commit if you prefer to handle `tox.yml` separately.\n\n### Motivation\n\nPython now [officially supports Linux RISC-V (`riscv64`)](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/). `pytokens` is a direct dependency of `black` and `pyink` and is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) (with `0.4.1` wheels currently hosted on the [RISE wheel index](https://pypi.riseproject.dev/simple/pytokens/)).\n\nToday, `riscv64` users fall back to the pure-Python `py3-none-any` wheel instead of getting the `mypyc`-compiled extension. This is proactive ecosystem work; we do not know of a specific user requesting compiled `pytokens` wheels on `riscv64` yet. All build dependencies (`setuptools`, `wheel`, `mypy`, `librt`, `ast-serialize`) already publish `riscv64` or pure-Python wheels on PyPI, so no extra package index is needed.\n\n### Runner setup, build time, and alternative\n\n- **Runner app:** The `ubuntu-24.04-riscv` runner is provided by the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App. To run the `riscv64` jobs on this repository, install the app following the [instructions on ci.riseproject.dev](https://ci.riseproject.dev/) (for a personal repository, GitHub requires the app to request `Administration: read and write` to register self-hosted runners). Until it is installed, `ubuntu-24.04-riscv` jobs will stay queued on `push` / `workflow_dispatch` runs and are cancelled after 24 hours.\n- **Build time:** On `ubuntu-24.04-riscv`, each of the 9 `riscv64` wheel jobs (`cp39` through `cp315t`) takes roughly 6.5 to 11 minutes (most around 7 minutes), compared to ~1 minute per `x86_64` wheel on `ubuntu-latest`. Because `pull_request` only builds `x86_64`, PR CI time is unaffected.\n- **Alternative:** If you prefer not to install a third-party runner app, we can build `riscv64` wheels via QEMU on `ubuntu-latest` instead. Note that compiling the `mypyc`-generated C extension at `-O3` under QEMU user-mode emulation is roughly 10-15x slower than native `x86_64` builds (10+ minutes per wheel).\n\n### Verification\n\n- **Wheel builds (fork CI):** [run 51387055033](https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51387055033) built all 9 `manylinux_riscv64` wheels (`cp39`, `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`), the `x86_64` PR wheels, and the sdist / pure-Python wheel, and joined them into `cibw-wheels`.\n  - *Fork CI note:* Because `wheels.yml` only builds `x86_64` on `pull_request`, that fork run included a temporary commit adding the `riscv64` matrix to the `pull_request` step so fork PR CI could exercise all 9 `riscv64` wheels; that temporary commit is excluded from this PR.\n- **Tests and type checking (fork CI):** [run 51387055678](https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51387055678) passed all 7 `tox.yml` jobs (Python 3.9 through 3.15, including `mypy .` on Python 3.14) on `ubuntu-24.04`.",
+    "candidate_tree": "d5c55f7f5e1f2ed13ca2f8b22fcbec135f7be3c4",
+    "clean_tree": "056e448383a196755fcea4d74accdf7b434aadb1",
+    "commits": [
+      {
+        "message": "Pin Tox workflow runner to ubuntu-24.04\n\nubuntu-latest has moved to Ubuntu 26.04, where actions/setup-python does\nnot provide Python 3.9 for x64, causing the Python 3.9 tests job to fail\nat setup.\n\nPin the Tox workflow job to ubuntu-24.04 so the Python 3.9 through 3.15\ntest matrix continues to run.",
+        "tree": "a8c3ee30f069a450e2705d4a07d1f389e3935a4c"
+      },
+      {
+        "message": "Build wheels for Linux riscv64\n\nAdd Linux riscv64 wheel builds to the cibuildwheel matrix using the\nubuntu-24.04-riscv runner from RISC-V GitHub Runners [1], following\nthe existing aarch64 (ubuntu-24.04-arm) pattern.\n\nConfigure [tool.cibuildwheel] in pyproject.toml to use manylinux_2_39\nfor riscv64 and skip *-musllinux_riscv64 to match aarch64.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "056e448383a196755fcea4d74accdf7b434aadb1"
+      }
+    ],
+    "head": "09dd5de912a19b4d3d48039e721a8c9dd2c2276c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f",
+    "text_digest": "2e442b6b3a6e83f7b7bda26d33b25ea21f5c8d4fe97639ee9d221976de0ae61e",
+    "title": "Build wheels for Linux riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "9beff24063bf61571e5f2184c2f6432c4183a042383d800d3d4df659fd15889f"
+  },
+  "evidence_id": "submission-rewrite-tusharsadhwani--pytokens--432-r4-51826258296",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
