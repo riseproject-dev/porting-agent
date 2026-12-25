@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-25T10:55:10.335134+00:00",
+  "cause": {
+    "id": "merge-273900318-1027-313be060dc09",
+    "type": "observation"
+  },
+  "contribution_id": "stranger6667--css-inline/142",
+  "details": {
+    "evidence_id": "merge-273900318-1027-313be060dc09",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "313be060dc0975f6d39943944b4322bc81b7c930",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51772756300
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}
