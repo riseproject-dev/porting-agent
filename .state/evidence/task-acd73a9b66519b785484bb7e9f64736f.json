@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-25T11:34:10.349275+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/dist-builder.yml",
+      "changelog.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "feat:",
+          "docs:",
+          "test:",
+          "chore(deps):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-acd73a9b66519b785484bb7e9f64736f",
+        "path": ".state/evidence/history-acd73a9b66519b785484bb7e9f64736f.json",
+        "sha256": "28634c1cc6426182ff4aedb5d6484eaeaf8db394e73c1f37abd31d6515f100ae"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`watchdog` 7.1.1 has zero mandatory runtime dependencies (only optional `PyYAML>=3.10` for the `watchmedo` extra) and 114 direct reverse dependents in the project graph. Comparing the graph with `setup.py` and `pyproject.toml`: the graph records `pyyaml` as a `dependsOn` edge without distinguishing that it is optional (`extras_require = {'watchmedo': ['PyYAML>=3.10']}`), and omits build-time `setuptools` (`pyproject.toml` `[build-system] requires`) and test-only dependencies (`requirements-tests.txt`: `flaky==3.8.1`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `pytest-timeout==2.4.0`, `pytest-xdist==3.9.0`). All build and test dependencies are pure Python on public PyPI, so no RISE index configuration is needed for building or testing `watchdog`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/dist-builder.yml",
+                "changelog.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/dist-builder.yml` is the sole workflow that builds Linux pure wheels via `python setup.py bdist_wheel --plat-name $platform` on `ubuntu-latest`. Adding `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` there enables `riscv64` wheel builds. `.github/workflows/wheel-builder.yml` builds macOS C-extension wheels only and needs no change.",
+                  "paths": [
+                    ".github/workflows/dist-builder.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "No test workflow changes are needed. `.github/workflows/tests.yml` runs Linux tests only on `ubuntu-latest` (`x86_64`) and does not run non-x86 Linux test jobs for `aarch64`, `ppc64le`, `s390x`, or `armv7l`. Editing `.github/workflows/dist-builder.yml` automatically triggers the `packaging` job in `tests.yml` via `.github/filters.yml`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build-and-publish.yml` automatically downloads all `python-package-distributions-*` artifacts produced by `dist-builder.yml`, validates them with `pipx run twine check dist/*`, and publishes them to PyPI via Trusted Publishing; no release workflow change is required.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `pyproject.toml`, `setup.cfg`, and `MANIFEST.in` contain no Linux architecture lists; `ext_modules` is empty on Linux (`sys.platform != 'darwin'`) and `[tool.cibuildwheel]` applies only to macOS.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/source/installation.rst` list supported OSes (`Linux 2.6+`) without CPU architecture tables, so no user docs change is needed. `changelog.rst` requires a `[ci]` bullet under `7.1.2-dev` per `@BoboTiG`'s review on `#1517`.",
+                  "paths": [
+                    "changelog.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/watchdog_fsevents.c` is macOS-only. Both Linux native interfaces (`src/watchdog/observers/inotify_c.py` and `src/watchdog/utils/statx.py`) use pure-Python `ctypes` bindings to `libc` with no architecture-specific constants or syscall numbers, verified passing 33/33 tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-gorakhargosh--watchdog--667-r1",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-gorakhargosh--watchdog--667-r1.json",
+            "sha256": "4ae005664c34733fa12c326c5bcf3e3458880a76c9850b3284f064dbe7017c77"
+          },
+          "summary": "Planned develop (configuration_integration) for gorakhargosh/watchdog following the owner's refresh directive on riseproject-dev/porting-agent#667: add 'manylinux_2_17_riscv64' and 'musllinux_1_1_riscv64' (omitting PyPI-rejected manylinux2014_riscv64) to .github/workflows/dist-builder.yml and a [ci] entry to changelog.rst."
+        },
+        {
+          "evidence_id": "ci-1507558587-51486962226-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/tests.yml run 51486962226 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-25T11:34:10.349275+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/gorakhargosh/watchdog\n\n### Packages\n\nwatchdog\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 35 (watchdog 7.1.1). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- Linux wheels are pure Python: only macOS gets C extensions. `.github/workflows/dist-builder.yml` runs `python setup.py bdist_wheel --plat-name <tag>` on `ubuntu-latest` for a hard-coded list of `py3-none-manylinux2014_*` and `manylinux_2_17_*` tags (x86_64, aarch64, i686, ppc64le, ppc64, s390x, armv7l). riscv64 would be one more retagged name in that loop; no runner, QEMU or image is involved.\n- Without such a wheel, riscv64 users install from the sdist, which needs no compiler on Linux. Weigh how little a riscv64-tagged pure wheel adds before choosing anything other than park.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "1b9e589cad869e76c3695f91bbe5675467427aa4a947e0b454e8ee494d224a7c",
+        "id": 7192954613,
+        "number": 667,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/667"
+      }
+    },
+    "contribution_id": "gorakhargosh--watchdog/667",
+    "dedupe_key": "gorakhargosh--watchdog/667@g1.r7:submission_rewrite",
+    "distributions": [
+      "watchdog"
+    ],
+    "expected_head": "c874515516f044b82cf4f8992026863cf7500906",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/gorakhargosh--watchdog",
+    "fork_name": "gorakhargosh--watchdog",
+    "fork_repository_id": 1507558587,
+    "generation": 1,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-gorakhargosh--watchdog--667-r1",
+      "ci-1507558587-51486962226-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 7,
+    "task": "submission_rewrite",
+    "tracking_issue": 667,
+    "upstream": "gorakhargosh/watchdog",
+    "upstream_facing": false,
+    "upstream_repository_id": 1017451
+  },
+  "digests": {
+    "task_id": "acd73a9b66519b785484bb7e9f64736f25719ab909a02ecc6105ac61e680acb0"
+  },
+  "evidence_id": "task-acd73a9b66519b785484bb7e9f64736f",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task gorakhargosh--watchdog/667@g1.r7:submission_rewrite"
+}

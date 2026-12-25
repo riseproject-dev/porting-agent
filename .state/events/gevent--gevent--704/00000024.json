@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-25T11:34:10.349275+00:00",
+  "cause": {
+    "id": "comment-8064774655",
+    "type": "command"
+  },
+  "contribution_id": "gevent--gevent/704",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51778371141
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "preparing"
+  }
+}

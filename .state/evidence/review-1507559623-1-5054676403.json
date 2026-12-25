@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-25T11:34:10.349275+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "comment_ids": [
+      5054676403
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Use `include` for riscv64 instead",
+        "commit_id": "decaa79a6bf2d91263c3ceaff448a4682995813d",
+        "id": 5054676403,
+        "intent": "repair",
+        "line": 15,
+        "path": ".github/workflows/wheels.yml",
+        "review_id": 6507095102,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/mosquito--caio/pull/1#discussion_r5054676403",
+        "version": "2026-12-25T11:34:17Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "435080a8e44c9f1522054371205152899eb375b7"
+  },
+  "evidence_id": "review-1507559623-1-5054676403",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Use `include` for riscv64 instead"
+}

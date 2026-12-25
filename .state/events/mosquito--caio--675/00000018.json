@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-25T11:34:10.349275+00:00",
+  "cause": {
+    "id": "review-1507559623-1-5054676403",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "evidence_id": "review-1507559623-1-5054676403",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 4
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51778371141
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 5
+  }
+}

@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "awaiting_submission",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-26T05:34:10.349275+00:00",
+    "dedupe_key": "gevent--gevent/704@g0.r6:submission_rewrite",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "plan-gevent--gevent--704-r0",
+      "ci-1507558368-51469349552-1"
+    ],
+    "requested_at": "2026-12-25T11:34:10.349275+00:00",
+    "revision": 6,
+    "task": "submission_rewrite",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/gevent/gevent\n\n### Packages\n\ngevent\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 94 (gevent 26.9.0). The RISE index has riscv64 wheels for 26.9.0.\n\n- Topology in `.github/workflows/ci.yml`: the `manylinux` job runs on `ubuntu-latest` with `docker/setup-qemu-action` (`platforms: all`) over a list of images (`manylinux_2_28_aarch64`, `manylinux_2_28_ppc64le`, `manylinux_2_28_s390x`, `manylinux_2_28_x86_64`, `musllinux_1_2_x86_64`, `musllinux_1_2_aarch64`) and calls `scripts/releases/make-manylinux`, no cibuildwheel. riscv64 would follow the ppc64le and s390x rows: `manylinux_2_39_riscv64` (and `musllinux_1_2_riscv64`) under QEMU on the same host.\n- `make-manylinux` treats every non-x86_64 image as emulated: `-O1`, c-ares disabled, and `GEVENTTEST_SKIP_ALL=1`, which runs only `gevent.tests.test__core`. The workflow notes that image names are also coded in that script, so a new row must update both.\n- The `manylinux` job publishes to PyPI itself on tags (`pypa/gh-action-pypi-publish` with `TWINE_PASSWORD`), so adding a row there ships the wheel.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-gevent.yml (one patch, packaging the licences of the embedded libev, libuv and c-ares; not riscv64-specific).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "1d989c9efdcc5a6905281dc4e4e88c4188853d0242503cd5312c18eeafb63361",
+      "id": 7193008406,
+      "number": 704,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/704"
+    }
+  },
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 6,
+    "attempts_used": 7,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -41,7 +62,19 @@
     "repository_id": 1507558368
   },
   "generation": 0,
-  "handoff_approval": null,
+  "handoff_approval": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-8064774655",
+    "evidence_ids": [
+      "ci-1507558368-51469349552-1",
+      "plan-gevent--gevent--704-r0"
+    ],
+    "head": "a8821e97ac21b17e7aad1a3406beb78cd69e5003",
+    "revision": 6
+  },
   "handoff_request": {
     "command_id": "observation-ci-1507558368-51469349552-1",
     "head": "a8821e97ac21b17e7aad1a3406beb78cd69e5003",
@@ -61,13 +94,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "submit_upstream",
-    "reminded_at": null,
-    "requested_at": "2026-12-24T01:43:18.345873+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-gevent--gevent--704-r0",
   "prerequisite_ids": [],
@@ -107,7 +134,7 @@
     "number": 704,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/704"
   },
-  "updated_at": "2026-12-24T01:43:18.345873+00:00",
+  "updated_at": "2026-12-25T11:34:10.349275+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "08f09eda118b6ee050f93fe645711f5d7051c2ed",
