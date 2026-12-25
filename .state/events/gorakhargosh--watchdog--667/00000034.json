@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-25T18:05:08.005425+00:00",
+  "cause": {
+    "id": "merge-1017451-1574-4787afea06a5",
+    "type": "observation"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "evidence_id": "merge-1017451-1574-4787afea06a5",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "4787afea06a5efed2100a9f42cbbc39dcf215d90",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51825794731
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}

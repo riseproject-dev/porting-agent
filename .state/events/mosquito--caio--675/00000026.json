@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-25T18:05:08.005425+00:00",
+  "cause": {
+    "id": "upstream-branch-db399e114defc30c1f64f90a873eb9054ec244ab",
+    "type": "tick"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml, .github/workflows/wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "db399e114defc30c1f64f90a873eb9054ec244ab",
+    "series_head": "96c66e9685472a2f5eb99815a000a4355804220c",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51825794731
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {}
+}
