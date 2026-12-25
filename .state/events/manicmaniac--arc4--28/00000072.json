@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-25T08:39:09.304954+00:00",
+  "cause": {
+    "id": "merge-149815580-123-fdcf114d2976",
+    "type": "observation"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "evidence_id": "merge-149815580-123-fdcf114d2976",
+    "from_state": "upstream_tracking.idle",
+    "merge_sha": "fdcf114d297610dd0ff2c154e0bf6a25007b4fae",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "phase": "upstream_tracking"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51756439010
+  },
+  "schema_version": 1,
+  "sequence": 72,
+  "to": {
+    "phase": "release_wait"
+  }
+}
