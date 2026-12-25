@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T23:41:43.879945+00:00",
+  "cause": {
+    "id": "package-comment-8079356065",
+    "type": "tick"
+  },
+  "contribution_id": "pycqa--isort/672",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "2e76dac64d14c483116ccce88f1ee4a731b57afa",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/672#issuecomment-8079356065",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51865192235
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

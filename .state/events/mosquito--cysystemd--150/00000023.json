@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T23:41:43.879945+00:00",
+  "cause": {
+    "id": "reminder-6",
+    "type": "tick"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "bound_to": {
+      "head": "296877893a10566c88f25b5db1c680617f871cc0",
+      "revision": 6
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T23:40:19.410737+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51865192235
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}

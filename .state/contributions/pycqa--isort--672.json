@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507560518-51343161536-1",
-    "head": "a65df2b1a88f31ad338888d086856d996a0432d0",
+    "command_id": "package-comment-8079356065",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/672#issuecomment-8079356065",
+    "head": "2e76dac64d14c483116ccce88f1ee4a731b57afa",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1507560518-51343161536-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-25T23:41:43.879945+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-pycqa--isort--672-r0",
   "prerequisite_ids": [],
@@ -115,7 +122,7 @@
     "number": 672,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/672"
   },
-  "updated_at": "2026-12-25T23:30:08.619482+00:00",
+  "updated_at": "2026-12-25T23:41:43.879945+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",

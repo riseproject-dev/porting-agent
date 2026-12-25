@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T23:41:43.879945+00:00",
+  "cause": {
+    "id": "reminder-8",
+    "type": "tick"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "bound_to": {
+      "head": "908643862c459b6ba20478ec6702c0cc5395b5f0",
+      "revision": 8
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-22T23:31:21.956914+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51865192235
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {}
+}
