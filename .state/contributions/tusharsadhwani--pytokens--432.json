@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T18:45:57.684766+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-tusharsadhwani--pytokens--432-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -138,12 +132,24 @@
     "number": 432,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/432"
   },
-  "updated_at": "2026-12-25T18:45:57.684766+00:00",
+  "updated_at": "2026-12-25T22:20:48.752869+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "e087823ddf4ac81e048a0874fbdf7cdd856579ea",
     "full_name": "tusharsadhwani/pytokens",
     "repository_id": 905974199
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1507561530,
+    "head_sha": "c2433a4b0abd98f4c4699cf784516bce006cafce",
+    "id": 6054662954,
+    "number": 31,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/tusharsadhwani/pytokens/pull/31"
+  }
 }

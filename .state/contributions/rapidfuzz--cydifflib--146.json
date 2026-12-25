@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T18:56:25.564455+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-rapidfuzz--cydifflib--146-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -140,12 +134,24 @@
     "number": 146,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/146"
   },
-  "updated_at": "2026-12-25T18:56:25.564455+00:00",
+  "updated_at": "2026-12-25T22:20:48.752869+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "f91239d8f04835292188d0755b84512372ba38ac",
     "full_name": "rapidfuzz/CyDifflib",
     "repository_id": 405099286
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506167210,
+    "head_sha": "1ee2f7d94d11907aa8b3edfd5f40cdb4873e0f00",
+    "id": 6054644334,
+    "number": 12,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/rapidfuzz/CyDifflib/pull/12"
+  }
 }
