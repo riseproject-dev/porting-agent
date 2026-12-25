@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-25T12:26:36.572914+00:00",
+  "cause": {
+    "id": "package-comment-8066183311",
+    "type": "tick"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "7f911aaad4a3eb821234a2026b078541f46c8c09",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/110#issuecomment-8066183311",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51783927892
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

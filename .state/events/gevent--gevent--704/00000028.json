@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T12:26:36.572914+00:00",
+  "cause": {
+    "id": "ci-1507558368-51469349552-1",
+    "type": "observation"
+  },
+  "contribution_id": "gevent--gevent/704",
+  "details": {
+    "clean_head": "d43a21e5a22390fee60c195751b8f096300a067d",
+    "evidence_id": "ci-1507558368-51469349552-1",
+    "from_state": "handoff.preparing",
+    "head": "a8821e97ac21b17e7aad1a3406beb78cd69e5003",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51783927892
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {}
+}

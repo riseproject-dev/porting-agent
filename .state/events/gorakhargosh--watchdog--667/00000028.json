@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-25T12:26:36.572914+00:00",
+  "cause": {
+    "id": "ci-1507558587-51486962226-1",
+    "type": "observation"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "clean_head": "bfd8560d6c8b57f0b0ebcd79fda73f4375b21a23",
+    "evidence_id": "ci-1507558587-51486962226-1",
+    "from_state": "handoff.preparing",
+    "head": "c874515516f044b82cf4f8992026863cf7500906",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51783927892
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {}
+}
