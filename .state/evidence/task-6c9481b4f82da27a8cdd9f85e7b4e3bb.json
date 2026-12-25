@@ -1,0 +1,196 @@
+{
+  "collected_at": "2026-12-25T17:46:14.472163+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "CMakeLists.txt",
+      "python/tools/prepare_build_environment_linux.sh",
+      "python/tools/prepare_test_environment.sh",
+      "python/tests/requirements.txt",
+      "python/tests/test_transformers.py"
+    ],
+    "base_ref": "master",
+    "base_sha": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "Whisper:",
+          "docs:",
+          "cpu:",
+          "tests:",
+          "fix:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6c9481b4f82da27a8cdd9f85e7b4e3bb",
+        "path": ".state/evidence/history-6c9481b4f82da27a8cdd9f85e7b4e3bb.json",
+        "sha256": "1185037fc7f720748f63b712cf0511c6abce8e37842972e5abfc682fd538a827"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5056384416
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Rename job `build-and-test-cpp-arm64:` to `build-and-test-cpp-arm64-and-riscv64:`.",
+                "commit_id": "de77990756f8a27bfb0c7ee396403e08da5a1a60",
+                "id": 5056384416,
+                "line": 214,
+                "path": ".github/workflows/ci.yml",
+                "review_id": 6509489421,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/pull/1#discussion_r5056384416"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1507559998-1-5056384416",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Rename job `build-and-test-cpp-arm64:` to `build-and-test-cpp-arm64-and-riscv64:`."
+        },
+        {
+          "evidence_id": "ci-1507559998-51384639615-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ci.yml run 51384639615 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "CTranslate2 4.9.4 has only two direct runtime PyPI dependencies (`numpy` and `pyyaml`) with no transitive runtime dependencies, and four recorded reverse dependents (`faster-whisper`, `whisperx`, `whisper-s2t-reborn`, `argostranslate`). This matches `python/setup.py`'s `install_requires = [\"numpy\", \"pyyaml>=5.3,<7\"]` exactly. The project graph does not capture PEP 517 build-time dependencies (`setuptools`, `wheel`, `pybind11==2.13.6` in `python/pyproject.toml`), native C++ submodules (`third_party/spdlog`, `third_party/ruy` + nested `cpuinfo`, OpenBLAS 0.3.34), or CI test dependencies (`pytest`, `wurlitzer`, `sentencepiece`, `protobuf`, `transformers`, `torch`, `safetensors` in `python/tests/requirements.txt`). Both runtime dependencies (`numpy`, `pyyaml`) currently lack public PyPI riscv64 wheels but are published on `https://pypi.riseproject.dev/simple`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "CMakeLists.txt",
+                "python/tools/prepare_build_environment_linux.sh",
+                "python/tools/prepare_test_environment.sh",
+                "python/tests/requirements.txt"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/ci.yml` defines `build-and-test-cpp-arm64` and `build-python-wheels` (`pypa/cibuildwheel@v4.2.1`), where `ubuntu-24.04-riscv` rows are added following `ubuntu-22.04-arm`. `CMakeLists.txt` needs `target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1)` for Linux riscv64 after `add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)` so Ruy's pinned `cpuinfo` compiles under GCC 14. `python/tools/prepare_build_environment_linux.sh` needs a `riscv64` branch (modelled on `aarch64`) using a riscv64-available CMake, building OpenBLAS 0.3.34 (`TARGET=RISCV64_GENERIC`), and configuring…",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "CMakeLists.txt",
+                    "python/tools/prepare_build_environment_linux.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` runs native C++ tests in `build-and-test-cpp-arm64` and installed-wheel pytest suites in `test-python-wheels`, both of which need `ubuntu-24.04-riscv` rows. `python/tools/prepare_test_environment.sh` forces `pip<24.1` (incompatible with `manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` tags) and needs a riscv64-safe pip upgrade path. `python/tests/requirements.txt` pins `torch==2.12` (absent on both public PyPI and RISE index, which starts at `2.13.0+cpu` and includes `2.15.0+cpu`). `.github/workflows/release-gate.yml` is intentionally left untouched (matching `wind…",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "python/tools/prepare_test_environment.sh",
+                    "python/tests/requirements.txt"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`publish-python-wheels-on-pypi` in `.github/workflows/ci.yml` already downloads `pattern: python-wheels-*` from `build-python-wheels` and uploads all wheels to PyPI on `v*` tags, so adding the `ubuntu-24.04-riscv` row (`python-wheels-Linux-riscv64`) integrates riscv64 into the official PyPI release path automatically. `build-and-push-docker-images` and GitHub Releases (`rocm-python-wheels-*`) are GPU-only x86_64 channels that do not include `aarch64` and do not need riscv64 changes.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`python/setup.py`, `python/pyproject.toml`, and `python/install_requirements.txt` are already architecture-neutral (`pybind11==2.13.6`, `setuptools`, `wheel`, `numpy`, `pyyaml>=5.3,<7`; Linux compile flags in `setup.py` use only `-std=c++17 -fvisibility=hidden -fPIC -g0` and `-Wl,--strip-debug` with no x86-specific flags) and need no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/installation.md`, `docs/hardware_support.md`, and `README.md` list supported architectures, but recent architecture PR `#2099` (Windows ARM64) did not modify them and `CONTRIBUTING.md` does not require documentation edits for CI/wheel additions. Leaving documentation untouched follows project precedent.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Upstream PR `#2124` (`2ec9d9c`) already updated `CMakeLists.txt` to disable `ENABLE_CPU_DISPATCH` and fall back to generic kernels on architectures other than `x86_64` and `arm64`, so `src/cpu/` compiles cleanly for baseline `rv64gc` without source edits. The missing `_GNU_SOURCE=1` in Ruy's pinned `third_party/ruy/third_party/cpuinfo/src/api.c` is fixed cleanly via `target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1)` in `CMakeLists.txt`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-opennmt--ctranslate2--705-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-opennmt--ctranslate2--705-r0.json",
+            "sha256": "3465e78426affd368f3908303fda8c4f13ea90e211cfebb09027b4d0c0f97019"
+          },
+          "summary": "Planned a configuration_integration contribution for OpenNMT/CTranslate2 (ctranslate2 4.9.4) to add native ubuntu-24.04-riscv C++ tests and manylinux_2_39_riscv64 Python wheel builds/tests in .github/workflows/ci.yml, add a riscv64 branch (OpenBLAS 0.3.34 TARGET=RISCV64_GENERIC + Ruy) in python/tools/prepare_build_environment_linux.sh, define _GNU_SOURCE=1 for Ruy's pinned cpuinfo target on Linux riscv64 in CMakeLists.txt, and adapt python/tools/prepare_test_environment.sh and python/tests/requirements.txt for riscv64 wheel testing with the RISE Python index."
+        }
+      ],
+      "requested_at": "2026-12-25T17:46:14.472163+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/OpenNMT/CTranslate2\n\n### Packages\n\nctranslate2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 95 (ctranslate2 4.9.4). The RISE index has riscv64 wheels up to 4.8.2.\n\n- Topology in `.github/workflows/ci.yml` (`build-python-wheels`, published to PyPI by `publish-python-wheels-on-pypi` in the same workflow): cibuildwheel on native runners, `auto64` on `ubuntu-22.04` and `aarch64` on `ubuntu-22.04-arm`, `manylinux_2_28` images, musllinux skipped. riscv64 would be a native `ubuntu-24.04-riscv` row on `manylinux_2_39`.\n- `python/tools/prepare_build_environment_linux.sh` (`CIBW_BEFORE_ALL_LINUX`) has two branches: `aarch64` builds OpenBLAS and configures with `-DWITH_OPENBLAS=ON -DWITH_RUY=ON`; everything else is treated as x86_64 (CUDA from the rhel8 x86_64 repo, oneDNN, `-msse4.1`). riscv64 needs its own branch, likely modelled on aarch64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ctranslate2.yml. Its one patch defines `_GNU_SOURCE` in the pinned cpuinfo under `third_party/ruy/third_party/cpuinfo`, so `syscall()` is declared on riscv64; it backports pytorch/cpuinfo commit 4e5be9e1, which a submodule bump of Ruy's cpuinfo would also bring in.\n- Open PR `#1914` (contributor `@little-creator`, 2025-08-20) adds RVV kernels for CPU dispatch; no maintainer review. It is about performance, not wheels.\n",
+        "description_digest": "ceda10c9d225bce9fb6b79645911110c994fe996e4a829aea090581b3e7b29a7",
+        "id": 7193009691,
+        "number": 705,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
+      }
+    },
+    "contribution_id": "opennmt--ctranslate2/705",
+    "dedupe_key": "opennmt--ctranslate2/705@g0.r5:development_repair",
+    "distributions": [
+      "ctranslate2"
+    ],
+    "expected_head": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+    "feedback_evidence_ids": [
+      "review-1507559998-1-5056384416"
+    ],
+    "fork": "riseproject-upstreaming/OpenNMT--CTranslate2",
+    "fork_name": "OpenNMT--CTranslate2",
+    "fork_repository_id": 1507559998,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact. The owner granted this task's scope with a command on the tracking issue: it may change `python/tests/test_transformers.py` (allowed_paths and allowed_operations hold the grant), as the owner's answer in the conversation asks.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1507559998-1-5056384416",
+      "ci-1507559998-51384639615-1",
+      "plan-opennmt--ctranslate2--705-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 705,
+    "upstream": "OpenNMT/CTranslate2",
+    "upstream_facing": false,
+    "upstream_repository_id": 210299376
+  },
+  "digests": {
+    "task_id": "6c9481b4f82da27a8cdd9f85e7b4e3bb4d99f5781ad0445e1264fb762db3adb5"
+  },
+  "evidence_id": "task-6c9481b4f82da27a8cdd9f85e7b4e3bb",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task opennmt--ctranslate2/705@g0.r5:development_repair"
+}

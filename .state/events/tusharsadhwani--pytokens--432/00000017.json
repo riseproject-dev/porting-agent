@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-25T17:46:14.472163+00:00",
+  "cause": {
+    "id": "comment-8072648453",
+    "type": "command"
+  },
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51822953408
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "preparing"
+  }
+}
