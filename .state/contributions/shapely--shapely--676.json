@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T23:30:08.619482+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-shapely--shapely--676-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -126,12 +120,24 @@
     "number": 676,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/676"
   },
-  "updated_at": "2026-12-25T23:30:08.619482+00:00",
+  "updated_at": "2026-12-26T07:50:48.758530+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",
     "full_name": "shapely/shapely",
     "repository_id": 3080613
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1507561316,
+    "head_sha": "758e6909b6a9decc0ccffb8f3ec981f7a414cb79",
+    "id": 6060509143,
+    "number": 2598,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/shapely/shapely/pull/2598"
+  }
 }
