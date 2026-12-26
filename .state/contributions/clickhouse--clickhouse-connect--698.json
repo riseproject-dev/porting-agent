@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 2
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507557794-51178252318-1",
-    "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "command_id": "package-comment-8092689888",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/698#issuecomment-8092689888",
+    "head": "4a9d4df71da58b8a4399a1e7ed07c1a86f2ac620",
     "revision": 2
   },
   "last_ci_evidence_id": "ci-1507557794-51178252318-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T12:10:33.367808+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-clickhouse--clickhouse-connect--698-r0",
   "prerequisite_ids": [],
@@ -113,7 +120,7 @@
     "number": 698,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/698"
   },
-  "updated_at": "2026-12-26T12:01:10.539527+00:00",
+  "updated_at": "2026-12-26T12:10:33.367808+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",

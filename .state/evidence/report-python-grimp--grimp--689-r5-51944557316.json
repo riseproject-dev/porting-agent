@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-26T12:10:33.367808+00:00",
+  "contribution_id": "python-grimp--grimp/689",
+  "data": {
+    "artifact": {
+      "artifact_id": 17910634942,
+      "run_id": "51944557316"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "1ab19bcfa0ed302912abf4f8f7dd0647dd8effd6",
+    "head_before": "4261aa9ce1cd447844964de56779a7206b98ad78",
+    "patch": {
+      "base": "4261aa9ce1cd447844964de56779a7206b98ad78",
+      "head": "1ab19bcfa0ed302912abf4f8f7dd0647dd8effd6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-grimp--grimp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added container: ghcr.io/rust-cross/manylinux_2_39-cross:riscv64 on the linux riscv64 row alongside manylinux: '2_39' and passed container: ${{ matrix.platform.container }} to PyO3/maturin-action@v1 so v1.51.0 uses the x86_64 rust-cross image instead of the native quay.io/pypa/manylinux_2_39_riscv64:latest image.",
+          "evidence": "Verified in PyO3/maturin-action@v1 src/index.ts (lines 585-601, 655, 1242-1316) and PyO3/maturin-action#482/#497; linux/riscv64 workflow validation exited 0 (log sha256 d5d403339c59da2147a94d07bbcee7d5dcc0ee20c4edcdebd25baf9fd2cc4375); 3 independent reviewers returned OK.",
+          "lesson": "PyO3/maturin-action@v1 (v1.51.0) still maps riscv64 + manylinux: '2_39' to the native quay.io/pypa/manylinux_2_39_riscv64:latest image; until PR #497 is released under v1, cross-compilation requires setting container explicitly.",
+          "outcome": "adopted",
+          "title": "Explicitly specify container: ghcr.io/rust-cross/manylinux_2_39-cross:riscv64 for linux riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI run 51941874636 logs and PyO3/maturin-action@v1 (v1.51.0, e83996d1) vs main (PR #482/#497) src/index.ts container mappings.",
+          "why": "Diagnose why linux riscv64 with manylinux: '2_39' pulled quay.io/pypa/manylinux_2_39_riscv64:latest and failed with exec format error on ubuntu-24.04."
+        },
+        {
+          "what": "Rewrote the series from base_sha (058037822cd84a2a2ea0cd1fe611348263c30121) folding container: ghcr.io/rust-cross/manylinux_2_39-cross:riscv64 into commit 1 and re-applying the three {debug} commits.",
+          "why": "Keep fixups folded into the feature commit, preserve @luhenry's *cross-interpreters requirement, and keep {debug} commits strictly after non-debug commits."
+        },
+        {
+          "what": "Validated workflow YAML, *cross-interpreters expansion, and matrix/step inputs in the linux/riscv64 reproduction container and ran the 3-reviewer subagent review loop.",
+          "why": "Confirm workflow correctness on riscv64 and obtain independent review sign-off before delivery."
+        }
+      ],
+      "contribution_id": "python-grimp--grimp/689",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "48395c0522c0743736ffff7de865f9ba0c3ce174f208e74df6ec1dbcd0154bd4",
+      "open_items": [
+        "Observe fork development PR CI for .github/workflows/release.yml on head 4b9be7f79b0f66504f595b15cb5797351c3df5c1 to confirm live cross-compilation of all five *cross-interpreters (3.11-3.14t) in ghcr.io/rust-cross/manylinux_2_39-cross:riscv64."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4bfce9949c6eee5b6be26c78a9ae10730857460d01d4f1c67817ade87d7c3733"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 parallel independent reviewers (correctness/regressions: OK; tests/validation/CI: OK; simplicity/scope/security/conventions: OK). Zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed the failing linux riscv64 job in .github/workflows/release.yml (run 51941874636) by explicitly setting container: ghcr.io/rust-cross/manylinux_2_39-cross:riscv64 alongside manylinux: '2_39' on the linux riscv64 matrix row and forwarding container: ${{ matrix.platform.container }} to PyO3/maturin-action@v1, folded cleanly into commit 1 with the three {debug} commits re-applied on top.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML, matrix, and PyO3/maturin-action@v1 input validation in linux/riscv64 container",
+          "evidence": "exit 0; uname -m == riscv64; WORKFLOW_VALIDATION_OK (log sha256 d5d403339c59da2147a94d07bbcee7d5dcc0ee20c4edcdebd25baf9fd2cc4375).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop",
+          "evidence": "Round 1 on series 4bfce9949c6eee5b6be26c78a9ae10730857460d01d4f1c67817ade87d7c3733: 3/3 OK, 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-grimp--grimp/689@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T11:41:01.631156+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51944557316"
+    }
+  },
+  "digests": {
+    "report": "b753355c4621a32d0eaab2922709fa576eeb328b882c6afc22367ef7715316a2"
+  },
+  "evidence_id": "report-python-grimp--grimp--689-r5-51944557316",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed the failing linux riscv64 job in .github/workflows/release.yml (run 51941874636) by explicitly setting container: ghcr.io/rust-cross/manylinux_2_39-cross:riscv64 alongside manylinux: '2_39' on the linux riscv64 matrix row and forwarding container: ${{ matrix.platform.container }} to PyO3/maturin-action@v1, folded cleanly into commit 1 with the three {debug} commits re-applied on top."
+}

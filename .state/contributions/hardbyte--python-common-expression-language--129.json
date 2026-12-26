@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 7
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166609-51159846283-1",
-    "head": "3ff6163d2433879ec27959ee953435c0538ea587",
+    "command_id": "package-comment-8092690894",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/129#issuecomment-8092690894",
+    "head": "abecb501b60318b45fc884c086b0179c800a1b2d",
     "revision": 7
   },
   "last_ci_evidence_id": "ci-1506166609-51159846283-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T12:10:33.367808+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-hardbyte--python-common-expression-language--129-r0",
   "prerequisite_ids": [],
@@ -119,7 +126,7 @@
     "number": 129,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/129"
   },
-  "updated_at": "2026-12-26T12:01:10.539527+00:00",
+  "updated_at": "2026-12-26T12:10:33.367808+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",

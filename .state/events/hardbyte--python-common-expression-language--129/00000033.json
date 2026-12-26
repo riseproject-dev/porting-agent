@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T12:10:33.367808+00:00",
+  "cause": {
+    "id": "package-comment-8092690894",
+    "type": "tick"
+  },
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "abecb501b60318b45fc884c086b0179c800a1b2d",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/129#issuecomment-8092690894",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51945136873
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
