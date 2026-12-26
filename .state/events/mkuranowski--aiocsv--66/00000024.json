@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T11:01:21.192383+00:00",
+  "cause": {
+    "id": "51936978552",
+    "type": "result"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n\n1. Upstream review comment (`review-284045787-41-8090906636`, https://github.com/MKuranowski/aiocsv/pull/41#issuecomment-8090906636) by `@MKuranowski`: asks \"Is PyPI now accepting RISC-V packges? I remember it throwing 400 Bad Request when I tried to push a RISC-V package (not for `aiocsv`, for something else, but still).\"\n   - Classification: Factual question only; no code or workflow change requested.\n   - Verified answer: Yes. PyPI (Warehouse) merged https://gi",
+    "report_evidence_id": "report-mkuranowski--aiocsv--66-r4-51936978552",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51938118010
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

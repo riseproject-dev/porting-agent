@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-26T11:01:21.192383+00:00",
+  "cause": {
+    "id": "clickhouse--clickhouse-connect/698@g0.r2:submission_rewrite",
+    "type": "tick"
+  },
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "handoff.preparing",
+    "task": "submission_rewrite",
+    "to_state": "handoff.preparing",
+    "verb": "request_submission_rewrite",
+    "work": "clickhouse--clickhouse-connect/698@g0.r2:submission_rewrite"
+  },
+  "from": {},
+  "kind": "request_submission_rewrite",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51938118010
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {}
+}

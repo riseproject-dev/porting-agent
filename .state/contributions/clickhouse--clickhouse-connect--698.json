@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "awaiting_submission",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-27T05:01:21.192383+00:00",
+    "dedupe_key": "clickhouse--clickhouse-connect/698@g0.r2:submission_rewrite",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "plan-clickhouse--clickhouse-connect--698-r0",
+      "ci-1507557794-51178252318-1"
+    ],
+    "requested_at": "2026-12-26T11:01:21.192383+00:00",
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/ClickHouse/clickhouse-connect\n\n### Packages\n\nclickhouse-connect\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 83 (clickhouse-connect 1.14.0). The RISE index has riscv64 wheels up to 1.11.0.\n\n- Topology in `.github/workflows/publish.yml`: separate cibuildwheel jobs per arch and libc, x86_64 on `ubuntu-26.04`, aarch64 manylinux, musllinux and PyPy on the native `ubuntu-26.04-arm` with `CIBW_ARCHS_LINUX: aarch64`, no QEMU. riscv64 would follow the aarch64 jobs on `ubuntu-24.04-riscv`, on `manylinux_2_39` and `musllinux_1_2`.\n- This repo also releases a second package, `clickhouse-connect-core` (Rust `_ch_core`, built with `PyO3/maturin-action` in `.github/workflows/publish_core.yml`, native runner matrix, manylinux 2_28 and musllinux_1_2). It is only the optional `rust`/`tcp` extra of clickhouse-connect; say whether it is in scope.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clickhouse-connect.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "1b14235074aae44981c99bc7fb7cbaf1af22f5a59cd3514233f0374069da0e1d",
+      "id": 7192999606,
+      "number": 698,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/698"
+    }
+  },
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
+    "attempts_used": 3,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -41,7 +62,19 @@
     "repository_id": 1507557794
   },
   "generation": 0,
-  "handoff_approval": null,
+  "handoff_approval": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-8091403767",
+    "evidence_ids": [
+      "ci-1507557794-51178252318-1",
+      "plan-clickhouse--clickhouse-connect--698-r0"
+    ],
+    "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "revision": 2
+  },
   "handoff_request": {
     "command_id": "observation-ci-1507557794-51178252318-1",
     "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
@@ -61,13 +94,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "submit_upstream",
-    "reminded_at": null,
-    "requested_at": "2026-12-23T08:50:12.089435+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-clickhouse--clickhouse-connect--698-r0",
   "prerequisite_ids": [],
@@ -100,7 +127,7 @@
     "number": 698,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/698"
   },
-  "updated_at": "2026-12-23T08:50:12.089435+00:00",
+  "updated_at": "2026-12-26T11:01:21.192383+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",

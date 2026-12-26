@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-26T11:01:21.192383+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17908765020,
+      "run_id": "51936980358"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- [x] CI failure ci-1507559998-51928854467-1 (job `test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl)` failed with `[Errno 28] No space left on device`): Diagnosed as a transient runner disk-space failure not caused by the patch; delivering `no_change` (`operation: none`) so trusted code reruns the failed jobs.\n- [x] Verified `prepare_build_environment_linux.sh`, `prepare_test_environment.sh`, `test_transformers.py`, and `.github/workflows/ci.yml` in the `linux/riscv64` reproduction container (exit 0).\n\nRoot cause and evidence:\n1. In fork CI run https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51928854467 (attempt 1, head `61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9`), all 19 build, C++ test, and style jobs passed, including `build-and-test-cpp-arm64-and-riscv64 (ubuntu-24.04-riscv, openblas, RISCV64_GENERIC)` and `build-python-wheels (ubuntu-24.04-riscv, riscv64)` (confirming the merged `prepare_build_environment_linux.sh` and `pip install \"cmake>=4.1\"` changes work cleanly). All Windows and macOS `test-python-wheels` jobs also passed.\n2. The sole failing job was `test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl)` (https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51928854467/job/160570618569, runner `rise-riscv-runner-qno9gcup8`), which failed in step 5 (`Prepare test environment`) during `pip --no-cache-dir install -r python/tests/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` with:\n   `ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device: '/opt/hostedtoolcache/Python/3.12.16/riscv64/lib/python3.12/site-packages/torch/lib/libshm'`\n3. The 4 cancelled Linux `test-python-wheels` jobs (`ubuntu-24.04` ROCm, `ubuntu-22.04` x2, `ubuntu-22.04-arm`) had all passed `Prepare test environment`, `Download Python wheels`, and `Install wheel`, and were cancel [truncated: 946 more characters]",
+        "expected_head": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+        "failure_cluster": "transient_ci_no_space_left_on_device_ubuntu_24_04_riscv",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full native pytest wheel suite on ubuntu-24.04-riscv (not re-run locally under QEMU because no files were modified and the failure is transient runner disk exhaustion; trusted code will rerun the failed fork CI jobs)."
+        ],
+        "validation_performed": [
+          "Inspected CI log cilog-ci-1507559998-51928854467-1 and job step statuses for fork CI runs 51928854467 and 51827783587 via github-authenticated actions_list.",
+          "Compared python/tools/prepare_test_environment.sh at d9d326a888ad779aa25a93347521d41248348a18 (passed on ubuntu-24.04-riscv) and 61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9 via github-authenticated get_file_contents and local git show, confirming identical riscv64 commands including pip cache purge and --no-cache-dir.",
+          "Verified bash syntax of prepare_build_environment_linux.sh and prepare_test_environment.sh, AST syntax of python/tests/test_transformers.py, and YAML validity of .github/workflows/ci.yml in the linux/riscv64 QEMU container (uname -m=riscv64, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that all 19 build/style/C++ test jobs in run 51928854467 passed (including riscv64 C++ tests and riscv64 wheel builds), that the 4 cancelled Linux wheel-test jobs were cancelled by matrix fail-fast after passing Prepare test environment, and that prepare_test_environment.sh runs the exact same commands on riscv64 (including pip cache purge and --no-cache-dir) that passed on d9d326a888ad779aa25a93347521d41248348a18 in runs 51827783587 (attempt 2) and 51384639615.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51928854467/job/160570618569 failed on rise-riscv-runner-qno9gcup8 with OSError: [Errno 28] No space left on device while unpacking torch/lib/libshm. Identical riscv64 commands passed on rise-riscv-runner-jz7kj9of5 in https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51827783587/job/160386046842. Container check exited 0 (log sha256 fe385b4c3ac33254fee669fe148de7f2213ad248bae459edc117d8da6b05c85c).",
+          "lesson": "When prepare_test_environment.sh already runs pip cache purge and --no-cache-dir with identical riscv64 commands that passed earlier, an ENOSPC during wheel extraction on one runner is transient and handled via no_change.",
+          "outcome": "adopted",
+          "title": "Classify runner ENOSPC during torch wheel extraction as transient and request CI rerun via no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 51928854467 job outcomes and cilog-ci-1507559998-51928854467-1, and compared prepare_test_environment.sh against passing head d9d326a888ad779aa25a93347521d41248348a18.",
+          "why": "Determine whether the [Errno 28] No space left on device failure in test-python-wheels (ubuntu-24.04-riscv) was caused by the latest patch or by a transient runner disk-space condition."
+        },
+        {
+          "what": "Validated workflow YAML, shell scripts, and test_transformers.py syntax in the linux/riscv64 reproduction container.",
+          "why": "Confirm the current head 61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9 is syntactically sound and meets the mandatory riscv64 reproduction gate."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51928854467/job/160570618569 on rise-riscv-runner-qno9gcup8 failed at step 5 (Prepare test environment): OSError: [Errno 28] No space left on device: '/opt/hostedtoolcache/Python/3.12.16/riscv64/lib/python3.12/site-packages/torch/lib/libshm'.",
+          "what": "Fork CI job test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl) failed with ENOSPC in run 51928854467"
+        }
+      ],
+      "history_digest": "b81e68209424e818c2dd6485a87228f3ce5217d94e88429606fae7791a5c1cff",
+      "open_items": [
+        "Observe rerun of failed/cancelled test-python-wheels jobs on head 61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole failing job in fork CI run 51928854467 (test-python-wheels on ubuntu-24.04-riscv, job 160570618569) as a transient runner disk-space failure ([Errno 28] No space left on device on rise-riscv-runner-qno9gcup8 while installing torch), not caused by the patch. Delivered no_change (operation: none) so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub Actions job and log comparison between runs 51928854467 (failed ENOSPC) and 51827783587 attempt 2 (passed)",
+          "evidence": "Confirmed identical riscv64 prepare_test_environment.sh commands (pip upgrade, pip cache purge, pip --no-cache-dir install) and all 19 build/C++/style jobs green in run 51928854467.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 QEMU container validation of scripts, workflow YAML, and test_transformers.py",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m=riscv64, 16 workflow jobs, pip --no-cache-dir confirmed; log sha256 fe385b4c3ac33254fee669fe148de7f2213ad248bae459edc117d8da6b05c85c).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T10:31:29.735718+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "51936980358"
+    }
+  },
+  "digests": {
+    "report": "e79b7eb5741ad7d908d50ce7e27b8eb4847c1c01e273e9918747eef2ad5ada02"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r8-51936980358",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole failing job in fork CI run 51928854467 (test-python-wheels on ubuntu-24.04-riscv, job 160570618569) as a transient runner disk-space failure ([Errno 28] No space left on device on rise-riscv-runner-qno9gcup8 while installing torch), not caused by the patch. Delivered no_change (operation: none) so trusted code reruns the failed jobs."
+}

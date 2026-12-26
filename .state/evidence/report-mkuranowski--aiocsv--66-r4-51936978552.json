@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-26T11:01:21.192383+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "artifact": {
+      "artifact_id": 17908223077,
+      "run_id": "51936978552"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of task constraints:\n\n1. Upstream review comment (`review-284045787-41-8090906636`, https://github.com/MKuranowski/aiocsv/pull/41#issuecomment-8090906636) by `@MKuranowski`: asks \"Is PyPI now accepting RISC-V packges? I remember it throwing 400 Bad Request when I tried to push a RISC-V package (not for `aiocsv`, for something else, but still).\"\n   - Classification: Factual question only; no code or workflow change requested.\n   - Verified answer: Yes. PyPI (Warehouse) merged https://github.com/pypi/warehouse/pull/18390 on 2025-07-23, adding `riscv64` to `_jointlinux_arches` in `warehouse/forklift/legacy.py` so PyPI accepts PEP 600 (`manylinux_*_riscv64`) and PEP 656 (`musllinux_*_riscv64`) wheel uploads, fixing the `400 Bad Request` unsupported platform tag error tracked in https://github.com/pypi/warehouse/issues/18243. In `.github/workflows/deploy.yml`, `pypa/cibuildwheel@v4.3.4` produces `auditwheel`-repaired `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (verified in fork run https://github.com/riseproject-upstreaming/aiocsv/actions/runs/49988877837), not bare `linux_riscv64` wheels. No change to the `riscv64` branch (`eb617b4d4478f7b97fa5798b5a2428038ef2c509`) is needed; a human should post the reply on the upstream PR.\n\n2. CI evidence (`ci-1499952905-49988877849-1`): `.github/workflows/test.yml` run 49988877849 attempt 1 passed; no failing CI jobs.\n\n3. Plan (`plan-mkuranowski--aiocsv--66-r0`): Head `eb617b4d4478f7b97fa5798b5a2428038ef2c509` already matches the planned single-line addition of `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/deploy.yml` (following `#34` and `#40`).",
+        "expected_head": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Live PyPI upload test (no PyPI credentials in worker sandbox; verified via Warehouse source PR https://github.com/pypi/warehouse/pull/18390).",
+          "gh act workflow run (not needed for a no-change answer to a maintainer question)."
+        ],
+        "validation_performed": [
+          "Verified PyPI riscv64 wheel upload support directly via GitHub API on https://github.com/pypi/warehouse/pull/18390 (merged 2025-07-23, adding riscv64 to _jointlinux_arches in warehouse/forklift/legacy.py, fixing https://github.com/pypi/warehouse/issues/18243).",
+          "Verified MKuranowski/aiocsv#41 comments, reviews, and check runs via GitHub API: only comment 8090906636 is present, with no requested code changes or CI failures.",
+          "Built aiocsv from source and ran pytest in the pinned linux/riscv64 reproduction container (59 passed, 2 skipped)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that comment 8090906636 on MKuranowski/aiocsv#41 asks only whether PyPI now accepts RISC-V wheels and requests no code change. Confirmed from pypi/warehouse#18390 that Warehouse added riscv64 to _jointlinux_arches on 2025-07-23 for PEP 600 manylinux and PEP 656 musllinux wheels, and delivered outcome=no_change with the factual answer in feedback_responses.",
+          "evidence": "https://github.com/pypi/warehouse/pull/18390 (merged 2025-07-23, diff adds \"riscv64\" to _jointlinux_arches in warehouse/forklift/legacy.py); https://github.com/pypi/warehouse/issues/18243; Docker linux/riscv64 build+pytest passed (59 passed, 2 skipped, log sha256 721d81e28e4678b00649da981f858faf2d774be93fc74b6ac8c55602c8b7052b).",
+          "lesson": "A maintainer question with no requested code change on an upstream PR should be answered factually with no_change so the approved branch is not churned.",
+          "outcome": "adopted",
+          "title": "Answer maintainer question without changing the upstream branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reviewed upstream PR MKuranowski/aiocsv#41 feedback, task history, current riscv64 branch diff, and PyPI Warehouse riscv64 platform tag support.",
+          "why": "To determine whether comment 8090906636 requires any code or workflow change or is purely a question to answer."
+        },
+        {
+          "what": "Verified linux/riscv64 build and pytest suite in the pinned Ubuntu 24.04 riscv64 Docker image.",
+          "why": "To confirm the unchanged riscv64 branch builds and passes all tests cleanly on linux/riscv64."
+        }
+      ],
+      "contribution_id": "mkuranowski--aiocsv/66",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "54e16bda11d00534482be63b09254662e0f5dae9c92608c2d19894d451646cc0",
+      "open_items": [
+        "A human should post the answer from feedback_responses on https://github.com/MKuranowski/aiocsv/pull/41#issuecomment-8090906636, since upstream_revision does not post comments upstream."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upstream maintainer MKuranowski asked on MKuranowski/aiocsv#41 whether PyPI now accepts RISC-V packages (recalling a previous 400 Bad Request error). Verified via pypi/warehouse#18390 (merged 2025-07-23, closing pypi/warehouse#18243) that PyPI accepts manylinux and musllinux riscv64 wheels. No code change is required; delivered no_change with the factual answer in feedback_responses for a human to post upstream.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "GitHub API inspection of pypi/warehouse#18390",
+          "evidence": "PR merged 2025-07-23T13:41:02Z; diff adds \"riscv64\" to _jointlinux_arches in warehouse/forklift/legacy.py (PEP 600 manylinux and PEP 656 musllinux).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub API inspection of MKuranowski/aiocsv#41 comments, reviews, and check runs",
+          "evidence": "Only comment 8090906636 present; 0 reviews; 0 failing check runs.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 build and pytest",
+          "evidence": "59 passed, 2 skipped (exit 0, log sha256 721d81e28e4678b00649da981f858faf2d774be93fc74b6ac8c55602c8b7052b).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "mkuranowski--aiocsv/66@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-26T10:31:29.735718+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "51936978552"
+    }
+  },
+  "digests": {
+    "report": "d8b25a6b53ac5fe2996b7ab40dfc5eb0a8efc5ec7065154918c44416f2d41eca"
+  },
+  "evidence_id": "report-mkuranowski--aiocsv--66-r4-51936978552",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upstream maintainer MKuranowski asked on MKuranowski/aiocsv#41 whether PyPI now accepts RISC-V packages (recalling a previous 400 Bad Request error). Verified via pypi/warehouse#18390 (merged 2025-07-23, closing pypi/warehouse#18243) that PyPI accepts manylinux and musllinux riscv64 wheels. No code change is required; delivered no_change with the factual answer in feedback_responses for a human to post upstream."
+}
