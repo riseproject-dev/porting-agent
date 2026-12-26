@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T21:42:42.088802+00:00",
+  "cause": {
+    "id": "package-comment-8104043239",
+    "type": "tick"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "bfeb17d65306bead6c74d0ee69bad790a70e9419",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/150#issuecomment-8104043239",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52012148756
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
