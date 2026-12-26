@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "023e15f21212ccef318b4241491f407c5b837d8c",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/main.yml, .github/workflows/release.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-26T20:43:34.776533+00:00",
+  "clean_head_sha": "023e15f21212ccef318b4241491f407c5b837d8c",
   "contribution_id": "python-grimp--grimp/689",
   "created_at": "2026-12-22T18:00:49.348428+00:00",
   "debug_commits": [],
@@ -114,7 +120,7 @@
     "number": 689,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
   },
-  "updated_at": "2026-12-26T20:32:26.891048+00:00",
+  "updated_at": "2026-12-26T20:43:34.776533+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "058037822cd84a2a2ea0cd1fe611348263c30121",

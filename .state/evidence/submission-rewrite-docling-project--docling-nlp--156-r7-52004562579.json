@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-26T20:43:34.776533+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "approved_head": "8f7d20cfa1f4595415d24e0d4599c5396fa96602",
+    "artifact": {
+      "artifact_id": 17935021152,
+      "expires_at": "2027-01-25T20:47:02Z",
+      "run_id": "52004562579"
+    },
+    "base_sha": "b9107f1bad55e271e44f1fd033aad6a146bf67b8",
+    "body": "## Motivation\n\nPython now [officially supports `linux/riscv64`](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/). Without prebuilt `manylinux_riscv64` wheels on PyPI, installing `docling-nlp` on riscv64 falls back to a source build that requires a C++20 compiler, CMake, and all native C++ dependencies.\n\n`docling-nlp` (formerly `deepsearch-glm`, tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/)) is part of the RISE effort to bring prebuilt `linux/riscv64` wheels to the Python ecosystem. To be transparent about demand: we are not aware of a specific end-user request for `docling-nlp` on riscv64 yet; this is proactive ecosystem enablement so downstream packages and riscv64 users have wheels available on PyPI.\n\n## Changes\n\nOnly `.github/workflows/wheels.yml` is modified, across three commits:\n\n1. **Upgrade `astral-sh/setup-uv` from `v5` to `v7`**: `setup-uv@v5` rejects `riscv64` runners with an unsupported architecture error; `v7` maps `riscv64` to `riscv64gc` (`astral-sh/setup-uv#791`).\n2. **Sync only the `build` group in `Build wheels [linux]`**: replace `uv sync --no-default-groups --no-install-project --group build` with `uv sync --only-group build` so the host runner installs only the pure-Python `build` dependency group before invoking `cibuildwheel`, rather than pulling in runtime dependencies such as `pillow` (which has no PyPI `riscv64` wheel and fails to compile without `libjpeg` headers).\n3. **Add `ubuntu-24.04-riscv` (`manylinux_riscv64`) to the wheel matrix**: follows the existing native-per-architecture Linux runner topology (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) for Python 3.11-3.14. Python 3.10 is excluded because `pyproject.toml` pins `cibuildwheel<3.0.0` for Python < 3.11, which does not support `manylinux_riscv64`.\n\n## Runner requirements, cost, and alternative\n\n- **RISE RISC-V GitHub Runners App**: `ubuntu-24.04-riscv` is a third-party self-hosted runner (not GitHub-hosted) provided by [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/). Running these jobs on `docling-project/docling-nlp` requires installing the RISE RISC-V Runners GitHub App on the organization (see the [setup instructions](https://ci.riseproject.dev/)); for an organization, the app asks only for `\"Self-hosted runners: read and write\"` permission. Until the app is installed, `ubuntu-24.04-riscv` jobs will stay queued and are cancelled after 24 hours.\n- **Alternative (QEMU on GitHub-hosted runners)**: If you prefer not to install a third-party GitHub App (especially for workflows used during releases), we can switch the riscv64 wheel builds to QEMU emulation on GitHub-hosted `ubuntu-24.04` runners instead. QEMU builds are typically 10 to 15 times slower and cannot run native riscv64 tests.\n- **Build time**: In fork CI ([run 51954974337](https://github.com/riseproject-upstreaming/docling-project--docling-nlp/actions/runs/51954974337)), the four `manylinux_riscv64` wheel jobs (Python 3.11-3.14) ran in parallel in ~44 to 56 minutes each, compared to ~4.5 to 6.9 minutes for `manylinux_x86_64`, ~4.6 to 5.2 minutes for `manylinux_aarch64`, and ~18.5 to 25.5 minutes for `win_amd64`.\n\n## Verification\n\nIn fork CI ([run 51954974337](https://github.com/riseproject-upstreaming/docling-project--docling-nlp/actions/runs/51954974337)), all four `manylinux_riscv64` wheel builds (Python 3.11-3.14), all existing `manylinux_x86_64` and `manylinux_aarch64` wheel builds (Python 3.10-3.14), all `win_amd64` wheel builds (Python 3.10-3.14), and `Build sdist artifacts` passed, including the existing `python -m zipfile --list` checks for compiled `.so` modules and expected CPython cache tags.\n\nThe fork CI run relied on temporary fork-only commits that are **not** included in this PR:\n- Lowered `contents: write` to `contents: read` in `ci.yml` (`build-wheels`) and `wheels.yml` (`publish-packages`) and enabled jobs on same-repo `pull_request` events so CI could run on the credentialless fork.\n- Disabled `macos-14` (cancelled on the fork because GitHub no longer offers `macos-14`).\n- Disabled `windows-11-arm` and `code-checks`, which were already failing at the same steps on upstream `main` (`b9107f1b`, [upstream run 50965651782](https://github.com/docling-project/docling-nlp/actions/runs/50965651782)).",
+    "candidate_tree": "2e69e65210e3cd8c7e7006d4e58fcff1d49c71cf",
+    "clean_tree": "6541311a9f03550a1c4aa489f5f5055fb714f7a0",
+    "commits": [
+      {
+        "message": "ci: upgrade astral-sh/setup-uv to v7\n\nastral-sh/setup-uv@v5 rejects riscv64 runners with an unsupported\narchitecture error. Upgrade to v7, which maps riscv64 to riscv64gc\n(astral-sh/setup-uv#791), so native ubuntu-24.04-riscv wheel jobs can\ninstall uv.\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "f5c8273d912802a7c095c833e6e66974450edc19"
+      },
+      {
+        "message": "ci: sync only build group in linux wheel builds\n\nuv sync --no-default-groups --no-install-project --group build still\ninstalls the project's runtime dependencies (including docling-core and\npillow) onto the host runner before invoking cibuildwheel. On\nubuntu-24.04-riscv, pillow has no PyPI wheel and fails to compile from\nsource without libjpeg headers. Use --only-group build so the Linux\nwheel step installs only the pure-Python build dependency group.\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "b68a85ce8410be0e8f11b7adc11215b7de6496f4"
+      },
+      {
+        "message": "ci: add linux riscv64 wheel builds\n\nAdd a native ubuntu-24.04-riscv matrix entry (manylinux_riscv64) for\nPython 3.11-3.14 in wheels.yml using RISC-V GitHub Runners [1]. Python\n3.10 is excluded because pyproject.toml pins cibuildwheel<3.0.0 for\nPython < 3.11, which lacks manylinux_riscv64 support.\n\n[1]: https://ci.riseproject.dev/\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "6541311a9f03550a1c4aa489f5f5055fb714f7a0"
+      }
+    ],
+    "head": "eeaad5eba0a37dff30b6867f5f8486adc1a9655c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "a0aac19505c1b8836f26c93b6cbd8c67ba4321ed66bbd1c8367be1e1fad795ac",
+    "text_digest": "26f5aa54f959010f133aed208af0cec58c2408c8684689ab1875dedbc0c86c75",
+    "title": "ci: add linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "a0aac19505c1b8836f26c93b6cbd8c67ba4321ed66bbd1c8367be1e1fad795ac"
+  },
+  "evidence_id": "submission-rewrite-docling-project--docling-nlp--156-r7-52004562579",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

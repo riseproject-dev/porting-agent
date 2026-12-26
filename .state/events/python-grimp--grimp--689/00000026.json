@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T20:43:34.776533+00:00",
+  "cause": {
+    "id": "upstream-branch-023e15f21212ccef318b4241491f407c5b837d8c",
+    "type": "tick"
+  },
+  "contribution_id": "python-grimp--grimp/689",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/main.yml, .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "023e15f21212ccef318b4241491f407c5b837d8c",
+    "series_head": "f94314d24b979c7793104969af5fda7a522bc1cd",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52005508724
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {}
+}

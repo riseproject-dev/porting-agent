@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-26T20:43:34.776533+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17933938216,
+      "run_id": "52004559868"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "ff90c1342e505d5376e159087b9822cff35cff6e"
+      },
+      "series": {
+        "bytes": 1173,
+        "sha256": "6af813a60474124701a7131f7c940f33c0cde6b2d63913b61f122ed3bbeeae2b",
+        "text": "From e83f172b00b95c82bd9fc13294703dc4d0fd6dc3 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Sat, 26 Dec 2026 13:38:41 +0000\nSubject: [PATCH] Build wheels for Linux riscv64\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the\nbuild_wheels matrix in .github/workflows/release.yml to build and test\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels with\ncibuildwheel.\n\nTested on the fork via cibuildwheel on ubuntu-24.04-riscv, where the\nriscv64 manylinux and musllinux wheels built and passed the pytest\nsuite.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 1 +\n 1 file changed, 1 insertion(+)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 1f25131..557b797 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -17,6 +17,7 @@ jobs:\n           - os: ubuntu-latest\n           - os: ubuntu-24.04-arm\n             architectures: auto armv7l\n+          - os: ubuntu-24.04-riscv\n           - os: macos-15-intel\n           - os: macos-15 # arm64\n           - os: windows-latest\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha d72675d079abf9d59dc1dfb16ef331073e037c8c, cherry-picked 17bd84493b7d8e8c13ff6a8c244ea4f51602b766, wrapped and expanded the commit body while preserving the exact tree (119ba8abc00bc69f0b04c06fe02e5ca92127febf), and wrote the upstream PR description citing fork run 51955612535, job timings, personal-account GitHub App permissions, QEMU alternative, and all four excluded {debug} commits.",
+          "evidence": "Tree SHA 119ba8abc00bc69f0b04c06fe02e5ca92127febf matches 17bd84493b7d8e8c13ff6a8c244ea4f51602b766^{tree}. series.mbox sha256 6af813a60474124701a7131f7c940f33c0cde6b2d63913b61f122ed3bbeeae2b. Round 1 raised 1 P1 on PR description GitHub App permissions for personal accounts; fixed in text.md and verified OK by 2/2 fresh reviewers in Round 2.",
+          "lesson": "For personal-account upstream repositories, explicitly state that the RISE RISC-V Runners GitHub App requests Administration: read and write permission and that jobs stay queued and cancel after 24 hours until installed.",
+          "outcome": "adopted",
+          "title": "Cherry-pick sole non-debug commit onto base_sha and refine commit message and PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the approved non-debug commit on base_sha on branch rewrite and polish its commit message.",
+          "why": "Prepare a clean upstream series matching eerimoq/bitstruct commit conventions and commits-and-series.md without any code changes or {debug} commits."
+        },
+        {
+          "what": "Draft the upstream PR title and description and verify them through the review loop.",
+          "why": "Satisfy upstream-engagement.md, github-ci.md, and maintainer expectations from plan.json and recent upstream PRs (#36, #50, #54)."
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "8d81b37c65ec27b970387ea3de56ec4a3a171a08154d6f91bf02df423b8d3ad2",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 13 described the RISE RISC-V Runners GitHub App permission generically instead of stating that ubuntu-24.04-riscv is self-hosted on real RISC-V hardware (not GitHub-hosted), that personal-account repositories require Administration: read and write, and that jobs stay queued and cancel after 24 hours until installed.",
+            "resolution": "Updated text.md line 13 with the exact personal-account permission (Administration: read and write), self-hosted hardware note, and 24-hour queue cancellation behavior; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate GitHub App permission for personal-account repository in PR description"
+          }
+        ],
+        "round_digests": [
+          "6af813a60474124701a7131f7c940f33c0cde6b2d63913b61f122ed3bbeeae2b",
+          "6af813a60474124701a7131f7c940f33c0cde6b2d63913b61f122ed3bbeeae2b"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers on series.mbox and text.md; 2 returned OK and 1 flagged a P1 in text.md regarding personal-account GitHub App permissions and 24-hour cancellation. Updated text.md and ran Round 2 with 2 fresh reviewers; both returned OK with no findings.",
+        "text_digest": "10c93c8716ecbf4eef46842e9a7fcb2b9e7c54387d47d71d70e50d6c5e1a108a"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission of eerimoq--bitstruct/91 from approved head ff90c1342e505d5376e159087b9822cff35cff6e. Rebuilt the single non-debug commit on base_sha d72675d079abf9d59dc1dfb16ef331073e037c8c (tree identical to 17bd84493b7d8e8c13ff6a8c244ea4f51602b766), dropped all four {debug} commits, drafted the upstream PR title and body, and passed two review-loop rounds cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 17bd84493b7d8e8c13ff6a8c244ea4f51602b766",
+          "evidence": "git -C fork rev-parse rewrite^{tree} and 17bd84493b7d8e8c13ff6a8c244ea4f51602b766^{tree} both return 119ba8abc00bc69f0b04c06fe02e5ca92127febf",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, contributing instructions, and recent PR reviews (#36, #50, #54)",
+          "evidence": "Verified no PR template in root, .github/, or docs/; verified README.rst Contributing section and GitHub PR comments on eerimoq/bitstruct#36, #50, #54.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51955612535 job durations and artifacts",
+          "evidence": "Queried via github-authenticated actions_list: Build wheels on ubuntu-24.04-riscv (job 160637148038) succeeded in 26m 39s and uploaded wheel-ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (2 rounds)",
+          "evidence": "Round 1 (3 reviewers) found 1 P1 in PR description; fixed and re-reviewed in Round 2 (2 fresh reviewers), both returning Verdict: OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:11:39.265837+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "52004559868"
+    }
+  },
+  "digests": {
+    "report": "5835b5c2e89595dc7c63a5e83ff5a7093b39449173d44d367ce33b799510080a"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r8-52004559868",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission of eerimoq--bitstruct/91 from approved head ff90c1342e505d5376e159087b9822cff35cff6e. Rebuilt the single non-debug commit on base_sha d72675d079abf9d59dc1dfb16ef331073e037c8c (tree identical to 17bd84493b7d8e8c13ff6a8c244ea4f51602b766), dropped all four {debug} commits, drafted the upstream PR title and body, and passed two review-loop rounds cleanly."
+}

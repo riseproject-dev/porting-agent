@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T20:43:34.776533+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "approved_head": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "artifact": {
+      "artifact_id": 17933938216,
+      "expires_at": "2027-01-25T20:46:19Z",
+      "run_id": "52004559868"
+    },
+    "base_sha": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
+    "body": "This PR adds `ubuntu-24.04-riscv` to the `build_wheels` matrix in `.github/workflows/release.yml` so release runs build and test `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels with `cibuildwheel`. Per-commit CI (`.github/workflows/pythonpackage.yml`) and the release workflow triggers (`tags` and `workflow_dispatch`) are unchanged.\n\n### Motivation\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without pre-built `riscv64` wheels on PyPI, users installing `bitstruct` on `linux/riscv64` fall back to compiling the C extension (`bitstruct.c`) from the source distribution, which requires a C compiler and Python development headers.\n\n`bitstruct` is tracked on the [RISE Python riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/) and is a dependency of downstream Python packages such as `cantools` and `asn1tools`. We are proposing this proactively as part of the RISE ecosystem porting effort rather than in response to a specific end-user report.\n\n### Runner setup, build time, and alternative\n\n- **GitHub App requirement:** `ubuntu-24.04-riscv` is a self-hosted runner on real RISC-V hardware provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/) (it is not GitHub-hosted). To run jobs on it, the RISE RISC-V Runners GitHub App needs to be installed on this repository (see the setup instructions at https://ci.riseproject.dev/). On personal-account repositories, GitHub requires the app to request `Administration: read and write` permission in order to manage self-hosted runners. Until the app is installed, `ubuntu-24.04-riscv` jobs will stay queued and are cancelled after 24 hours.\n- **Build time:** In the fork validation run, `Build wheels on ubuntu-24.04-riscv` completed in ~26.5 minutes (compared with ~3.5 minutes on `ubuntu-latest`, ~4 minutes on `ubuntu-24.04-arm` without `armv7l`, and ~9.5-11 minutes on Windows runners). It runs in parallel with the other `build_wheels` matrix jobs and only on tags and `workflow_dispatch`.\n- **Alternative (QEMU on GitHub-hosted runners):** If you prefer not to install a third-party runner app for the release workflow, `riscv64` wheels can instead be built on `ubuntu-latest` using QEMU (`docker/setup-qemu-action`). That avoids any external app, at the cost of slower emulated builds (typically 10-15x slower and without native hardware testing).\n\n### Testing\n\n- Fork workflow run: https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51955612535 (`Build wheels on ubuntu-24.04-riscv`: https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51955612535/job/160637148038), which built and tested the `riscv64` wheels (`wheel-ubuntu-24.04-riscv` artifact) via `cibuildwheel` and `pytest`.\n- Temporary fork-only adjustments used solely to run CI on the fork pull request (none of these are included in this PR):\n  - Added a `pull_request` trigger to `.github/workflows/release.yml` and gated the `release` PyPI publish job with `if: github.event_name != 'pull_request'`.\n  - Disabled `macos-15-intel` and `macos-15` in `.github/workflows/release.yml` (no macOS runners available on the fork).\n  - Disabled `armv7l` on `ubuntu-24.04-arm` in `.github/workflows/release.yml` (the current `ubuntu-24.04-arm` runner image failed to start 32-bit Arm containers with `exec format error`, unrelated to this change).\n  - Disabled Python 3.9 in `.github/workflows/pythonpackage.yml` (`ubuntu-latest` moved to Ubuntu 26.04, which has no Python 3.9 build).",
+    "candidate_tree": "5f8b0bff06061911cff307d9225fbb82332e1efe",
+    "clean_tree": "119ba8abc00bc69f0b04c06fe02e5ca92127febf",
+    "commits": [
+      {
+        "message": "Build wheels for Linux riscv64\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the\nbuild_wheels matrix in .github/workflows/release.yml to build and test\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels with\ncibuildwheel.\n\nTested on the fork via cibuildwheel on ubuntu-24.04-riscv, where the\nriscv64 manylinux and musllinux wheels built and passed the pytest\nsuite.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "119ba8abc00bc69f0b04c06fe02e5ca92127febf"
+      }
+    ],
+    "head": "b50685cabcab7e97193413e1f28041074e6cbdeb",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6af813a60474124701a7131f7c940f33c0cde6b2d63913b61f122ed3bbeeae2b",
+    "text_digest": "10c93c8716ecbf4eef46842e9a7fcb2b9e7c54387d47d71d70e50d6c5e1a108a",
+    "title": "Build wheels for Linux riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6af813a60474124701a7131f7c940f33c0cde6b2d63913b61f122ed3bbeeae2b"
+  },
+  "evidence_id": "submission-rewrite-eerimoq--bitstruct--91-r8-52004559868",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

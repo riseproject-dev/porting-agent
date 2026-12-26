@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T20:43:34.776533+00:00",
+  "cause": {
+    "id": "upstream-branch-8262259f352c6e39691a0255e6fb8796a4ec29ac",
+    "type": "tick"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/dependency-review.yml, .github/workflows/deploypypi.yml",
+    "from_state": "handoff.preparing",
+    "head": "8262259f352c6e39691a0255e6fb8796a4ec29ac",
+    "series_head": "7487fb6d716b5db752e1e1d2c35d441ed4739007",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52005508724
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {}
+}
