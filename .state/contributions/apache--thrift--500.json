@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T05:01:21.192383+00:00",
-    "dedupe_key": "apache--thrift/500@g0.r3:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-26T11:10:58.712687+00:00",
-    "reason_ids": [
-      "plan-apache--thrift--500-r0",
-      "ci-1507557559-51301394616-1"
-    ],
-    "requested_at": "2026-12-26T11:01:21.192383+00:00",
-    "revision": 3,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/apache/thrift\n\n### Packages\n\nthrift\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 68 (thrift 0.25.0). The RISE index has riscv64 wheels for 0.25.0.\n\n- The Python package lives in `lib/py` of this monorepo, and its PyPI page has no GitHub project URL. Wheels come from `.github/workflows/pypi.yml` (on `release: published`): cibuildwheel on a native runner per arch, aarch64 manylinux and musllinux on `ubuntu-24.04-arm`. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, manylinux and musllinux.\n- Apache project: `asf-allowlist-check.yml` runs `apache/infrastructure-actions/allowlist-check` on every `.github/**` change, and the RISE runner GitHub App would need ASF Infra approval for the `apache` org. `CONTRIBUTING.md` requires an Apache Jira THRIFT ticket for significant changes, with the `THRIFT-NNNN:` id at the start of the PR and commit title.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-thrift.yml (cibuildwheel, no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 0.25.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=69`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
-      "description_digest": "446813acd3a6a5ba014ccba6e3a65968f3bed234335b7bb96ef928096febc348",
-      "id": 6704818734,
-      "number": 500,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/500"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -103,7 +82,8 @@
   "processed_results": [
     17584257373,
     17588942515,
-    17648177796
+    17648177796,
+    17910290089
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -117,7 +97,7 @@
   "scope_paths": [
     ".github/workflows/pypi.yml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-apache--thrift--500-r3-51940246026",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -128,7 +108,7 @@
     "number": 500,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/500"
   },
-  "updated_at": "2026-12-26T11:10:58.712687+00:00",
+  "updated_at": "2026-12-26T11:41:01.631156+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "60b518fdf87554ade70d5aafd4a6af23696f2298",

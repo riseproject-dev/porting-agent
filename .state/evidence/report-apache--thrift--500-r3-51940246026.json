@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "apache--thrift/500",
+  "data": {
+    "artifact": {
+      "artifact_id": 17910290089,
+      "run_id": "51940246026"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "0459f781653c1a8f2731724a337cdb92b2adf70a"
+      },
+      "series": {
+        "bytes": 2610,
+        "sha256": "ea3484a6e8a3ac56b61c812af55ef16a464ee35616d0e3d89dfe5df620c7131f",
+        "text": "From 76504aaebc29c0983702bf2d8e2dcca0a5a8290b Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:09:28 +0000\nSubject: [PATCH] Add Linux riscv64 PyPI wheel builds\n\nClient: py\n\nAdd manylinux-riscv64 and musllinux-riscv64 matrix rows to\n.github/workflows/pypi.yml using ubuntu-latest with\ndocker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1\n(v4.4.0, ASF-allowlisted) so cibuildwheel 4.1.0 builds and tests\nPython wheels (cp310-cp314) for Linux riscv64 alongside x86_64 and\naarch64, and pypi-publish includes them on release.\n\nVerified on fork CI with cibuildwheel 4.1.0 (manylinux-riscv64 and\nmusllinux-riscv64, including the fastbinary import test and twine\ncheck) and asf-allowlist-check, and locally in an Ubuntu 24.04\nriscv64 container (C++11 fastbinary extension build and 46 Python\nunit tests).\n---\n .github/workflows/pypi.yml | 14 ++++++++++++++\n 1 file changed, 14 insertions(+)\n\ndiff --git a/.github/workflows/pypi.yml b/.github/workflows/pypi.yml\nindex a272289..61dcda1 100644\n--- a/.github/workflows/pypi.yml\n+++ b/.github/workflows/pypi.yml\n@@ -88,6 +88,10 @@ jobs:\n             runner: ubuntu-24.04-arm\n             archs: aarch64\n             build: \"cp310-manylinux_* cp311-manylinux_* cp312-manylinux_* cp313-manylinux_* cp314-manylinux_*\"\n+          - platform: manylinux-riscv64\n+            runner: ubuntu-latest\n+            archs: riscv64\n+            build: \"cp310-manylinux_* cp311-manylinux_* cp312-manylinux_* cp313-manylinux_* cp314-manylinux_*\"\n           - platform: musllinux-x86_64\n             runner: ubuntu-latest\n             archs: x86_64\n@@ -96,6 +100,10 @@ jobs:\n             runner: ubuntu-24.04-arm\n             archs: aarch64\n             build: \"cp310-musllinux_* cp311-musllinux_* cp312-musllinux_* cp313-musllinux_* cp314-musllinux_*\"\n+          - platform: musllinux-riscv64\n+            runner: ubuntu-latest\n+            archs: riscv64\n+            build: \"cp310-musllinux_* cp311-musllinux_* cp312-musllinux_* cp313-musllinux_* cp314-musllinux_*\"\n           - platform: macos-x86_64\n             runner: macos-15-intel\n             archs: x86_64\n@@ -122,6 +130,12 @@ jobs:\n         with:\n           python-version: \"3.12\"\n \n+      - name: Set up QEMU\n+        if: matrix.archs == 'riscv64'\n+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n+        with:\n+          platforms: riscv64\n+\n       - name: Install build tools\n         run: python -m pip install --upgrade cibuildwheel==4.1.0 twine\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 917ac78a9cfc578baa18b8057a5bdb0a26189ecb onto base_sha 60b518fdf87554ade70d5aafd4a6af23696f2298, amended the commit message to document CI and local riscv64 verification while keeping Client: py and no Jira prefix (per #3735 precedent), and wrote the PR description with RISE context, QEMU vs native runner tradeoffs, fork CI timings, and honest template checklist answers.",
+          "evidence": "Tree hash 43a32e98a1967e08b2d4a60ea3d5626c31ca8e44 matches approved non-debug commit; series.mbox sha256 ea3484a6e8a3ac56b61c812af55ef16a464ee35616d0e3d89dfe5df620c7131f; text_digest ce6da968adb21f56b4a1c2dc59273f83307e9325e55d52adcff174143588a6bb; Round 2 reviewers confirmed P0 closed and returned OK / OK with notes.",
+          "lesson": "Preserving .github/pull_request_template.md verbatim can reintroduce literal [skip ci] text into the PR body; rephrasing only that token avoids accidental CI skip on squash-merge while keeping the checklist intact.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick on rewrite branch with template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit on base_sha (60b518fdf87554ade70d5aafd4a6af23696f2298) on branch rewrite with git cherry-pick and refined its commit message.",
+          "why": "Drop the fork-only {debug} commit (0459f781653c1a8f2731724a337cdb92b2adf70a) while preserving the exact approved tree and meeting apache/thrift commit_rules and CONTRIBUTING.md."
+        },
+        {
+          "what": "Drafted upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran 2 rounds of 3 parallel independent read-only reviewers.",
+          "why": "Ensure exact PR template compliance, accurate workflow/CI details, and zero P0/P1 issues before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "apache--thrift/500",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "911629554dfe5c9b36da2f00140a814d299e31afa60533904c6af17c0b94e3ed",
+      "open_items": [
+        "Human submitter may decide whether to add an ASF generative-tooling disclosure if desired; per pipeline attribution policy, no AI tool trailer or mention was added to the commit or PR text."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Preserving .github/pull_request_template.md item 5 verbatim left literal `[skip ci]` in text.md:32, contradicting contributing.instructions[4] and fork/AGENTS.md section 7.",
+            "resolution": "Replaced literal `[skip ci]` with `the skip-CI marker` in text.md while preserving the unchecked item and N/A note; verified zero matches in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Literal [skip ci] marker in PR description checklist"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:22 stated pypi.yml triggers on lib/py/** rather than the 7 specific paths in .github/workflows/pypi.yml:28-35.",
+            "resolution": "Updated text.md:22 to list .github/workflows/pypi.yml, lib/py packaging files (MANIFEST.in, pyproject.toml, setup.cfg, setup.py), lib/py/compat/win32/**, and lib/py/src/ext/**; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate on.pull_request.paths description in PR body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "fork/CONTRIBUTING.md recommends Generated-by or Co-Authored-By for AI-assisted contributions, which is omitted from series.mbox and text.md.",
+            "resolution": "Intentionally not applied because worker attribution policy forbids adding AI tool mentions or trailers; deferred to the human submitter (noted as P2 only in Round 2).",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Optional ASF AI attribution trailer (Generated-by / Co-Authored-By)"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Downstream simple index and fork CI run URLs in text.md:11,22 were wrapped in inline code backticks.",
+            "resolution": "Converted all three URLs to standard clickable Markdown links; verified well-formed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Non-clickable backticked URLs in PR body"
+          }
+        ],
+        "round_digests": [
+          "ea3484a6e8a3ac56b61c812af55ef16a464ee35616d0e3d89dfe5df620c7131f",
+          "ea3484a6e8a3ac56b61c812af55ef16a464ee35616d0e3d89dfe5df620c7131f"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers in parallel on series.mbox and text.md. Round 1 flagged 1 P0 (literal [skip ci] in PR checklist), 2 P1s (inaccurate pull_request.paths description; optional AI attribution trailer), and 1 P2 (backticked URLs). Fixed the P0, the pull_request.paths P1, and the URL P2 in text.md, and deferred the AI attribution trailer per worker attribution policy. Round 2 verified the P0 and accepted fixes closed with zero new defects (2 OK, 1 OK with P2 policy note).",
+        "text_digest": "ce6da968adb21f56b4a1c2dc59273f83307e9325e55d52adcff174143588a6bb"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for apache/thrift (apache--thrift/500): cherry-picked the single non-debug commit onto base_sha on branch rewrite (dropping the fork-only macOS {debug} commit), refined its commit message per apache/thrift conventions, drafted the upstream PR title and description following .github/pull_request_template.md and CONTRIBUTING.md, and completed 2 review-loop rounds closing the Round 1 P0.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+          "evidence": "git -C fork rev-parse HEAD^{tree} == 43a32e98a1967e08b2d4a60ea3d5626c31ca8e44 == approved non-debug tree; riscv64 branch unchanged at 0459f781653c1a8f2731724a337cdb92b2adf70a.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution compliance on patches.mbox",
+          "evidence": "1 commit, uppercase imperative subject without trailing period, Client: py, honest bot author, no [skip ci], no AI trailers, no {debug} commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Two-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers) raised 1 P0, 2 P1, 1 P2; fixed P0, 1 P1, 1 P2 and deferred AI-trailer P1 per policy; Round 2 (3 reviewers) closed P0 and returned OK / OK with notes.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "apache--thrift/500@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T11:01:21.192383+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51940246026"
+    }
+  },
+  "digests": {
+    "report": "12e5179649db280ebf4b70b2446a1181c127cd106ad0fc89b2ea54e286f3912e"
+  },
+  "evidence_id": "report-apache--thrift--500-r3-51940246026",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for apache/thrift (apache--thrift/500): cherry-picked the single non-debug commit onto base_sha on branch rewrite (dropping the fork-only macOS {debug} commit), refined its commit message per apache/thrift conventions, drafted the upstream PR title and description following .github/pull_request_template.md and CONTRIBUTING.md, and completed 2 review-loop rounds closing the Round 1 P0."
+}

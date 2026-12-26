@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "data": {
+    "approved_head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "artifact": {
+      "artifact_id": 17909394493,
+      "expires_at": "2027-01-25T11:36:41Z",
+      "run_id": "51940249851"
+    },
+    "base_sha": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",
+    "body": "## Summary\n\nAdds native Linux `riscv64` `manylinux` and `musllinux` wheel builds to `.github/workflows/publish.yml`:\n\n- Adds `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` on `ubuntu-24.04-riscv` using `CIBW_ARCHS_LINUX: riscv64` and `pypa/cibuildwheel` v4.3.1, mirroring the existing `aarch64` jobs with all GitHub Actions pinned to 40-character commit SHAs (`# vX.Y.Z`).\n- Wires both jobs into `assemble_dist.needs` (`build-riscv64-manylinux` and `build-riscv64-musllinux` artifacts) for release packaging.\n- Omits PyPy because PyPy does not provide `riscv64` builds. Leaves `.github/workflows/publish_core.yml` (`clickhouse-connect-core`) unchanged.\n\n### Motivation\n\nPython now [officially supports Linux RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/). Without prebuilt `riscv64` wheels on PyPI, users installing `clickhouse-connect` on `linux/riscv64` fall back to a source build that requires a C compiler and Cython to compile the four `clickhouse_connect/driverc/` extensions. `clickhouse-connect` is among the most downloaded packages on PyPI and is tracked on the [RISE RISC-V Python wheel dashboard](https://pypi.riseproject.dev/dashboard/). This contribution is part of ecosystem-wide RISC-V wheel enablement rather than a response to a specific user report we are aware of.\n\n### Runner requirements, build time, and alternatives\n\n- **Runner app:** `ubuntu-24.04-riscv` is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/). Running these jobs on `ClickHouse/clickhouse-connect` requires installing the RISE RISC-V Runners GitHub App on the repository or organization (see the [setup instructions](https://ci.riseproject.dev/)). Until the app is installed, jobs targeting `ubuntu-24.04-riscv` remain queued.\n- **Alternative (GitHub-hosted runners only):** If you prefer not to install a third-party runner app in the release workflow, we can switch these jobs to `ubuntu-26.04` with `docker/setup-qemu-action` instead. Emulated builds run under QEMU user-mode emulation rather than native hardware and are significantly slower than native `x86_64` builds, so native runners are proposed first to match the `aarch64` jobs.\n- **Build time:** In fork CI ([workflow run 51178252318](https://github.com/riseproject-upstreaming/ClickHouse--clickhouse-connect/actions/runs/51178252318)), `Build riscv64 manylinux wheels` took ~29m 21s and `Build riscv64 musllinux wheels` took ~34m 18s (compared to ~4m for `aarch64` and ~3.5m for `x86_64`). Both run in parallel with the other architecture jobs and only execute on `workflow_dispatch` release/build runs, not on PR CI.\n\n### Verification\n\n- **Local `linux/riscv64` container (Python 3.12.3, GCC 13.3.0):** Built a wheel with `CLICKHOUSE_CONNECT_REQUIRE_C=1`, verified all four Cython `.so` extensions (`buffer`, `dataconv`, `npconv`, `sqlscan`) compiled cleanly, and ran the driver unit tests (`tests/unit_tests/test_driver`: `test_buffer`, `test_sqlscan_parity`, `test_sqltokens`) against the installed wheel (186 passed, 3 skipped).\n- **Fork CI ([run 51178252318](https://github.com/riseproject-upstreaming/ClickHouse--clickhouse-connect/actions/runs/51178252318)):** Both `Build riscv64 manylinux wheels` (`build-riscv64-manylinux`) and `Build riscv64 musllinux wheels` (`build-riscv64-musllinux`) succeeded on `ubuntu-24.04-riscv`, and `Assemble sdist and wheels` merged all artifacts into `dist`. Because `.github/workflows/publish.yml` only triggers on `workflow_dispatch` upstream, fork validation used a temporary fork-only commit adding a `pull_request` trigger and top-level `permissions: contents: read` (leaving `Publish to TestPyPI` and `Publish to PyPI` skipped); that temporary commit is not included in this PR.\n\n### Changelog entry\n\nAdd prebuilt Linux `riscv64` (`manylinux` and `musllinux`) wheels.\n\n## Checklist\nDelete items not relevant to your PR:\n- [x] A human-readable description of the changes was provided to include in CHANGELOG",
+    "candidate_tree": "b18db228dfe25291cfa1e8c36ca0916c4c1ecb6b",
+    "clean_tree": "ecde5322e79e17235f9ce9bb23e8cc49425e4a1d",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nAdd native build_riscv64_manylinux_wheels and\nbuild_riscv64_musllinux_wheels jobs to .github/workflows/publish.yml\nusing ubuntu-24.04-riscv from RISC-V GitHub Runners [1], mirroring the\nexisting aarch64 wheel jobs with SHA-pinned actions and wiring both\ninto assemble_dist. PyPy has no riscv64 builds and is omitted.\n\nVerified locally in a linux/riscv64 container (Python 3.12.3, GCC\n13.3.0) by building a wheel with CLICKHOUSE_CONNECT_REQUIRE_C=1,\nconfirming all four Cython extensions compile, and running unit tests\nagainst the installed wheel. Verified in fork CI on ubuntu-24.04-riscv\nwith pypa/cibuildwheel v4.3.1, where both riscv64 wheel jobs and\nassemble_dist succeeded.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "ecde5322e79e17235f9ce9bb23e8cc49425e4a1d"
+      }
+    ],
+    "head": "b3258f6ce901ac0588ab23a0302e92df06cac146",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352",
+    "text_digest": "97450b79ae1c4a37ee136c863fa5225133876ff64a3c0cc10fba274208816efc",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352"
+  },
+  "evidence_id": "submission-rewrite-clickhouse--clickhouse-connect--698-r2-51940249851",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

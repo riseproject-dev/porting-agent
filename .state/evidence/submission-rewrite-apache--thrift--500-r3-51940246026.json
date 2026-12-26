@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "apache--thrift/500",
+  "data": {
+    "approved_head": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+    "artifact": {
+      "artifact_id": 17910290089,
+      "expires_at": "2027-01-25T11:35:43Z",
+      "run_id": "51940246026"
+    },
+    "base_sha": "60b518fdf87554ade70d5aafd4a6af23696f2298",
+    "body": "<!-- Explain the changes in the pull request below: -->\n\nThis PR adds `manylinux-riscv64` and `musllinux-riscv64` wheel builds to `.github/workflows/pypi.yml` so PyPI releases of `thrift` publish prebuilt Python wheels (`cp310`-`cp314`) for `linux/riscv64` alongside `x86_64` and `aarch64`.\n\n### Motivation\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt wheels on PyPI, installing `thrift` on `linux/riscv64` falls back to building from the source distribution, which requires a C++11 toolchain and Python development headers to compile `thrift.protocol.fastbinary`.\n\n`thrift` is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and currently builds cleanly for `linux/riscv64` downstream with no source patches ([RISE simple index for thrift](https://pypi.riseproject.dev/simple/thrift/)). This PR is proactive ecosystem enablement from the RISE Python packaging effort rather than a response to a specific user bug report.\n\n### Summary of changes\n\n- Add `manylinux-riscv64` and `musllinux-riscv64` entries to `jobs.build-wheels.strategy.matrix.include` in `.github/workflows/pypi.yml` on `ubuntu-latest`, mirroring `manylinux-aarch64` and `musllinux-aarch64` (`cp310`-`cp314`, existing `cibuildwheel==4.1.0`, existing `CIBW_TEST_COMMAND` and `twine check`).\n- Add a conditional `Set up QEMU` step (`if: matrix.archs == 'riscv64'`, `platforms: riscv64`) using `docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1` (`v4.4.0`), pinned to a full 40-character SHA on the ASF Infrastructure allowlist.\n- No changes to `lib/py/`, `pypi-publish` (which already downloads `pattern: python-*`), or `doc/ReleaseManagement.md` (which lists OS/libc targets without CPU architectures).\n\n### Runner cost, build times, and alternatives\n\n- **No external runners or ASF Infra approval needed**: The riscv64 jobs run on standard GitHub-hosted `ubuntu-latest` runners via QEMU user-mode emulation, avoiding any third-party runner or GitHub App setup.\n- **Build time**: In [fork CI run 51301394516](https://github.com/riseproject-upstreaming/apache--thrift/actions/runs/51301394516), `Build Python wheels (manylinux-riscv64)` completed in 9m 52s and `Build Python wheels (musllinux-riscv64)` completed in 7m 03s, compared to 1m 27s / 2m 00s for `x86_64` and 1m 13s / 2m 00s for `aarch64`. Both jobs built and tested the `cp310`-`cp314` wheels with `CIBW_TEST_COMMAND` (`import thrift; import thrift.protocol.fastbinary`) and `twine check`. `asf-allowlist-check` also passed ([run 51301394592](https://github.com/riseproject-upstreaming/apache--thrift/actions/runs/51301394592)). On pull requests, `.github/workflows/pypi.yml` only triggers when `.github/workflows/pypi.yml`, `lib/py` packaging files (`MANIFEST.in`, `pyproject.toml`, `setup.cfg`, `setup.py`), `lib/py/compat/win32/**`, or `lib/py/src/ext/**` change.\n- **Alternative**: If maintainers prefer native execution over QEMU, native `ubuntu-24.04-riscv` runners are available via the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App (requiring app installation and ASF Infra approval). QEMU on `ubuntu-latest` was chosen here to keep zero external infrastructure dependencies.\n- **Fork CI note**: Fork CI validation temporarily disabled GitHub-hosted macOS runners (`macos-15-intel`, `macos-15`) in a fork-only commit because the fork had no macOS runners available; that temporary commit is not included in this PR.\n\n<!-- We recommend you review the checklist/tips before submitting a pull request. -->\n\n- [ ] Did you create an [Apache Jira](https://issues.apache.org/jira/projects/THRIFT/issues/) ticket?  ([Request account here](https://selfserve.apache.org/jira-account.html), not required for trivial changes) *(No Jira ticket created, following #3735 for Windows ARM64 wheels; happy to open one and update the title/commit if maintainers prefer.)*\n- [ ] If a ticket exists: Does your pull request title follow the pattern \"THRIFT-NNNN: describe my issue\"? *(N/A; no Jira ticket exists.)*\n- [x] Did you squash your changes to a single commit?  (not required, but preferred)\n- [x] Did you do your best to avoid breaking changes?  If one was needed, did you label the Jira ticket with \"Breaking-Change\"? *(Additive matrix entries and conditional step gated to `matrix.archs == 'riscv64'`; no breaking changes.)*\n- [ ] If your change does not involve any code, include the skip-CI marker anywhere in the commit message to free up build resources. *(N/A; this modifies a GitHub Actions workflow and requires CI verification.)*\n\n<!--\n  The Contributing Guide at:\n  https://github.com/apache/thrift/blob/master/CONTRIBUTING.md\n  has more details and tips for committing properly.\n-->\n",
+    "candidate_tree": "4f92a9a954842a34985e487f5f0e3e0e674fe503",
+    "clean_tree": "43a32e98a1967e08b2d4a60ea3d5626c31ca8e44",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 PyPI wheel builds\n\nClient: py\n\nAdd manylinux-riscv64 and musllinux-riscv64 matrix rows to\n.github/workflows/pypi.yml using ubuntu-latest with\ndocker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1\n(v4.4.0, ASF-allowlisted) so cibuildwheel 4.1.0 builds and tests\nPython wheels (cp310-cp314) for Linux riscv64 alongside x86_64 and\naarch64, and pypi-publish includes them on release.\n\nVerified on fork CI with cibuildwheel 4.1.0 (manylinux-riscv64 and\nmusllinux-riscv64, including the fastbinary import test and twine\ncheck) and asf-allowlist-check, and locally in an Ubuntu 24.04\nriscv64 container (C++11 fastbinary extension build and 46 Python\nunit tests).",
+        "tree": "43a32e98a1967e08b2d4a60ea3d5626c31ca8e44"
+      }
+    ],
+    "head": "288522adb948c27a07b2ab79eeab60645ec5106e",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ea3484a6e8a3ac56b61c812af55ef16a464ee35616d0e3d89dfe5df620c7131f",
+    "text_digest": "ce6da968adb21f56b4a1c2dc59273f83307e9325e55d52adcff174143588a6bb",
+    "title": "Add Linux riscv64 PyPI wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ea3484a6e8a3ac56b61c812af55ef16a464ee35616d0e3d89dfe5df620c7131f"
+  },
+  "evidence_id": "submission-rewrite-apache--thrift--500-r3-51940246026",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

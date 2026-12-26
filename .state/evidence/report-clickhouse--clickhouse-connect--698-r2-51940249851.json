@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "data": {
+    "artifact": {
+      "artifact_id": 17909394493,
+      "run_id": "51940249851"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2"
+      },
+      "series": {
+        "bytes": 2945,
+        "sha256": "4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352",
+        "text": "From 6fc3fa1883fabb6bffb469da114f73f3243813ac Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 21:35:03 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd native build_riscv64_manylinux_wheels and\nbuild_riscv64_musllinux_wheels jobs to .github/workflows/publish.yml\nusing ubuntu-24.04-riscv from RISC-V GitHub Runners [1], mirroring the\nexisting aarch64 wheel jobs with SHA-pinned actions and wiring both\ninto assemble_dist. PyPy has no riscv64 builds and is omitted.\n\nVerified locally in a linux/riscv64 container (Python 3.12.3, GCC\n13.3.0) by building a wheel with CLICKHOUSE_CONNECT_REQUIRE_C=1,\nconfirming all four Cython extensions compile, and running unit tests\nagainst the installed wheel. Verified in fork CI on ubuntu-24.04-riscv\nwith pypa/cibuildwheel v4.3.1, where both riscv64 wheel jobs and\nassemble_dist succeeded.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish.yml | 32 ++++++++++++++++++++++++++++++++\n 1 file changed, 32 insertions(+)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex 4b7baa5..13620b8 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -93,6 +93,36 @@ jobs:\n           name: build-aarch64-pypy\n           path: ./wheelhouse/*.whl\n \n+  build_riscv64_manylinux_wheels:\n+    name: Build riscv64 manylinux wheels\n+    runs-on: ubuntu-24.04-riscv\n+    env:\n+      CIBW_ARCHS_LINUX: riscv64\n+      CIBW_SKIP: '*-musllinux* cp39-*'\n+    steps:\n+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+      - name: Build wheels\n+        uses: pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299 # v4.3.1\n+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n+        with:\n+          name: build-riscv64-manylinux\n+          path: ./wheelhouse/*.whl\n+\n+  build_riscv64_musllinux_wheels:\n+    name: Build riscv64 musllinux wheels\n+    runs-on: ubuntu-24.04-riscv\n+    env:\n+      CIBW_ARCHS_LINUX: riscv64\n+      CIBW_SKIP: '*-manylinux* cp39-*'\n+    steps:\n+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+      - name: Build wheels\n+        uses: pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299 # v4.3.1\n+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n+        with:\n+          name: build-riscv64-musllinux\n+          path: ./wheelhouse/*.whl\n+\n   build_macos_wheels:\n     name: Build wheels on macos\n     runs-on: macos-15\n@@ -153,6 +183,8 @@ jobs:\n       - build_aarch64_musllinux_wheels\n       - build_aarch64_manylinux_wheels\n       - build_aarch64_pypy_wheels\n+      - build_riscv64_musllinux_wheels\n+      - build_riscv64_manylinux_wheels\n     name: Assemble sdist and wheels\n     runs-on: ubuntu-26.04\n     if: ${{ inputs.publish_type != 'build' }}\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 8842b138eef128df048d67e4eab8dc1071984528 onto base_sha, amended the commit message to include both local container verification and fork CI run 51178252318 within 72-char wrap limits, and drafted the PR body using .github/pull_request_template.md.",
+          "evidence": "git diff 8842b138eef128df048d67e4eab8dc1071984528 HEAD exited 0 (tree ecde5322e79e17235f9ce9bb23e8cc49425e4a1d); series sha256 4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352; text_digest 97450b79ae1c4a37ee136c863fa5225133876ff64a3c0cc10fba274208816efc; Round 2 reviewers returned OK with 0 findings.",
+          "lesson": "Avoid generic QEMU test-coverage boilerplate when the project's publish workflow runs no wheel tests on any architecture, and scope local unit test descriptions to the exact modules executed.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick rewrite and template-compliant PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commit 8842b138eef128df048d67e4eab8dc1071984528 onto base_sha aa22abb5ca5630cb6469ccdae96819ae7e3761d0 on branch rewrite.",
+          "why": "Drop the fork-only {debug} commit 193464ee83f3f7cfd6f273bc4a509cd5232823f2 while preserving the exact approved non-debug tree ecde5322e79e17235f9ce9bb23e8cc49425e4a1d and conforming to commit_rules."
+        },
+        {
+          "what": "Author upstream PR title and body following .github/pull_request_template.md, CONTRIBUTING.md, AI_POLICY.md, and upstream-engagement guidelines.",
+          "why": "Meet every documented template section, checklist instruction, and reviewer expectation (RISE runner app disclosure, QEMU alternative, build times, and temporary fork CI trigger disclosure)."
+        }
+      ],
+      "contribution_id": "clickhouse--clickhouse-connect/698",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "39807d0f354dc809944bb40826cac8272712c9026191709e44d03a5509d5889c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers noted text.md line 18 claimed QEMU builds do not run native tests (contradicting publish.yml, which runs no CIBW_TEST_COMMAND on any arch) and stated 10-15x without specifying native x86_64 as baseline.",
+            "resolution": "Rewrote the alternative bullet to state QEMU runs under user-mode emulation and is significantly slower than native x86_64 builds; confirmed fixed by both Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate QEMU test claim and ambiguous 10-15x baseline in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers noted text.md line 23 said unit tests ran without naming tests/unit_tests/test_driver (test_buffer, test_sqlscan_parity, test_sqltokens).",
+            "resolution": "Named tests/unit_tests/test_driver and the three executed modules in text.md; confirmed fixed by both Round 2 reviewers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Unscoped local unit test description in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer noted text.md line 28 referenced .github/workflows/publish.yml instead of user-facing changelog wording.",
+            "resolution": "Updated the changelog entry to user-facing wording (Add prebuilt Linux riscv64 (manylinux and musllinux) wheels.); confirmed fixed by both Round 2 reviewers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Internal workflow path in changelog entry"
+          }
+        ],
+        "round_digests": [
+          "4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352",
+          "4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers across commit/tree integrity, PR template/engagement, and reviewer expectations/accuracy; series.mbox passed with 0 findings while text.md had 1 P1 and 2 P2 wording findings. After editing text.md, Round 2 ran 2 fresh reviewers who confirmed all 3 findings resolved and returned OK with 0 findings.",
+        "text_digest": "97450b79ae1c4a37ee136c863fa5225133876ff64a3c0cc10fba274208816efc"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for ClickHouse/clickhouse-connect by rebuilding the single non-debug commit on base_sha (dropping the {debug} pull_request trigger commit), refining its commit message to separate local and fork CI verification, drafting the PR title and body against .github/pull_request_template.md and reviewer expectations, and passing a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 8842b138eef128df048d67e4eab8dc1071984528",
+          "evidence": "git -C fork diff --exit-code 8842b138eef128df048d67e4eab8dc1071984528 HEAD exited 0; both trees equal ecde5322e79e17235f9ce9bb23e8cc49425e4a1d.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and patches.mbox digest check",
+          "evidence": "1 commit (<=2), 30-char uppercase imperative title without trailing period, all body lines <=70 chars, includes RISC-V GitHub Runners [1], sha256 4d43f7b78c3d7b09d67476ab8976f341320e7d2483eb08b20dbffefd1f914352.",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json under 32768 bytes.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "clickhouse--clickhouse-connect/698@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T11:01:21.192383+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "51940249851"
+    }
+  },
+  "digests": {
+    "report": "cf990de4c9018282afaaab057173b62084d1b206da01439f04557c1d7b5d738c"
+  },
+  "evidence_id": "report-clickhouse--clickhouse-connect--698-r2-51940249851",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for ClickHouse/clickhouse-connect by rebuilding the single non-debug commit on base_sha (dropping the {debug} pull_request trigger commit), refining its commit message to separate local and fork CI verification, drafting the PR title and body against .github/pull_request_template.md and reviewer expectations, and passing a 2-round independent review loop."
+}

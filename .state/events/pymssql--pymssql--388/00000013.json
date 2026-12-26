@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T11:41:01.631156+00:00",
+  "cause": {
+    "id": "upstream-branch-fe584724ae41d330924895bfac1961f286406aa3",
+    "type": "tick"
+  },
+  "contribution_id": "pymssql--pymssql/388",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head",
+    "from_state": "handoff.preparing",
+    "head": "fe584724ae41d330924895bfac1961f286406aa3",
+    "series_head": "069aad9b384eb364dc6fc1445b31f0ff91f49553",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51942182916
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {}
+}

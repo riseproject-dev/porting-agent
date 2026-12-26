@@ -1,0 +1,151 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "python-grimp--grimp/689",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml",
+      "CHANGELOG.rst",
+      "CONTRIBUTING.rst"
+    ],
+    "base_ref": "main",
+    "base_sha": "058037822cd84a2a2ea0cd1fe611348263c30121",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-e17f6870e7d6c70ff2a4f45eadb675f9",
+        "path": ".state/evidence/history-e17f6870e7d6c70ff2a4f45eadb675f9.json",
+        "sha256": "48395c0522c0743736ffff7de865f9ba0c3ce174f208e74df6ec1dbcd0154bd4"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507560799-51941874636-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'linux (ubuntu-24.04, riscv64, [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.14t\"], 2_39)' failed (failure)"
+          ],
+          "summary": ".github/workflows/release.yml run 51941874636 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Grimp 3.21 has zero runtime dependencies and serves 2 direct and 15 transitive reverse dependents in the project graph, including `import-linter` and `kedro`.\n\nThis matches `pyproject.toml` (`dependencies = []`) with no conflicts. Build-time dependencies are omitted from the PyPI package graph: `pyproject.toml` declares `maturin>=1.0,<2.0` (`maturin` 1.17.0 ships a public PyPI riscv64 wheel), and `rust/Cargo.lock` resolves 114 pure-Rust crates (`pyo3` 0.29.2, `rayon` 1.12.0, `ruff_python_parser` 0.0.3 from `astral-sh/ruff` tag `0.15.20`, etc.) with no C `-sys` crates. Dev/test dependencies (`pytest`, `pytest-benchmark`, `syrupy`, `Django==4.2.17`, `flask==3.0.3`, `requests==2.32.3`, `SQLAlchemy==2.0.35`, `google-cloud-audit-log==0.3.0`) all ship pure-Python `py3-none-any` wheels on PyPI, except `PyYAML==6.0.3` which has riscv64 wheels on `https://pypi.riseproject.dev/simple`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml",
+                "CHANGELOG.rst",
+                "CONTRIBUTING.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheel compilation is driven solely by `.github/workflows/release.yml` via `PyO3/maturin-action@v1`. Adding `riscv64` rows to the `linux` (`ubuntu-24.04`) and `musllinux` (`ubuntu-latest`) matrices enables cross-compilation using `rust-cross` containers without modifying `pyproject.toml` or `rust/Cargo.toml`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/main.yml` tests only on `ubuntu-latest`, `macos-latest`, and `windows-latest` (x86_64/macOS arm64) and intentionally omits `aarch64`, `armv7`, `s390x`, `ppc64le`, and `windows-11-arm`; in `#314`, `@seddonym` explicitly declined expanding `main.yml` for new wheel architectures.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` depends on `[linux, musllinux, windows, macos, sdist]`, downloads `pattern: wheels-*`, and publishes to PyPI via OIDC (`pypa/gh-action-pypi-publish@release/v1`). Adding `riscv64` to the `linux` and `musllinux` matrices produces `wheels-linux-riscv64` and `wheels-musllinux-riscv64`, which are collected automatically with no changes to the publish job.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.0,<2.0`, `dependencies = []`, `[tool.maturin]`) and `rust/Cargo.toml` (`_rustgrimp`, `pyo3` 0.29.0) are architecture-agnostic and need no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/installation.rst` have no architecture tables. `CHANGELOG.rst` requires a concise imperative bullet under `latest` per `CONTRIBUTING.rst` and `#314`/`#329`. `CONTRIBUTING.rst` lists `(armv7, s390x, ppc64le)` under its Python-version release guide and may be updated to note `riscv64` if appropriate.",
+                  "paths": [
+                    "CHANGELOG.rst",
+                    "CONTRIBUTING.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Verified via ripgrep across `rust/src/` and `src/` and inspection of all 114 crates in `rust/Cargo.lock`: there are no `target_arch` conditionals, assembly, intrinsics, or C `-sys` crates.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-python-grimp--grimp--689-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-python-grimp--grimp--689-r0.json",
+            "sha256": "70e137e72d8bd54f38c85654b197f6e75eea95497f97aaf24ab9a8083046c6b3"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `python-grimp/grimp` (v3.21): pure-Rust PyO3 package with zero runtime dependencies and no prior riscv64 issues/PRs. Recommend adding `riscv64` cross-compilation rows to the `linux` (`ubuntu-24.04`) and `musllinux` (`ubuntu-latest`) matrices in `.github/workflows/release.yml` via `PyO3/maturin-action@v1` (matching `armv7`/`s390x`/`ppc64le` precedent with no third-party runner required), plus a concise `CHANGELOG.rst` entry under `latest`."
+        }
+      ],
+      "requested_at": "2026-12-26T11:41:01.631156+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/python-grimp/grimp\n\n### Packages\n\ngrimp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 71 (grimp 3.21). The RISE index has riscv64 wheels up to 3.18.\n\n- Topology in `.github/workflows/release.yml` (`PyO3/maturin-action@v1`): aarch64 builds natively on `ubuntu-24.04-arm`; armv7, s390x and ppc64le cross-compile on `ubuntu-24.04` in `ghcr.io/rust-cross/manylinux2014-cross` images, limited to Python 3.11 to 3.14t because those images lack 3.15. The musllinux job cross-compiles every target (aarch64 too) on `ubuntu-latest` with `musllinux_1_2`. riscv64 would join the s390x and ppc64le cross rows plus a musllinux row; check which image `manylinux: auto` picks for riscv64, or use the native `ubuntu-24.04-riscv` runner like aarch64 to get 3.15.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grimp.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "13f7b52846398436ff6d52d43961229b62fb5e58147ae6d07804d16bbdf8e1cb",
+        "id": 7192986777,
+        "number": 689,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
+      }
+    },
+    "contribution_id": "python-grimp--grimp/689",
+    "dedupe_key": "python-grimp--grimp/689@g0.r5:development_repair",
+    "distributions": [
+      "grimp"
+    ],
+    "expected_head": "4261aa9ce1cd447844964de56779a7206b98ad78",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/python-grimp--grimp",
+    "fork_name": "python-grimp--grimp",
+    "fork_repository_id": 1507560799,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507560799-51941874636-1",
+      "plan-python-grimp--grimp--689-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 689,
+    "upstream": "python-grimp/grimp",
+    "upstream_facing": false,
+    "upstream_repository_id": 156248550
+  },
+  "digests": {
+    "task_id": "e17f6870e7d6c70ff2a4f45eadb675f9e482ae55c8bcaf5c3e1e45ecd64479d8"
+  },
+  "evidence_id": "task-e17f6870e7d6c70ff2a4f45eadb675f9",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task python-grimp--grimp/689@g0.r5:development_repair"
+}

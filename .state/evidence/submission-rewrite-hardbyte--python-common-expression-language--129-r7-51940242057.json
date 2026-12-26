@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "approved_head": "3ff6163d2433879ec27959ee953435c0538ea587",
+    "artifact": {
+      "artifact_id": 17908938775,
+      "expires_at": "2027-01-25T11:35:12Z",
+      "run_id": "51940242057"
+    },
+    "base_sha": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",
+    "body": "## Why\n\n[Python now officially supports Linux on RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/), and `common-expression-language` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) as a dependency in the Python ecosystem (for example, `nemoguardrails`). Today, installing `common-expression-language` on `linux/riscv64` falls back to building from source, which requires a Rust toolchain and takes noticeably longer. We are not aware of a specific end-user issue requesting `riscv64` wheels yet; this is proactive ecosystem enablement so pre-built wheels are available on PyPI alongside the other six Linux architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`).\n\nAll runtime, build (`maturin`), and test dependencies are already available on public PyPI as pure-Python or `riscv64` wheels.\n\n## What\n\n- Add `- runner: ubuntu-latest` / `target: riscv64` to `jobs.linux.strategy.matrix.platform` in `.github/workflows/ci.yml`.\n- `PyO3/maturin-action@v1` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` under `manylinux: auto` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), and the job uploads `wheels-linux-riscv64`.\n- The existing `release` job already collects `pattern: wheels-*`, so `riscv64` wheels are automatically published to PyPI and GitHub Releases on tag pushes with no changes to the release workflow, source code, or packaging metadata.\n\n## Cost and Runner Notes\n\n- **No third-party runner or GitHub App needed:** the job runs on the same GitHub-hosted `ubuntu-latest` runner via `PyO3/maturin-action@v1` cross-compilation as `aarch64`, `armv7`, `s390x`, and `ppc64le`.\n- **Build time:** `linux (ubuntu-latest, riscv64)` completed in 1m 41s (101s) in fork CI, comparable to the existing Linux wheel jobs (1m 20s to 2m 06s in upstream run [35019646145](https://github.com/hardbyte/python-common-expression-language/actions/runs/35019646145)).\n\n## Validation\n\n- **Fork CI:** [`linux (ubuntu-latest, riscv64)` passed in run 51159846283](https://github.com/riseproject-upstreaming/hardbyte--python-common-expression-language/actions/runs/51159846283/job/158075831815) and uploaded the `wheels-linux-riscv64` artifact (~14.5 MB, covering CPython 3.11, 3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t, and PyPy 3.11).\n- **`linux/riscv64` container test (QEMU user-mode):** built `common_expression_language-0.10.0-cp312-cp312-manylinux_2_34_riscv64.whl` inside an Ubuntu 24.04 `linux/riscv64` container (`uname -m` = `riscv64`) and ran `pytest`: all 565 functional tests passed (3 skipped, 5 xfailed; the 3 wall-clock microbenchmark tests in `TestFunctionPerformance` failed only due to QEMU user-mode timing overhead).\n- **Temporary fork-only adjustments used during fork CI (not included in this PR):**\n  - Disabled `jobs.macos` on the fork due to the retired `macos-14` runner (tracked in `hardbyte/python-common-expression-language#68`).\n  - Disabled the other `jobs.linux` targets on the fork so pre-existing failures would not cancel `riscv64` via `fail-fast`.\n  - Replaced `--find-interpreter` on the `riscv64` row on the fork only with `-i python3.11 python3.12 python3.13 python3.14 python3.15 python3.14t python3.15t pypy3.11` to skip PyPy 3.12, because `Cargo.lock` pins `pyo3-ffi 0.29.2`, which fails to compile when `--find-interpreter` targets PyPy 3.12 across Linux targets (fixed upstream in `PyO3/pyo3#6448`). This PR keeps `--find-interpreter` unchanged so `riscv64` matches the other Linux targets once `pyo3` is updated.",
+    "candidate_tree": "45398f74efaef0f1dbc1e99595e8b5637fd101bf",
+    "clean_tree": "5088650f30f8bbdda82faeb97120853daa7ed8c7",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel build to CI matrix\n\nAdd `target: riscv64` on `ubuntu-latest` to the `linux` job matrix in\n`.github/workflows/ci.yml`, matching the existing cross-compiled Linux\ntargets (`aarch64`, `armv7`, `s390x`, `ppc64le`) built via\n`PyO3/maturin-action@v1`.\n\n`PyO3/maturin-action@v1` maps `target: riscv64` to\n`riscv64gc-unknown-linux-gnu` under `manylinux: auto` using\n`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, and the job uploads\n`wheels-linux-riscv64`, which feeds into the existing `release` job's\n`wheels-*` pattern for PyPI and GitHub Releases.\n\nTested on the fork via GitHub Actions (`linux (ubuntu-latest, riscv64)`\nbuilt CPython 3.11-3.15, 3.14t, 3.15t, and PyPy 3.11 wheels) and in a\n`linux/riscv64` Ubuntu 24.04 container under QEMU user-mode emulation\n(565 passed, 3 skipped, 5 xfailed functional pytest tests).",
+        "tree": "5088650f30f8bbdda82faeb97120853daa7ed8c7"
+      }
+    ],
+    "head": "a6b82c559f9d54285cf42fcccae7c0ea7ef62f17",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "9df049c9fa1cc141952caf55d78901dbc5b44645c7997453aacaad7eeecf2d8f",
+    "text_digest": "992a32f8c5f43890679d3f413b66570429b2ebd5d12b8c8088300fd8ca4cf94e",
+    "title": "Add Linux riscv64 wheel build to CI matrix",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "9df049c9fa1cc141952caf55d78901dbc5b44645c7997453aacaad7eeecf2d8f"
+  },
+  "evidence_id": "submission-rewrite-hardbyte--python-common-expression-language--129-r7-51940242057",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

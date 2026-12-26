@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-26T11:41:01.631156+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "artifact": {
+      "artifact_id": 17908938775,
+      "run_id": "51940242057"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "3ff6163d2433879ec27959ee953435c0538ea587",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "3ff6163d2433879ec27959ee953435c0538ea587"
+      },
+      "series": {
+        "bytes": 1582,
+        "sha256": "9df049c9fa1cc141952caf55d78901dbc5b44645c7997453aacaad7eeecf2d8f",
+        "text": "From ae171ccb02572bd4090efacab0fb93223446debb Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 00:05:35 +0000\nSubject: [PATCH] Add Linux riscv64 wheel build to CI matrix\n\nAdd `target: riscv64` on `ubuntu-latest` to the `linux` job matrix in\n`.github/workflows/ci.yml`, matching the existing cross-compiled Linux\ntargets (`aarch64`, `armv7`, `s390x`, `ppc64le`) built via\n`PyO3/maturin-action@v1`.\n\n`PyO3/maturin-action@v1` maps `target: riscv64` to\n`riscv64gc-unknown-linux-gnu` under `manylinux: auto` using\n`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, and the job uploads\n`wheels-linux-riscv64`, which feeds into the existing `release` job's\n`wheels-*` pattern for PyPI and GitHub Releases.\n\nTested on the fork via GitHub Actions (`linux (ubuntu-latest, riscv64)`\nbuilt CPython 3.11-3.15, 3.14t, 3.15t, and PyPy 3.11 wheels) and in a\n`linux/riscv64` Ubuntu 24.04 container under QEMU user-mode emulation\n(565 passed, 3 skipped, 5 xfailed functional pytest tests).\n---\n .github/workflows/ci.yml | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 1c1369a..c92f135 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -149,6 +149,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-latest\n             target: ppc64le\n+          - runner: ubuntu-latest\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@v7\n       - uses: actions/setup-python@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 9ebb7965cebcde61f3653feb5e4d79c9662cdbc8, cherry-picked 835913e1cb4ed04502545d041b96751f454eb293 (omitting the 4 {debug} commits), wrapped and polished the commit message, and wrote a concise Why/What/Cost/Validation PR description after inspecting docs/contributing.md, upstream PRs #27/#41/#58/#68, and live Actions metadata for runs 51159846283 and 35019646145.",
+          "evidence": "Tree SHA 5088650f30f8bbdda82faeb97120853daa7ed8c7 matches 835913e1cb4ed04502545d041b96751f454eb293^{tree} exactly; series.mbox sha256 9df049c9fa1cc141952caf55d78901dbc5b44645c7997453aacaad7eeecf2d8f; Round 2 reviewers all returned OK with 0 findings.",
+          "lesson": "Distinguish QEMU user-mode container testing from native hardware and describe maturin --find-interpreter PyPy 3.12 cross-target synthesis accurately.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha with refined commit message and Why/What PR body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on base_sha (branch rewrite) and drafted the upstream PR title and body.",
+          "why": "Strip all four fork-only {debug} commits, match upstream commit conventions and reviewer expectations, and include motivation, cost, build time, and fork-adjustment disclosure."
+        },
+        {
+          "what": "Ran a 2-round parallel review loop (3 fresh read-only reviewers per round) on series.mbox and text.md.",
+          "why": "Verify commit conventions, tree equivalence, upstream-engagement completeness, and factual accuracy before delivering the submission rewrite."
+        }
+      ],
+      "contribution_id": "hardbyte--python-common-expression-language/129",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "079a7ec64a1caa98c1dc02805e4dfb6f8124316a4e2e3fb4cee86a257fee5350",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md and series.mbox described the QEMU user-mode container test as 'Native' / 'natively' and used the internal shorthand `ubuntu-24.04-riscv`.",
+            "resolution": "Reworded both series.mbox and text.md to clearly state an Ubuntu 24.04 linux/riscv64 container under QEMU user-mode emulation; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Contradictory 'Native' / 'natively' wording and internal image shorthand for QEMU user-mode test"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md attributed the PyPy 3.12 error across all Linux targets to the updated manylinux image, whereas for cross-compiled targets maturin --find-interpreter synthesizes PyPy 3.12.",
+            "resolution": "Reworded text.md to state that pyo3-ffi 0.29.2 fails to compile when --find-interpreter targets PyPy 3.12 across Linux targets; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate attribution of PyPy 3.12 failure across all Linux targets to updated manylinux image"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "series.mbox and text.md made PyO3/maturin-action@v1 the subject of uploading wheels-linux-riscv64 instead of the linux job's actions/upload-artifact@v7 step.",
+            "resolution": "Reworded both to 'and the job uploads `wheels-linux-riscv64`'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Minor wording imprecision attributing artifact upload to PyO3/maturin-action@v1"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer noted job ID 158075831815, durations 101s and 80s-126s, and ~14.5 MB artifact size were not in local history.json.",
+            "resolution": "Metrics were directly verified via live github-authenticated actions_list calls on runs 51159846283 and 35019646145; Round 2 confirmed clean.",
+            "round": 1,
+            "severity": "P2",
+            "status": "withdrawn",
+            "title": "Four live GitHub Actions metrics not present in local history.json"
+          }
+        ],
+        "round_digests": [
+          "e77f6224a8f0b99f36fd5579e9346696a8aa960a9ffde3132e0d883c66a26a39",
+          "9df049c9fa1cc141952caf55d78901dbc5b44645c7997453aacaad7eeecf2d8f"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds of 3 parallel read-only reviewers covering commit conventions/tree equivalence, PR text/contributing guidelines/upstream engagement, and factual accuracy/scope. Round 1 caught two P1 wording/factual issues (QEMU vs native phrasing; PyPy 3.12 --find-interpreter attribution) and two P2 notes. All wording fixes were applied without any code change, and Round 2 returned 3/3 OK with 0 findings.",
+        "text_digest": "992a32f8c5f43890679d3f413b66570429b2ebd5d12b8c8088300fd8ca4cf94e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for hardbyte/python-common-expression-language from approved head 3ff6163d2433879ec27959ee953435c0538ea587 by cherry-picking the single non-debug commit onto base_sha 9ebb7965cebcde61f3653feb5e4d79c9662cdbc8, refining its commit message, drafting the upstream PR title and description, and passing a 2-round parallel review loop with 0 open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 835913e1cb4ed04502545d041b96751f454eb293",
+          "evidence": "git -C fork rev-parse HEAD^{tree} == 5088650f30f8bbdda82faeb97120853daa7ed8c7 == 835913e1cb4ed04502545d041b96751f454eb293^{tree}.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions job durations and artifact metadata for fork run 51159846283 and upstream run 35019646145",
+          "evidence": "linux (ubuntu-latest, riscv64) job 158075831815 succeeded in 101s and uploaded wheels-linux-riscv64 (14534545 bytes); upstream Linux jobs took 80s-126s.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round parallel review loop (3 reviewers per round)",
+          "evidence": "Round 1 raised 2 P1 and 2 P2 findings; all wording/factual findings were fixed and Round 2 returned 3/3 OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "hardbyte--python-common-expression-language/129@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T11:01:21.192383+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "51940242057"
+    }
+  },
+  "digests": {
+    "report": "26fb92e1ed24fd54edd9705caad6a3ef8f9a49e6feefca70961948b9c8386d9c"
+  },
+  "evidence_id": "report-hardbyte--python-common-expression-language--129-r7-51940242057",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for hardbyte/python-common-expression-language from approved head 3ff6163d2433879ec27959ee953435c0538ea587 by cherry-picking the single non-debug commit onto base_sha 9ebb7965cebcde61f3653feb5e4d79c9662cdbc8, refining its commit message, drafting the upstream PR title and description, and passing a 2-round parallel review loop with 0 open findings."
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-26T11:41:01.631156+00:00",
+  "cause": {
+    "id": "51940246026",
+    "type": "result"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "evidence_id": "submission-rewrite-apache--thrift--500-r3-51940246026",
+    "from_state": "handoff.preparing",
+    "head": "288522adb948c27a07b2ab79eeab60645ec5106e",
+    "reasons": [],
+    "report_evidence_id": "report-apache--thrift--500-r3-51940246026",
+    "to_state": "handoff.preparing",
+    "verb": "accept_submission_rewrite",
+    "verdict": "pass"
+  },
+  "from": {},
+  "kind": "accept_submission_rewrite",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51942182916
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {}
+}
