@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T11:31:19.430635+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "approved_head": "7d4777c120aceff99361216247ac778ae8257e90",
+    "artifact": {
+      "artifact_id": 17909916127,
+      "expires_at": "2027-01-25T11:34:19Z",
+      "run_id": "51940244074"
+    },
+    "base_sha": "d871a6d5665da3088f5e5064e1c58419d853665d",
+    "body": "## Summary\n\nAdds `ubuntu-24.04-riscv` to the `build_wheels_2` matrix in `.github/workflows/build_wheels.yml` alongside `ubuntu-24.04-arm`, so `pymssql` builds, tests, and publishes `linux/riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) wheels using the existing `pypa/cibuildwheel@v4.3.5` workflow.\n\n## Motivation\n\nPython and the Linux ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Currently `pymssql` publishes 72 wheels on PyPI (including Linux `aarch64` manylinux and musllinux) but no `riscv64` wheels, so users installing `pymssql` on `linux/riscv64` fall back to a source build that requires a C compiler, Cython, FreeTDS, OpenSSL, and Kerberos development packages.\n\n`pymssql` is tracked on the [RISE riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/) among the top PyPI packages and is a dependency of downstream projects including SQLAlchemy, Apache Superset, MLflow, Salt, and Apache Airflow's MSSQL provider. To be upfront about demand: we do not know of a user requesting `pymssql` on `riscv64` today; this PR is part of the RISE ecosystem effort to enable upstream `linux/riscv64` wheel builds.\n\n## What changes\n\n- Adds `ubuntu-24.04-riscv` to `build_wheels_2.strategy.matrix.os` in `.github/workflows/build_wheels.yml` (matching the existing `ubuntu-24.04-arm` native-runner setup).\n- No changes to `pyproject.toml`, `setup.py`, `dev/build.py`, or `ChangeLog.rst`.\n- `pypa/cibuildwheel@v4.3.5` builds and tests both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (compiling FreeTDS 1.6.3 statically from source in `before-all`). All build and core test dependencies resolve from public PyPI on `riscv64`, and optional test dependencies are handled by the existing `dev/install_optional_test_deps.py`.\n- The built wheels flow automatically into `merge_wheels`, `check_wheels` (`twine check --strict dist/*`), and `upload-wheels` on release tags.\n\n## Runner requirements, build time, and alternative\n\n- **GitHub App required for `ubuntu-24.04-riscv`:** The `ubuntu-24.04-riscv` runner is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/). To execute this job on `pymssql/pymssql`, the RISE RISC-V Runners GitHub App needs to be installed on the `pymssql` organization (see installation steps at [ci.riseproject.dev](https://ci.riseproject.dev/); for an organization, the app requests only `Self-hosted runners: Read & Write` permission to register ephemeral self-hosted runners). Until the app is installed, the `ubuntu-24.04-riscv` job will remain queued waiting for a runner (and is cancelled after 24 hours). No repository secrets, extra tokens, or third-party package indexes are needed.\n- **Build time:** In the fork CI run below, `ubuntu-24.04-riscv` completed in about 73 minutes (compared to ~16 minutes for `ubuntu-24.04-arm`, ~18 minutes for `windows-11-arm-ARM64`, and ~20 minutes for `windows-latest-AMD64`), running in parallel with the other `build_wheels_2` legs (with `merge_wheels` waiting for it to finish before `check_wheels` runs).\n- **QEMU alternative:** If you prefer not to install a third-party GitHub App in the wheel/release workflow, `riscv64` wheels can instead be built under QEMU (`docker/setup-qemu-action`) on a standard GitHub-hosted `ubuntu-latest` runner. That avoids external runner infrastructure, at the cost of significantly slower emulated builds (typically 10-15x slower than native x86_64/arm64 builds, which may need to be split across jobs to stay within runner timeouts) and running wheel tests under emulation rather than native hardware. Happy to switch to QEMU if you prefer that trade-off.\n\n## Validation\n\nVerified on the fork with no temporary fork-only workflow adjustments:\n\n- Fork CI run: https://github.com/riseproject-upstreaming/pymssql--pymssql/actions/runs/51168882346\n- All 29 jobs of `.github/workflows/build_wheels.yml` passed, including `ubuntu-24.04-riscv` (which built and ran unit tests on the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels, skipping `mssql_server_required` tests just like `ubuntu-24.04-arm`), `merge_wheels`, and `check_wheels` (`twine check --strict dist/*`).",
+    "candidate_tree": "21481e3ca587b39a3ab036d0bf11913e84880e6a",
+    "clean_tree": "21481e3ca587b39a3ab036d0bf11913e84880e6a",
+    "commits": [
+      {
+        "message": "ci(wheels): build Linux riscv64 wheels on ubuntu-24.04-riscv\n\nAdd ubuntu-24.04-riscv to the build_wheels_2 matrix alongside\nubuntu-24.04-arm so Linux riscv64 manylinux_2_39 and musllinux_1_2\nwheels are built, tested, and included in releases using the same\npypa/cibuildwheel@v4.3.5 path as aarch64.\n\nThe ubuntu-24.04-riscv runner is provided by RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "21481e3ca587b39a3ab036d0bf11913e84880e6a"
+      }
+    ],
+    "head": "069aad9b384eb364dc6fc1445b31f0ff91f49553",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501",
+    "text_digest": "0cfe9d48a1fa9205606f6636f85b322de6ebd7145b83815f53a257663590701e",
+    "title": "ci(wheels): build Linux riscv64 wheels on ubuntu-24.04-riscv",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501"
+  },
+  "evidence_id": "submission-rewrite-pymssql--pymssql--388-r2-51940244074",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

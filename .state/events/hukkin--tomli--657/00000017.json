@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T11:31:19.430635+00:00",
+  "cause": {
+    "id": "upstream-branch-7a7af5c3c2f20095e916014e88a43eaee655a540",
+    "type": "tick"
+  },
+  "contribution_id": "hukkin--tomli/657",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/tests.yaml",
+    "from_state": "handoff.preparing",
+    "head": "7a7af5c3c2f20095e916014e88a43eaee655a540",
+    "series_head": "b1f4453ad69153c6803adc7f17cfdb849f0e18ea",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51940882422
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

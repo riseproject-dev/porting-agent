@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T05:01:21.192383+00:00",
-    "dedupe_key": "pymssql--pymssql/388@g0.r2:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-26T11:10:58.712687+00:00",
-    "reason_ids": [
-      "plan-pymssql--pymssql--388-r0",
-      "ci-1507560568-51168882346-1"
-    ],
-    "requested_at": "2026-12-26T11:01:21.192383+00:00",
-    "revision": 2,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/pymssql/pymssql\n\n### Packages\n\npymssql\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 74 (pymssql 2.4.8). The RISE index has riscv64 wheels up to 2.4.6.\n\n- Topology in `.github/workflows/build_wheels.yml`: x86_64 and i686 wheels build in `build_wheels` on `ubuntu-latest` with a SQL Server service container for the tests; aarch64 builds natively in `build_wheels_2` on `ubuntu-24.04-arm` (`CIBW_ARCHS_LINUX: auto`, manylinux and musllinux, without the SQL Server service). riscv64 would be another `os:` entry in `build_wheels_2` on `ubuntu-24.04-riscv`. Its `CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28` has no riscv64 counterpart; riscv64 uses `manylinux_2_39`.\n- FreeTDS is downloaded and built statically in cibuildwheel's `before-all` (`dev/build.py --static-freetds`, after `yum install openssl-devel krb5-devel glibc-gconv-extra`), so no prebuilt binary is involved.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pymssql.yml (single patch: ships the FreeTDS licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 2.4.8 (no riscv64 wheel on pypi.org; the snapshot analysed 2.4.6)\n- build requirements: `packaging>=24.2`, `setuptools>80.0`, `setuptools_scm[toml]>=8.0`, `wheel>=0.36.2`, `Cython>=3.1.0`, `tomli`, `standard-distutils` (Python 3.12 and later)\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
-      "description_digest": "e92c12dc04966220a853ae5c9ec1d38c155055281b559cee60e6b6bec1018aea",
-      "id": 6704509074,
-      "number": 388,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/388"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -102,7 +81,8 @@
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17584695522,
-    17593363982
+    17593363982,
+    17909916127
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -117,7 +97,7 @@
     ".github/workflows/build_wheels.yml",
     "pyproject.toml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-pymssql--pymssql--388-r2-51940244074",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -128,7 +108,7 @@
     "number": 388,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/388"
   },
-  "updated_at": "2026-12-26T11:10:58.712687+00:00",
+  "updated_at": "2026-12-26T11:31:19.430635+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "d871a6d5665da3088f5e5064e1c58419d853665d",

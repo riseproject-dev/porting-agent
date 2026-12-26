@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T11:31:19.430635+00:00",
+  "cause": {
+    "id": "upstream-branch-b29c74725018109ef29abee13484b57f26533d06",
+    "type": "tick"
+  },
+  "contribution_id": "amazon-ion--ion-python/694",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/main.yml, .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "b29c74725018109ef29abee13484b57f26533d06",
+    "series_head": "da6f7804df4d76681b69825b94359adf090669e4",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51940882422
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

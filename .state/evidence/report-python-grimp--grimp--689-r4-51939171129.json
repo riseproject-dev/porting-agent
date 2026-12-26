@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-26T11:31:19.430635+00:00",
+  "contribution_id": "python-grimp--grimp/689",
+  "data": {
+    "artifact": {
+      "artifact_id": 17908559643,
+      "run_id": "51939171129"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "CONTRIBUTING.rst"
+    ],
+    "head_after": "4261aa9ce1cd447844964de56779a7206b98ad78",
+    "head_before": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+    "patch": {
+      "base": "6fea1f2ef7f5c08655f8309027f4ca178e31cbf1",
+      "head": "4261aa9ce1cd447844964de56779a7206b98ad78",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-grimp--grimp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced the hardcoded 3.11-3.14 list on the linux riscv64 matrix row with *cross-interpreters and added manylinux: '2_39' with step-level fallback manylinux: ${{ matrix.platform.manylinux || 'auto' }}, plus updated CONTRIBUTING.rst to link manylinux_2_39-cross.",
+          "evidence": "Verified container mapping in PyO3/maturin-action/src/containers.ts and /opt/python copy from quay.io/pypa/manylinux_2_39_riscv64 in rust-cross/manylinux-cross; workflow/docs assertions (sha256 d45cf1df...) and sphinx-build --fail-on-warning (sha256 b16e56c2...) exited 0 on riscv64; 3 independent reviewers approved.",
+          "lesson": "For riscv64 cross-compilation in PyO3/maturin-action, manylinux: '2_39' provides free-threaded CPython 3.14t via quay.io/pypa/manylinux_2_39_riscv64, allowing riscv64 to share *cross-interpreters with armv7/s390x/ppc64le.",
+          "outcome": "adopted",
+          "title": "Use *cross-interpreters with manylinux: '2_39' on linux riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified rust-cross/manylinux-cross Dockerfiles (manylinux_2_31/riscv64 vs manylinux_2_39/riscv64) and PyO3/maturin-action src/containers.ts and src/index.ts.",
+          "why": "Confirm why manylinux: auto lacked 3.14t and verify that manylinux: '2_39' selects ghcr.io/rust-cross/manylinux_2_39-cross:riscv64 with Python 3.11-3.14t."
+        },
+        {
+          "what": "Rewrote the series from base_sha (058037822cd84a2a2ea0cd1fe611348263c30121) to fold the *cross-interpreters and manylinux: '2_39' update into commit 1 and re-apply the three {debug} commits.",
+          "why": "Keep fixups folded into the feature commit and maintain all {debug} commits after non-debug commits."
+        },
+        {
+          "what": "Validated workflow YAML/matrix assertions and Sphinx RST docs build in the linux/riscv64 container and ran the 3-reviewer subagent review loop.",
+          "why": "Verify syntax, quoting, RST build, and independent review sign-off before delivery."
+        }
+      ],
+      "contribution_id": "python-grimp--grimp/689",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Timed out at 300s during HTML template writing under QEMU; reran sphinx-build --fail-on-warning -b dummy docs which completed with exit 0 and 0 warnings (log sha256 b16e56c2787a54e5fa39c27bcb917bee0f24fee6e04ed2efc6e5568fb76c9d7a).",
+          "what": "Initial Sphinx -b html build in the linux/riscv64 container hit the 300s command timeout at 44% HTML output after reading all 9 sources cleanly."
+        }
+      ],
+      "history_digest": "fc3bf197b388228fef656ad1acdc3eef2ba5f43f7168f07e39cf7e363220d1f1",
+      "open_items": [
+        "Observe fork development PR CI for .github/workflows/release.yml on head bb3e88a2e882229e76437866193338a92735bca5 to confirm live cross-compilation of all five *cross-interpreters (3.11-3.14t) in ghcr.io/rust-cross/manylinux_2_39-cross:riscv64."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "/tmp/gh-aw/agent/repro.log contains only uname -m output and WORKFLOW_AND_DOCS_ASSERTIONS_OK without echoing individual assertions.",
+            "resolution": "Deferred with no series change; full command string is recorded in proposal.json and fork CI validates the live workflows.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "repro.log omits executed command echo and assertion details"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "/tmp/gh-aw/agent/repro-docs.log ran sphinx-build --fail-on-warning -b dummy rather than -b html as in just build-docs.",
+            "resolution": "Deferred with no series change; dummy builder verified all 9 RST sources with 0 warnings, and main.yml check job runs just build-docs (-b html --fail-on-warning) on the fork PR.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "repro-docs.log uses Sphinx dummy builder instead of html builder"
+          }
+        ],
+        "round_digests": [
+          "30f8375a9d90c8000d90d7b04723cbf9e6950fa7c9121f6b0732df1710b55d4f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 review round with 3 parallel independent reviewers (correctness/regressions: OK; tests/validation/CI: OK with notes; simplicity/scope/security/conventions: OK). No P0 or P1 findings; 2 optional P2 notes on local log verbosity deferred with no series change."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed @luhenry review comment 5060128242 ('Use *cross-interpreters') by switching the linux riscv64 row in .github/workflows/release.yml to *cross-interpreters with manylinux: '2_39' (ghcr.io/rust-cross/manylinux_2_39-cross:riscv64, which bundles Python 3.14t), updating CONTRIBUTING.rst to reference manylinux_2_39-cross, and re-applying the three {debug} commits on top.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML, matrix, and docs assertions in linux/riscv64 container",
+          "evidence": "exit 0; uname -m == riscv64; WORKFLOW_AND_DOCS_ASSERTIONS_OK (log sha256 d45cf1dfc7f963e7aedfa5c74a73eb98583cbd4f0fd99412ac95ed1406abf056).",
+          "result": "passed"
+        },
+        {
+          "check": "Sphinx RST build (--fail-on-warning -b dummy docs) in linux/riscv64 container",
+          "evidence": "exit 0; 9 sources read, 0 warnings, SPHINX_DOCS_BUILD_OK (log sha256 b16e56c2787a54e5fa39c27bcb917bee0f24fee6e04ed2efc6e5568fb76c9d7a).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop",
+          "evidence": "Round 1 on series 30f8375a9d90c8000d90d7b04723cbf9e6950fa7c9121f6b0732df1710b55d4f: 2 OK, 1 OK with notes (0 P0, 0 P1, 2 optional P2 notes deferred).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-grimp--grimp/689@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T10:50:29.467126+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51939171129"
+    }
+  },
+  "digests": {
+    "report": "be8df1946bc7c5e397df653e255134354599a92a43fb99e5d8e72cc0a384849e"
+  },
+  "evidence_id": "report-python-grimp--grimp--689-r4-51939171129",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed @luhenry review comment 5060128242 ('Use *cross-interpreters') by switching the linux riscv64 row in .github/workflows/release.yml to *cross-interpreters with manylinux: '2_39' (ghcr.io/rust-cross/manylinux_2_39-cross:riscv64, which bundles Python 3.14t), updating CONTRIBUTING.rst to reference manylinux_2_39-cross, and re-applying the three {debug} commits on top."
+}

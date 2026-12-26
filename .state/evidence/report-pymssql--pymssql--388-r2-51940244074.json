@@ -1,0 +1,159 @@
+{
+  "collected_at": "2026-12-26T11:31:19.430635+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "artifact": {
+      "artifact_id": 17909916127,
+      "run_id": "51940244074"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7d4777c120aceff99361216247ac778ae8257e90",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "7d4777c120aceff99361216247ac778ae8257e90"
+      },
+      "series": {
+        "bytes": 1190,
+        "sha256": "51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501",
+        "text": "From 562fe2f15f1d4a79c8fad160e989744a6fa84597 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:56:39 +0000\nSubject: [PATCH] ci(wheels): build Linux riscv64 wheels on ubuntu-24.04-riscv\n\nAdd ubuntu-24.04-riscv to the build_wheels_2 matrix alongside\nubuntu-24.04-arm so Linux riscv64 manylinux_2_39 and musllinux_1_2\nwheels are built, tested, and included in releases using the same\npypa/cibuildwheel@v4.3.5 path as aarch64.\n\nThe ubuntu-24.04-riscv runner is provided by RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build_wheels.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build_wheels.yml b/.github/workflows/build_wheels.yml\nindex cea0209..87af001 100644\n--- a/.github/workflows/build_wheels.yml\n+++ b/.github/workflows/build_wheels.yml\n@@ -117,7 +117,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ubuntu-24.04-arm, macos-15, macos-15-intel]\n+        os: [ubuntu-24.04-arm, ubuntu-24.04-riscv, macos-15, macos-15-intel]\n         arch: [auto]\n \n     env:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha d871a6d5665da3088f5e5064e1c58419d853665d and cherry-picked 7d4777c120aceff99361216247ac778ae8257e90 (producing 562fe2f15f1d4a79c8fad160e989744a6fa84597 with identical tree 21481e3ca587b39a3ab036d0bf11913e84880e6a). Authored PR text with motivation, RISE links, organization GitHub App permission, build time, QEMU alternative, and fork CI run 51168882346.",
+          "evidence": "git diff riscv64 rewrite empty; series_digest 51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501; text_digest 0cfe9d48a1fa9205606f6636f85b322de6ebd7145b83815f53a257663590701e; Round 2 all 3 reviewers returned OK.",
+          "lesson": "Verify organization vs personal-account GitHub App permission scope (Self-hosted runners: Read & Write for orgs) and state the baseline explicitly when quoting QEMU slowdown multipliers.",
+          "outcome": "adopted",
+          "title": "Cherry-pick approved commit onto base_sha and polish PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified plan contribution_guidelines, project files (.github/, docs/building_and_developing.rst, .github/workflows/build_wheels.yml, pyproject.toml), recent upstream PRs (#1013, #1016), and fork CI run 51168882346.",
+          "why": "Confirm no PR template or unmet contributing requirements exist and gather exact job durations and maintainer expectations."
+        },
+        {
+          "what": "Built branch rewrite on base_sha d871a6d5665da3088f5e5064e1c58419d853665d by cherry-picking 7d4777c120aceff99361216247ac778ae8257e90 and drafted upstream PR title and description.",
+          "why": "Preserve the approved tree and single-commit convention while providing a maintainer-ready PR description."
+        },
+        {
+          "what": "Ran 2 rounds of 3 parallel independent read-only reviewer subagents on series.mbox and text.md, fixing all Round 1 P1 and text P2 findings between rounds.",
+          "why": "Ensure commit conventions, tree equivalence, factual accuracy, and upstream-engagement requirements are verified before delivery."
+        }
+      ],
+      "contribution_id": "pymssql--pymssql/388",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "f0c3795692c5fa763fc69283b38291916236f20aa9abfce937ef5c764511dbd2",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated Administration: Read & Write instead of Self-hosted runners: Read & Write for the pymssql GitHub organization.",
+            "resolution": "Updated text.md to state Self-hosted runners: Read & Write for the pymssql organization and 24-hour queued cancellation; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate RISE GitHub App permission for a GitHub organization"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Saying 'roughly 10-15x slower builds' directly after the 73-minute ubuntu-24.04-riscv duration could be misread as 10-15x slower than 73 minutes.",
+            "resolution": "Clarified baseline as 'typically 10-15x slower than native x86_64/arm64 builds, which may need to be split across jobs to stay within runner timeouts'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Ambiguous QEMU slowdown baseline in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Phrasing 'rather than in response to a specific user issue filed here' was softer than explicitly stating no known user demand.",
+            "resolution": "Updated text.md to state plainly that we do not know of a user requesting pymssql on riscv64 today; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Soft demand disclosure in PR motivation"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Build-time bullet noted parallel execution in build_wheels_2 without mentioning that merge_wheels waits for it before check_wheels runs.",
+            "resolution": "Added parenthetical '(with merge_wheels waiting for it to finish before check_wheels runs)'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Critical-path impact of ubuntu-24.04-riscv on merge_wheels"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit body states what and why, omitting fork CI verification details.",
+            "resolution": "Deferred: upstream pymssql commit_conventions do not require test details in commit bodies, the commit matches approved 7d4777c120aceff99361216247ac778ae8257e90, and fork CI validation is detailed in the PR description.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit body omits how the change was tested"
+          }
+        ],
+        "round_digests": [
+          "51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501",
+          "51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 (3 parallel reviewers on series.mbox and text.md) found 2 P1 issues in text.md (organization GitHub App permission and ambiguous QEMU slowdown baseline) plus 3 P2 notes. Fixed both P1s and both text.md P2s, deferred the optional commit-body P2, and ran Round 2 with 3 fresh reviewers; all 3 returned OK with no new findings.",
+        "text_digest": "0cfe9d48a1fa9205606f6636f85b322de6ebd7145b83815f53a257663590701e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for pymssql/pymssql: cherry-picked approved single commit 7d4777c120aceff99361216247ac778ae8257e90 onto base_sha d871a6d5665da3088f5e5064e1c58419d853665d on branch rewrite with identical tree, authored upstream PR title and description, and completed 2 review rounds (all 3 Round 2 reviewers returned OK).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between approved branch riscv64 and branch rewrite",
+          "evidence": "git -C fork rev-parse riscv64^{tree} == rewrite^{tree} == 21481e3ca587b39a3ab036d0bf11913e84880e6a; git -C fork diff riscv64 rewrite returned empty output.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution compliance",
+          "evidence": "1 commit (max_commits: 1), subject length 60 (<= 72) with prefix ci(wheels):, includes RISC-V GitHub Runners [1] and https://ci.riseproject.dev/, no AI mentions or U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51168882346 job status and durations",
+          "evidence": "All 29 jobs succeeded (ubuntu-24.04-riscv ~73m, ubuntu-24.04-arm ~16m, windows-11-arm-ARM64 ~18m, windows-latest-AMD64 ~20m, merge_wheels, check_wheels, upload-wheels).",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation and digest match for porting-out/proposal.json, patches.mbox, and report.json",
+          "evidence": "series_digest=51b13626bf71a354977b0dfd1fe80c54d05bd4dfce2fb3a1dbe91ba9bf372501, text_digest=0cfe9d48a1fa9205606f6636f85b322de6ebd7145b83815f53a257663590701e.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "pymssql--pymssql/388@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T11:01:21.192383+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "51940244074"
+    }
+  },
+  "digests": {
+    "report": "b559ccc9b286b9bb553ff7bd85a0cffd7f24525e0e268dca5874b4afb9a4a7bd"
+  },
+  "evidence_id": "report-pymssql--pymssql--388-r2-51940244074",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for pymssql/pymssql: cherry-picked approved single commit 7d4777c120aceff99361216247ac778ae8257e90 onto base_sha d871a6d5665da3088f5e5064e1c58419d853665d on branch rewrite with identical tree, authored upstream PR title and description, and completed 2 review rounds (all 3 Round 2 reviewers returned OK)."
+}
