@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-26T09:30:34.740458+00:00",
+  "cause": {
+    "id": "51926443129",
+    "type": "result"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "branch_head": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+    "previous_head": "d9d326a888ad779aa25a93347521d41248348a18",
+    "report_evidence_id": "report-opennmt--ctranslate2--705-r7-51926443129",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51928118135
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

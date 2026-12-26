@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-26T09:30:34.740458+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17904314249,
+      "run_id": "51926443129"
+    },
+    "changed_files": [
+      "python/tools/prepare_build_environment_linux.sh",
+      "python/tools/prepare_test_environment.sh"
+    ],
+    "head_after": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+    "head_before": "d9d326a888ad779aa25a93347521d41248348a18",
+    "patch": {
+      "base": "d9d326a888ad779aa25a93347521d41248348a18",
+      "head": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/OpenNMT--CTranslate2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Combined the aarch64 and riscv64 OpenBLAS 0.3.34 and CMake blocks in prepare_build_environment_linux.sh, replaced dnf cmake on riscv64 with pip install --upgrade pip && pip install \"cmake>=4.1\" (keeping cmake==3.24.* on x86_64/aarch64 for oneDNN 3.1.1 compatibility), and replaced pip<24.1 in prepare_test_environment.sh with python -m pip install --upgrade pip across all platforms (since fairseq moved to requirements-legacy.txt and test-legacy-converters in PR #2056).",
+          "evidence": "docker run --platform linux/riscv64 verified bash -n, pip upgrade (24.0 -> 26.3.1), cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl wheel install from PyPI, and cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 on a 2.8.12 project (exit 0, log sha256 03cb9d57c91b2bda88043e52d2127d9ac5c532cc8578de2394fc797b2ab76b36); 3-reviewer review loop returned 3/3 OK.",
+          "lesson": "Checking upstream commit history (PR #1747 and PR #2056) revealed pip<24.1 was a leftover fairseq workaround, allowing a cleaner cross-platform upgrade instead of a riscv64-only branch.",
+          "outcome": "adopted",
+          "title": "Merge aarch64/riscv64 build steps, use PyPI cmake>=4.1 wheel via pip, and drop obsolete pip<24.1"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git/PR history of pip<24.1 in prepare_test_environment.sh and PyPI cmake riscv64 wheel availability.",
+          "why": "Review comments 5059723047 and 5059720143 asked why upstream pinned pip<24.1 and why dnf was used instead of pip for cmake on riscv64."
+        },
+        {
+          "what": "Merged aarch64 and riscv64 build blocks and switched riscv64 cmake install to pip in prepare_build_environment_linux.sh; replaced pip<24.1 with python -m pip install --upgrade pip in prepare_test_environment.sh; rewrote the 4-commit series cleanly from base_sha.",
+          "why": "Address review comments 5059717421, 5059720143, and 5059723047 while keeping 3 non-debug commits within max_commits: 3."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "056397280937de9a6c7b93da00284fd9085675fe68bbb588e47f23bd1c6f4183",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bf74cde79e31cb8e868753b19de246e98924a3ed5ff27317c3901defdbc7a258"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness & regressions; tests, validation & review feedback completeness; simplicity, scope, commit conventions & security) on series.mbox (sha256 bf74cde79e31cb8e868753b19de246e98924a3ed5ff27317c3901defdbc7a258). All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed all three review comments from @luhenry on PR #1: merged aarch64 and riscv64 OpenBLAS/CMake blocks in prepare_build_environment_linux.sh, switched riscv64 CMake installation to pip (pip install --upgrade pip && pip install \"cmake>=4.1\"), and replaced the obsolete pip<24.1 pin in prepare_test_environment.sh with python -m pip install --upgrade pip across all platforms.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container validation of bash syntax, pip upgrade, PyPI cmake>=4.1 wheel install, and CMake 4.5.1 -DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (arch=riscv64, pip 26.3.1, cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl, log sha256 03cb9d57c91b2bda88043e52d2127d9ac5c532cc8578de2394fc797b2ab76b36).",
+          "result": "passed"
+        },
+        {
+          "check": "Net diff vs expected_head and commit_rules compliance",
+          "evidence": "git diff --name-only --no-renames d9d326a8... 4a39e630... returned [python/tools/prepare_build_environment_linux.sh, python/tools/prepare_test_environment.sh]; 3 non-debug commits + 1 {debug} commit.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on updated build/test scripts across all matrix platforms",
+          "evidence": "Deferred to fork CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r7.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T08:50:05.758259+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51926443129"
+    }
+  },
+  "digests": {
+    "report": "c4b8c22ea8b1f4dddab23114abf8873f70701ab3194b5cf5e93c82f1e543d32c"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r7-51926443129",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed all three review comments from @luhenry on PR #1: merged aarch64 and riscv64 OpenBLAS/CMake blocks in prepare_build_environment_linux.sh, switched riscv64 CMake installation to pip (pip install --upgrade pip && pip install \"cmake>=4.1\"), and replaced the obsolete pip<24.1 pin in prepare_test_environment.sh with python -m pip install --upgrade pip across all platforms."
+}
