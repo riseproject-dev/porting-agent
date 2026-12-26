@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T13:44:04.585870+00:00",
+  "cause": {
+    "id": "upstream-branch-ae83bd921cc73f6d1e94447f6fe6c388d7709163",
+    "type": "tick"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/pypi_upload.yml, .github/workflows/test.yml",
+    "from_state": "handoff.preparing",
+    "head": "ae83bd921cc73f6d1e94447f6fe6c388d7709163",
+    "series_head": "79a8f31ee9b164c97b2ddf184f31ae76d8128ace",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51955916887
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {}
+}

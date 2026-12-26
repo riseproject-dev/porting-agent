@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 8
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166681-51160297216-1",
-    "head": "908643862c459b6ba20478ec6702c0cc5395b5f0",
+    "command_id": "package-comment-8094560667",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/155#issuecomment-8094560667",
+    "head": "d4ed4607b0612a81cce663f85e0ec8634d8e19bb",
     "revision": 8
   },
   "last_ci_evidence_id": "ci-1506166681-51160297216-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T13:44:04.585870+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-hoffstadt--dearpygui--155-r0",
   "prerequisite_ids": [],
@@ -121,7 +128,7 @@
     "number": 155,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/155"
   },
-  "updated_at": "2026-12-26T13:33:06.356479+00:00",
+  "updated_at": "2026-12-26T13:44:04.585870+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4ce7337c64935fa752d3b025c674b5934a83d42b",

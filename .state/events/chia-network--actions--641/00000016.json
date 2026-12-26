@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-26T13:44:04.585870+00:00",
+  "cause": {
+    "id": "51954787439",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--actions/641",
+  "details": {
+    "answered": [
+      5060539591
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Review comment 5060539591 (https://github.com/riseproject-upstreaming/Chia-Network--actions/pull/1#discussion_r5060539591) from `@luhenry` on `setup-python/action.yml:101`: asks for a minimum reproducible workflow in a comment highlighting the behavior difference between `ubuntu-24.04-riscv` and `ubuntu-24.04`/`ubuntu-24.04-arm` so he can fix `ubuntu-24.04-riscv`. No repository code change was requested.\n- CI status: all required fork CI runs passed on `b7cfe545bb331a3b6cd50a2525833",
+    "report_evidence_id": "report-chia-network--actions--641-r4-51954787439",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51955916887
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

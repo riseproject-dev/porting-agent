@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T13:44:04.585870+00:00",
+  "cause": {
+    "id": "package-comment-8094561516",
+    "type": "tick"
+  },
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "a27ce49e53ab9f5db95b0f4714c21d5267aeef5e",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/392#issuecomment-8094561516",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51955916887
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

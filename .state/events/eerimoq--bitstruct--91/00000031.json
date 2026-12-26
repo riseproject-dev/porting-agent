@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-26T13:44:04.585870+00:00",
+  "cause": {
+    "id": "branch:ff90c1342e50",
+    "type": "observation"
+  },
+  "contribution_id": "eerimoq--bitstruct/91",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51955916887
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "revision": 8
+  }
+}

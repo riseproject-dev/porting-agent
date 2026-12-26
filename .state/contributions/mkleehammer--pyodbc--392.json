@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507559564-51256234650-1",
-    "head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "command_id": "package-comment-8094561516",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/392#issuecomment-8094561516",
+    "head": "a27ce49e53ab9f5db95b0f4714c21d5267aeef5e",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1507559564-51256234650-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T13:44:04.585870+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-mkleehammer--pyodbc--392-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 392,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/392"
   },
-  "updated_at": "2026-12-26T13:33:06.356479+00:00",
+  "updated_at": "2026-12-26T13:44:04.585870+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "09c28f50aac8e4b879c05af931e79ca31c07839d",

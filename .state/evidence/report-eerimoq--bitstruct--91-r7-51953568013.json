@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-26T13:44:04.585870+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17915111917,
+      "run_id": "51953568013"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "head_before": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+    "patch": {
+      "base": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+      "head": "ff90c1342e505d5376e159087b9822cff35cff6e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/eerimoq--bitstruct"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha d72675d079abf9d59dc1dfb16ef331073e037c8c, created a single upstream commit adding - os: ubuntu-24.04-riscv to .github/workflows/release.yml, and cherry-picked the 4 existing fork-only {debug} commits verbatim on top.",
+          "evidence": "Verified actions/setup-python@v4 src/setup-python.ts & src/find-python.ts use tc.find('Python', '3.11', os.arch()) and riseproject-dev/riscv-runner Dockerfile.ubuntu preinstalls Python 3.11 in /opt/hostedtoolcache/Python/*/riscv64. Docker linux/riscv64 build + pytest passed 51/51 (exit 0, log sha256 42a7dd9a5f8ee50174f1332c58fed8e63015dcac0fb103bdbdd6d212d7a86cbd). 3/3 reviewers returned OK.",
+          "lesson": "When the requested Python version is already in the ubuntu-24.04-riscv toolcache and check-latest is false, upstream's existing actions/setup-python@v4 resolves it locally without needing v7.1.0 or mirror:.",
+          "outcome": "adopted",
+          "title": "Rewrite series to keep upstream actions/setup-python@v4 without mirror:"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev from base_sha to remove mirror: and the actions/setup-python v7.1.0 upgrade commit while preserving all four fork-only {debug} commits.",
+          "why": "Owner review comment 5060637492 noted that the mirror: argument is not necessary; because Python 3.11 is preinstalled in the ubuntu-24.04-riscv toolcache and actions/setup-python@v4 resolves it locally, the v7.1.0 upgrade commit had no remaining justification."
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "7aea30c19b103174ff842556c48ced70b4151ad11065012d6d0146f59a95ce3c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cf08a7621bfb6f2115058158d04a7abef61f3bd8c254174e4f0b3d21c0dff4a0"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions/security, tests/validation/CI coverage, simplicity/scope/conventions/feedback) on series.mbox (sha256 cf08a7621bfb6f2115058158d04a7abef61f3bd8c254174e4f0b3d21c0dff4a0). All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5060637492 by rewriting the series from base_sha to remove the unnecessary mirror input and drop the actions/setup-python v7.1.0 upgrade commit, leaving a minimal 1-line upstream commit adding ubuntu-24.04-riscv plus the 4 fork-only {debug} commits.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest suite (51 tests)",
+          "evidence": "exit 0, 51 passed in 1.14s, built bitstruct-8.24.0-cp312-cp312-linux_riscv64.whl, log sha256 42a7dd9a5f8ee50174f1332c58fed8e63015dcac0fb103bdbdd6d212d7a86cbd",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/release.yml and .github/workflows/pythonpackage.yml",
+          "evidence": "PyYAML safe_load exited 0 with YAML OK",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "series.mbox sha256 cf08a7621bfb6f2115058158d04a7abef61f3bd8c254174e4f0b3d21c0dff4a0; all 3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T13:02:30.694542+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51953568013"
+    }
+  },
+  "digests": {
+    "report": "7cb98f03e5ae6d7c4073be513022294eb41dadf138080e802274bbfc7b50c648"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r7-51953568013",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5060637492 by rewriting the series from base_sha to remove the unnecessary mirror input and drop the actions/setup-python v7.1.0 upgrade commit, leaving a minimal 1-line upstream commit adding ubuntu-24.04-riscv plus the 4 fork-only {debug} commits."
+}
