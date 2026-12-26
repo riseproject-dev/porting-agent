@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T21:23:46.809017+00:00",
+  "cause": {
+    "id": "upstream-branch-bfeb17d65306bead6c74d0ee69bad790a70e9419",
+    "type": "tick"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/publish.yml",
+    "from_state": "handoff.preparing",
+    "head": "bfeb17d65306bead6c74d0ee69bad790a70e9419",
+    "series_head": "3f70db6d528f216d7740f580f7cfcf98b6eae69a",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52010158144
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {}
+}
