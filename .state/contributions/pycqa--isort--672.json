@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-25T23:41:43.879945+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-pycqa--isort--672-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 672,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/672"
   },
-  "updated_at": "2026-12-25T23:41:43.879945+00:00",
+  "updated_at": "2026-12-26T07:40:21.557945+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",
     "full_name": "PyCQA/isort",
     "repository_id": 12550138
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1507560518,
+    "head_sha": "2e76dac64d14c483116ccce88f1ee4a731b57afa",
+    "id": 6060474439,
+    "number": 2926,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/PyCQA/isort/pull/2926"
+  }
 }
