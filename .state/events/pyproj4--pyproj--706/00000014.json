@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T12:31:12.130154+00:00",
+  "cause": {
+    "id": "review-1507560658-1-5060516327",
+    "type": "observation"
+  },
+  "contribution_id": "pyproj4--pyproj/706",
+  "details": {
+    "evidence_id": "review-1507560658-1-5060516327",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51947826924
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 4
+  }
+}

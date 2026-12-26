@@ -1,0 +1,197 @@
+{
+  "collected_at": "2026-12-26T12:31:12.130154+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yaml",
+      "ci/proj-compile-wheels.sh",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:",
+          "WHL:",
+          "MNT:",
+          "DEP:",
+          "BLD:",
+          "BUG:",
+          "DOC:",
+          "TST:",
+          "ENH:",
+          "PERF:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2a61a9e8b771e55ed3804054928762fc",
+        "path": ".state/evidence/history-2a61a9e8b771e55ed3804054928762fc.json",
+        "sha256": "78a743a8f7f7211936410e3466824baa2f36d64903deb1d65cc597b0b3030e49"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5060516327
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "pypi.riseproject.dev now have 314t and 315t wheels for pandas: https://github.com/riseproject-dev/python-wheels/commit/51ed988eb39f57f377e8adacda43262cb0fbc48d",
+                "commit_id": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+                "id": 5060516327,
+                "line": 136,
+                "path": "pyproject.toml",
+                "review_id": 6514436793,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/pyproj4--pyproj/pull/1#discussion_r5060516327"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1507560658-1-5060516327",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "pypi.riseproject.dev now have 314t and 315t wheels for pandas: https://github.com/riseproject-dev/python-wheels/commit/51ed988eb39f57f377e8adacda43262cb0fbc48d"
+        },
+        {
+          "evidence_id": "ci-1507560658-51327868747-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yaml run 51327868747 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pyproj` 3.8.0 has a single pure-Python runtime dependency (`certifi`, zero transitive dependencies) and 64 direct PyPI reverse-dependency packages including `geopandas`, `rioxarray`, `cartopy`, and `torchgeo`.\n\nComparing the graph with the checkout (`pyproject.toml` and `ci/proj-compile-wheels.sh`), the graph accurately reflects the PyPI 3.8.0 runtime dependency (`certifi`, `requires-python >=3.12`) but omits:\n- **Build-time Python dependencies**: `setuptools>=77.0.1` and `cython>=3.1` (both available on public PyPI as pure-Python wheels; `cython` also has compiled `manylinux` `riscv64` wheels on the RISE index).\n- **Optional runtime dependency** (added on `main` post-3.8.0 in `#1657`): `shapely` (`[project.optional-dependencies]`).\n- **Test dependencies** (`[dependency-groups] test` in `pyproject.toml`): pure-Python `packaging`, `pytest>3.6`, `pytest-cov`, `xarray` (`<3.15`), plus compiled `numpy`, `pandas` (`<3.16`), and `shapely` (`<3.16`) which lack public PyPI `riscv64` wheels and have partial `riscv64` coverage on `https://pypi.riseproject.dev/simple`.\n- **Bundled native C/C++ dependencies**: `PROJ 9.8.1`, `sqlite 3530400`, `libtiff 4.7.2`, `curl 8.22.0`, `nghttp2 1.70.0`, `OpenSSL 3.2.1`, and `zlib` (compiled from source by `ci/proj-compile-wheels.sh`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yaml",
+                "ci/proj-compile-wheels.sh",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/release.yaml` defines the `build_wheels` native runner matrix (`ubuntu-22.04`, `ubuntu-22.04-arm`) and `cibuildwheel` environment; `ci/proj-compile-wheels.sh` is invoked by `before-all` to compile PROJ 9.8.1 and its C/C++ stack inside the manylinux/musllinux containers; `pyproject.toml` holds `[tool.cibuildwheel]` build and override settings.",
+                  "paths": [
+                    ".github/workflows/release.yaml",
+                    "ci/proj-compile-wheels.sh",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` runs the wheel test suite via `pyproject.toml` `[tool.cibuildwheel]` (`test-groups = [\"test\"]`, `test-command`) using `CIBW_TEST_ENVIRONMENT` from `.github/workflows/release.yaml` (where `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are needed for `riscv64`, plus scoped `[[tool.cibuildwheel.overrides]]` for missing `musllinux`/`cp315` optional test wheels). `.github/workflows/tests.yaml` and `.github/workflows/test_proj_latest.yaml` run only on x86_64 (`ubuntu-latest`) and not on `aarch64`, so per the `aarch64` precedent they are not mod…",
+                  "paths": [
+                    ".github/workflows/release.yaml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/release.yaml` downloads `pattern: wheels-*` (`merge-multiple: true`) and uploads all built wheels to PyPI on release tags and to Scientific Python nightly wheels on `main` pushes; unique `wheels-${{ matrix.os }}-${{ matrix.arch }}` (or split manylinux/musllinux) artifact names flow into `publish` automatically while the `github.repository_owner == 'pyproj4'` fork guard keeps fork runs safe.",
+                  "paths": [
+                    ".github/workflows/release.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines `[build-system]`, `[dependency-groups]`, and `[tool.cibuildwheel]` (where any `*-manylinux_riscv64` / `*-musllinux_riscv64` overrides belong). `setup.py` and `MANIFEST.in` contain no architecture-specific logic and need no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/installation.rst` and `README.md` do not maintain per-architecture wheel tables, and recent architecture-addition PRs (`#1461` musllinux, `#1475` linux aarch64, `#1503` win_arm64) left `docs/installation.rst` and `docs/history.rst` untouched (maintainers curate `docs/history.rst` at release time per `HOW_TO_RELEASE.md`).",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`pyproj/*.pyx` and `pyproj/*.pxd` are pure Cython wrappers around PROJ's C API with no architecture-specific `#ifdef`s, assembly, or intrinsics (verified via `git grep` and proven by `riseproject-dev/python-wheels` building and passing tests for `pyproj 3.8.0` on `riscv64` without any source patch).",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pyproj4--pyproj--706-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pyproj4--pyproj--706-r0.json",
+            "sha256": "5d48dd52138664cf6bd64d814ca472fb8950f0f1e0990763c5c45505c62454f4"
+          },
+          "summary": "Planned riscv64 wheel support for pyproj4/pyproj (decision: develop, admission_class: configuration_integration, allowed_paths: .github/workflows/release.yaml, ci/proj-compile-wheels.sh, pyproject.toml). PyPI 3.8.0 and nightly wheels lack riscv64; release.yaml already uses pypa/cibuildwheel@v4.3.5 on native per-architecture runners (ubuntu-22.04-arm precedent), and upstream maintainers welcome platform wheel PRs. Development must scope RISE index settings for missing PyPI riscv64 test wheels (numpy, pandas, shapely) and monitor native build duration for manylinux_2_39_riscv64 and musllinux_1_2_riscv64."
+        }
+      ],
+      "requested_at": "2026-12-26T12:31:12.130154+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pyproj4/pyproj\n\n### Packages\n\npyproj\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 97 (pyproj 3.8.0). The RISE index has riscv64 wheels for 3.8.0.\n\n- Topology in `.github/workflows/release.yaml`: cibuildwheel on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm` (`CIBW_ARCHS: ${{ matrix.arch }}`), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row, on `manylinux_2_39` and `musllinux_1_2`.\n- Linux `before-all` (`ci/proj-compile-wheels.sh`) builds PROJ 9.8.1 and its stack (sqlite, libtiff, curl, nghttp2, OpenSSL 3.2.1) from source, and the test command runs the full `pytest` suite, so a riscv64 row is a long native job.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyproj.yml (one patch, packaging the licences of the libraries bundled into the wheel; not riscv64-specific).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "d6fab0f7830416f353f8ba8ebb0d7eb292182697669db7be3c8edd725a68e9a9",
+        "id": 7193011078,
+        "number": 706,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/706"
+      }
+    },
+    "contribution_id": "pyproj4--pyproj/706",
+    "dedupe_key": "pyproj4--pyproj/706@g0.r4:development_repair",
+    "distributions": [
+      "pyproj"
+    ],
+    "expected_head": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+    "feedback_evidence_ids": [
+      "review-1507560658-1-5060516327"
+    ],
+    "fork": "riseproject-upstreaming/pyproj4--pyproj",
+    "fork_name": "pyproj4--pyproj",
+    "fork_repository_id": 1507560658,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1507560658-1-5060516327",
+      "ci-1507560658-51327868747-1",
+      "plan-pyproj4--pyproj--706-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 706,
+    "upstream": "pyproj4/pyproj",
+    "upstream_facing": false,
+    "upstream_repository_id": 28607354
+  },
+  "digests": {
+    "task_id": "2a61a9e8b771e55ed3804054928762fcbaae399737b76e95c2a50933af353d2e"
+  },
+  "evidence_id": "task-2a61a9e8b771e55ed3804054928762fc",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task pyproj4--pyproj/706@g0.r4:development_repair"
+}
