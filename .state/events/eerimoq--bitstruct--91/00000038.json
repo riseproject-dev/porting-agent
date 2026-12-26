@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T21:15:02.510135+00:00",
+  "cause": {
+    "id": "package-comment-8103504794",
+    "type": "tick"
+  },
+  "contribution_id": "eerimoq--bitstruct/91",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "f974160072e01109bcc41b307f9ba4500b841e0e",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/91#issuecomment-8103504794",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52009018643
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

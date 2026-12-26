@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-26T21:15:02.510135+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17935817252,
+      "run_id": "52006987632"
+    },
+    "changed_files": [
+      "python/tools/prepare_build_environment_linux.sh"
+    ],
+    "head_after": "a95cfb751ee73d74653da36fae97200d38c6d67b",
+    "head_before": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+    "patch": {
+      "base": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+      "head": "a95cfb751ee73d74653da36fae97200d38c6d67b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/OpenNMT--CTranslate2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the riscv64-only if/else in prepare_build_environment_linux.sh, running pip install --upgrade pip and pip install \"cmake>=4.1\" on all Linux architectures (PyPI publishes manylinux2014_x86_64, manylinux2014_aarch64, and manylinux_2_31_riscv64 wheels for cmake 4.5.1), and exported CMAKE_POLICY_VERSION_MINIMUM=3.5 so both build_onednn.sh (oneDNN 3.1.1) and Ruy's cpuinfo/clog configure under CMake 4.x without modifying build_onednn.sh.",
+          "evidence": "Verified in linux/riscv64 container (exit 0, pip 26.3.1, cmake 4.5.1, exported CMAKE_POLICY_VERSION_MINIMUM=3.5 configuring a cmake_minimum_required(VERSION 2.8.12) project, log sha256 60f435d5f572e33abe71748dc850dd4391ddba6c96ae93b3fbbc2ac1c2bed716); 3/3 review-loop reviewers returned OK.",
+          "lesson": "Exporting CMAKE_POLICY_VERSION_MINIMUM=3.5 in the environment lets CMake 4.x configure both oneDNN 3.1.1 in build_onednn.sh and Ruy's clog without platform-specific branching or modifying build_onednn.sh.",
+          "outcome": "adopted",
+          "title": "Cross-platform pip upgrade, cmake>=4.1, and exported CMAKE_POLICY_VERSION_MINIMUM=3.5"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream CMake 4.x compatibility across CTranslate2 (PR #2067, PR #2069), oneDNN 3.1.1 (build_onednn.sh), and PyPI cmake wheel availability.",
+          "why": "Review comment 5062577439 asked why newer cmake and pip upgrade were not applied on all platforms in prepare_build_environment_linux.sh."
+        },
+        {
+          "what": "Replaced the riscv64-only pip/cmake branch in python/tools/prepare_build_environment_linux.sh with cross-platform pip upgrade, cmake>=4.1, and export CMAKE_POLICY_VERSION_MINIMUM=3.5, and rewrote the 4-commit series cleanly from base_sha.",
+          "why": "Remove unnecessary riscv64-only branching while keeping x86_64 oneDNN 3.1.1 and aarch64/riscv64 cpuinfo/clog compatible with CMake 4.x, keeping 3 non-debug commits within max_commits: 3."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "5363e444b6b957df3be0c10bac7bb3a333eeebe20cc158ce45cf0e331290c057",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "336b5332c6933750ed939a6b7bc945dd27b6f80fefc29cd8134e468aa2c386d1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series.mbox (336b5332c693); all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed @luhenry's review comment 5062577439 by upgrading pip and installing cmake>=4.1 across all Linux architectures in python/tools/prepare_build_environment_linux.sh, exporting CMAKE_POLICY_VERSION_MINIMUM=3.5 for oneDNN 3.1.1 and cpuinfo/clog compatibility under CMake 4.x, and rewriting the 4-commit series cleanly from base_sha.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container validation of script syntax, pip upgrade, cmake>=4.1 wheel install, and exported CMAKE_POLICY_VERSION_MINIMUM=3.5",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m=riscv64, pip 26.3.1, cmake 4.5.1, log sha256 60f435d5f572e33abe71748dc850dd4391ddba6c96ae93b3fbbc2ac1c2bed716).",
+          "result": "passed"
+        },
+        {
+          "check": "Net diff vs expected_head and commit_rules compliance",
+          "evidence": "git diff --name-only --no-renames 61d9aa2c... 50389648... returned [python/tools/prepare_build_environment_linux.sh]; 3 non-debug commits + 1 {debug} commit.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run across x86_64, aarch64, and riscv64 with cmake>=4.1",
+          "evidence": "Deferred to fork CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r9.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:32:26.891048+00:00",
+      "revision": 9,
+      "task": "development_repair",
+      "worker_run_id": "52006987632"
+    }
+  },
+  "digests": {
+    "report": "f97ab1cb1a25739711be83e97fdca0e8dc09e034fcec002f705bb098baa3465b"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r9-52006987632",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed @luhenry's review comment 5062577439 by upgrading pip and installing cmake>=4.1 across all Linux architectures in python/tools/prepare_build_environment_linux.sh, exporting CMAKE_POLICY_VERSION_MINIMUM=3.5 for oneDNN 3.1.1 and cpuinfo/clog compatibility under CMake 4.x, and rewriting the 4-commit series cleanly from base_sha."
+}

@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-26T21:15:02.510135+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "artifact": {
+      "artifact_id": 17936455449,
+      "run_id": "52008257866"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "855405d2fdaddd3264ca3d2ea378ea97342aa929",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "855405d2fdaddd3264ca3d2ea378ea97342aa929"
+      },
+      "series": {
+        "bytes": 2492,
+        "sha256": "3a33fe6acb2913e1e83981677936cd7dd9840f6e4fa89a46979ef2f6d6b2ab67",
+        "text": "From 06ae8f54008e9dcb116ead6c0457755ed10840f1 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Sat, 26 Dec 2026 13:15:43 +0000\nSubject: [PATCH] publish.yml: build riscv64 manylinux wheels\n\nAdd a wheels-riscv64 job mirroring wheels-aarch64 to build and repair\nmanylinux_2_39_riscv64 wheels for CPython 3.9 through 3.14 on the native\nubuntu-24.04-riscv runner from RISC-V GitHub Runners [1], attach them\nto GitHub Releases, and wire the job into the pypi publish job.\n\nmanylinux_2_34 has no riscv64 image and manylinux_2_39_riscv64 drops\nEOL CPython 3.8, so the matrix targets cp39 through cp314 and installs\nsystemd-devel via dnf. Validated in fork CI across cp39-cp314 on\nubuntu-24.04-riscv.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish.yml | 30 +++++++++++++++++++++++++++++-\n 1 file changed, 29 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex de10c82..6a33348 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -83,8 +83,36 @@ jobs:\n         with:\n           files: dist/*.whl\n \n+  wheels-riscv64:\n+    runs-on: ubuntu-24.04-riscv\n+    container: quay.io/pypa/manylinux_2_39_riscv64\n+    permissions:\n+      contents: write\n+    strategy:\n+      matrix:\n+        python: [cp39-cp39, cp310-cp310, cp311-cp311, cp312-cp312, cp313-cp313, cp314-cp314]\n+    steps:\n+      - uses: actions/checkout@v4\n+      - name: Install build dependencies\n+        run: dnf install -y systemd-devel\n+      - name: Set version from tag\n+        run: python3 scripts/bump_version.py ${{ github.ref_name }}\n+      - name: Build wheel\n+        run: |\n+          /opt/python/${{ matrix.python }}/bin/pip install -U Cython setuptools wheel\n+          /opt/python/${{ matrix.python }}/bin/pip wheel . --no-build-isolation --no-deps -w /tmp/raw/\n+          auditwheel repair /tmp/raw/cysystemd-*.whl -w dist/ && rm /tmp/raw/cysystemd-*.whl\n+      - uses: actions/upload-artifact@v4\n+        with:\n+          name: wheel-riscv64-${{ matrix.python }}\n+          path: dist/*.whl\n+      - name: Upload to GitHub Release\n+        uses: softprops/action-gh-release@v2\n+        with:\n+          files: dist/*.whl\n+\n   pypi:\n-    needs: [sdist, wheels-x86_64, wheels-aarch64]\n+    needs: [sdist, wheels-x86_64, wheels-aarch64, wheels-riscv64]\n     runs-on: ubuntu-latest\n     environment: pypi\n     permissions:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 58d45c088aa84c0237161daba5c153553b7f1c8b, cherry-picked ae9660fb172ff2099f2dc999a792101839c28864, amended only the commit message to document dnf and fork CI validation while preserving RISC-V GitHub Runners [1] citation, and authored the upstream PR description.",
+          "evidence": "git rev-parse HEAD^{tree} == ae9660fb^{tree} == c2d5d008036ba97319cab8583724a84678ee3f8b; series.mbox sha256 3a33fe6acb2913e1e83981677936cd7dd9840f6e4fa89a46979ef2f6d6b2ab67; Round 2 reviewers both returned OK.",
+          "lesson": "Explicitly stating personal-account GitHub App permissions (Administration: read and write) and 24-hour queue cancellation avoids surprises during maintainer review.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and refine commit message and PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug series on base_sha and verify tree equivalence against the approved non-debug commit",
+          "why": "Drop the three fork-only {debug} commits (99af441e, bc411c7f, 855405d2) and prepare a clean single-commit series matching mosquito/cysystemd commit conventions."
+        },
+        {
+          "what": "Draft upstream PR title and description following upstream-engagement guidelines, plan contribution_guidelines, and owner steering",
+          "why": "Provide clear motivation, RISE links, personal-account GitHub App permission disclosure, QEMU alternative, fork build times, and fork validation notes including the pre-existing cp38-cp38 breakage."
+        },
+        {
+          "what": "Run 2-round independent review loop on series.mbox and text.md",
+          "why": "Verify commit conventions, tree equivalence, security, and PR description accuracy before submission."
+        }
+      ],
+      "contribution_id": "mosquito--cysystemd/150",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "bfc9d1a7f071f6e0196a4c922c7748c640c19f4d56ae1c1676809f4b261fac45",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md described the RISE RISC-V Runners App as needing runner-registration permission; for personal-account repos like mosquito/cysystemd GitHub prompts for Administration: read and write, runners are not GitHub-hosted, and queued jobs cancel after 24 hours.",
+            "resolution": "Updated Runner setup section in text.md to state all three facts clearly; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Specify personal-account GitHub App permission, non-GitHub-hosted runner, and 24h queue timeout"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md grouped pypi with release-only steps rather than naming it as a job.",
+            "resolution": "Reworded to 'gating release-only steps (Set version from tag, Upload to GitHub Release) and the pypi job'; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Distinguish pypi job from release-only steps in fork validation notes"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said build dependencies 'are already pure-Python on PyPI', whereas Cython ships compiled wheels alongside a pure-Python wheel.",
+            "resolution": "Reworded to 'already ship pure-Python wheels on PyPI'; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Clarify Cython pure-Python wheel availability on PyPI"
+          }
+        ],
+        "round_digests": [
+          "3a33fe6acb2913e1e83981677936cd7dd9840f6e4fa89a46979ef2f6d6b2ab67",
+          "3a33fe6acb2913e1e83981677936cd7dd9840f6e4fa89a46979ef2f6d6b2ab67"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) found zero issues in series.mbox and raised 1 P1 and 2 P2 precision improvements in text.md. All three text edits were applied without changing code or commits. Round 2 (2 fresh reviewers) confirmed all findings resolved with no new issues (verdict: OK).",
+        "text_digest": "420718c15105b2184012b02ffeb32549881d0f311b9fb22122668c4f82525b42"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared clean upstream submission for mosquito/cysystemd: cherry-picked the single non-debug commit (ae9660fb) onto base_sha 58d45c08 on branch rewrite, dropped all three fork-only {debug} commits, refined the commit message, wrote the upstream PR title and description, and passed a 2-round independent review loop with zero open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit ae9660fb",
+          "evidence": "Both resolve to tree c2d5d008036ba97319cab8583724a84678ee3f8b; diff touches only .github/workflows/publish.yml (+29/-1).",
+          "result": "passed"
+        },
+        {
+          "check": "Project PR templates, CONTRIBUTING docs, and recent PRs checked via git and GitHub API",
+          "evidence": "No PR template or CONTRIBUTING doc in mosquito/cysystemd or mosquito/.github (404); commit style matches PR #73.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI job durations from run 51953027570 via github-authenticated actions_list",
+          "evidence": "wheels-riscv64: 5m48s-6m22s; wheels-aarch64: 0m59s-1m21s; wheels-x86_64: 0m58s-1m11s; sdist: 0m09s.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 reviewers Round 1, 2 reviewers Round 2)",
+          "evidence": "Round 1 raised 1 P1 and 2 P2 text findings in text.md; all fixed and confirmed clean in Round 2 (both OK).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:43:34.776533+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "52008257866"
+    }
+  },
+  "digests": {
+    "report": "6d96c2662ffe25267722f07aac69203d7f2e5142dfcb47d38cf04601903223d4"
+  },
+  "evidence_id": "report-mosquito--cysystemd--150-r8-52008257866",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared clean upstream submission for mosquito/cysystemd: cherry-picked the single non-debug commit (ae9660fb) onto base_sha 58d45c08 on branch rewrite, dropped all three fork-only {debug} commits, refined the commit message, wrote the upstream PR title and description, and passed a 2-round independent review loop with zero open findings."
+}

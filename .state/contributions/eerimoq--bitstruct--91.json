@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 8
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166386-51955612535-1",
-    "head": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "command_id": "package-comment-8103504794",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/91#issuecomment-8103504794",
+    "head": "f974160072e01109bcc41b307f9ba4500b841e0e",
     "revision": 8
   },
   "last_ci_evidence_id": "ci-1506166386-51955612535-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T21:15:02.510135+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-eerimoq--bitstruct--91-r0",
   "prerequisite_ids": [],
@@ -122,7 +129,7 @@
     "number": 91,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/91"
   },
-  "updated_at": "2026-12-26T21:04:23.889827+00:00",
+  "updated_at": "2026-12-26T21:15:02.510135+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
