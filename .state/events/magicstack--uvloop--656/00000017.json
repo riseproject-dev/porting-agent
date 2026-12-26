@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-26T12:20:36.014407+00:00",
+  "cause": {
+    "id": "branch:5cc8580199d7",
+    "type": "observation"
+  },
+  "contribution_id": "magicstack--uvloop/656",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5cc8580199d7f92b3343866b4eef4b2a0220c383",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51946696876
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "revision": 5
+  }
+}

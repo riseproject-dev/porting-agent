@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-26T12:20:36.014407+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "artifact": {
+      "artifact_id": 17911089953,
+      "run_id": "51945617219"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "638017362caa68854a54843695fbfd3b3790f2f4",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Review comment 5060327508 by `@luhenry` (authority) on `.github/workflows/build-riscv.yml` line 1: \"Why not using the chianetwork/ubuntu-22.04-risc-builder:latest container on the ubuntu-24.04-riscv runners?\" -> Question asking for the rationale behind using `quay.io/pypa/manylinux_2_39_riscv64` (and native `ubuntu-24.04-riscv` for `build_crate`) instead of `chianetwork/ubuntu-22.04-risc-builder:latest`. Researched `Chia-Network/build-images` (`ubuntu-22.04-risc/Dockerfile`, `centos-pypa-rust-aarch64/Dockerfile`, `.github/workflows/build-ubuntu-22.04-risc.yml` runs), `Chia-Network/chia_rs/.github/workflows/build-riscv64.yml`, and `Chia-Network/chialisp` (`build-arm64-wheels.yml`, `build-riscv.yml` at base and HEAD). Confirmed `quay.io/pypa/manylinux_2_39_riscv64` is strictly better for PyPI-published `manylinux_2_39_riscv64` wheels and answered the question factually in `feedback_responses` without modifying the branch.\n- CI `ci-1506015759-51468507140-1`: `.github/workflows/dependency-review.yml` run 51468507140 passed; `.github/workflows/build-riscv.yml` run https://github.com/riseproject-upstreaming/Chia-Network--chialisp/actions/runs/51468507022 passed all 3 jobs on `638017362caa68854a54843695fbfd3b3790f2f4`. No failing CI jobs and no unmet series requirements.",
+        "expected_head": "638017362caa68854a54843695fbfd3b3790f2f4",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No riscv64 container reproduction or review loop was run because this task only answers a review question with no_change / operation none."
+        ],
+        "validation_performed": [
+          "Inspected Chia-Network/build-images ubuntu-22.04-risc/Dockerfile, ubuntu-24.04-risc/Dockerfile, centos-pypa-rust-aarch64/Dockerfile, and build-ubuntu-22.04-risc.yml runs (51785691952, 50296240747, 48784596445).",
+          "Inspected Chia-Network/chia_rs/.github/workflows/build-riscv64.yml and fork/.github/workflows/build-arm64-wheels.yml and build-riscv.yml.",
+          "Verified all 3 jobs of build-riscv.yml run 51468507022 passed on 638017362caa68854a54843695fbfd3b3790f2f4."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated `chianetwork/ubuntu-22.04-risc-builder:latest` vs `quay.io/pypa/manylinux_2_39_riscv64` and confirmed keeping `quay.io/pypa/manylinux_2_39_riscv64` (and native `ubuntu-24.04-riscv` for `build_crate`) is strictly better for PyPI-published `manylinux_2_39_riscv64` wheels; delivered a factual answer in `feedback_responses` with `outcome: no_change`.",
+          "evidence": "`Chia-Network/build-images/ubuntu-22.04-risc/Dockerfile` is `FROM riscv64/ubuntu:focal` (EOL, non-manylinux), its weekly rebuilds time out under QEMU (runs 51785691952, 50296240747, 48784596445), `build-arm64-wheels.yml` uses `FROM quay.io/pypa/manylinux_2_28_aarch64`, and `build-riscv.yml` run 51468507022 passed all 3 jobs.",
+          "lesson": "When a review comment is a design question and the current implementation is already strictly better with green CI, answer directly via `no_change` rather than churning the branch.",
+          "outcome": "adopted",
+          "title": "Answer owner question without changing the branch (`no_change`)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched `chianetwork/ubuntu-22.04-risc-builder:latest` in `Chia-Network/build-images` and compared it against `quay.io/pypa/manylinux_2_39_riscv64` and `build-arm64-wheels.yml`.",
+          "why": "Owner review comment 5060327508 asked why `.github/workflows/build-riscv.yml` does not use `chianetwork/ubuntu-22.04-risc-builder:latest` on `ubuntu-24.04-riscv` runners."
+        },
+        {
+          "what": "Verified CI status on expected head `638017362caa68854a54843695fbfd3b3790f2f4` and confirmed no failing CI jobs or other unanswered feedback items exist.",
+          "why": "Determine whether any branch modification is needed or whether an answer-only `no_change` Result is appropriate."
+        }
+      ],
+      "contribution_id": "chia-network--chialisp/104",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "9d5c2d3ff68ab3d64152b2db0b002d013a5a8f73b76ac70c46b3f38e759d2ff6",
+      "open_items": [
+        "Upstream riscv64 finding from r6: `test_shapes_eight_way_dispatch_needs_three_checks` (`src/tests/compiler/library/shapes.rs:247`) hits the 6h timeout on `ubuntu-24.04-riscv` (run 51068019097); raise with upstream in the PR.",
+        "Upstream maintainers must re-enable `.github/workflows/build-riscv.yml` in GitHub Actions settings after merge (currently `disabled_manually` upstream)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered owner question on development PR #1 comment 5060327508 explaining why `.github/workflows/build-riscv.yml` uses `quay.io/pypa/manylinux_2_39_riscv64` and native `ubuntu-24.04-riscv` instead of `chianetwork/ubuntu-22.04-risc-builder:latest`, with no code changes.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Verified `Chia-Network/build-images` Dockerfiles and scheduled workflow runs for `ubuntu-22.04-risc-builder`",
+          "evidence": "Read `ubuntu-22.04-risc/Dockerfile` (`FROM riscv64/ubuntu:focal`), `centos-pypa-rust-aarch64/Dockerfile` (`FROM quay.io/pypa/manylinux_2_28_aarch64`), and `build-ubuntu-22.04-risc.yml` runs 51785691952/50296240747/48784596445 (all cancelled at 4h).",
+          "result": "passed"
+        },
+        {
+          "check": "Verified CI on `638017362caa68854a54843695fbfd3b3790f2f4`",
+          "evidence": "`build-riscv.yml` run 51468507022 passed all 3 jobs and `dependency-review.yml` run 51468507140 passed.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "chia-network--chialisp/104@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T11:50:24.205959+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "51945617219"
+    }
+  },
+  "digests": {
+    "report": "986d7d975ef9d92014a31dd5620393172f8bf41a4151f44f09d27f53ef85c5d2"
+  },
+  "evidence_id": "report-chia-network--chialisp--104-r8-51945617219",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered owner question on development PR #1 comment 5060327508 explaining why `.github/workflows/build-riscv.yml` uses `quay.io/pypa/manylinux_2_39_riscv64` and native `ubuntu-24.04-riscv` instead of `chianetwork/ubuntu-22.04-risc-builder:latest`, with no code changes."
+}

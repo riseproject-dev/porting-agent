@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-26T12:20:36.014407+00:00",
+  "cause": {
+    "id": "51945617219",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "answered": [
+      5060327508
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Review comment 5060327508 by `@luhenry` (authority) on `.github/workflows/build-riscv.yml` line 1: \"Why not using the chianetwork/ubuntu-22.04-risc-builder:latest container on the ubuntu-24.04-riscv runners?\" -> Question asking for the rationale behind using `quay.io/pypa/manylinux_2_39_riscv64` (and native `ubuntu-24.04-riscv` for `build_crate`) instead of `chianetwork/ubuntu-22.04-risc-builder:latest`. Researched `Chia-Network/build-images` (`ubuntu-22.04-risc/Dockerfile`, `centos",
+    "report_evidence_id": "report-chia-network--chialisp--104-r8-51945617219",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51946696876
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
