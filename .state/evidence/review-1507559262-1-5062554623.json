@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-26T20:01:41.862360+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "data": {
+    "comment_ids": [
+      5062554623
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Is it still building cryptography from source? Check the latest pypi.riseproject.dev/simple, and report any missing package rather than working around it",
+        "commit_id": "8d064f05b75f1b329a7e159d663d32c1473edfc1",
+        "id": 5062554623,
+        "intent": "repair",
+        "line": 7,
+        "path": ".github/workflows/install-linux-test-deps.sh",
+        "review_id": 6516793660,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/MagicStack--uvloop/pull/1#discussion_r5062554623",
+        "version": "2026-12-26T20:04:55Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "5cc8580199d7f92b3343866b4eef4b2a0220c383"
+  },
+  "evidence_id": "review-1507559262-1-5062554623",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Is it still building cryptography from source? Check the latest pypi.riseproject.dev/simple, and report any missing package rather than working around it"
+}
