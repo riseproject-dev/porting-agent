@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T16:50:19.373000+00:00",
+  "cause": {
+    "id": "ci-1506374441-51954731497-1",
+    "type": "observation"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "faae883d517819a8b35cdef454c7329d1f12d95e",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51977484079
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

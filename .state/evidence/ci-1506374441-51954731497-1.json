@@ -1,0 +1,108 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "115729438819cf419d981a45f802a78fd07c9446",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "faae883d517819a8b35cdef454c7329d1f12d95e",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160634373884,
+        "name": "Build sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160634374250,
+        "name": "Build wheels (windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160634374252,
+        "name": "Build wheels (ubuntu-24.04-riscv)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160634374327,
+        "name": "Build wheels (ubuntu-24.04-arm)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160634374359,
+        "name": "Build wheels (ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160634374487,
+        "name": "Build wheels (windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160634376198,
+        "name": "dependency-review",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160710081421,
+        "name": "approve-and-publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/thewhaleking--cyscale",
+    "repository_id": 1506374441,
+    "run_attempt": 1,
+    "run_id": 51954731497,
+    "test_merge_sha": null,
+    "workflow_id": 463209321,
+    "workflow_path": ".github/workflows/deploypypi.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-26T16:50:19.373000+00:00",
+  "contribution_id": "thewhaleking--cyscale/636",
+  "debug_present": false,
+  "evidence_id": "ci-1506374441-51954731497-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/deploypypi.yml run 51954731497 attempt 1: passed"
+}
