@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-26T12:01:10.539527+00:00",
+  "cause": {
+    "id": "ci-1507557794-51178252318-1",
+    "type": "observation"
+  },
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "details": {
+    "clean_head": "4a9d4df71da58b8a4399a1e7ed07c1a86f2ac620",
+    "evidence_id": "ci-1507557794-51178252318-1",
+    "from_state": "handoff.preparing",
+    "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51944571391
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {}
+}

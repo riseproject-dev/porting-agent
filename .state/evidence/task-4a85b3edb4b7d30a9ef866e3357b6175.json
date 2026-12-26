@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-26T12:01:10.539527+00:00",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml",
+      "ml_dtypes/_src/floats.cc",
+      "ml_dtypes/tests/cast_test.py"
+    ],
+    "base_ref": "main",
+    "base_sha": "2bccc31997385b060825890aeb462a92a10841ba",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:",
+          "[ml_dtypes]",
+          "fix(build):"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-4a85b3edb4b7d30a9ef866e3357b6175",
+        "path": ".state/evidence/history-4a85b3edb4b7d30a9ef866e3357b6175.json",
+        "sha256": "9f28d3ec15b9f9779a5cdd2ed0842b1c1211efc3bde73731029696620e1ec745"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`ml-dtypes` has a minimal dependency footprint (`numpy` at runtime, `scikit-build-core` and vendored Eigen at build time) and 44+ high-impact ML reverse dependencies.\n\n- **Runtime dependency:** `numpy` (`>=2.0.0`, `>=2.1.0` on Python 3.13+, `>=2.3.0` on Python 3.14+); no `riscv64` wheels on public PyPI yet, covered across `cp311` through `cp315t` by `https://pypi.riseproject.dev/simple`.\n- **Build dependencies (omitted by PackageGraph, verified from `pyproject.toml`, `CMakeLists.txt`, and `.gitmodules`):** `scikit-build-core` (pure Python), `numpy~=2.0` (from RISE index on `riscv64`), `cmake` and `ninja` (both have `manylinux_*_riscv64` wheels on public PyPI), and the `third_party/eigen` v5.0.1 C++ header submodule.\n- **Optional `[dev]` / test dependencies:** `absl-py`, `pytest`, and `pytest-xdist` (all pure Python on public PyPI); `pylint` and `pyink` are only used in `test.yml` lint on `ubuntu-latest`.\n- **Reverse dependencies:** Foundational for the Python ML stack (`jax`, `jaxlib`, `tensorflow`, `keras`, `onnx`, `onnxruntime`, `mlx`, `executorch`, `tensorstore`, `warp-lang`), making official `riscv64` wheels high leverage."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/wheels.yml` defines the `build_wheels` matrix and `cibuildwheel==4.3.5` invocation. Adding an `ubuntu-24.04-riscv` `matrix.include` entry with `cibw_build` (`cp311-*` through `cp315t-*`) and scoped `CIBW_ENVIRONMENT_LINUX` (`PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true`) enables native `manylinux_2_39_riscv64` wheel builds without altering any other runner row.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/wheels.yml` tests every built wheel inside the `manylinux_2_39_riscv64` container via `CIBW_TEST_COMMAND: pytest -n auto {project}` and needs `CIBW_TEST_ENVIRONMENT` set to the RISE index on the `riscv64` row so `numpy` resolves as a wheel. `.github/workflows/test.yml` does not run on Linux `aarch64` and carries Copybara `LINT.IfChange` sync markers, so it must not be modified.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`build_wheels` uploads `cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`, and both `download_and_list_artifacts` and `upload_pypi` download `pattern: cibw-*` with `merge-multiple: true`. The new `ubuntu-24.04-riscv` row automatically flows into `download_and_list_artifacts` and PyPI publication on GitHub release.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `CMakeLists.txt`, and `MANIFEST.in` contain no architecture restrictions or x86/ARM-only flags (`CMakeLists.txt` uses portable C++17 with `-DEIGEN_MPL2_ONLY`, `-fvisibility=hidden`, and `-ftrapping-math`, and `pyproject.toml` uses `scikit-build-core` with `numpy~=2.0`). No packaging file changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` has no supported-architecture matrix, `RELEASING.md` already describes `wheels.yml` generically, and repository history confirms CI-only workflow PRs (`#459`, `#440`, `#230`) do not update `CHANGELOG.md`. No documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`ml_dtypes/_src/common.h` guards x86_64 AVX2/AVX-512 and AArch64 Clang-19+ SVE dispatch behind `#if defined(...)` with an empty `ML_DTYPES_DISPATCH_TARGETS(X)` generic scalar fallback on `riscv64`. PRs `#426` and `#428` fixed quiet-NaN `FE_INVALID` warnings in `float8`/`complex32` casts, and `#404` was verified as a musl-only `libm` bug that does not reproduce on `riscv64` glibc 2.39. No native source changes are expected; if CI reveals a residual `FE_INVALID` warning on `riscv64`, the worker should diagnose it and request a scope extension rather than suppressing warnings.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-jax-ml--ml_dtypes--691-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-jax-ml--ml_dtypes--691-r0.json",
+            "sha256": "7da98e9dbe9cbf14100449446b5a95911d9c4897ab29a7d091e8ae36a4ebfc62"
+          },
+          "summary": "Planned develop (configuration_integration) for jax-ml/ml_dtypes scoped to .github/workflows/wheels.yml. Verified that upstream wheels.yml uses a native-runner-per-architecture topology (ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-2022, windows-11-arm) with cibuildwheel==4.3.5, that open issue #404 is a musl libm divergence that does not reproduce on linux/riscv64 glibc 2.39, and that numpy lacks public-PyPI riscv64 wheels but has complete cp311-cp315t manylinux_2_39_riscv64 coverage on pypi.riseproject.dev/simple."
+        },
+        {
+          "evidence_id": "ci-1507559103-51423094380-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/wheels.yml run 51423094380 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-26T12:01:10.539527+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/jax-ml/ml_dtypes\n\n### Packages\n\nml-dtypes\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 75 (ml-dtypes 0.7.0). The RISE index has riscv64 wheels up to 0.6.0.\n\n- Topology in `.github/workflows/wheels.yml`: native runner per arch with `CIBW_ARCHS_LINUX: auto` (`ubuntu-22.04` and `ubuntu-22.04-arm`), manylinux only (`CIBW_SKIP` drops musllinux and i686), tests `pytest -n auto` on every wheel. riscv64 would be a native `ubuntu-24.04-riscv` row, manylinux only.\n- Open upstream issue `#404` (by `@orlitzky`, 2026-09-17, no replies): 12 failures in `custom_complex_test.py::test_unary_ufuncs` for the inverse trig functions on `complex32` and `bcomplex32` on RISC-V with musl (NaN and infinity handling differs from the expected values). Check whether they reproduce on glibc `manylinux_2_39` before planning, and diagnose them rather than skip them.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ml-dtypes.yml (no patches).\n",
+        "description_digest": "921d4ce3f1bd1e405ea21d81d36a461b6c3f5164aad7b8fcc8c943c3669efddd",
+        "id": 7192989548,
+        "number": 691,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
+      }
+    },
+    "contribution_id": "jax-ml--ml_dtypes/691",
+    "dedupe_key": "jax-ml--ml_dtypes/691@g0.r5:submission_rewrite",
+    "distributions": [
+      "ml-dtypes"
+    ],
+    "expected_head": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/jax-ml--ml_dtypes",
+    "fork_name": "jax-ml--ml_dtypes",
+    "fork_repository_id": 1507559103,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-jax-ml--ml_dtypes--691-r0",
+      "ci-1507559103-51423094380-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 691,
+    "upstream": "jax-ml/ml_dtypes",
+    "upstream_facing": false,
+    "upstream_repository_id": 564927947
+  },
+  "digests": {
+    "task_id": "4a85b3edb4b7d30a9ef866e3357b617506025a936c8aee3db5c5f6b9744c8b69"
+  },
+  "evidence_id": "task-4a85b3edb4b7d30a9ef866e3357b6175",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task jax-ml--ml_dtypes/691@g0.r5:submission_rewrite"
+}

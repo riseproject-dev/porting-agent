@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-26T12:01:10.539527+00:00",
+  "cause": {
+    "id": "ci-1507557559-51301394616-1",
+    "type": "observation"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "clean_head": "cd075daa826dbed9265ff282f4fc640c4d5bbd63",
+    "evidence_id": "ci-1507557559-51301394616-1",
+    "from_state": "handoff.preparing",
+    "head": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51944571391
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}

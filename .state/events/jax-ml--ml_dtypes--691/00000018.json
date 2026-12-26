@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T12:01:10.539527+00:00",
+  "cause": {
+    "id": "comment-8092436562",
+    "type": "command"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51944571391
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "preparing"
+  }
+}
