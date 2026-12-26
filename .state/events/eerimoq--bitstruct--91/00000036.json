@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T20:53:08.091699+00:00",
+  "cause": {
+    "id": "upstream-branch-f974160072e01109bcc41b307f9ba4500b841e0e",
+    "type": "tick"
+  },
+  "contribution_id": "eerimoq--bitstruct/91",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/pythonpackage.yml, .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "f974160072e01109bcc41b307f9ba4500b841e0e",
+    "series_head": "b50685cabcab7e97193413e1f28041074e6cbdeb",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52006530375
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {}
+}
