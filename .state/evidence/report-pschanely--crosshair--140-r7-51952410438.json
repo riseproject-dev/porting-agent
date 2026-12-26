@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "artifact": {
+      "artifact_id": 17914555943,
+      "run_id": "51952410438"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "9282e4818637dd8a254756cbffcf476e578c85e0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "9282e4818637dd8a254756cbffcf476e578c85e0"
+      },
+      "series": {
+        "bytes": 2742,
+        "sha256": "de66b9e5fb4af736cb9976f3d96508aa45b062d333eaae5944636538bcec56d9",
+        "text": "From b769ad1b2d21267e07b3ea49fc0d16dcf5869ab9 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:26:24 +0000\nSubject: [PATCH] Build Linux riscv64 wheels on a native runner\n\nAdd ubuntu-24.04-riscv to the wheel build matrix using RISC-V GitHub\nRunners [1]. Because CIBW_ARCHS_LINUX is already set to native and\npypa/cibuildwheel@v4.2.1 supports manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64, the runner builds CPython 3.9-3.15 riscv64 wheels\nnatively without QEMU.\n\nAdd riscv64 to CIBW_TEST_SKIP (matching aarch64), since some [dev]\noptional dependencies (such as numpy and pillow) do not publish riscv64\nwheels on PyPI.\n\nAdd a changelog entry under doc/changes/linux-riscv64-wheels.rst.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build_wheels.yml   | 5 +++--\n doc/changes/linux-riscv64-wheels.rst | 2 ++\n 2 files changed, 5 insertions(+), 2 deletions(-)\n create mode 100644 doc/changes/linux-riscv64-wheels.rst\n\ndiff --git a/.github/workflows/build_wheels.yml b/.github/workflows/build_wheels.yml\nindex 251a126..76bd47e 100644\n--- a/.github/workflows/build_wheels.yml\n+++ b/.github/workflows/build_wheels.yml\n@@ -18,7 +18,7 @@ jobs:\n       matrix:\n         # Check this table to update os versions:\n         # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories\n-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-26]\n+        os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-2022, macos-26]\n \n     steps:\n       - uses: actions/checkout@v3\n@@ -35,9 +35,10 @@ jobs:\n           # Skip tests:\n           # * z3-solver ships no wheels for these linuxes, or (aarch64) only\n           #   for a newer glibc than the manylinux build image has\n+          # * riscv64 lacks prebuilt wheels for some [dev] dependencies\n           # * 3.9 can't install the [dev] extra (our dev tooling requires\n           #   >=3.10); we still build+ship these wheels, just don't test them.\n-          CIBW_TEST_SKIP: \"*-*linux_{i686,aarch64,ppc64le,s390x} *-musllinux* cp39*\"\n+          CIBW_TEST_SKIP: \"*-*linux_{i686,aarch64,ppc64le,s390x,riscv64} *-musllinux* cp39*\"\n         uses: pypa/cibuildwheel@v4.2.1\n \n       - uses: actions/upload-artifact@v4\ndiff --git a/doc/changes/linux-riscv64-wheels.rst b/doc/changes/linux-riscv64-wheels.rst\nnew file mode 100644\nindex 0000000..c78e1a9\n--- /dev/null\n+++ b/doc/changes/linux-riscv64-wheels.rst\n@@ -0,0 +1,2 @@\n+* Published prebuilt wheels for Linux on riscv64 (RISC-V), so installing on\n+  RISC-V Linux no longer builds from source.\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked e9ce475 onto branch rewrite from base_sha 7b3628b87684b4f0ad2cd89460f2e80e4515ec59, leaving branch riscv64 untouched at expected_head 9282e4818637dd8a254756cbffcf476e578c85e0. Verified commit message rules (45-char capitalized imperative title, no trailing period, body <= 72 chars, RISC-V GitHub Runners [1] reference) and drafted the upstream PR text mirroring PR #656.",
+          "evidence": "Tree SHA 525a18fb9e82b6d713a5e5f54b3083be94591670 matches e9ce475^{tree} identically; series.mbox SHA-256 de66b9e5fb4af736cb9976f3d96508aa45b062d333eaae5944636538bcec56d9; 3/3 parallel reviewers returned OK with 0 findings.",
+          "lesson": "The development series was already shaped cleanly to upstream commit conventions, so cherry-picking without code edits and documenting fork CI timings and the runner app/QEMU trade-offs yields a clean submission.",
+          "outcome": "adopted",
+          "title": "Clean cherry-pick of single non-debug commit onto rewrite branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Created branch rewrite at base_sha 7b3628b87684b4f0ad2cd89460f2e80e4515ec59 and cherry-picked non-debug commit e9ce475bb6cdfbff474662450d6db4d4d8a00e2c (omitting fork-only {debug} commit 9282e4818637dd8a254756cbffcf476e578c85e0).",
+          "why": "Rebuild the clean upstreamable series without debug commits while keeping the exact approved non-debug tree (525a18fb9e82b6d713a5e5f54b3083be94591670) and conforming to CrossHair commit conventions."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md following doc/source/contributing.rst, PR #656 precedent, plan reviewer expectations, and upstream-engagement guidance, then ran a 3-reviewer parallel review loop.",
+          "why": "Provide a maintainer-ready PR description with motivation, RISE links, runner app requirements, fork CI build timings, QEMU alternative, verification summary, and fork-only macos-26 disclosure."
+        }
+      ],
+      "contribution_id": "pschanely--crosshair/140",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "e8dc396445ac3142d7f9de94d8ea452570fb6b9108bca6cc81447565eca2eaa2",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "de66b9e5fb4af736cb9976f3d96508aa45b062d333eaae5944636538bcec56d9"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (commit messages & series integrity, PR title/description & upstream engagement, scope/requirements & factual consistency) on series digest de66b9e5fb4af736cb9976f3d96508aa45b062d333eaae5944636538bcec56d9 and text digest bd6b3dead690caab70023e9b55dea4df19944fb5a63ae13bc7f1d4d7318aa91e. All 3 reviewers returned OK with 0 findings.",
+        "text_digest": "bd6b3dead690caab70023e9b55dea4df19944fb5a63ae13bc7f1d4d7318aa91e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for pschanely/CrossHair from approved head 9282e4818637dd8a254756cbffcf476e578c85e0: cherry-picked the single non-debug commit e9ce475 onto branch rewrite from base_sha 7b3628b87684b4f0ad2cd89460f2e80e4515ec59 (omitting the fork-only {debug} macos-26 commit), drafted the upstream PR title and description, and passed a 3-reviewer review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit e9ce475",
+          "evidence": "git rev-parse HEAD^{tree} == e9ce475^{tree} == 525a18fb9e82b6d713a5e5f54b3083be94591670; macos-26 preserved in .github/workflows/build_wheels.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and series_requirements check",
+          "evidence": "45-char capitalized imperative subject, no trailing period, body <= 72 chars, includes RISC-V GitHub Runners [1]; doc/changes/linux-riscv64-wheels.rst present (<= 75 chars/line).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs and timings on approved head 9282e4818637dd8a254756cbffcf476e578c85e0",
+          "evidence": "Verified via GitHub Actions API: build_wheels.yml run 51161554908 (ubuntu-24.04-riscv 14m23s, artifact cibw-wheels-ubuntu-24.04-riscv-2 10.9 MB), build_documentation.yml run 51161554843, and test_hypothesis_integration.yml run 51161554919 all passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer parallel review loop on series.mbox and text.md",
+          "evidence": "Round 1: 3 fresh read-only reviewers (commit/series integrity, PR text/upstream engagement, scope/requirements/factual consistency) all returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "pschanely--crosshair/140@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:52:15.392941+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "51952410438"
+    }
+  },
+  "digests": {
+    "report": "90a12d571f49eeccbdd02eebe0de8f2685fb8acdd3003919b5c5b9c8089f8147"
+  },
+  "evidence_id": "report-pschanely--crosshair--140-r7-51952410438",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for pschanely/CrossHair from approved head 9282e4818637dd8a254756cbffcf476e578c85e0: cherry-picked the single non-debug commit e9ce475 onto branch rewrite from base_sha 7b3628b87684b4f0ad2cd89460f2e80e4515ec59 (omitting the fork-only {debug} macos-26 commit), drafted the upstream PR title and description, and passed a 3-reviewer review loop cleanly."
+}

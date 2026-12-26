@@ -1,0 +1,228 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "58d45c088aa84c0237161daba5c153553b7f1c8b",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "855405d2fdaddd3264ca3d2ea378ea97342aa929",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953613,
+        "name": "wheels-riscv64 (cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953801,
+        "name": "wheels-x86_64 (cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953812,
+        "name": "wheels-x86_64 (cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953838,
+        "name": "wheels-riscv64 (cp39-cp39)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953841,
+        "name": "wheels-x86_64 (cp39-cp39)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953869,
+        "name": "wheels-aarch64 (cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953907,
+        "name": "wheels-aarch64 (cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953915,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953920,
+        "name": "wheels-riscv64 (cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953924,
+        "name": "wheels-x86_64 (cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953929,
+        "name": "wheels-x86_64 (cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953935,
+        "name": "wheels-aarch64 (cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953948,
+        "name": "wheels-riscv64 (cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953966,
+        "name": "wheels-riscv64 (cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953982,
+        "name": "wheels-aarch64 (cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953985,
+        "name": "wheels-aarch64 (cp39-cp39)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628953996,
+        "name": "wheels-aarch64 (cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628954007,
+        "name": "wheels-x86_64 (cp310-cp310)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160628954015,
+        "name": "wheels-riscv64 (cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160631523126,
+        "name": "pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/mosquito--cysystemd",
+    "repository_id": 1506166798,
+    "run_attempt": 1,
+    "run_id": 51953027570,
+    "test_merge_sha": null,
+    "workflow_id": 462998209,
+    "workflow_path": ".github/workflows/publish.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "debug_present": false,
+  "evidence_id": "ci-1506166798-51953027570-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/publish.yml run 51953027570 attempt 1: passed"
+}

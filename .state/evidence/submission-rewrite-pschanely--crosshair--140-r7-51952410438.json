@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "approved_head": "9282e4818637dd8a254756cbffcf476e578c85e0",
+    "artifact": {
+      "artifact_id": 17914555943,
+      "expires_at": "2027-01-25T13:23:01Z",
+      "run_id": "51952410438"
+    },
+    "base_sha": "7b3628b87684b4f0ad2cd89460f2e80e4515ec59",
+    "body": "Linux wheels are currently built for `x86_64` and `aarch64`, so `pip install crosshair-tool` on Linux `riscv64` falls back to compiling the `_crosshair_tracers` C extension from the source distribution, which is slow and requires a C compiler and Python headers.\n\nPython and the broader ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). `crosshair-tool` is tracked on the [RISE RISC-V Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) as a dependency of widely used packages (including `hypothesis` and `beartype`), and all of its runtime dependencies (including `z3-solver`) already publish `riscv64` or pure-Python wheels on PyPI. We are opening this proactively as part of RISE's RISC-V Python ecosystem work and do not have a specific downstream user request to cite.\n\n## Changes\n\n- Add `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/build_wheels.yml`. Because `CIBW_ARCHS_LINUX: native` and `pypa/cibuildwheel@v4.2.1` are already configured, this builds 14 native `riscv64` wheels per release (CPython 3.9-3.15 for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) without changing the manylinux image or glibc floor of `x86_64` or `aarch64`.\n- Add `riscv64` to `CIBW_TEST_SKIP` (matching `aarch64`), since some `[dev]` optional dependencies (`numpy`, `pillow` via `rst2pdf`) do not publish `riscv64` wheels on PyPI.\n- Add a changelog entry in `doc/changes/linux-riscv64-wheels.rst`.\n\n## Runner setup, build time, and alternative\n\n- **Runner app:** `ubuntu-24.04-riscv` is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/) (RISE). Running this job on `pschanely/CrossHair` requires installing the RISE RISC-V Runners GitHub App (repository-level self-hosted runner registration; see setup instructions at https://ci.riseproject.dev/). Until the app is installed, the `ubuntu-24.04-riscv` job stays queued.\n- **Build time:** In fork CI ([run 51161554908](https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51161554908)), `Build wheels on ubuntu-24.04-riscv` took ~14m 23s (13m 49s in `Build wheels`), compared to ~2m 22s on `ubuntu-24.04-arm`, ~6m 01s on `ubuntu-24.04`, and ~18m 17s on `windows-2022`.\n- **Alternative (QEMU):** If you prefer not to install a third-party runner app, `riscv64` wheels can instead be built on a GitHub-hosted `ubuntu-24.04` runner via QEMU (`docker/setup-qemu-action`), at the cost of roughly 10-15x slower builds and no native execution. Happy to switch to QEMU if you prefer that approach.\n\n## Verification\n\n- Fork CI ([Build Source and Binary Wheels run 51161554908](https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51161554908)) built and uploaded the 14 `riscv64` wheels (`cibw-wheels-ubuntu-24.04-riscv-2`, 10.9 MB) alongside `ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-2022`, Pyodide, and the sdist.\n- Fork CI also passed [Build Documentation (run 51161554843)](https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51161554843) and [Test Hypothesis Integration (run 51161554919)](https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51161554919).\n- Locally in a `linux/riscv64` Docker container (Python 3.12.3), built `crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl`, installed it with `z3-solver` (`manylinux_2_38_riscv64`), `pytest`, and `hypothesis` from PyPI, and ran `pytest crosshair -m smoke -v` (13 passed, 2 skipped).\n- Note on fork CI: a temporary fork-only commit disabled `macos-26` during fork testing because GitHub cancelled that runner with `no_runner` on the fork. That commit is omitted here, so `macos-26` remains unchanged in this PR.",
+    "candidate_tree": "f82e9e316233b012a688109dc559e2da6a51ae5f",
+    "clean_tree": "525a18fb9e82b6d713a5e5f54b3083be94591670",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 wheels on a native runner\n\nAdd ubuntu-24.04-riscv to the wheel build matrix using RISC-V GitHub\nRunners [1]. Because CIBW_ARCHS_LINUX is already set to native and\npypa/cibuildwheel@v4.2.1 supports manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64, the runner builds CPython 3.9-3.15 riscv64 wheels\nnatively without QEMU.\n\nAdd riscv64 to CIBW_TEST_SKIP (matching aarch64), since some [dev]\noptional dependencies (such as numpy and pillow) do not publish riscv64\nwheels on PyPI.\n\nAdd a changelog entry under doc/changes/linux-riscv64-wheels.rst.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "525a18fb9e82b6d713a5e5f54b3083be94591670"
+      }
+    ],
+    "head": "9f4a1a5d0bdd881674a888eedbac1077efc29ca8",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "de66b9e5fb4af736cb9976f3d96508aa45b062d333eaae5944636538bcec56d9",
+    "text_digest": "bd6b3dead690caab70023e9b55dea4df19944fb5a63ae13bc7f1d4d7318aa91e",
+    "title": "Build Linux riscv64 wheels on a native runner",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "de66b9e5fb4af736cb9976f3d96508aa45b062d333eaae5944636538bcec56d9"
+  },
+  "evidence_id": "submission-rewrite-pschanely--crosshair--140-r7-51952410438",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

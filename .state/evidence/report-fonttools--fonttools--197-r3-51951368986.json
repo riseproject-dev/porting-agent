@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "fonttools--fonttools/197",
+  "data": {
+    "artifact": {
+      "artifact_id": 17914440251,
+      "run_id": "51951368986"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "521e696217f58f0d8d7b73c0a41e34434b37f6d7"
+      },
+      "series": {
+        "bytes": 4160,
+        "sha256": "d69374ad618b930ef0dc3080e31d2d66a4698760326ad61815973460b9187ea2",
+        "text": "From cd68ee54a9b57e7802c7a9e98e6e64b748579fcc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:23:41 +0000\nSubject: [PATCH] ci: Build Linux riscv64 wheels\n\nAdd parallel ubuntu-24.04-riscv matrix entries to .github/workflows/wheels.yml\nfollowing the native ubuntu-24.04-arm (aarch64) precedent, using the RISC-V\nGitHub Runners [1].\n\nBuilding all 14 Linux wheels (cp311-cp315t across manylinux and musllinux)\nsequentially in a single riscv64 job exceeds GitHub Actions' 6-hour limit at\n~31-41 min per wheel on ubuntu-24.04-riscv. Splitting riscv64 into one wheel\nper parallel matrix entry via CIBW_BUILD keeps individual job execution time at\n31-41 min (faster than ubuntu-24.04-arm at ~51 min) and total workflow\nwall-clock time at ~67 min including runner queuing.\n\nUpgrade host pip before installing cibuildwheel so cibuildwheel 4.4+ and\nmanylinux_2_39_riscv64 tags work on Ubuntu 24.04, and include matrix.build in\nthe job and artifact names so upload-artifact@v7 produces unique artifacts\ncollected by download-artifact@v8 (merge-multiple: true) in deploy.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 51 +++++++++++++++++++++++++++++++++---\n 1 file changed, 48 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex af90af4..c476154 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -35,7 +35,7 @@ jobs:\n           dist/*.tar.gz\n \n   build_wheels:\n-    name: ${{ matrix.type }} ${{ matrix.arch }} on ${{ matrix.os }}\n+    name: ${{ matrix.build || matrix.arch }} on ${{ matrix.os }}\n     runs-on: ${{ matrix.os }}\n     defaults:\n       run:\n@@ -56,6 +56,48 @@ jobs:\n             arch: ARM64\n           - os: ubuntu-24.04-arm\n             arch: aarch64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp311-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp311-musllinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp312-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp312-musllinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp313-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp313-musllinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp314-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp314-musllinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp314t-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp314t-musllinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp315-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp315-musllinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp315t-manylinux_riscv64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            build: cp315t-musllinux_riscv64\n     steps:\n     - uses: actions/checkout@v7\n       with:\n@@ -65,16 +107,19 @@ jobs:\n       with:\n         python-version: \"3.x\"\n     - name: Install dependencies\n-      run: pip install cibuildwheel\n+      run: |\n+        python -m pip install --upgrade pip\n+        python -m pip install cibuildwheel\n \n     - name: Build Wheels\n       run: python -m cibuildwheel --output-dir wheelhouse .\n       env:\n         CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014\n         CIBW_ARCHS: ${{ matrix.arch }}\n+        CIBW_BUILD: ${{ matrix.build || '*' }}\n     - uses: actions/upload-artifact@v7\n       with:\n-        name: wheels-${{ matrix.os }}-${{ matrix.arch }}\n+        name: wheels-${{ matrix.os }}-${{ matrix.build || matrix.arch }}\n         path: wheelhouse/*.whl\n \n   deploy:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked f5ca7682 onto base_sha on branch rewrite (tree dd8dd8ee37114092468c8173ef655288f8a6bffe), updated subject to 'ci: Build Linux riscv64 wheels' so git am preserves the prefix while keeping '[ci] Build Linux riscv64 wheels' as the PR title, and wrote the PR body with verified timings and storage options.",
+          "evidence": "git diff f5ca7682..rewrite exited 0; tree SHA matches dd8dd8ee37114092468c8173ef655288f8a6bffe; Round 2 of 3 independent reviewers returned OK with 0 findings on series digest d69374ad618b930ef0dc3080e31d2d66a4698760326ad61815973460b9187ea2.",
+          "lesson": "Using ci: in the mbox commit subject avoids git am stripping bracketed [ci] prefixes while keeping [ci] in the GitHub PR title.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-pick with reworded message and upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the single non-debug commit f5ca768294926efadcf3e14fb552f5635e6f5662 onto base_sha 7f6be17b88606f33e5a3c6e83da47bc292fb0f0b on branch rewrite, dropping both {debug} commits (4f3a4b10 and 521e6962).",
+          "why": "Deliver a clean upstream series whose tree matches the approved development series without fork-only debug commits."
+        },
+        {
+          "what": "Queried fork CI run 51301753835 jobs/artifacts and upstream PRs #4071, #4366, #4461 to draft an accurate PR title and description and verify all reviewer expectations.",
+          "why": "Provide verified per-job timings, total wall-clock time, wheel artifact sizes, PyPI storage trade-offs, and transparent fork validation notes."
+        },
+        {
+          "what": "Ran 2 rounds of independent 3-reviewer subagent review on series.mbox and text.md, applying the 1 P1 and 2 P2 text fixes between rounds.",
+          "why": "Ensure tree fidelity, git am subject preservation, commit convention compliance, and full upstream-engagement coverage."
+        }
+      ],
+      "contribution_id": "fonttools--fonttools/197",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "7fd184105b4ff94ff6ffb24a2aa2fa746a5224a3a9c58e07990ce0b00ef54a33",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Subject '[ci] Build Linux riscv64 wheels' in series.mbox would have [ci] stripped by git am during reconstruction.",
+            "resolution": "Changed commit subject to 'ci: Build Linux riscv64 wheels' while keeping '[ci] Build Linux riscv64 wheels' as the PR title; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Bracketed [ci] subject prefix in series.mbox stripped by git am"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Second paragraph mentioned both '>2.5 hours' and '>6-hour limit' for 14 wheels.",
+            "resolution": "Reworded to state directly that 14 sequential wheels exceed GitHub Actions' 6-hour limit at ~31-41 min per wheel; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit body conflated 12-wheel 2.5h time with 14-wheel 6h limit"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "upstream-engagement.md asks to state the GitHub App permission inline in the PR description.",
+            "resolution": "Added '\"Self-hosted runners: read and write\" on organizations' inline in the Runner App bullet of text.md; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Runner App permission deferred to link instead of stated inline in text.md"
+          }
+        ],
+        "round_digests": [
+          "d5be22163606712a93fb306a63d80f23b0862d4885e019885d9b94653ccac339",
+          "d69374ad618b930ef0dc3080e31d2d66a4698760326ad61815973460b9187ea2"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewers (tree fidelity, commit conventions, PR text) and found 1 P1 (git am stripping [ci] from mbox subject) and 2 P2 text polish items. All 3 were fixed without changing any code. Round 2 ran 3 fresh independent reviewers on the final series.mbox and text.md; all 3 returned OK with 0 findings.",
+        "text_digest": "ce1e97f66e6767e416927e4705f86eeac4d4e922769e3a80b07809b804677a90"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for fonttools/fonttools by rebuilding the single non-debug commit on base_sha (dropping both {debug} commits), rewording its commit message to survive git am and cite verified fork CI timings, and drafting the upstream PR title and description.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equality between rewrite HEAD and approved non-debug commit f5ca7682",
+          "evidence": "git -C fork diff --exit-code f5ca768294926efadcf3e14fb552f5635e6f5662 rewrite exited 0; both trees equal dd8dd8ee37114092468c8173ef655288f8a6bffe.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent subagent review loop (Round 1 and Round 2, 3 reviewers each)",
+          "evidence": "Round 1 raised 1 P1 and 2 P2 text findings; after fixing all 3, Round 2 returned OK with 0 findings across all 3 reviewers.",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation of proposal.json and report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "fonttools--fonttools/197@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:41:53.595627+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51951368986"
+    }
+  },
+  "digests": {
+    "report": "4febcca7087d21dab0088c5b41cb2b823de9d015fcd1717ba40c770bef932787"
+  },
+  "evidence_id": "report-fonttools--fonttools--197-r3-51951368986",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for fonttools/fonttools by rebuilding the single non-debug commit on base_sha (dropping both {debug} commits), rewording its commit message to survive git am and cite verified fork CI timings, and drafting the upstream PR title and description."
+}

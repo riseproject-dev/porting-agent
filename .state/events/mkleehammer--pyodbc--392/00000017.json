@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T13:22:10.678247+00:00",
+  "cause": {
+    "id": "upstream-branch-a27ce49e53ab9f5db95b0f4714c21d5267aeef5e",
+    "type": "tick"
+  },
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/artifacts_build.yml",
+    "from_state": "handoff.preparing",
+    "head": "a27ce49e53ab9f5db95b0f4714c21d5267aeef5e",
+    "series_head": "67b893d7e6dfbb70d2757f0795491dfa94ab6321",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51953349722
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

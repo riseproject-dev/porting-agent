@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "artifact": {
+      "artifact_id": 17914201328,
+      "run_id": "51951364183"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml"
+    ],
+    "head_after": "855405d2fdaddd3264ca3d2ea378ea97342aa929",
+    "head_before": "296877893a10566c88f25b5db1c680617f871cc0",
+    "patch": {
+      "base": "296877893a10566c88f25b5db1c680617f871cc0",
+      "head": "855405d2fdaddd3264ca3d2ea378ea97342aa929",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mosquito--cysystemd"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha (58d45c08), created dc08773a ('publish.yml: build riscv64 manylinux wheels') without the Test wheel step and without the smoke-test mention in the commit message, and cherry-picked the three fork-only {debug} commits (57d9eaf4, 8a6b4a0d, 12c1f63e) on top.",
+          "evidence": "Net diff against expected_head (29687789) removes only the 4-line Test wheel step in .github/workflows/publish.yml; riscv64 YAML/parity check (exit 0, log sha256 84b39255) and sdist build (exit 0, log sha256 5a8f6a50) passed; 3-reviewer round 1 returned OK.",
+          "lesson": "Rewriting from base_sha keeps review fixes folded into the non-debug commit and preserves {debug} commit ordering after all non-debug commits.",
+          "outcome": "adopted",
+          "title": "Rewrite from base_sha folding Test wheel removal into non-debug commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Folded removal of the Test wheel step into the non-debug commit via rewrite from base_sha and re-applied the three {debug} commits.",
+          "why": "Address command-authority review comment 5060547286 ('Don't do testing when other platforms like -aarch64 don't do it.') while keeping the upstream series free of fixup commits and preserving the {debug} commits after the non-debug commit."
+        }
+      ],
+      "contribution_id": "mosquito--cysystemd/150",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "8e614144a82ba3b77c8c94d60582edf0d286113f0644f3dbdef1b32648e58906",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1f775c89c829d8f177d35150bef33d2565cbcb92cf53fc5d45fee1d74ea9a423"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series.mbox (SHA-256 1f775c89c829d8f177d35150bef33d2565cbcb92cf53fc5d45fee1d74ea9a423) covering correctness/regressions/security, owner feedback/CI validation, and simplicity/scope/commit structure; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Removed the Test wheel step from wheels-riscv64 in .github/workflows/publish.yml per command-authority review comment 5060547286, folding the change into the non-debug commit via rewrite from base_sha and preserving all three fork-only {debug} commits; verified on riscv64 and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Pre-edit riscv64 container check (uname -m, Python version, publish.yml YAML parse)",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image (log sha256 36987720370e552859ff6d186ac79793f8891c52a489cd636236bf8df9737e9b).",
+          "result": "passed"
+        },
+        {
+          "check": "Post-edit riscv64 container YAML and wheels-aarch64 step-parity check",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image; confirmed 6 steps identical to wheels-aarch64 with Test wheel removed (log sha256 84b39255208f5d8cc6623195ef3670a55627b9838225108c46b8f66b6938565f).",
+          "result": "passed"
+        },
+        {
+          "check": "Post-edit riscv64 container Cythonization and sdist build",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image; built dist/cysystemd-2.0.1.tar.gz (log sha256 5a8f6a50ecacb6ca9f12b431ccf6a8cda5e8dffa435e3d7d0fe043ca2b7273de).",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork PR CI run of updated publish.yml",
+          "evidence": "Deferred to fork PR CI after trusted push of 12c1f63e233cc2c254bc63cb66c18e964587a6e6.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:41:53.595627+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51951364183"
+    }
+  },
+  "digests": {
+    "report": "1b713d815caa9b5689ddd4737179baf6fd0d82a316440a5a0f0da1a4cab64ed3"
+  },
+  "evidence_id": "report-mosquito--cysystemd--150-r7-51951364183",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Removed the Test wheel step from wheels-riscv64 in .github/workflows/publish.yml per command-authority review comment 5060547286, folding the change into the non-debug commit via rewrite from base_sha and preserving all three fork-only {debug} commits; verified on riscv64 and passed a 3-reviewer review loop cleanly."
+}

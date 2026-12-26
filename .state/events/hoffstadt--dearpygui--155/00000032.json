@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T13:22:10.678247+00:00",
+  "cause": {
+    "id": "upstream-branch-d4ed4607b0612a81cce663f85e0ec8634d8e19bb",
+    "type": "tick"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/Deployment.yml, .github/workflows/EmbeddedBuild.yml",
+    "from_state": "handoff.preparing",
+    "head": "d4ed4607b0612a81cce663f85e0ec8634d8e19bb",
+    "series_head": "20bb8fb275debca5faec0f9b15d551f3618440fb",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51953349722
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {}
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-26T13:22:10.678247+00:00",
+  "cause": {
+    "id": "51951364183",
+    "type": "result"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "branch_head": "855405d2fdaddd3264ca3d2ea378ea97342aa929",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "855405d2fdaddd3264ca3d2ea378ea97342aa929",
+    "previous_head": "296877893a10566c88f25b5db1c680617f871cc0",
+    "report_evidence_id": "report-mosquito--cysystemd--150-r7-51951364183",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51953349722
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

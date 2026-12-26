@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "fonttools--fonttools/197",
+  "data": {
+    "approved_head": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+    "artifact": {
+      "artifact_id": 17914440251,
+      "expires_at": "2027-01-25T13:17:56Z",
+      "run_id": "51951368986"
+    },
+    "base_sha": "7f6be17b88606f33e5a3c6e83da47bc292fb0f0b",
+    "body": "## Why\n\nPython now officially supports `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without pre-built `riscv64` wheels on PyPI, users installing `fonttools` on `linux/riscv64` either fall back to the pure-Python wheel (without the 7 Cython-compiled extensions) or build from source with a C compiler and Cython.\n\n`fonttools` is among the most downloaded packages on PyPI (and a direct dependency of packages including `matplotlib`, `weasyprint`, `pypdf`, and `fpdf2`), and is tracked on the [RISE Python Wheels Dashboard](https://pypi.riseproject.dev/dashboard/). This PR is part of the RISE ecosystem enablement effort for top PyPI packages rather than a response to a specific user bug report.\n\nThis builds on #4071 (which superseded #4069). In #4071, building 12 riscv64 wheels sequentially in a single `ubuntu-24.04-riscv` job took 2h 43m. Splitting the riscv64 builds into parallel per-wheel jobs via `CIBW_BUILD` brings individual job execution time below `ubuntu-24.04-arm`.\n\n## Changes\n\n- Add 14 parallel `ubuntu-24.04-riscv` matrix entries (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` x `manylinux_riscv64`, `musllinux_riscv64`) to `build_wheels` in `.github/workflows/wheels.yml`, following the native `ubuntu-24.04-arm` (`aarch64`) precedent and selecting one wheel per job via `CIBW_BUILD`.\n- Upgrade host `pip` before installing `cibuildwheel` so `cibuildwheel` 4.4+ and `manylinux_2_39_riscv64` tags work on Ubuntu 24.04.\n- Use `${{ matrix.build || matrix.arch }}` in the job name and artifact name so `actions/upload-artifact@v7` produces unique artifacts that `deploy` collects automatically via `actions/download-artifact@v8` (`merge-multiple: true`).\n- Each wheel is tested natively on `ubuntu-24.04-riscv` inside `cibuildwheel` using the existing `tox -c {package}/tox.ini -e py-cy-noextra --installpkg {wheel}` command, with all build and test dependencies resolved from public PyPI.\n\n## Validation and build times\n\nGreen fork run of `.github/workflows/wheels.yml`: https://github.com/riseproject-upstreaming/fonttools--fonttools/actions/runs/51301753835\n\n- All 14 `ubuntu-24.04-riscv` jobs built their wheels and passed `tox -e py-cy-noextra`.\n- Individual `ubuntu-24.04-riscv` job execution time: **30.6-41.4 min** (30.6-39.1 min for GIL builds, 38.5-41.4 min for `cp314t`/`cp315t`), compared to **50.6 min** for `ubuntu-24.04-arm` (`aarch64`) and **36.2 min** for `ubuntu-latest` (`x86_64`) in the same run.\n- Total workflow wall-clock time across all 14 parallel riscv64 jobs (including runner queuing): **66.5 min** (down from 2h 43m in #4071).\n\n*Fork validation note:* The fork run above included two temporary fork-only commits that are excluded from this PR: adding a `pull_request` trigger with `contents: read` to `.github/workflows/wheels.yml` so fork PR CI ran automatically, and disabling GitHub-hosted macOS runners (`macos-latest`, `macos-15-intel`) because macOS runners were unavailable on the fork.\n\n## Runner infrastructure, PyPI storage, and alternatives\n\n- **Runner App:** `ubuntu-24.04-riscv` jobs run on native RISC-V hardware provided by the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App (already installed on `fonttools/fonttools` for #4071; jobs remain queued on repositories where the app is not installed). The app requires `\"Self-hosted runners: read and write\"` on organizations; see [ci.riseproject.dev](https://ci.riseproject.dev/) for installation steps and permission details.\n- **PyPI storage footprint:** The 14 riscv64 wheels add **~85.4 MB** per release (~6.04-6.27 MB per wheel, comparable to `aarch64` at 90.3 MB and `x86_64` at 90.4 MB). Given the PyPI 10 GB project size limit encountered in #4461 (https://github.com/pypi/support/issues/13294), we are happy to trim the matrix if preferred:\n  - 5 `manylinux` GIL wheels (`cp311`-`cp315`): **~30.5 MB** per release (5 parallel jobs).\n  - 7 `manylinux` wheels (`cp311`-`cp315t`, dropping `musllinux`): **~42.7 MB** per release (7 parallel jobs).\n- **QEMU alternative:** If third-party runners are not desired in the release workflow, building via QEMU on GitHub-hosted `ubuntu-latest` is an alternative, though as observed in #4069 that takes over 4 hours and runs tests under emulation rather than natively.",
+    "candidate_tree": "931e822910db5b7d6920896b6bb6b94c2ea04723",
+    "clean_tree": "dd8dd8ee37114092468c8173ef655288f8a6bffe",
+    "commits": [
+      {
+        "message": "ci: Build Linux riscv64 wheels\n\nAdd parallel ubuntu-24.04-riscv matrix entries to .github/workflows/wheels.yml\nfollowing the native ubuntu-24.04-arm (aarch64) precedent, using the RISC-V\nGitHub Runners [1].\n\nBuilding all 14 Linux wheels (cp311-cp315t across manylinux and musllinux)\nsequentially in a single riscv64 job exceeds GitHub Actions' 6-hour limit at\n~31-41 min per wheel on ubuntu-24.04-riscv. Splitting riscv64 into one wheel\nper parallel matrix entry via CIBW_BUILD keeps individual job execution time at\n31-41 min (faster than ubuntu-24.04-arm at ~51 min) and total workflow\nwall-clock time at ~67 min including runner queuing.\n\nUpgrade host pip before installing cibuildwheel so cibuildwheel 4.4+ and\nmanylinux_2_39_riscv64 tags work on Ubuntu 24.04, and include matrix.build in\nthe job and artifact names so upload-artifact@v7 produces unique artifacts\ncollected by download-artifact@v8 (merge-multiple: true) in deploy.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "dd8dd8ee37114092468c8173ef655288f8a6bffe"
+      }
+    ],
+    "head": "1b61bea5144bafdc0c78304aed67d743e9b62a86",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "d69374ad618b930ef0dc3080e31d2d66a4698760326ad61815973460b9187ea2",
+    "text_digest": "ce1e97f66e6767e416927e4705f86eeac4d4e922769e3a80b07809b804677a90",
+    "title": "[ci] Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "d69374ad618b930ef0dc3080e31d2d66a4698760326ad61815973460b9187ea2"
+  },
+  "evidence_id": "submission-rewrite-fonttools--fonttools--197-r3-51951368986",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T13:22:10.678247+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "data": {
+    "approved_head": "f90350de9630c94aa8ea0e9828fc26202c048804",
+    "artifact": {
+      "artifact_id": 17914048444,
+      "expires_at": "2027-01-25T13:25:28Z",
+      "run_id": "51952408065"
+    },
+    "base_sha": "28aaa44bcb7b462997f5e07064ff9ef97bdd27e7",
+    "body": "## Summary\n\nAdd `linux/riscv64` wheel builds (`cp310` through `cp314t`, both `manylinux` and `musllinux`) to `build_wheels` in `.github/workflows/ci.yml`, matching the existing `armv7l` QEMU per-Python-version matrix layout and the sibling `Bluetooth-Devices/dbus-fast#620` pattern.\n\n## Motivation\n\nPython and the broader packaging ecosystem now [officially support `linux/riscv64`](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/). Today, users installing `cached-ipaddress` on `linux/riscv64` fall back to a source build, which is slower and requires a C compiler and Cython build dependencies.\n\n`cached-ipaddress` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and is a runtime dependency of `aiodiscover`. To be transparent about demand, this PR comes from the RISE ecosystem wheel-porting effort rather than a specific user request.\n\n## Changes\n\n- `.github/workflows/ci.yml`: add 12 `qemu: riscv64` matrix rows (`cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t` for both `musllinux` and `manylinux`) to `build_wheels`, reusing the existing `ubuntu-latest` runner, `docker/setup-qemu-action@v4`, and `pypa/cibuildwheel@v3.4.1` steps.\n- No external package index or third-party runner app is required: all build (`Cython`, `poetry-core`, `setuptools`), runtime (`propcache`), and test dependencies are already available on PyPI for `linux/riscv64`.\n\n## Build time and alternatives\n\n- `build_wheels` only runs during releases on `main` (not on pull requests).\n- In fork CI validation, the 12 new `riscv64` QEMU jobs took between 1m28s and 4m16s each (most between 1m42s and 2m25s; `cp314` took 4m16s), comparable to the existing `armv7l` QEMU jobs (1m25s to 2m53s) and shorter than `windows-latest` (6m39s).\n- If you prefer native `ubuntu-24.04-riscv` runners over QEMU in the future (faster builds with fewer matrix rows, though requiring installation of the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App), that is also an option.\n\n## Verification\n\n- Fork CI ([run 51160063401](https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51160063401)): `lint` (`pre-commit`, including `prettier --tab-width 2` and `check-yaml`) and all 12 `riscv64` wheel jobs (`cp310` through `cp314t`, `manylinux` and `musllinux`) passed.\n- Fork CI ([run 51065307615](https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51065307615)): `Lint Commit Messages` (`commitlint`) and `lint` passed cleanly on the non-debug `ci: add riscv64 wheels` commit without `continue-on-error`.\n- Local `linux/riscv64` Ubuntu 24.04 container: built the Cython wheel (`REQUIRE_CYTHON=1`, Python 3.12), confirmed the compiled `ipaddress.cpython-312-riscv64-linux-gnu.so` extension imports, and passed the full test suite (85/85 tests).\n- Temporary fork-only CI adjustments used during validation in run 51160063401 (none of which are included in this PR):\n  - Temporarily removed `needs: [release]`, the `if:` gate, and the release-tag checkout `ref:` on `build_wheels` (and gated `upload_pypi` off `pull_request`) so `build_wheels` ran on the fork PR.\n  - Temporarily dropped `macos-13` (retired) and `macos-latest` (unavailable on the fork) from `build_wheels`, set `fail-fast: false` on `build_wheels`, and disabled `test` and `codspeed_benchmark`, which were failing upstream at `snok/install-poetry@v1.4.1` with HTTP 403 ([upstream run 50869744560](https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560)).\n  - Temporarily set `continue-on-error: true` on `commitlint` for the fork-only debug commits.",
+    "candidate_tree": "461547c6a9f3744062813f47989647d5a8cdbce8",
+    "clean_tree": "6823f143177400983f0aff8fe8d05074fdf0e46a",
+    "commits": [
+      {
+        "message": "ci: add riscv64 wheels\n\nAdd 12 QEMU riscv64 wheel build rows (cp310 through cp314t, manylinux\nand musllinux) to build_wheels in .github/workflows/ci.yml, matching\nthe existing armv7l matrix layout so Linux riscv64 users receive\npre-built wheels on PyPI instead of building from source.\n\nVerified all 12 riscv64 wheel jobs in fork CI via QEMU, and verified\nthe Cython extension wheel build (REQUIRE_CYTHON=1) and full pytest\nsuite (85/85 passed) in a linux/riscv64 Ubuntu 24.04 container.",
+        "tree": "6823f143177400983f0aff8fe8d05074fdf0e46a"
+      }
+    ],
+    "head": "5040882b26ebf48df0be1fc7e8be574c68526f4e",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "5eb59293f409dd4535ec3ccbf121fbf097b39033c0a2268a01337c85485959ba",
+    "text_digest": "3c7dd753e70de781312234708e9b4eb147c1c97df31320bf12613784ecc0c4b1",
+    "title": "ci: add riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "5eb59293f409dd4535ec3ccbf121fbf097b39033c0a2268a01337c85485959ba"
+  },
+  "evidence_id": "submission-rewrite-bluetooth-devices--cached-ipaddress--96-r5-51952408065",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
