@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-26T21:33:05.338514+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "data": {
+    "approved_head": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "artifact": {
+      "artifact_id": 17936842164,
+      "expires_at": "2027-01-25T21:29:35Z",
+      "run_id": "52009553941"
+    },
+    "base_sha": "43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e",
+    "body": "Changes proposed in this pull request:\n\n* Bump `cmake` in `.github/workflows/wheels.yml` (`CIBW_BEFORE_ALL_LINUX`) from `3.31.6` to `4.5.1` across all Linux architectures, since PyPI publishes prebuilt `manylinux` and `musllinux` `riscv64` wheels for `cmake` only from `4.1.0` onward (`libheif/build_libs.py` already passes `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for `x265`).\n* Add `riscv64` to the `build-linux` matrix (`manylinux` and `musllinux`) using the native `ubuntu-24.04-riscv` runner from [RISC-V GitHub Runners](https://ci.riseproject.dev/), matching the existing `ubuntu-24.04-arm` precedent for `aarch64`.\n* Set `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT` on `riscv64` only so `pillow>=13.0.0` and optional `numpy` install as prebuilt wheels during wheel tests while those packages do not yet publish `riscv64` wheels on PyPI.\n* Update `EXPECTED_DISTS` from `67` to `81` for the 14 new CPython `riscv64` wheels (7 `manylinux` and 7 `musllinux`; PyPy has no `riscv64` builds).\n* Update the `Wheels` table in `README.md` to document `riscv64` support for `manylinux` and `musllinux`.\n\n### Motivation\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt wheels on PyPI, users installing `pillow-heif` on `riscv64` must compile `x265`, `libde265`, `libheif`, and the C extension from source.\n\n`pillow-heif` is among the most downloaded packages on PyPI and is tracked on the [RISE riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/) (currently built downstream without patches). We are not aware of any user requesting `riscv64` wheels for `pillow-heif` yet; this pull request is part of the RISE effort to upstream `riscv64` wheel builds directly to high-impact PyPI projects.\n\n### Runner setup, build time, and alternatives\n\n* **Runner App:** `ubuntu-24.04-riscv` is a third-party self-hosted runner (not GitHub-hosted) provided by the [RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App. On a personal-account repository, installing the App requires the `Administration: read and write` permission (needed by GitHub to register self-hosted runners on personal repositories). Until the App is installed following the [installation instructions](https://ci.riseproject.dev/), `riscv64` jobs remain queued and are cancelled after 24 hours.\n* **Alternative without a third-party App:** If you prefer not to install a third-party runner App in this repository or its release workflow, we can switch the `riscv64` rows to run under QEMU on GitHub-hosted `ubuntu-24.04` runners instead. That avoids external infrastructure, at the cost of roughly 10-15x slower builds and emulated rather than native test execution.\n* **Build time:** In [fork CI run 51949406525](https://github.com/riseproject-upstreaming/bigcat88--pillow_heif/actions/runs/51949406525) (PR build covering `cp311` and `cp315` with cached native dependencies), `manylinux • riscv64` took ~28 min and `musllinux • riscv64` took ~30 min, compared to ~10-16 min for `x86_64` and `aarch64` (`manylinux • x86_64`: ~10 min, `manylinux • aarch64`: ~11 min, `musllinux • x86_64`: ~16 min, `musllinux • aarch64`: ~12 min).\n\n### Testing notes\n\nAll 6 Linux wheel jobs (`manylinux` and `musllinux` on `x86_64`, `aarch64`, and `riscv64`), `windows • arm64`, `Source distribution`, `Check dists`, and `Upload coverage` passed on the development fork in [run 51949406525](https://github.com/riseproject-upstreaming/bigcat88--pillow_heif/actions/runs/51949406525).\n\nThe fork CI run temporarily disabled `build-macos` (`macos-latest` was unavailable on the fork and `macos-15-intel` currently fails upstream on `master`) and `windows • x86_64` (which currently fails upstream on `master` in [upstream run 51885640031](https://github.com/bigcat88/pillow_heif/actions/runs/51885640031)). Those temporary fork-only commits are excluded from this pull request.\n",
+    "candidate_tree": "4584e03e4745fa5f3ca4917d3eca6bae050cf884",
+    "clean_tree": "f832c99cc6d6909979b4a4a4e162e2aaf03255bd",
+    "commits": [
+      {
+        "message": "ci: bump cmake to 4.5.1 in Linux wheel builds\n\nUpdate the Linux wheel build cmake pin in .github/workflows/wheels.yml\nfrom 3.31.6 to 4.5.1 across all architectures.\n\nPyPI publishes manylinux and musllinux riscv64 wheels for cmake only\nfrom 4.1.0 onward, so cmake==3.31.6 would build cmake from source on\nriscv64. cmake==4.5.1 ships prebuilt manylinux and musllinux wheels\nfor x86_64, aarch64, and riscv64, and libheif/build_libs.py already\npasses -DCMAKE_POLICY_VERSION_MINIMUM=3.5 for x265.",
+        "tree": "1bd4b5329c18547e0511e77d95474ca17eaca4e1"
+      },
+      {
+        "message": "ci: build Linux riscv64 wheels\n\nAdd riscv64 to the build-linux matrix in .github/workflows/wheels.yml\nusing the native ubuntu-24.04-riscv runner provided by RISC-V GitHub\nRunners [1], matching the existing ubuntu-24.04-arm precedent for\naarch64.\n\n- Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\n  PIP_PREFER_BINARY=true in CIBW_TEST_ENVIRONMENT on riscv64 so\n  pillow>=13.0.0 and numpy install as prebuilt wheels during tests.\n- Update EXPECTED_DISTS from 67 to 81 for the 14 new CPython riscv64\n  wheels (7 manylinux and 7 musllinux; PyPy has no riscv64 builds).\n- Document riscv64 support for manylinux and musllinux in the README.md\n  Wheels table.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "f832c99cc6d6909979b4a4a4e162e2aaf03255bd"
+      }
+    ],
+    "head": "149da488a2029844544780728e413238f14282fb",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "85b9ca2ed488b726afe30424a9746345437e760dacbcbedb47e38085f3a62caf",
+    "text_digest": "18a524ec3632fdd171d1e6ac389e5d615f8c7e63aceaeb970cf38384fb39118a",
+    "title": "ci: build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "85b9ca2ed488b726afe30424a9746345437e760dacbcbedb47e38085f3a62caf"
+  },
+  "evidence_id": "submission-rewrite-bigcat88--pillow_heif--696-r6-52009553941",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-26T21:33:05.338514+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "data": {
+    "artifact": {
+      "artifact_id": 17936842164,
+      "run_id": "52009553941"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "3120f68eca60ba884c35ed32aad0fd359d759c39"
+      },
+      "series": {
+        "bytes": 5187,
+        "sha256": "85b9ca2ed488b726afe30424a9746345437e760dacbcbedb47e38085f3a62caf",
+        "text": "From 79d67c56b6980b66911e17971f67ef0e2d49467d Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Sat, 26 Dec 2026 11:42:49 +0000\nSubject: [PATCH 1/2] ci: bump cmake to 4.5.1 in Linux wheel builds\n\nUpdate the Linux wheel build cmake pin in .github/workflows/wheels.yml\nfrom 3.31.6 to 4.5.1 across all architectures.\n\nPyPI publishes manylinux and musllinux riscv64 wheels for cmake only\nfrom 4.1.0 onward, so cmake==3.31.6 would build cmake from source on\nriscv64. cmake==4.5.1 ships prebuilt manylinux and musllinux wheels\nfor x86_64, aarch64, and riscv64, and libheif/build_libs.py already\npasses -DCMAKE_POLICY_VERSION_MINIMUM=3.5 for x265.\n---\n .github/workflows/wheels.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 600418c..2a1c65a 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -109,7 +109,7 @@ jobs:\n           CIBW_BEFORE_ALL_LINUX: |\n             set -e\n             ${{ env.INSTALL_OS_PACKAGES }}\n-            python3 -m pip install cmake==3.31.6\n+            python3 -m pip install cmake==4.5.1\n             python3 {package}/libheif/build_libs.py\n             chmod -R a+rX \"$BUILD_DIR\" || true\n           CIBW_ENVIRONMENT_LINUX: >-\n-- \n2.56.1\n\n\nFrom dc7f9514213a36afaae29de63dbb448d5a079182 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Sat, 26 Dec 2026 11:42:50 +0000\nSubject: [PATCH 2/2] ci: build Linux riscv64 wheels\n\nAdd riscv64 to the build-linux matrix in .github/workflows/wheels.yml\nusing the native ubuntu-24.04-riscv runner provided by RISC-V GitHub\nRunners [1], matching the existing ubuntu-24.04-arm precedent for\naarch64.\n\n- Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\n  PIP_PREFER_BINARY=true in CIBW_TEST_ENVIRONMENT on riscv64 so\n  pillow>=13.0.0 and numpy install as prebuilt wheels during tests.\n- Update EXPECTED_DISTS from 67 to 81 for the 14 new CPython riscv64\n  wheels (7 manylinux and 7 musllinux; PyPy has no riscv64 builds).\n- Document riscv64 support for manylinux and musllinux in the README.md\n  Wheels table.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 9 ++++++---\n README.md                    | 5 +++--\n 2 files changed, 9 insertions(+), 5 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 2a1c65a..17652b5 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -25,7 +25,7 @@ concurrency:\n   cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n \n env:\n-  EXPECTED_DISTS: 67\n+  EXPECTED_DISTS: 81\n \n jobs:\n   check-version:\n@@ -65,12 +65,12 @@ jobs:\n   build-linux:\n     name: ${{ matrix.libc }} • ${{ matrix.arch }}\n     needs: check-version\n-    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}\n+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || (matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv' || 'ubuntu-24.04') }}\n     strategy:\n       fail-fast: false\n       matrix:\n         libc: [ manylinux, musllinux ]\n-        arch: [ x86_64, aarch64 ]\n+        arch: [ x86_64, aarch64, riscv64 ]\n \n     steps:\n       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n@@ -116,6 +116,9 @@ jobs:\n             PH_RELEASE_TESTS=1\n             BUILD_DIR=/host${{ github.workspace }}/.ph-deps\n             ${{ github.event_name != 'push' && format('COVERAGE_OUT=/host{0}/coverage-data', github.workspace) || '' }}\n+          # Pillow and NumPy do not yet publish riscv64 wheels on PyPI; use the RISE index for wheel tests\n+          CIBW_TEST_ENVIRONMENT: >-\n+            ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}\n \n       - name: Save dependencies cache\n         if: github.event_name != 'push' && steps.deps-cache.outputs.cache-hit != 'true'\ndiff --git a/README.md b/README.md\nindex bea5e05..c6c942e 100644\n--- a/README.md\n+++ b/README.md\n@@ -142,7 +142,7 @@ if im.info[\"depth_images\"]:\n \n ### Wheels\n \n-| **_Wheels table_** | macOS<br/>Intel | macOS<br/>Silicon | Windows* | musllinux* | manylinux* |\n+| **_Wheels table_** | macOS<br/>Intel | macOS<br/>Silicon | Windows* | musllinux&ast;&ast; | manylinux&ast;&ast; |\n |--------------------|:---------------:|:-----------------:|:------------:|:----------:|:----------:|\n | CPython 3.11       |        ✅        |         ✅         |      ✅       |     ✅      |     ✅      |\n | CPython 3.12       |        ✅        |         ✅         |      ✅       |     ✅      |     ✅      |\n@@ -154,4 +154,5 @@ if im.info[\"depth_images\"]:\n | PyPy 3.11 v8.0     |        ✅        |         ✅         |      ✅       |    N/A     |     ✅      |\n | PyPy 3.12 v8.0     |        ✅        |         ✅         |      ✅       |    N/A     |     ✅      |\n \n-&ast; **x86_64**, **aarch64** wheels.\n+&ast; **x86_64**, **aarch64** wheels.<br/>\n+&ast;&ast; **x86_64**, **aarch64**, **riscv64** wheels.\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e and cherry-picked 38cc40be3a18d79a5c864c86db210d7ee58d309c (cmake 4.5.1 bump) and 2622ddfb84f4c74e0e2114076dcb48992d932717 (riscv64 wheel builds + README.md), leaving out both {debug} commits.",
+          "evidence": "git rev-parse confirmed identical trees: commit 1 tree 1bd4b5329c18547e0511e77d95474ca17eaca4e1, commit 2 tree f832c99cc6d6909979b4a4a4e162e2aaf03255bd; series.mbox sha256 85b9ca2ed488b726afe30424a9746345437e760dacbcbedb47e38085f3a62caf.",
+          "lesson": "Keeping the prerequisite cmake upgrade separate from the riscv64 enablement matches the owner's review feedback and upstream squash-merge workflow.",
+          "outcome": "adopted",
+          "title": "Cherry-pick 2 non-debug commits onto base_sha without squashing"
+        },
+        {
+          "description": "Drafted text.md following .github/PULL_REQUEST_TEMPLATE.md and upstream-engagement.md; after Round 1 flagged missing personal-account Runner App permission disclosure and two P2 wording improvements, updated text.md and verified in Round 2.",
+          "evidence": "Round 2 reviewers (2 fresh children) both returned verdict OK with zero findings; text_digest 18a524ec3632fdd171d1e6ac389e5d615f8c7e63aceaeb970cf38384fb39118a.",
+          "lesson": "Personal-account repositories require explicitly disclosing the Administration: read and write permission and 24-hour queue timeout for RISC-V GitHub Runners.",
+          "outcome": "adopted",
+          "title": "Iterated PR description through 2 review rounds"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the non-debug commits of base_sha..expected_head on branch rewrite in ./fork without changing any code",
+          "why": "Drop the two fork-only {debug} commits while preserving exact commit order, intermediate trees, and final non-debug tree"
+        },
+        {
+          "what": "Draft the upstream PR title and description matching .github/PULL_REQUEST_TEMPLATE.md, plan contribution_guidelines, and upstream-engagement rules",
+          "why": "Ensure maintainers have the required template section, motivation, RISE links, personal-account runner App permission disclosure, QEMU alternative, build times, and fork CI notes"
+        },
+        {
+          "what": "Run a 2-round independent review loop on series.mbox and text.md",
+          "why": "Verify commit rules, template compliance, upstream engagement completeness, and tree equivalence before delivery"
+        }
+      ],
+      "contribution_id": "bigcat88--pillow_heif/696",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "17a793518e198916a5b9653621142c52e8e1467235ccac7dbb14074564d9faea",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md did not state that ubuntu-24.04-riscv is a third-party self-hosted runner, that personal-account installation requires Administration: read and write permission, or that queued jobs cancel after 24 hours.",
+            "resolution": "Updated Runner App bullet in text.md with explicit self-hosted runner, Administration: read and write permission, and 24-hour cancellation details, and removed redundant bare URL; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Runner App bullet omitted personal-account permission and 24h queue timeout"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said GitHub-hosted macOS runners were unavailable on the fork, whereas only macos-latest had no_runner while macos-15-intel ran and hit the upstream Homebrew nasm failure.",
+            "resolution": "Narrowed wording to state macos-latest was unavailable on the fork; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Overstated macOS runner unavailability in fork CI notes"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said 'an open user issue requesting riscv64 wheels in this repository yet' rather than plainly stating no known user demand.",
+            "resolution": "Updated to 'We are not aware of any user requesting riscv64 wheels for pillow-heif yet'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Demand disclosure could be stated more plainly"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Neither commit body includes how the change was tested, though body_required is false and these are CI/README configuration commits.",
+            "resolution": "Deferred: upstream squash-merges PRs and full CI testing evidence is documented in the PR description; confirmed acceptable in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit bodies do not include a testing sentence"
+          }
+        ],
+        "round_digests": [
+          "85b9ca2ed488b726afe30424a9746345437e760dacbcbedb47e38085f3a62caf",
+          "85b9ca2ed488b726afe30424a9746345437e760dacbcbedb47e38085f3a62caf"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds completed with fresh read-only reviewers. Round 1 (3 reviewers) verified tree equivalence, commit rules, and template compliance, and raised 1 P1 (missing personal-account Runner App permission and 24h timeout disclosure in text.md) plus 3 P2 notes. Fixed the P1 and 2 P2 text items and deferred the optional P2 commit-body note. Round 2 (2 fresh reviewers) confirmed all fixes cleanly with verdict OK and zero remaining P0/P1 findings.",
+        "text_digest": "18a524ec3632fdd171d1e6ac389e5d615f8c7e63aceaeb970cf38384fb39118a"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for bigcat88/pillow_heif from approved head 3120f68eca60ba884c35ed32aad0fd359d759c39: cherry-picked the 2 non-debug commits onto base_sha 43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e on branch rewrite with identical trees, drafted the PR title and description following .github/PULL_REQUEST_TEMPLATE.md and upstream engagement rules, and passed a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite commits against approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == 38cc40b^{tree} (1bd4b5329c18547e0511e77d95474ca17eaca4e1); HEAD^{tree} == 2622ddf^{tree} (f832c99cc6d6909979b4a4a4e162e2aaf03255bd).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and hygiene verification on series.mbox",
+          "evidence": "2 commits <= 3, ci: prefix, lowercase subjects <= 72 chars, no trailing period, body lines <= 71 chars, RISC-V GitHub Runners [1] footer present, no AI mentions or U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template and upstream engagement review (2 rounds)",
+          "evidence": "Round 1 (3 reviewers) found 1 P1 and 3 P2s; P1 and 2 P2s fixed in text.md; Round 2 (2 fresh reviewers) returned OK with zero findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "bigcat88--pillow_heif/696@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:53:08.091699+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "52009553941"
+    }
+  },
+  "digests": {
+    "report": "320491c86e8b1f6e115892497ed539aef7ba9b3f1f4d58eb0e1f62b52c435327"
+  },
+  "evidence_id": "report-bigcat88--pillow_heif--696-r6-52009553941",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for bigcat88/pillow_heif from approved head 3120f68eca60ba884c35ed32aad0fd359d759c39: cherry-picked the 2 non-debug commits onto base_sha 43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e on branch rewrite with identical trees, drafted the PR title and description following .github/PULL_REQUEST_TEMPLATE.md and upstream engagement rules, and passed a 2-round independent review loop."
+}
