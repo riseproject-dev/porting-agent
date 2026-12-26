@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-26T13:33:06.356479+00:00",
+  "contribution_id": "thewhaleking--cyscale/636",
+  "data": {
+    "artifact": {
+      "artifact_id": 17914253659,
+      "run_id": "51953572220"
+    },
+    "changed_files": [
+      ".github/workflows/deploypypi.yml"
+    ],
+    "head_after": "faae883d517819a8b35cdef454c7329d1f12d95e",
+    "head_before": "6bb2cf0ee6fe101357bc69a127cc4e7e07bddc03",
+    "patch": {
+      "base": "6bb2cf0ee6fe101357bc69a127cc4e7e07bddc03",
+      "head": "faae883d517819a8b35cdef454c7329d1f12d95e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/thewhaleking--cyscale"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset ./fork to base_sha 115729438819cf419d981a45f802a78fd07c9446, committed the 1-line addition of ubuntu-24.04-riscv to matrix.os in .github/workflows/deploypypi.yml keeping actions/setup-python@v6, and cherry-picked the three fork-only {debug} commits (pull_request trigger/guards, macos-* removal, dependency-review disable).",
+          "evidence": "Head 9c387e242bb9bfdc4177e4210da12c5fb560383e; net diff vs expected_head 6bb2cf0ee6fe101357bc69a127cc4e7e07bddc03 touches only .github/workflows/deploypypi.yml; pinned riscv64 YAML check exited 0 (log sha256 f918aa2e5108a9933198bd4c28d169bdb9154ba74e4dd1903d0b90761fb8e0e7); 3/3 reviewers OK.",
+          "lesson": "When python-version is preinstalled in the ubuntu-24.04-riscv toolcache and check-latest is unset, actions/setup-python@v6 needs neither mirror: nor an upgrade to v7.1.0.",
+          "outcome": "adopted",
+          "title": "Rewrite series from base_sha removing mirror: and setup-python v7.1.0 upgrade"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified CPython 3.12 toolcache availability on ubuntu-24.04-riscv via riseproject-dev/riscv-runner runner/images/Dockerfile.ubuntu.",
+          "why": "Confirm actions/setup-python@v6 resolves python-version: '3.12' locally on ubuntu-24.04-riscv without mirror: or v7.1.0."
+        },
+        {
+          "what": "Rewrote riscv64-dev on base_sha 115729438819cf419d981a45f802a78fd07c9446 with 1 non-debug commit adding ubuntu-24.04-riscv and the 3 existing {debug} commits.",
+          "why": "Address owner @luhenry's review comment #5060632453 without introducing a revert commit or keeping an unused actions/setup-python@v7.1.0 upgrade."
+        }
+      ],
+      "contribution_id": "thewhaleking--cyscale/636",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "45b2a09754377d595bb2476c53965474af1c309e6272b92131e828ff337e54dd",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a3091181ec1504a1bf37a4286806213e7b71f6caa38c8359af3e354ccba6a5ea"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (sha256 a3091181ec1504a1bf37a4286806213e7b71f6caa38c8359af3e354ccba6a5ea) with 3 parallel independent reviewers covering correctness/regressions, CI/YAML validation, and simplicity/scope/security/owner-steering. All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64-dev series from base_sha to remove the unnecessary mirror: input on actions/setup-python and drop the coupled v7.1.0 upgrade per @luhenry's review comment #5060632453, while preserving all three fork-only {debug} commits. Verified workflow YAML in the pinned linux/riscv64 image and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riseproject-dev/riscv-runner Dockerfile.ubuntu toolcache inspection",
+          "evidence": "Confirmed PYTHON312_VERSION is copied into /opt/hostedtoolcache/Python/${PYTHON312_VERSION}/riscv64 with riscv64.complete (SHA bb974225d582300f79d49bea5fe330d90d93e3c1).",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned linux/riscv64 image uname -m and workflow YAML validation",
+          "evidence": "Exit 0, log sha256 f918aa2e5108a9933198bd4c28d169bdb9154ba74e4dd1903d0b90761fb8e0e7: riscv64 arch confirmed, deploypypi.yml uses actions/setup-python@v6 without mirror:, ubuntu-24.04-riscv present, macos-* absent, dependency-review if: false.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop on series.mbox",
+          "evidence": "Round 1 on sha256 a3091181ec1504a1bf37a4286806213e7b71f6caa38c8359af3e354ccba6a5ea: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "thewhaleking--cyscale/636@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T13:02:30.694542+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51953572220"
+    }
+  },
+  "digests": {
+    "report": "293be78f969710921059a0d5f2ac3a7d0146dee5e8e4c75cccf4dc9867f6332a"
+  },
+  "evidence_id": "report-thewhaleking--cyscale--636-r6-51953572220",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64-dev series from base_sha to remove the unnecessary mirror: input on actions/setup-python and drop the coupled v7.1.0 upgrade per @luhenry's review comment #5060632453, while preserving all three fork-only {debug} commits. Verified workflow YAML in the pinned linux/riscv64 image and passed a 3-reviewer independent review loop cleanly."
+}

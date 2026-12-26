@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T13:33:06.356479+00:00",
+  "cause": {
+    "id": "ci-1507559262-51946484776-1",
+    "type": "observation"
+  },
+  "contribution_id": "magicstack--uvloop/656",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5cc8580199d7f92b3343866b4eef4b2a0220c383",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51954796534
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

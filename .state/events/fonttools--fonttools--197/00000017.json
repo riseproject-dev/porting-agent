@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T13:33:06.356479+00:00",
+  "cause": {
+    "id": "upstream-branch-c03ed64508781ec91d2ed8714718178aa3802c89",
+    "type": "tick"
+  },
+  "contribution_id": "fonttools--fonttools/197",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/test.yml, .github/workflows/wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "c03ed64508781ec91d2ed8714718178aa3802c89",
+    "series_head": "1b61bea5144bafdc0c78304aed67d743e9b62a86",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51954796534
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

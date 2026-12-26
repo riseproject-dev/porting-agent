@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T13:33:06.356479+00:00",
+  "cause": {
+    "id": "upstream-branch-27765e9ca0aa7294e8b04ec0e2f43a0c6655aac9",
+    "type": "tick"
+  },
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "27765e9ca0aa7294e8b04ec0e2f43a0c6655aac9",
+    "series_head": "5040882b26ebf48df0be1fc7e8be574c68526f4e",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51954796534
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}

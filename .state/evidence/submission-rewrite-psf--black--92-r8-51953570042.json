@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T13:33:06.356479+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "approved_head": "23fa340a3ac78920cddbe309246ec7985e94a15e",
+    "artifact": {
+      "artifact_id": 17913869273,
+      "expires_at": "2027-01-25T13:36:53Z",
+      "run_id": "51953570042"
+    },
+    "base_sha": "c518f0f3ee40638905451910a193891d7d969e77",
+    "body": "### Description\n\n#### Why\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, `black` publishes mypyc-compiled wheels on PyPI for Linux x86_64, macOS, and Windows (AMD64 and ARM64), while Linux `riscv64` users fall back to the slower pure-Python wheel (`py3-none-any`) instead of getting the ~2x performance speedup of compiled wheels.\n\n`black` is one of the most widely depended-upon Python packages (over 770 direct PyPI reverse dependents) and is tracked on the [RISE dashboard of riscv64 Python wheels](https://pypi.riseproject.dev/dashboard/). To be transparent about demand, this contribution comes from the RISE RISC-V Python ecosystem enablement effort rather than a specific upstream user issue.\n\n#### What this PR changes\n\n- `.github/workflows/pypi_upload.yml`: Adds a `linux --archs riscv64` matrix entry on `ubuntu-24.04-riscv` to both `generate full matrix` (CPython 3.11-3.15) and `generate partial matrix` (`cp311-*` on PRs and pushes to `main`), following the existing native-per-architecture runner pattern (`windows-11-arm`). Sets `CIBW_TEST_ENVIRONMENT` only on `ubuntu-24.04-riscv` so `pip` prefers binary wheels from `https://pypi.riseproject.dev/simple` for test dependencies lacking public PyPI `riscv64` wheels (such as `frozenlist`, a transitive dependency of `aiohttp`) while preserving source fallback. `cibuildwheel==4.4.0` natively pins `quay.io/pypa/manylinux_2_39_riscv64`, and `publish-mypyc` publishes the resulting wheels automatically on release.\n- `pyproject.toml`: Updates the `[tool.cibuildwheel]` architecture comment to include `riscv64`.\n- `docs/faq.md`: Updates the compiled mypyc wheel platform list to include Linux RISC-V alongside x86.\n- `CHANGES.md`: Adds a concise entry under `### Packaging`. (Currently references `(#1)` from fork development; to be updated to this PR's number once opened.)\n\n#### Cost, runner setup, and alternatives\n\n- **Runner GitHub App**: `ubuntu-24.04-riscv` is provided by the [RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App. Installing the app on the repository (see the [installation instructions](https://ci.riseproject.dev/)) grants only the runner registration permissions needed to attach self-hosted `ubuntu-24.04-riscv` runners. Until the app is installed, the `ubuntu-24.04-riscv` job stays queued.\n- **Alternative (QEMU)**: If maintainers prefer not to install a third-party runner app in the release workflow, we can switch the `riscv64` build to run via QEMU (`docker/setup-qemu-action`) on GitHub-hosted `ubuntu-latest` instead. Note that QEMU emulation makes mypyc C compilation roughly 10-15x slower and does not test on native `riscv64` hardware.\n- **Build time and CPU**: On `ubuntu-24.04-riscv` in fork CI, building and testing `cp311-manylinux_riscv64` took ~24m50s (`Run cibuildwheel`: ~24m03s), compared to ~3m08s for `cp311-manylinux_x86_64` on `ubuntu-latest` and ~3m10s for `cp315-win_amd64` on `windows-latest` in the same run. PRs and pushes to `main` run only the partial matrix (`cp311-*`, one riscv64 job per run); the full `cp311`-`cp315` matrix runs only on releases or with the `ci: build all wheels` label. Note that fork CI exercised only the unlabeled partial matrix (`cp311-manylinux_riscv64`, plus `cibuildwheel --print-build-identifiers` for `cp311`-`cp315`); applying the `ci: build all wheels` label on this PR once the runner app is installed will verify `cp312`-`cp315` before merge.\n- **Third-party test index**: If maintainers prefer not to set `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` even inside `CIBW_TEST_ENVIRONMENT`, we can drop that environment variable so `frozenlist` builds from its public PyPI sdist during tests.\n- **Fork CI adjustments**: On the development fork, two temporary commits disabled `macos-latest` runners in `.github/workflows/test.yml` and `.github/workflows/pypi_upload.yml` because hosted macOS runners were unavailable on the fork; those temporary commits are not included in this PR. Also note that `zizmor.yml` could not run SARIF upload on the fork (`security-events: write`), though no action pins or permissions were weakened.\n\n### Checklist - did you ...\n\n- [x] Implement any code style changes under the `--preview` style, following the stability policy? (N/A: packaging and CI workflow change only, no code style changes.)\n- [x] Add an entry in `CHANGES.md` if necessary? (Added under `### Packaging`; currently references `(#1)` from fork development and will be updated to this PR's number.)\n- [x] Add / update tests if necessary? (Every built `manylinux_riscv64` wheel runs the existing `cibuildwheel` pytest suite via `test-command`.)\n- [x] Add new / update outdated documentation? (Updated `docs/faq.md` mypyc platform support section and `pyproject.toml` comment.)",
+    "candidate_tree": "db85f5d4786a9ad8024c77b3bb96558cae6c3863",
+    "clean_tree": "eabd5ae45bcbc48f94aea292e9e15065a4c43f55",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 mypyc wheel builds\n\nBuild and publish mypyc-compiled manylinux wheels for Linux riscv64 in\n.github/workflows/pypi_upload.yml using ubuntu-24.04-riscv from the\nRISC-V GitHub Runners [1], following the existing native-per-architecture\nrunner pattern used for windows-11-arm.\n\nSet CIBW_TEST_ENVIRONMENT for ubuntu-24.04-riscv so pip prefers binary\nwheels from the RISE Python Wheels index for test dependencies without\npublic PyPI riscv64 wheels (such as frozenlist) while preserving source\nfallback. Update pyproject.toml, docs/faq.md, and CHANGES.md accordingly.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "eabd5ae45bcbc48f94aea292e9e15065a4c43f55"
+      }
+    ],
+    "head": "79a8f31ee9b164c97b2ddf184f31ae76d8128ace",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "5c63512b82068153e2156f12d75e72ed41f3c9db15f6ee1320b770e7ec7a0562",
+    "text_digest": "77edb929bb4954809eaedc5cf5de0eecae9eb8f14e6e4bc564804181b630b0d6",
+    "title": "Add Linux riscv64 mypyc wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "5c63512b82068153e2156f12d75e72ed41f3c9db15f6ee1320b770e7ec7a0562"
+  },
+  "evidence_id": "submission-rewrite-psf--black--92-r8-51953570042",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

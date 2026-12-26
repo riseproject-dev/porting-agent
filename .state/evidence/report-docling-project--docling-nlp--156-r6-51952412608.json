@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-26T13:33:06.356479+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "artifact": {
+      "artifact_id": 17914613307,
+      "run_id": "51952412608"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "8f7d20cfa1f4595415d24e0d4599c5396fa96602",
+    "head_before": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+    "patch": {
+      "base": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+      "head": "8f7d20cfa1f4595415d24e0d4599c5396fa96602",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/docling-project--docling-nlp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked commits 1 (setup-uv@v7) and 2 (uv sync --only-group build) onto base_sha b9107f1b, recreated commit 3 (ci: add linux riscv64 wheel builds) with only the ubuntu-24.04-riscv matrix row, Python 3.10 exclusion, and comment update (restoring python-version: ${{ matrix.python-version }} on setup-uv@v7), and cherry-picked the 3 fork-only {debug} commits on top.",
+          "evidence": "Diff against expected_head f3f80da0 modifies only .github/workflows/wheels.yml; YAML check passed (exit 0, sha256 eba5119b51cb91cf3b3818500be4a960a31f1846e80b31bafc49cab59ba6a400); uv 0.14.0 downloaded cpython-3.11.18-linux-riscv64gc-gnu and resolved cp311-manylinux_riscv64 (exit 0, sha256 3026235f87e10d0e3fce4d8be39c890d14d0dbb44fa9989a5aa51056bf5ccb03); Round 1 review loop 3/3 OK.",
+          "lesson": "uv ships managed python-build-standalone cpython-3.x-linux-riscv64gc-gnu builds for Python 3.11-3.14, so astral-sh/setup-uv@v7 alone provisions CPython on ubuntu-24.04-riscv without actions/setup-python or the RISE mirror.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha without setup-python workaround"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote the riscv64-dev branch from base_sha b9107f1b, folding the removal of the actions/setup-python workaround into commit 3 (ci: add linux riscv64 wheel builds) and preserving commits 1, 2, and the three {debug} commits.",
+          "why": "Review comment 5060620284 from @luhenry requested dropping the setup-python/RISE mirror workaround and using setup-uv@v7 managed riscv64 CPython builds directly."
+        },
+        {
+          "what": "Validated workflow YAML and tested uv 0.14.0 managed riscv64 CPython download, uv sync --only-group build, and cibuildwheel identifier resolution in the linux/riscv64 reproduction container.",
+          "why": "Confirm that uv downloads managed linux-riscv64gc-gnu CPython builds for Python 3.11-3.14 and works cleanly with the workflow's UV_NO_SYNC=1 and --only-group build setup."
+        }
+      ],
+      "contribution_id": "docling-project--docling-nlp/156",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "Switched to downloading the prebuilt uv-riscv64gc-unknown-linux-gnu.tar.gz binary directly from GitHub Releases, which succeeded immediately (exit 0, sha256 3026235f87e10d0e3fce4d8be39c890d14d0dbb44fa9989a5aa51056bf5ccb03).",
+          "what": "Initial container curl of https://astral.sh/uv/install.sh returned HTTP 403 (egress allowlist) and pip install --upgrade pip uv timed out under QEMU because pip 24.0 attempted to build uv from source."
+        }
+      ],
+      "history_digest": "062d3c7ddf22a32e91ad8319fd3a6637f1c70bea53efe848cc96a1a2ed9ff03e",
+      "open_items": [
+        "Observe live fork CI on ubuntu-24.04-riscv after push to confirm all four manylinux_riscv64 wheel jobs (Python 3.11-3.14) pass with uv managed linux-riscv64gc-gnu CPython downloads."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "61022a598e22c2fbff0dceb034de401862ed90ea127e7f406862dd6bb5aa97a8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers (correctness/feedback compliance, CI/validation coverage, and simplicity/scope/security/conventions) against series.mbox (sha256 61022a598e22c2fbff0dceb034de401862ed90ea127e7f406862dd6bb5aa97a8). All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the 6-commit series on base_sha b9107f1b to address @luhenry's review comment 5060620284: removed the Set up Python [riscv64] step, RISE python-versions mirror, and RISCV_PYTHON_PATH/UV_PYTHON env overrides from commit 3 (ci: add linux riscv64 wheel builds), restoring python-version: ${{ matrix.python-version }} on astral-sh/setup-uv@v7 while keeping setup-uv@v7, uv sync --only-group build, the Python 3.10 exclusion, and the three fork-only {debug} commits. Verified in the linux/riscv64 reproduction container that uv 0.14.0 downloads managed cpython-3.11.18-linux-riscv64gc-gnu (3.11-3.14 available) and resolves cp311-manylinux_riscv64.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML syntax and review-constraint assertions on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, sha256 eba5119b51cb91cf3b3818500be4a960a31f1846e80b31bafc49cab59ba6a400",
+          "result": "passed"
+        },
+        {
+          "check": "uv 0.14.0 managed linux-riscv64gc-gnu CPython download, uv sync --only-group build, and cibuildwheel identifier resolution on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, sha256 3026235f87e10d0e3fce4d8be39c890d14d0dbb44fa9989a5aa51056bf5ccb03",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run on ubuntu-24.04-riscv for Python 3.11-3.14",
+          "evidence": "Triggered automatically after trusted push of series.bundle to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "docling-project--docling-nlp/156@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:52:15.392941+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51952412608"
+    }
+  },
+  "digests": {
+    "report": "01e022e74e831c1d99f8663c8d47ecdcf84db91beccb053d1cf3d0f62656d92a"
+  },
+  "evidence_id": "report-docling-project--docling-nlp--156-r6-51952412608",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the 6-commit series on base_sha b9107f1b to address @luhenry's review comment 5060620284: removed the Set up Python [riscv64] step, RISE python-versions mirror, and RISCV_PYTHON_PATH/UV_PYTHON env overrides from commit 3 (ci: add linux riscv64 wheel builds), restoring python-version: ${{ matrix.python-version }} on astral-sh/setup-uv@v7 while keeping setup-uv@v7, uv sync --only-group build, the Python 3.10 exclusion, and the three fork-only {debug} commits. Verified in the linux/riscv64 reproduction container that uv 0.14.0 downloads managed cpython-3.11.18-linux-riscv64gc-gnu (3.11-3.14 available) and resolves cp311-manylinux_riscv64."
+}

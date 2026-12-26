@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T13:33:06.356479+00:00",
+  "cause": {
+    "id": "upstream-branch-9b2ee0582426a3999136780dd4248cc22baa2c49",
+    "type": "tick"
+  },
+  "contribution_id": "pschanely--crosshair/140",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build_wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "9b2ee0582426a3999136780dd4248cc22baa2c49",
+    "series_head": "9f4a1a5d0bdd881674a888eedbac1077efc29ca8",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51954796534
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {}
+}
