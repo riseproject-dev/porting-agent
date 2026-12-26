@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-26T12:41:53.595627+00:00",
+  "cause": {
+    "id": "51947873931",
+    "type": "result"
+  },
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "details": {
+    "branch_head": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "previous_head": "f0f3049f3989c15d3e34495fe8521f0983cc4608",
+    "report_evidence_id": "report-bigcat88--pillow_heif--696-r5-51947873931",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51948911383
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-26T12:41:53.595627+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "data": {
+    "artifact": {
+      "artifact_id": 17912672008,
+      "run_id": "51947873931"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "head_before": "f0f3049f3989c15d3e34495fe8521f0983cc4608",
+    "patch": {
+      "base": "f0f3049f3989c15d3e34495fe8521f0983cc4608",
+      "head": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bigcat88--pillow_heif"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed only the 6-line windows-2022 / AMD64 / x86_64 / MINGW64 matrix entry from jobs.build-windows.strategy.matrix.include in .github/workflows/wheels.yml, appended as a standalone {debug} commit on top of expected_head f0f3049f3989c15d3e34495fe8521f0983cc4608.",
+          "evidence": "Upstream Wheels run https://github.com/bigcat88/pillow_heif/actions/runs/51885640031 (job 160415130945) fails in windows • x86_64 at step 'Build libheif and dependencies' on the exact same base_sha 43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e; fork run 51942765739 fails at the same step with makepkg-mingw exit code 8; riscv64 container YAML/matrix validation exited 0 (log sha256 27591b453a351c5675b26c327ca03d2db85ab16f2d43a3801d2462ef0e327365); 3/3 reviewers returned OK.",
+          "lesson": "When a single matrix entry breaks upstream on master without being touched by the series, removing only that matrix entry in a {debug} commit keeps the remaining matrix entries and downstream needs intact.",
+          "outcome": "adopted",
+          "title": "Disable upstream-broken windows • x86_64 matrix entry in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect fork CI run 51942765739 logs and compare with the newest completed upstream Wheels runs on bigcat88/pillow_heif master.",
+          "why": "Determine whether the windows • x86_64 failure was caused by the series, transient, or already failing upstream."
+        },
+        {
+          "what": "Append one {debug} commit (96dd139c2e2ef1107f448920318003272779f7e9) removing the windows • x86_64 matrix entry from build-windows in .github/workflows/wheels.yml.",
+          "why": "Follow Rule 3 for jobs that already fail upstream at the same step, without altering any non-debug commit or disabling passing jobs (windows • arm64 and all 6 Linux rows)."
+        }
+      ],
+      "contribution_id": "bigcat88--pillow_heif/696",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "cc9fd9de9171037348e2e9cd9e39b2c1fdfe56d5cc97428b0d0b0a19c3c1eb70",
+      "open_items": [
+        "Observe fork PR CI on head 96dd139c2e2ef1107f448920318003272779f7e9 to confirm all active jobs (6 build-linux rows, windows • arm64, sdist, check-dists, coverage-upload, Wheels Successful) pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8a2460d75884c9d4932c71ffa7f50ef6b369c06a157dce3730f15a71e482408a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series digest 8a2460d75884c9d4932c71ffa7f50ef6b369c06a157dce3730f15a71e482408a. All 3 returned OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 51942765739: all 6 Linux jobs (including manylinux • riscv64 and musllinux • riscv64), windows • arm64, sdist, and Check version passed, while only windows • x86_64 failed at step 'Build libheif and dependencies' (makepkg-mingw dependency resolution error, exit code 8), causing Wheels Successful to fail. Confirmed the identical job and step already fail upstream on master in the newest completed upstream Wheels run 51885640031 (2026-12-26). Appended a single fork-only {debug} commit removing the windows • x86_64 matrix entry while keeping windows • arm64 enabled.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream CI comparison on bigcat88/pillow_heif master",
+          "evidence": "Run https://github.com/bigcat88/pillow_heif/actions/runs/51885640031 (2026-12-26) fails in windows • x86_64 at step 'Build libheif and dependencies' while windows • arm64 and all Linux jobs pass.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container YAML syntax, matrix/needs assertions, and git diff --check",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (uname -m = riscv64), log sha256 27591b453a351c5675b26c327ca03d2db85ab16f2d43a3801d2462ef0e327365.",
+          "result": "passed"
+        },
+        {
+          "check": "Bundle and patch digest verification",
+          "evidence": "git bundle verify passed; patches.mbox sha256 8a2460d75884c9d4932c71ffa7f50ef6b369c06a157dce3730f15a71e482408a matches review-loop round 1.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bigcat88--pillow_heif/696@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:10:33.367808+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51947873931"
+    }
+  },
+  "digests": {
+    "report": "5dc6a21b2a62363c9ed031982be507fad7b6ad903951002856288e4135bffd07"
+  },
+  "evidence_id": "report-bigcat88--pillow_heif--696-r5-51947873931",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 51942765739: all 6 Linux jobs (including manylinux • riscv64 and musllinux • riscv64), windows • arm64, sdist, and Check version passed, while only windows • x86_64 failed at step 'Build libheif and dependencies' (makepkg-mingw dependency resolution error, exit code 8), causing Wheels Successful to fail. Confirmed the identical job and step already fail upstream on master in the newest completed upstream Wheels run 51885640031 (2026-12-26). Appended a single fork-only {debug} commit removing the windows • x86_64 matrix entry while keeping windows • arm64 enabled."
+}

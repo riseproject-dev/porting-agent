@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-26T12:41:53.595627+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "comment_ids": [
+      5060547286
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Don’t do testing when other platforms like -aarch64 don’t do it.",
+        "commit_id": "1897aebbe5cd546b601b761e9dcfd0247752e9e5",
+        "id": 5060547286,
+        "intent": "repair",
+        "line": 105,
+        "path": ".github/workflows/publish.yml",
+        "review_id": 6514478227,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/mosquito--cysystemd/pull/1#discussion_r5060547286",
+        "version": "2026-12-26T12:44:27Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "296877893a10566c88f25b5db1c680617f871cc0"
+  },
+  "evidence_id": "review-1506166798-1-5060547286",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Don’t do testing when other platforms like -aarch64 don’t do it."
+}

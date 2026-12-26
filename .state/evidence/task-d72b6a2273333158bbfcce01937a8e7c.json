@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-26T12:41:53.595627+00:00",
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/artifacts_build.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "09c28f50aac8e4b879c05af931e79ca31c07839d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-d72b6a2273333158bbfcce01937a8e7c",
+        "path": ".state/evidence/history-d72b6a2273333158bbfcce01937a8e7c.json",
+        "sha256": "64d888e506bdef402b92899f41eff0c3593f49e9e07a31c29c9504c26aadc463"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pyodbc` has zero Python runtime dependencies and 39 direct reverse dependents in the project graph, with `setuptools` as its only build-system requirement.\n\nComparing the project graph against the checkout (`pyproject.toml`, `setup.py`, `requirements-dev.txt`) shows complete agreement on runtime dependencies: `pyodbc` 5.5.0 has no `requires-dist` entries and links only against the system `unixODBC` C library (`libodbc.so.*`) at runtime. The project graph does not model PEP 517 build-system or dev/test dependencies; from the checkout, the sole build dependency is `setuptools` (`pyproject.toml`) and the test dependency is `pytest >= 9.0.3` (`requirements-dev.txt`), both of which publish pure-Python `py3-none-any` wheels on public PyPI. Native build headers (`unixODBC-devel` on Rocky 10 / `manylinux_2_39_riscv64`; `unixodbc-dev` on Alpine / `musllinux_1_2_riscv64`) are installed inside the container images. Because 39 downstream data/database packages (including `sqlalchemy`, `ibis-framework`, `dlt`, `great-expectations`, `apache-airflow-providers-odbc`, and `aioodbc`) depend directly on `pyodbc`, upstream `riscv64` wheels unblock a broad slice of the Python data ecosystem."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/artifacts_build.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/artifacts_build.yml` contains both Linux wheel build jobs (`build_ubuntu_manylinux_wheels` and `build_ubuntu_musllinux_wheels`), which specify `CIBW_ARCHS_LINUX` and `CIBW_BUILD`. No reusable workflows, local actions, or `[tool.cibuildwheel]` sections in `pyproject.toml` exist.",
+                  "paths": [
+                    ".github/workflows/artifacts_build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ubuntu_build.yml` runs integration tests on `ubuntu-22.04` (`x86_64` only) against x86_64-only SQL Server and MySQL ODBC drivers and does not run on `aarch64`. `.github/workflows/artifacts_build.yml` runs no wheel tests on `x86_64` or `aarch64`. Following the `aarch64` precedent, no test workflow changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/artifacts_build.yml` is the sole release artifact workflow; adding `riscv64` to the two Linux wheel jobs automatically includes `riscv64` wheels in the existing `wheels_ubuntu_manylinux__${{ github.sha }}` and `wheels_ubuntu_musllinux__${{ github.sha }}` artifacts that `@mkleehammer` uploads to PyPI.",
+                  "paths": [
+                    ".github/workflows/artifacts_build.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`requires-python = \">=3.11\"`, `requires = [\"setuptools\"]`), `setup.py`, and `MANIFEST.in` contain no architecture lists, no `cibuildwheel` configuration, and no platform restrictions that exclude `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` states 'most Windows, macOS, and Linux platforms' without naming specific Linux architectures, and prior wheel architecture PRs (`#1135`, commits `16d4511` and `539a477`) did not edit `README.md` or `docs/index.md`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected all files in `src/` (`*.cpp`, `*.h`) and `setup.py`: `pyodbc` is portable C++ with zero architecture-specific preprocessor checks, assembly, or intrinsics, and `setup.py` passes only `-Wno-write-strings`, `odbc_config` flags, and `-lodbc` on Linux.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-mkleehammer--pyodbc--392-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-mkleehammer--pyodbc--392-r0.json",
+            "sha256": "228b7b884d04d7ef780fc90f873bb0111eb8520beab4518ff6eeb48dfe509194"
+          },
+          "summary": "Planned upstream riscv64 Linux wheel support (manylinux and musllinux) for mkleehammer/pyodbc via configuration_integration in .github/workflows/artifacts_build.yml, following the existing QEMU-backed aarch64 topology on ubuntu-22.04 with pypa/cibuildwheel@v4.3.1 and docker/setup-qemu-action@v4.4.0."
+        },
+        {
+          "evidence_id": "ci-1507559564-51256234650-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ubuntu_build.yml run 51256234650 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-26T12:41:53.595627+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/mkleehammer/pyodbc\n\n### Packages\n\npyodbc\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 89 (pyodbc 5.5.0). The RISE index has riscv64 wheels up to 5.3.0.\n\n- Topology in `.github/workflows/artifacts_build.yml`: one manylinux job and one musllinux job on `ubuntu-22.04` with `docker/setup-qemu-action`, `CIBW_ARCHS_LINUX: x86_64 aarch64`, and an explicit `CIBW_BUILD` list (`cp*-manylinux_x86_64 cp*-manylinux_aarch64`, same for musllinux). aarch64 is emulated, so riscv64 would join both lists on the same x86_64 host, with `manylinux_2_39` and `musllinux_1_2` images (only the x86_64 image is pinned today).\n- `CIBW_BEFORE_ALL_LINUX` installs unixODBC headers (`yum -y install unixODBC-devel`, `apk add unixodbc-dev`) and `auditwheel repair` excludes `libodbc.so.*`; check both work in the riscv64 images. The workflow runs no wheel tests.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyodbc.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 5.5.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-pyodbc`\n",
+        "description_digest": "90877dce069912d550430d1a1f3113d46dca0d5315ebbc494b2ad60237203e4d",
+        "id": 6704520326,
+        "number": 392,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/392"
+      }
+    },
+    "contribution_id": "mkleehammer--pyodbc/392",
+    "dedupe_key": "mkleehammer--pyodbc/392@g0.r3:submission_rewrite",
+    "distributions": [
+      "pyodbc"
+    ],
+    "expected_head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/mkleehammer--pyodbc",
+    "fork_name": "mkleehammer--pyodbc",
+    "fork_repository_id": 1507559564,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-mkleehammer--pyodbc--392-r0",
+      "ci-1507559564-51256234650-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 392,
+    "upstream": "mkleehammer/pyodbc",
+    "upstream_facing": false,
+    "upstream_repository_id": 59235
+  },
+  "digests": {
+    "task_id": "d72b6a2273333158bbfcce01937a8e7cbf9ca2f84297dc524740b9bd56c1039d"
+  },
+  "evidence_id": "task-d72b6a2273333158bbfcce01937a8e7c",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task mkleehammer--pyodbc/392@g0.r3:submission_rewrite"
+}

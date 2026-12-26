@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T06:01:10.539527+00:00",
-    "dedupe_key": "jax-ml--ml_dtypes/691@g0.r5:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-26T12:10:33.367808+00:00",
-    "reason_ids": [
-      "plan-jax-ml--ml_dtypes--691-r0",
-      "ci-1507559103-51423094380-1"
-    ],
-    "requested_at": "2026-12-26T12:01:10.539527+00:00",
-    "revision": 5,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/jax-ml/ml_dtypes\n\n### Packages\n\nml-dtypes\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 75 (ml-dtypes 0.7.0). The RISE index has riscv64 wheels up to 0.6.0.\n\n- Topology in `.github/workflows/wheels.yml`: native runner per arch with `CIBW_ARCHS_LINUX: auto` (`ubuntu-22.04` and `ubuntu-22.04-arm`), manylinux only (`CIBW_SKIP` drops musllinux and i686), tests `pytest -n auto` on every wheel. riscv64 would be a native `ubuntu-24.04-riscv` row, manylinux only.\n- Open upstream issue `#404` (by `@orlitzky`, 2026-09-17, no replies): 12 failures in `custom_complex_test.py::test_unary_ufuncs` for the inverse trig functions on `complex32` and `bcomplex32` on RISC-V with musl (NaN and infinity handling differs from the expected values). Check whether they reproduce on glibc `manylinux_2_39` before planning, and diagnose them rather than skip them.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ml-dtypes.yml (no patches).\n",
-      "description_digest": "921d4ce3f1bd1e405ea21d81d36a461b6c3f5164aad7b8fcc8c943c3669efddd",
-      "id": 7192989548,
-      "number": 691,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -104,7 +83,8 @@
     17585575186,
     17621470203,
     17687478309,
-    17699174661
+    17699174661,
+    17912357356
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -135,7 +115,7 @@
     "ml_dtypes/_src/floats.cc",
     "ml_dtypes/tests/cast_test.py"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-jax-ml--ml_dtypes--691-r5-51946723374",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -146,7 +126,7 @@
     "number": 691,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
   },
-  "updated_at": "2026-12-26T12:10:33.367808+00:00",
+  "updated_at": "2026-12-26T12:41:53.595627+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2bccc31997385b060825890aeb462a92a10841ba",

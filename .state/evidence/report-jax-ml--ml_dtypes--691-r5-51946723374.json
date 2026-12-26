@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-26T12:41:53.595627+00:00",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "data": {
+    "artifact": {
+      "artifact_id": 17912357356,
+      "run_id": "51946723374"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "b0a415e83bed43b45668578c6412d8eb6f49085e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "b0a415e83bed43b45668578c6412d8eb6f49085e"
+      },
+      "series": {
+        "bytes": 7293,
+        "sha256": "9fb1d2d39d4349ad4e322e51612288f80df0d811767843a39562edae0ef31427",
+        "text": "From d2c15252aae3feb4391798d65948e6b743c11d00 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 17:28:22 +0000\nSubject: [PATCH 1/2] Avoid double round-trip when converting float scalars\n to/from custom floats\n\nOn architectures such as RISC-V where fcvt.d.s and fcvt.s.d canonicalize\nNaNs to positive quiet NaN, widening float32, float16, or custom float\nscalars through double strips negative NaN sign bits. Meanwhile, the\narray cast fast paths in casts.cc convert directly without a\nfloat-to-double round-trip, causing 67 bit-exact tests in cast_test.py\nto fail on linux/riscv64.\n\n- Read np.float32, np.float16, and custom float scalars directly as\n  float in CastToCustomFloat<T> instead of routing them through\n  NPY_DOUBLE and NarrowToFloat.\n- Call static_cast<double>(x) directly in PyCustomFloat_Float so\n  float8/mxfloat types use their direct operator double() instead of\n  casting through float.\n- Call target(v) directly instead of target(float(v)) in\n  test_bfloat16_to_byte_custom_float_fast_path_bit_exact, matching the\n  other bit-exact cast tests.\n\nTested locally in a linux/riscv64 Ubuntu 24.04 container under QEMU\n(GCC 13, Python 3.12.16, NumPy 2.5.5): all 27,262 pytest tests pass\n(133 skipped, 45 xfailed).\n---\n ml_dtypes/_src/floats.cc     | 38 +++++++++++++++++++++++++++++++++++-\n ml_dtypes/tests/cast_test.py |  2 +-\n 2 files changed, 38 insertions(+), 2 deletions(-)\n\ndiff --git a/ml_dtypes/_src/floats.cc b/ml_dtypes/_src/floats.cc\nindex 6a5c1d5..0eead13 100644\n--- a/ml_dtypes/_src/floats.cc\n+++ b/ml_dtypes/_src/floats.cc\n@@ -87,6 +87,30 @@ T PyCustomFloat_CustomFloat(PyObject* object) {\n   return reinterpret_cast<PyCustomFloat<T>*>(object)->value;\n }\n \n+// Extracts a custom float scalar directly as `float` without widening through\n+// `double`, preserving NaN sign bits on architectures (such as RISC-V) where\n+// `float -> double -> float` canonicalizes NaNs.\n+template <typename U>\n+bool TryReadOneCustomFloatAsFloat(PyObject* arg, float* out) {\n+  if (CustomFloatType<U>::type_ptr != nullptr && PyCustomFloat_Check<U>(arg)) {\n+    *out = static_cast<float>(PyCustomFloat_CustomFloat<U>(arg));\n+    return true;\n+  }\n+  return false;\n+}\n+\n+template <typename... Ts>\n+bool TryReadCustomFloatAsFloatImpl(PyObject* arg, float* out) {\n+  return (TryReadOneCustomFloatAsFloat<Ts>(arg, out) || ...);\n+}\n+\n+bool TryReadCustomFloatAsFloat(PyObject* arg, float* out) {\n+  return TryReadCustomFloatAsFloatImpl<\n+      bfloat16, float8_e4m3, float8_e4m3b11fnuz, float8_e4m3fn, float8_e4m3fnuz,\n+      float8_e5m2, float8_e5m2fnuz, float8_e3m4, float8_e5m3fnu, float8_e8m0fnu,\n+      float6_e2m3fn, float6_e3m2fn, float4_e2m1fn>(arg, out);\n+}\n+\n // Converts a Python object to a reduced float value. Returns true on success,\n // returns false and reports a Python error on failure.\n template <typename T>\n@@ -152,6 +176,18 @@ bool CastToCustomFloat(PyObject* arg, T* output) {\n         return false;\n       }\n       c = NarrowToFloat(value.real());\n+    } else if (PyArray_IsScalar(arg, Float)) {\n+      if (!ReadNumpyScalar(arg, NPY_FLOAT, &c)) {\n+        return false;\n+      }\n+    } else if (PyArray_IsScalar(arg, Half)) {\n+      half value;\n+      if (!ReadNumpyScalar(arg, NPY_HALF, &value)) {\n+        return false;\n+      }\n+      c = static_cast<float>(value);\n+    } else if (TryReadCustomFloatAsFloat(arg, &c)) {\n+      // Converted directly to float above.\n     } else {\n       double value;\n       if (!ReadNumpyScalar(arg, NPY_DOUBLE, &value)) {\n@@ -192,7 +228,7 @@ bool SafeCastToCustomFloat(PyObject* arg, T* output) {\n template <typename T>\n PyObject* PyCustomFloat_Float(PyObject* self) {\n   T x = PyCustomFloat_CustomFloat<T>(self);\n-  return PyFloat_FromDouble(static_cast<double>(static_cast<float>(x)));\n+  return PyFloat_FromDouble(static_cast<double>(x));\n }\n \n // Converts a PyReduceFloat into a PyInt.\ndiff --git a/ml_dtypes/tests/cast_test.py b/ml_dtypes/tests/cast_test.py\nindex 34d38ad..6f27c58 100644\n--- a/ml_dtypes/tests/cast_test.py\n+++ b/ml_dtypes/tests/cast_test.py\n@@ -1196,7 +1196,7 @@ def test_float32_to_byte_custom_float_fast_path_bit_exact(target):\n def test_bfloat16_to_byte_custom_float_fast_path_bit_exact(target):\n   \"\"\"Verifies bfloat16 -> 1-byte custom float casts match scalar bit-exact.\"\"\"\n   all_bf16 = np.arange(1 << 16, dtype=np.uint16).view(bf16)\n-  expected = np.array([target(float(v)) for v in all_bf16], dtype=target)\n+  expected = np.array([target(v) for v in all_bf16], dtype=target)\n   _assert_fast_path_bit_exact(all_bf16, target, expected)\n \n \n-- \n2.56.1\n\n\nFrom 62d741919ee671b8276993a2f4603a6d3c7bf5be Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 23 Dec 2026 17:28:24 +0000\nSubject: [PATCH 2/2] Add Linux riscv64 wheels on native ubuntu-24.04-riscv\n runner\n\nAdd a native ubuntu-24.04-riscv entry to build_wheels matrix.include in\n.github/workflows/wheels.yml using RISC-V GitHub Runners [1], mirroring\nthe existing native per-architecture runner topology (ubuntu-22.04,\nubuntu-22.04-arm, windows-11-arm).\n\n- Build and test cp311 through cp315t manylinux_2_39_riscv64 wheels\n  (the CPython versions shipped in quay.io/pypa/manylinux_2_39_riscv64,\n  matching windows-11-arm).\n- Scope PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\n  PIP_PREFER_BINARY=true to CIBW_ENVIRONMENT_LINUX and\n  CIBW_TEST_ENVIRONMENT on the ubuntu-24.04-riscv row only, so numpy\n  resolves as a prebuilt wheel until NumPy publishes riscv64 wheels on\n  PyPI (numpy/numpy#31488).\n\nVerified on the development fork via wheels.yml: all 7 cp311-cp315t\nmanylinux_2_39_riscv64 wheels built and passed pytest -n auto on\nubuntu-24.04-riscv.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 7 +++++++\n 1 file changed, 7 insertions(+)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 3dca548..09ac5c0 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -32,6 +32,11 @@ jobs:\n         include:\n           - os: windows-11-arm\n             cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"\n+          - os: ubuntu-24.04-riscv\n+            cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"\n+            # Temporary until NumPy publishes riscv64 wheels on PyPI (numpy/numpy#31488).\n+            cibw_environment_linux: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"\n+            cibw_test_environment: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"\n \n     steps:\n       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1\n@@ -52,7 +57,9 @@ jobs:\n           CIBW_ARCHS_LINUX: auto\n           CIBW_ARCHS_MACOS: universal2\n           CIBW_BUILD: ${{ matrix.cibw_build }}\n+          CIBW_ENVIRONMENT_LINUX: ${{ matrix.cibw_environment_linux }}\n           CIBW_SKIP: \"*musllinux* *i686* *win32*\"\n+          CIBW_TEST_ENVIRONMENT: ${{ matrix.cibw_test_environment }}\n           CIBW_TEST_REQUIRES: absl-py pytest pytest-xdist\n           CIBW_TEST_COMMAND: pytest -n auto {project}\n           CIBW_BUILD_VERBOSITY: 1\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 71c629ab and 25ccc65a onto base_sha 2bccc3199738, excluded {debug} commit b0a415e8, wrapped bodies to <= 72 chars, added a concise fork CI testing note to commit 2 after Round 1, and wrote an upstream PR description covering motivation, runner App permissions, QEMU alternative, build timings, and fork CI adjustments.",
+          "evidence": "git rev-parse confirmed exact tree identity for both commits (6a8750ed and d612dde9); series.mbox sha256 9fb1d2d39d4349ad4e322e51612288f80df0d811767843a39562edae0ef31427; Round 2 reviewers returned OK / OK.",
+          "lesson": "Keeping the prerequisite C++/test fix separate from the CI workflow addition matches upstream history and Copybara merge practice.",
+          "outcome": "adopted",
+          "title": "Preserve 2-commit series (scalar float NaN fix, then riscv64 wheel build) on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified plan contribution_guidelines, CONTRIBUTING.md, RELEASING.md, CHANGELOG.md, PR template absence, and upstream commit/PR history.",
+          "why": "Ensure commit layout, message style, changelog policy, and reviewer expectations are met without code changes."
+        },
+        {
+          "what": "Rebuilt the 2 non-debug commits on branch rewrite from base_sha with git cherry-pick and wrapped commit bodies to <= 72 chars.",
+          "why": "Drop the fork-only {debug} commit while preserving exact intermediate and final trees and clean commit formatting."
+        },
+        {
+          "what": "Drafted upstream PR title/description and ran a 2-round independent review loop.",
+          "why": "Verify series integrity, commit conventions, upstream engagement disclosures, and security/scope compliance."
+        }
+      ],
+      "contribution_id": "jax-ml--ml_dtypes/691",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "9f28d3ec15b9f9779a5cdd2ed0842b1c1211efc3bde73731029696620e1ec745",
+      "open_items": [
+        "Google CLA (https://cla.developers.google.com/) must be covered for the submitting author identity before upstream merge."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated 27,262 tests per wheel across cp311-cp315t, but 27,262 is the passed count on Python 3.12 / NumPy 2.5.5 while cp311 uses NumPy 2.4.3 and skips NumPy 2.5+ tests.",
+            "resolution": "Updated text.md to state (~27k tests per wheel); verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate per-wheel test count across all 7 CPython versions in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md did not explicitly state ubuntu-24.04-riscv is not GitHub-hosted, omitted the exact 'Self-hosted runners: read and write' permission and 24-hour cancellation, and linked ci.riseproject.dev twice.",
+            "resolution": "Updated Operational notes in text.md with exact runner type, permission, 24-hour timeout, and single inline link; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Incomplete RISE RISC-V Runners App disclosure and duplicate link in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit 2 stated what it adds and why but omitted how it was tested on the fork.",
+            "resolution": "Added a concise fork CI verification sentence before [1]: https://ci.riseproject.dev/ in Commit 2; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 2 omitted a brief testing statement in its body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "CONTRIBUTING.md requires a Google CLA at https://cla.developers.google.com/ for the commit author identity.",
+            "resolution": "Left for the human/organization submitting the upstream PR per upstream-engagement guidelines.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Google CLA required for upstream merge"
+          }
+        ],
+        "round_digests": [
+          "49164749e42bdb29c9c543a41538325b05108bccabd837c4e782ca247c55e22d",
+          "9fb1d2d39d4349ad4e322e51612288f80df0d811767843a39562edae0ef31427"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds with fresh read-only reviewers. Round 1 (3 reviewers) found 0 P0, 2 P1 in PR description (per-wheel test count and RISE runner App disclosure), and 2 P2 (commit 2 testing note, Google CLA). Fixed both P1s and the commit 2 note; Round 2 (2 fresh reviewers) confirmed all fixes cleanly (OK / OK, 0 findings).",
+        "text_digest": "4374e6f908d4c3d2e6ceef7c6b256374c25b2909ea481e6f47931cf5a2e8beeb"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for jax-ml/ml_dtypes from base_sha 2bccc3199738 to expected_head b0a415e83bed: rebuilt the 2 non-debug commits on branch rewrite with identical trees (excluding {debug} macos-15 commit), wrote the upstream PR title/description, and completed 2 independent review rounds.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree identity of rewrite commits vs approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == 71c629ab^{tree} (6a8750edb05691eaddd0c35c32113a8ee9c5d815); HEAD^{tree} == 25ccc65a^{tree} (d612dde973da23bc1e666c4fe21fe39dbf8802de).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI job durations and status from GitHub Actions API",
+          "evidence": "Run 51423094380 (wheels.yml) passed: ubuntu-24.04-riscv ~68m, ubuntu-22.04 ~7.5m, ubuntu-22.04-arm ~7m, windows-2022 ~12m, windows-11-arm ~15m; run 51423094199 (test.yml) passed including lint.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers): 0 P0, 2 P1 (fixed), 2 P2 (1 fixed, 1 deferred to human for CLA). Round 2 (2 fresh reviewers): OK / OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "jax-ml--ml_dtypes/691@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:01:10.539527+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51946723374"
+    }
+  },
+  "digests": {
+    "report": "0f9c8b70fd9620157e8b53725c3b2b6ee52c5e5583df9040fff4c651e18da36b"
+  },
+  "evidence_id": "report-jax-ml--ml_dtypes--691-r5-51946723374",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for jax-ml/ml_dtypes from base_sha 2bccc3199738 to expected_head b0a415e83bed: rebuilt the 2 non-debug commits on branch rewrite with identical trees (excluding {debug} macos-15 commit), wrote the upstream PR title/description, and completed 2 independent review rounds."
+}

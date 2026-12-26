@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-26T12:41:53.595627+00:00",
+  "cause": {
+    "id": "branch:3120f68eca60",
+    "type": "observation"
+  },
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51948911383
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "revision": 6
+  }
+}

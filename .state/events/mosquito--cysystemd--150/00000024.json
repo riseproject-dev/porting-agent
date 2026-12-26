@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T12:41:53.595627+00:00",
+  "cause": {
+    "id": "review-1506166798-1-5060547286",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "evidence_id": "review-1506166798-1-5060547286",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 6
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51948911383
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 7
+  }
+}
