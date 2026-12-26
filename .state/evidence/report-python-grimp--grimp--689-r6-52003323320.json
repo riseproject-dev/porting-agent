@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-26T20:32:26.891048+00:00",
+  "contribution_id": "python-grimp--grimp/689",
+  "data": {
+    "artifact": {
+      "artifact_id": 17934152309,
+      "run_id": "52003323320"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1ab19bcfa0ed302912abf4f8f7dd0647dd8effd6",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1ab19bcfa0ed302912abf4f8f7dd0647dd8effd6"
+      },
+      "series": {
+        "bytes": 4218,
+        "sha256": "834c34c8c18f27235292192e2ef89dc9ef75607a3cbfc22270fe1ea905eb3d98",
+        "text": "From 6c17a641e3d33f61190b5cd83d8d82af75fc457e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Sat, 26 Dec 2026 12:13:43 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd riscv64 cross-compilation targets to the linux and musllinux\nmatrices in .github/workflows/release.yml via PyO3/maturin-action@v1,\nmatching the armv7/s390x/ppc64le cross-compilation precedent on\nGitHub-hosted runners.\n\nFor linux, set manylinux: '2_39' and container:\nghcr.io/rust-cross/manylinux_2_39-cross:riscv64 on the riscv64 matrix\nrow so maturin-action cross-compiles on ubuntu-24.04 using the\nrust-cross image that bundles CPython 3.11 through 3.14t (sharing\n*cross-interpreters with armv7/s390x/ppc64le). Explicitly setting\ncontainer is required with PyO3/maturin-action@v1 (v1.51.0), whose\ndefault 2_39 mapping still points to the native\nquay.io/pypa/manylinux_2_39_riscv64:latest image (changed on main in\nPyO3/maturin-action#497 but not yet released under v1).\n\nFor musllinux, manylinux: musllinux_1_2 selects\nghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl using\n*cross-interpreters.\n\nAlso document the riscv64 cross image in CONTRIBUTING.rst and add a\nCHANGELOG.rst entry under latest.\n---\n .github/workflows/release.yml | 14 +++++++++++++-\n CHANGELOG.rst                 |  5 +++++\n CONTRIBUTING.rst              |  2 ++\n 3 files changed, 20 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex f02dcb1..f1e357a 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -49,6 +49,14 @@ jobs:\n           - runner: ubuntu-24.04\n             target: ppc64le\n             interpreters: *cross-interpreters\n+          # manylinux: 2_39 with the rust-cross cross-compilation image bundles\n+          # Python 3.14t (unlike manylinux_2_31-cross:riscv64); container is set\n+          # explicitly until PyO3/maturin-action@v1 releases PR #497.\n+          - runner: ubuntu-24.04\n+            target: riscv64\n+            interpreters: *cross-interpreters\n+            manylinux: '2_39'\n+            container: ghcr.io/rust-cross/manylinux_2_39-cross:riscv64\n     steps:\n       - uses: actions/checkout@v5\n       - uses: actions/setup-python@v6\n@@ -61,7 +69,8 @@ jobs:\n           target: ${{ matrix.platform.target }}\n           args: --release --out dist --interpreter ${{ join(fromJSON(matrix.platform.interpreters), ' ') }}\n           sccache: 'true'\n-          manylinux: auto\n+          manylinux: ${{ matrix.platform.manylinux || 'auto' }}\n+          container: ${{ matrix.platform.container }}\n       - name: Upload wheels\n         uses: actions/upload-artifact@v6\n         with:\n@@ -89,6 +98,9 @@ jobs:\n           - runner: ubuntu-latest\n             target: armv7\n             interpreters: *cross-interpreters\n+          - runner: ubuntu-latest\n+            target: riscv64\n+            interpreters: *cross-interpreters\n     steps:\n       - uses: actions/checkout@v5\n       - uses: actions/setup-python@v6\ndiff --git a/CHANGELOG.rst b/CHANGELOG.rst\nindex 1293caf..e47c443 100644\n--- a/CHANGELOG.rst\n+++ b/CHANGELOG.rst\n@@ -2,6 +2,11 @@\n Changelog\n =========\n \n+latest\n+------\n+\n+* Add Linux riscv64 (manylinux and musllinux) wheel builds.\n+\n 3.21 (2026-12-11)\n -----------------\n \ndiff --git a/CONTRIBUTING.rst b/CONTRIBUTING.rst\nindex b1b5ed9..2d24add 100644\n--- a/CONTRIBUTING.rst\n+++ b/CONTRIBUTING.rst\n@@ -155,6 +155,8 @@ Adding support for a new Python version\n      <https://quay.io/repository/pypa/manylinux2014_x86_64?tab=tags>`_\n    - ``linux`` job, cross targets (armv7, s390x, ppc64le): `rust-cross manylinux2014-cross\n      tags <https://github.com/rust-cross/manylinux-cross/pkgs/container/manylinux2014-cross>`_\n+   - ``linux`` job, riscv64 cross target: `rust-cross manylinux_2_39-cross tags\n+     <https://github.com/rust-cross/manylinux-cross/pkgs/container/manylinux_2_39-cross>`_\n    - ``musllinux`` job (all targets): `rust-cross rust-musl-cross tags\n      <https://github.com/rust-cross/rust-musl-cross/pkgs/container/rust-musl-cross>`_\n    - ``windows``/``macos`` jobs use ``actions/setup-python``, which installs from\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch `rewrite` at base_sha 058037822cd84a2a2ea0cd1fe611348263c30121, cherry-picked b757f578e5ec09ed23377b3d7b8d80dd6509d375 (already compliant with commit_rules and commit_conventions), and authored the PR title and body with all 5 template checklist items, RISE links, comparative build times from fork run 51946115411, native runner alternative, and fork-debug disclosures.",
+          "evidence": "Tree SHA b4a45583fc410227ca6c1011ce15b13b5755794e matches approved non-debug commit b757f578e5ec09ed23377b3d7b8d80dd6509d375 with empty diff; series.mbox SHA-256 834c34c8c18f27235292192e2ef89dc9ef75607a3cbfc22270fe1ea905eb3d98; Round 2 reviewers returned 2/2 OK.",
+          "lesson": "Every unchecked item in a PR template checklist should carry an explicit parenthetical explanation so reviewers do not read it as an omission.",
+          "outcome": "adopted",
+          "title": "Cherry-pick sole non-debug commit onto rewrite branch and draft template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on a new branch `rewrite` from base_sha 058037822cd84a2a2ea0cd1fe611348263c30121 via git cherry-pick.",
+          "why": "Drop the three fork-only {debug} commits while preserving the exact approved non-debug tree (b4a45583fc410227ca6c1011ce15b13b5755794e) and conforming to python-grimp/grimp commit conventions."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and verified fork CI job timings from run 51946115411.",
+          "why": "Satisfy .github/pull_request_template.md, CONTRIBUTING.rst, reviewer expectations (#314, #329), and upstream engagement guidance (motivation, RISE links, cost, alternative runner, and fork adjustments)."
+        },
+        {
+          "what": "Ran a 2-round independent subagent review loop over series.mbox and text.md.",
+          "why": "Verify commit conventions, tree integrity, template compliance, factual accuracy, and resolve the Round 1 P1 checklist explanation note before delivery."
+        }
+      ],
+      "contribution_id": "python-grimp--grimp/689",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "47dc33a6bb9f48a1ae5ebff341a08070d0d58ad8c7c7aeef1e7e8ac29481e4f8",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Line 6 of text.md left `- [ ] Add your name to `AUTHORS.rst`.` unchecked without a parenthetical explanation, unlike the other two unchecked template items.",
+            "resolution": "Added `(Not applicable: submitted on behalf of the RISE Project; happy to add if preferred.)` to line 6 of text.md; Round 2 reviewers confirmed resolution (2/2 OK).",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unchecked AUTHORS.rst checklist item lacked explanation"
+          }
+        ],
+        "round_digests": [
+          "834c34c8c18f27235292192e2ef89dc9ef75607a3cbfc22270fe1ea905eb3d98",
+          "834c34c8c18f27235292192e2ef89dc9ef75607a3cbfc22270fe1ea905eb3d98"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with fresh read-only reviewers. Round 1 (3 parallel reviewers): 2 OK, 1 OK with 1 P1 finding (unchecked AUTHORS.rst checklist item lacked explanation). Updated text.md to add an explicit explanation. Round 2 (2 parallel reviewers): 2/2 OK, 0 findings, confirming P1 resolution and exact series/text compliance.",
+        "text_digest": "e43f34e31f7081ec9a0cd4771a18f36d4b9fe96c80fa1483615002707b0f3b2f"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for python-grimp/grimp on branch rewrite from base_sha 058037822cd84a2a2ea0cd1fe611348263c30121 by cherry-picking the single non-debug commit (b757f578e5ec09ed23377b3d7b8d80dd6509d375 -> 6c17a641e3d33f61190b5cd83d8d82af75fc457e), dropping all three {debug} commits, and drafting the upstream PR title and description following .github/pull_request_template.md, CONTRIBUTING.rst, and reviewer expectations.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewritten commit and approved non-debug commit",
+          "evidence": "git rev-parse b757f578e5ec09ed23377b3d7b8d80dd6509d375^{tree} == git rev-parse rewrite^{tree} == b4a45583fc410227ca6c1011ce15b13b5755794e; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI release.yml and main.yml runs on expected_head 1ab19bcfa0ed302912abf4f8f7dd0647dd8effd6",
+          "evidence": "Run 51946115411 (Release, success: linux riscv64 168s, musllinux riscv64 166s) and run 51946115430 (CI, success).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent subagent review loop (2 rounds)",
+          "evidence": "Round 1 (3 reviewers: 2 OK, 1 OK with 1 P1 note on AUTHORS.rst checklist item); Round 2 after text edit (2 reviewers: 2/2 OK, 0 findings).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "python-grimp--grimp/689@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:01:41.862360+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "52003323320"
+    }
+  },
+  "digests": {
+    "report": "a66c2cc967cfe8f5ac397532487ba6ed96ff0f69b946682b369f7a63134053e4"
+  },
+  "evidence_id": "report-python-grimp--grimp--689-r6-52003323320",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for python-grimp/grimp on branch rewrite from base_sha 058037822cd84a2a2ea0cd1fe611348263c30121 by cherry-picking the single non-debug commit (b757f578e5ec09ed23377b3d7b8d80dd6509d375 -> 6c17a641e3d33f61190b5cd83d8d82af75fc457e), dropping all three {debug} commits, and drafting the upstream PR title and description following .github/pull_request_template.md, CONTRIBUTING.rst, and reviewer expectations."
+}

@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T14:01:41.862360+00:00",
-    "dedupe_key": "python-grimp--grimp/689@g0.r6:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-26T20:11:39.265837+00:00",
-    "reason_ids": [
-      "plan-python-grimp--grimp--689-r0",
-      "ci-1507560799-51946115430-1"
-    ],
-    "requested_at": "2026-12-26T20:01:41.862360+00:00",
-    "revision": 6,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/python-grimp/grimp\n\n### Packages\n\ngrimp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 71 (grimp 3.21). The RISE index has riscv64 wheels up to 3.18.\n\n- Topology in `.github/workflows/release.yml` (`PyO3/maturin-action@v1`): aarch64 builds natively on `ubuntu-24.04-arm`; armv7, s390x and ppc64le cross-compile on `ubuntu-24.04` in `ghcr.io/rust-cross/manylinux2014-cross` images, limited to Python 3.11 to 3.14t because those images lack 3.15. The musllinux job cross-compiles every target (aarch64 too) on `ubuntu-latest` with `musllinux_1_2`. riscv64 would join the s390x and ppc64le cross rows plus a musllinux row; check which image `manylinux: auto` picks for riscv64, or use the native `ubuntu-24.04-riscv` runner like aarch64 to get 3.15.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grimp.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "13f7b52846398436ff6d52d43961229b62fb5e58147ae6d07804d16bbdf8e1cb",
-      "id": 7192986777,
-      "number": 689,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -105,7 +84,8 @@
     17590979270,
     17671502311,
     17908559643,
-    17910634942
+    17910634942,
+    17934152309
   ],
   "processed_review_comment_ids": [
     5060128242
@@ -123,7 +103,7 @@
     "CHANGELOG.rst",
     "CONTRIBUTING.rst"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-python-grimp--grimp--689-r6-52003323320",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -134,7 +114,7 @@
     "number": 689,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
   },
-  "updated_at": "2026-12-26T20:11:39.265837+00:00",
+  "updated_at": "2026-12-26T20:32:26.891048+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "058037822cd84a2a2ea0cd1fe611348263c30121",

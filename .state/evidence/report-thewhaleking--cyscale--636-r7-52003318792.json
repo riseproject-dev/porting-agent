@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-26T20:32:26.891048+00:00",
+  "contribution_id": "thewhaleking--cyscale/636",
+  "data": {
+    "artifact": {
+      "artifact_id": 17934245932,
+      "run_id": "52003318792"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "faae883d517819a8b35cdef454c7329d1f12d95e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "faae883d517819a8b35cdef454c7329d1f12d95e"
+      },
+      "series": {
+        "bytes": 1352,
+        "sha256": "962d4a80d9b55671d4107c059efffced4cb1908a3a2a98f67ebf1c3a5a65f354",
+        "text": "From 4421837b52ce0ae70f72cbc61b6c33484893d703 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Sat, 26 Dec 2026 13:30:52 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the\nbuild-wheels matrix in .github/workflows/deploypypi.yml, matching the\nexisting ubuntu-24.04-arm native-runner setup. cibuildwheel==3.4.1\nalready supports manylinux_2_39_riscv64 and musllinux_1_2_riscv64 for\nCPython 3.10-3.14, and CPython 3.12 is preinstalled in the runner\ntoolcache so actions/setup-python@v6 resolves it locally.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/deploypypi.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/deploypypi.yml b/.github/workflows/deploypypi.yml\nindex ab71a4f..46191b1 100644\n--- a/.github/workflows/deploypypi.yml\n+++ b/.github/workflows/deploypypi.yml\n@@ -14,7 +14,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-latest]\n \n     steps:\n     - uses: actions/checkout@v6\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 115729438819cf419d981a45f802a78fd07c9446, cherry-picked ef1d1b00e2b547c83a7a263c66a3241b8d28242d (1-line addition of ubuntu-24.04-riscv in .github/workflows/deploypypi.yml), wrapped the commit body to 72 columns while keeping the RISC-V GitHub Runners [1] reference, restored checkout to riscv64, and drafted the upstream PR title and description with RISE context, runner app setup, build-time comparison, QEMU alternative, and fork-only debug disclosure.",
+          "evidence": "Tree hash 93dbaa83614598815340198969899a17c5e85cd2 matches ef1d1b00e2b547c83a7a263c66a3241b8d28242d^{tree} identically (empty git diff); patches.mbox sha256 962d4a80d9b55671d4107c059efffced4cb1908a3a2a98f67ebf1c3a5a65f354; text_digest 2e03816102bb899c6723769f5ea49a335a4c1621d55fd892ae2778b4f38f0ee3; 3/3 reviewers OK in round 1.",
+          "lesson": "When the approved series already has a clean single non-debug commit following project conventions, submission_rewrite only needs to drop {debug} commits, polish line wrapping, and provide thorough maintainer-facing PR context.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch with wrapped message and complete PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified repository contributing guidelines, PR templates, commit history, and CI run 51954731497 job timings and artifacts.",
+          "why": "Confirm the plan's contribution_guidelines directly against ./fork and gather exact build-time and artifact evidence for the upstream PR description."
+        },
+        {
+          "what": "Rebuilt the single non-debug commit on base_sha 115729438819cf419d981a45f802a78fd07c9446 on branch rewrite and wrote the upstream PR title and description.",
+          "why": "Produce a clean, tree-identical upstream series without fork-only {debug} commits and a complete maintainer-facing PR description."
+        }
+      ],
+      "contribution_id": "thewhaleking--cyscale/636",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "51ef3b11e5f2f0b96b21a5289e7a130bde4c7abed304c6947428abb9a47f2792",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "962d4a80d9b55671d4107c059efffced4cb1908a3a2a98f67ebf1c3a5a65f354"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (sha256 962d4a80d9b55671d4107c059efffced4cb1908a3a2a98f67ebf1c3a5a65f354) and text.md (sha256 2e03816102bb899c6723769f5ea49a335a4c1621d55fd892ae2778b4f38f0ee3) with 3 parallel independent reviewers covering series fidelity/tree equivalence/commit conventions, upstream PR title/description/contributing guidelines, and scope/security/owner steering. All 3 returned OK with 0 findings.",
+        "text_digest": "2e03816102bb899c6723769f5ea49a335a4c1621d55fd892ae2778b4f38f0ee3"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for thewhaleking/cyscale on base_sha 115729438819cf419d981a45f802a78fd07c9446 by cherry-picking the single non-debug commit (ef1d1b00e2b547c83a7a263c66a3241b8d28242d) onto branch rewrite, omitting all three {debug} commits, wrapping the commit message body cleanly, and authoring the upstream PR title and description. Passed a 3-reviewer independent review loop cleanly in round 1.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit ef1d1b00e2b547c83a7a263c66a3241b8d28242d",
+          "evidence": "git -C fork diff ef1d1b00e2b547c83a7a263c66a3241b8d28242d rewrite exited 0 with empty output; both resolve to tree 93dbaa83614598815340198969899a17c5e85cd2.",
+          "result": "passed"
+        },
+        {
+          "check": "CI run 51954731497 job timings and artifacts on riseproject-upstreaming/thewhaleking--cyscale",
+          "evidence": "Verified via GitHub Actions API: Build wheels (ubuntu-24.04-riscv) job 160634374252 succeeded in 3h 25m and uploaded cibw-wheels-ubuntu-24.04-riscv-2 (79,276,080 bytes).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop on series.mbox and text.md",
+          "evidence": "Round 1 on series sha256 962d4a80d9b55671d4107c059efffced4cb1908a3a2a98f67ebf1c3a5a65f354 and text sha256 2e03816102bb899c6723769f5ea49a335a4c1621d55fd892ae2778b4f38f0ee3: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "thewhaleking--cyscale/636@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:01:41.862360+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "52003318792"
+    }
+  },
+  "digests": {
+    "report": "821d16a92dc1bd71c54f27662a3cca759b19376d55bd9b161bf2a5936734f508"
+  },
+  "evidence_id": "report-thewhaleking--cyscale--636-r7-52003318792",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for thewhaleking/cyscale on base_sha 115729438819cf419d981a45f802a78fd07c9446 by cherry-picking the single non-debug commit (ef1d1b00e2b547c83a7a263c66a3241b8d28242d) onto branch rewrite, omitting all three {debug} commits, wrapping the commit message body cleanly, and authoring the upstream PR title and description. Passed a 3-reviewer independent review loop cleanly in round 1."
+}

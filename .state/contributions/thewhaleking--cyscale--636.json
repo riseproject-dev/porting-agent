@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T14:01:41.862360+00:00",
-    "dedupe_key": "thewhaleking--cyscale/636@g0.r7:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-26T20:11:39.265837+00:00",
-    "reason_ids": [
-      "plan-thewhaleking--cyscale--636-r1",
-      "ci-1506374441-51954731497-1"
-    ],
-    "requested_at": "2026-12-26T20:01:41.862360+00:00",
-    "revision": 7,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/thewhaleking/cyscale\n\n### Packages\n\ncyscale\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nSee #148 for reference",
-      "description_digest": "859d521829883bbb48128d259288b59350af74cc267829ea4c211141c036f31b",
-      "id": 7168652420,
-      "number": 636,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/636"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -105,7 +84,8 @@
     17506731455,
     17521246695,
     17551481944,
-    17914253659
+    17914253659,
+    17934245932
   ],
   "processed_review_comment_ids": [
     5060632453
@@ -122,7 +102,7 @@
   "scope_paths": [
     ".github/workflows/deploypypi.yml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-thewhaleking--cyscale--636-r7-52003318792",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -133,7 +113,7 @@
     "number": 636,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/636"
   },
-  "updated_at": "2026-12-26T20:11:39.265837+00:00",
+  "updated_at": "2026-12-26T20:32:26.891048+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "115729438819cf419d981a45f802a78fd07c9446",

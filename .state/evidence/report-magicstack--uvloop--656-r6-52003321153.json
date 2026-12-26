@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-26T20:32:26.891048+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "data": {
+    "artifact": {
+      "artifact_id": 17934181648,
+      "run_id": "52003321153"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Should we pause until `cryptography` 50.0.2 (and 51.0.1) `cp315-abi3.abi3t` riscv64 wheels are on `pypi.riseproject.dev/simple`, then drop the `.github/workflows/install-linux-test-deps.sh` workaround?\n\nYes, `cp315t` still builds `cryptography` from source on riscv64: in https://github.com/riseproject-upstreaming/MagicStack--uvloop/actions/runs/51946484776 `build-wheels (ubuntu-24.04-riscv, cp315t)` took 78 min vs 51-53 min for other riscv64 jobs. Live audit of `pypi.riseproject.dev/simple`:\n\n- `cryptography` (`50.0.2`, required by `pyOpenSSL~=26.4.0` via `cryptography<51,>=49.0.0`, and `51.0.1` latest): has `cp311-abi3` and `cp314-cp314t` for manylinux and musllinux, but is **missing `cp315-abi3.abi3t`** (or `cp315-cp315t`) for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`. Public PyPI ships `cp315-abi3.abi3t` for x86_64/aarch64.\n- `cffi` (`2.1.1`): complete across `cp311`-`cp315t` (manylinux + musllinux).\n- Fast C/Cython test deps missing `cp315t` (and some `cp315`/`cp314t`): `psutil` (`7.2.2`: missing `cp314t` musllinux, `cp315t` both), `aiohttp`/`yarl` (`cp311`-`cp313`), `multidict`/`propcache`/`frozenlist` (up to `cp314t`).\n\nOnce `cryptography` `cp315-abi3.abi3t` riscv64 wheels are published, we can revert `install-linux-test-deps.sh` and skip `CIBW_BEFORE_ALL_LINUX` on `riscv64` (upstream's script runs `yum install openssl3-devel`, which fails on `manylinux_2_39_riscv64`).\n\nOptions:\n1. Publish `cryptography` `50.0.2` (and `51.0.1`) `cp315-abi3.abi3t` wheels for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` on `pypi.riseproject.dev/simple`, then resume so we remove the workaround.\n2. Keep the `cp315t`-only `install-linux-test-deps.sh` workaround in https://github.com/riseproject-upstreaming/MagicStack--uvloop/pull/1.\n\nRecommendation: Option 1, so riscv64 uses prebuilt wheels across all interpreters with no `cargo`/OpenSSL workaround.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "5cc8580199d7f92b3343866b4eef4b2a0220c383",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Missing `cryptography` 50.0.2 (and 51.0.1) `cp315-abi3.abi3t` wheels for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` on `pypi.riseproject.dev/simple/cryptography/`."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Should we pause until `cryptography` 50.0.2 (and 51.0.1) `cp315-abi3.abi3t` riscv64 wheels are on `pypi.riseproject.dev/simple`, then drop the `.github/workflows/install-linux-test-deps.sh` workaround?\n\nYes, `cp315t` still builds `cryptography` from source on riscv64: in https://github.com/riseproject-upstreaming/MagicStack--uvloop/actions/runs/51946484776 `build-wheels (ubuntu-24.04-riscv, cp315t)` took 78 min vs 51-53 min for other riscv64 jobs. Live audit of `pypi.riseproject.dev/simple`:\n\n- `cryptography` (`50.0.2`, required by `pyOpenSSL~=26.4.0` via `cryptography<51,>=49.0.0`, and `51.0.1` latest): has `cp311-abi3` and `cp314-cp314t` for manylinux and musllinux, but is **missing `cp315-abi3.abi3t`** (or `cp315-cp315t`) for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`. Public PyPI ships `cp315-abi3.abi3t` for x86_64/aarch64.\n- `cffi` (`2.1.1`): complete across `cp311`-`cp315t` (manylinux + musllinux).\n- Fast C/Cython test deps missing `cp315t` (and some `cp315`/`cp314t`): `psutil` (`7.2.2`: missing `cp314t` musllinux, `cp315t` both), `aiohttp`/`yarl` (`cp311`-`cp313`), `multidict`/`propcache`/`frozenlist` (up to `cp314t`).\n\nOnce `cryptography` `cp315-abi3.abi3t` riscv64 wheels are published, we can revert `install-linux-test-deps.sh` and skip `CIBW_BEFORE_ALL_LINUX` on `riscv64` (upstream's script runs `yum install openssl3-devel`, which fails on `manylinux_2_39_riscv64`).\n\nOptions:\n1. Publish `cryptography` `50.0.2` (and `51.0.1`) `cp315-abi3.abi3t` wheels for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` on `pypi.riseproject.dev/simple`, then resume so we remove the workaround.\n2. Keep the `cp315t`-only `install-linux-test-deps.sh` workaround in https://github.com/riseproject-upstreaming/MagicStack--uvloop/pull/1.\n\nRecommendation: Option 1, so riscv64 uses prebuilt wheels across all interpreters with no `cargo`/OpenSSL workaround.",
+        "expected_head": "5cc8580199d7f92b3343866b4eef4b2a0220c383",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code changes or local riscv64 container build/test reproduction were run because this run pauses for human action on the missing `cryptography` cp315-abi3.abi3t riscv64 wheels."
+        ],
+        "validation_performed": [
+          "Checked live wheel listings on https://pypi.riseproject.dev/simple/ for cryptography, cffi, psutil, aiohttp, multidict, yarl, propcache, frozenlist, mypy, and librt.",
+          "Checked public PyPI metadata for cryptography 50.0.2 and 51.0.1, pyOpenSSL 26.4.0, and psutil 7.2.2.",
+          "Verified fork CI run https://github.com/riseproject-upstreaming/MagicStack--uvloop/actions/runs/51946484776 job durations (cp315t 78m vs cp311-cp315/cp314t 51-59m)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-magicstack--uvloop--656-r6-52003321153",
+    "report": {
+      "approaches": [
+        {
+          "description": "Pause with outcome needs_clarification and operation none, reporting the exact missing cryptography 50.0.2/51.0.1 cp315-abi3.abi3t wheels (and secondary C/Cython test-dep gaps) on pypi.riseproject.dev/simple so a human can publish them before we drop the install-linux-test-deps.sh workaround.",
+          "evidence": "pypi.riseproject.dev/simple/cryptography/ lists only cp311-abi3 and cp314-cp314t for 50.0.2 and 51.0.1; pypi.org/pypi/cryptography/50.0.2/json and 51.0.1/json include cp315-abi3.abi3t for x86_64/aarch64; fork CI run 51946484776 cp315t took 78m.",
+          "lesson": "Once cryptography cp315-abi3.abi3t riscv64 wheels (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) are on pypi.riseproject.dev/simple, revert install-linux-test-deps.sh and skip CIBW_BEFORE_ALL_LINUX on riscv64.",
+          "outcome": "adopted",
+          "title": "Report missing cryptography cp315-abi3.abi3t riscv64 wheels via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited live wheel availability on pypi.riseproject.dev/simple and public PyPI for cryptography, cffi, psutil, aiohttp, multidict, yarl, propcache, frozenlist, mypy, and librt across cp311-cp315t (manylinux and musllinux)",
+          "why": "Answer @luhenry's review comment 5062554623 asking whether cryptography is still built from source and to report any missing package on pypi.riseproject.dev/simple rather than working around it"
+        },
+        {
+          "what": "Checked fork CI run 51946484776 job timings and upstream PR #758 history for .github/workflows/install-linux-test-deps.sh",
+          "why": "Confirm why cp315t took 78 min vs 51-53 min for other riscv64 jobs and whether install-linux-test-deps.sh can be dropped once cryptography cp315-abi3.abi3t riscv64 wheels exist"
+        }
+      ],
+      "contribution_id": "magicstack--uvloop/656",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "cb4369c62081ead5c29889b65bab1faf1d6c3a9a06f4911d8f1721cdcf78ffb4",
+      "open_items": [
+        "Publish cryptography 50.0.2 (and 51.0.1) cp315-abi3.abi3t wheels for manylinux_2_39_riscv64 and musllinux_1_2_riscv64 on pypi.riseproject.dev/simple, then resume to remove the .github/workflows/install-linux-test-deps.sh workaround and skip CIBW_BEFORE_ALL_LINUX on riscv64.",
+        "Optional: publish cp315t (and missing cp314t/cp315) riscv64 wheels for psutil (7.2.2), aiohttp, yarl, multidict, propcache, and frozenlist on pypi.riseproject.dev/simple."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Audited pypi.riseproject.dev/simple and public PyPI in response to @luhenry's review comment 5062554623. Confirmed cp315t still builds cryptography from source on riscv64 because cryptography 50.0.2/51.0.1 lacks cp315-abi3.abi3t wheels for manylinux_2_39_riscv64 and musllinux_1_2_riscv64 on pypi.riseproject.dev/simple (unlike public PyPI for x86_64/aarch64). Delivered needs_clarification reporting the missing wheels rather than keeping or adding a workaround.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "RISE index audit for cryptography, cffi, psutil, aiohttp, multidict, yarl, propcache, frozenlist, mypy, librt",
+          "evidence": "Fetched live HTML from https://pypi.riseproject.dev/simple/<pkg>/; confirmed cryptography 50.0.2/51.0.1 has cp311-abi3 and cp314-cp314t only (missing cp315-abi3.abi3t), cffi 2.1.1 is complete.",
+          "result": "passed"
+        },
+        {
+          "check": "Public PyPI metadata audit for pyOpenSSL 26.4.0, cryptography 50.0.2 and 51.0.1, psutil 7.2.2",
+          "evidence": "pyOpenSSL 26.4.0 requires cryptography<51,>=49.0.0; cryptography 50.0.2 and 51.0.1 ship cp315-abi3.abi3t wheels on PyPI for x86_64 and aarch64.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51946484776 job durations",
+          "evidence": "All 7 ubuntu-24.04-riscv jobs passed; cp315t ran 78m (12:18:18Z-13:36:19Z) vs 51-59m for cp311-cp315 and cp314t.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "magicstack--uvloop/656@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T20:01:41.862360+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "52003321153"
+    }
+  },
+  "digests": {
+    "report": "a8ddb8d2ef0fa22ffb03e5ea610d864b5e097c7ac1f9bac219a97b9220191e03"
+  },
+  "evidence_id": "report-magicstack--uvloop--656-r6-52003321153",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Audited pypi.riseproject.dev/simple and public PyPI in response to @luhenry's review comment 5062554623. Confirmed cp315t still builds cryptography from source on riscv64 because cryptography 50.0.2/51.0.1 lacks cp315-abi3.abi3t wheels for manylinux_2_39_riscv64 and musllinux_1_2_riscv64 on pypi.riseproject.dev/simple (unlike public PyPI for x86_64/aarch64). Delivered needs_clarification reporting the missing wheels rather than keeping or adding a workaround."
+}

@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-26T20:32:26.891048+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "comment_ids": [
+      5062577439
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Why not installing newer cmake on all platforms? It can also upgrade pip on all platforms",
+        "commit_id": "847cfa0c39a656964c342585613f9500f7aab478",
+        "id": 5062577439,
+        "intent": "repair",
+        "line": 6,
+        "path": "python/tools/prepare_build_environment_linux.sh",
+        "review_id": 6516819768,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/pull/1#discussion_r5062577439",
+        "version": "2026-12-26T20:37:45Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9"
+  },
+  "evidence_id": "review-1507559998-1-5062577439",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Why not installing newer cmake on all platforms? It can also upgrade pip on all platforms"
+}
