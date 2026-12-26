@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T12:52:15.392941+00:00",
+  "cause": {
+    "id": "upstream-branch-ea7362026923abb0e29ea70a3a355d68c4caf11b",
+    "type": "tick"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/test.yml, .github/workflows/wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "ea7362026923abb0e29ea70a3a355d68c4caf11b",
+    "series_head": "6623e0c6accf611df45d9526e01453382e4abbcc",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51950003260
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {}
+}

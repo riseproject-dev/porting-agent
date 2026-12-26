@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T12:52:15.392941+00:00",
+  "cause": {
+    "id": "review-1506166312-1-5060620284",
+    "type": "observation"
+  },
+  "contribution_id": "docling-project--docling-nlp/156",
+  "details": {
+    "evidence_id": "review-1506166312-1-5060620284",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 5
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51950003260
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 6
+  }
+}

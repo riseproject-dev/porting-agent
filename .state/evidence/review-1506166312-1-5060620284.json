@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-26T12:52:15.392941+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "comment_ids": [
+      5060620284
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "uv does have managed riscv64 builds: they come from python-build-standalone (`cpython-3.x-linux-riscv64gc-gnu`), which covers 3.11+. So setup-uv alone should be enough here, and we don't need setup-python or the RISE mirror.\n\nPlease:\n\n- drop this comment and the `Set up Python [riscv64]` step\n- drop `RISCV_PYTHON_PATH` and the `if` block that sets `UV_PYTHON_PREFERENCE` and `UV_PYTHON` in \"Convert python version to cpXYZ\"\n- go back to `python-version: ${{ matrix.python-version }}` on the setup-uv step\n\nKeep setup-uv at v7 (v5 rejects riscv64) and keep the 3.10 exclusion, which is still needed because of the cibuildwheel pin.\n\nCheck that the riscv64 jobs pass and that uv downloads a managed `linux-riscv64gc-gnu` CPython. If it doesn't, post the uv error here rather than putting the workaround back.",
+        "commit_id": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+        "id": 5060620284,
+        "intent": "repair",
+        "line": 104,
+        "path": ".github/workflows/wheels.yml",
+        "review_id": 6514572914,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/docling-project--docling-nlp/pull/1#discussion_r5060620284",
+        "version": "2026-12-26T12:59:01Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "f3f80da094ac29a986f7fd3b088b92645efd7d7f"
+  },
+  "evidence_id": "review-1506166312-1-5060620284",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "uv does have managed riscv64 builds: they come from python-build-standalone (`cpython-3.x-linux-riscv64gc-gnu`), which covers 3.11+. So setup-uv alone should be enough here, and we don't need setup-python or the RISE mirror.\n\nPlease:\n\n- drop this comment and the `Set up Python [riscv64]` step\n- drop `RISCV_PYTHON_PATH` and the `if` block that sets `UV_PYTHON_PREFERENCE` and `UV_PYTHON` in \"Convert python version to cpXYZ\"\n- go back to `python-version: ${{ matrix.python-version }}` on the setup-uv step\n\nKeep setup-uv at v7 (v5 rejects riscv64) and keep the 3.10 exclusion, which is still needed because of the cibuildwheel pin.\n\nCheck that the riscv64 jobs pass and that uv downloads a managed `linux-riscv64gc-gnu` CPython. If it doesn't, post the uv error here rather than putting the workaround back."
+}
