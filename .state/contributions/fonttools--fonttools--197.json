@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507558293-51301754021-1",
-    "head": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+    "command_id": "package-comment-8094743930",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/197#issuecomment-8094743930",
+    "head": "c03ed64508781ec91d2ed8714718178aa3802c89",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1507558293-51301754021-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T13:54:06.850725+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-fonttools--fonttools--197-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 197,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/197"
   },
-  "updated_at": "2026-12-26T13:44:04.585870+00:00",
+  "updated_at": "2026-12-26T13:54:06.850725+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7f6be17b88606f33e5a3c6e83da47bc292fb0f0b",
