@@ -1,0 +1,142 @@
+{
+  "collected_at": "2026-12-26T10:50:29.467126+00:00",
+  "contribution_id": "amazon-ion--ion-python/694",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "453abf25542e58fdfdf79440b57492f8a87437b3",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-236f1eb2920e5a8f9cbd14b87d4bc7cd",
+        "path": ".state/evidence/history-236f1eb2920e5a8f9cbd14b87d4bc7cd.json",
+        "sha256": "14236ffab2dc2c510ecc051374b542b984aab671aa4521cfef9ffb426a0a5651"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The project graph lists 13 direct PyPI dependencies for `amazon-ion` 0.16.1 (1 runtime, 12 optional) and 1 reverse dependent (`kestra/2.1.0`), with `py-build-cmake` omitted because PEP 517 build-system requirements are not indexed.\n\nCross-checking against `pyproject.toml` classifies the 13 edges cleanly:\n- **Runtime (`dependencies`):** `jsonconversion>=1.2.1` (pure-Python `py3-none-any`), whose transitive dependency is `numpy<3.0,>=1.23`. Public PyPI lacks `riscv64` wheels for `numpy`, whereas `https://pypi.riseproject.dev/simple/numpy/` ships `cp311`-`cp314` `manylinux_2_38_riscv64` and `musllinux_1_2_riscv64` wheels. However, `.github/workflows/release.yml` does not run `CIBW_TEST_COMMAND`, so neither `jsonconversion` nor `numpy` is installed during wheel builds.\n- **Test optional (`[test]`):** `pytest==8.4.2` (`py3-none-any`).\n- **Benchmarking and dev optionals (`[benchmarking]`, `[dev]`):** `cbor`, `cbor2`, `docopt`, `protobuf`, `python-rapidjson`, `simplejson`, `six`, `tabulate`, `ujson`, `tox`, `virtualenv` (not installed in `release.yml` or `main.yml`).\n- **Build-system dependency (omitted from graph, verified in `pyproject.toml`):** `py-build-cmake~=0.5.0` (`py3-none-any`) plus CMake (`cmake==4.5.1` has `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI) and Ninja (`ninja==1.13.0` has `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI). No RISE extra index is required for wheel builds."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `build-wheels` job in `.github/workflows/release.yml` defines `cibw_arch: \"i686 x86_64 aarch64\"` for `ubuntu-24.04` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.2.0`. Adding `riscv64` to `cibw_arch` enables `manylinux` and `musllinux` `riscv64` wheel builds. `pyproject.toml`, `CMakeLists.txt`, and `src/CMakeLists.txt` require no changes.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Neither `.github/workflows/main.yml` nor `.github/workflows/release.yml` runs tests on `aarch64`, `i686`, or Windows `ARM64` (`CIBW_TEST_COMMAND` is unset). Following the project's `aarch64` precedent, no `riscv64` test job or `CIBW_TEST_COMMAND` is added.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `upload-distributions` job in `.github/workflows/release.yml` downloads `pattern: dist-*` (which includes `dist-ubuntu-24.04`) and publishes all collected wheels to PyPI via `pypa/gh-action-pypi-publish`. No separate changes to `upload-distributions` are needed once `build-wheels` emits `riscv64` wheels.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `py-build-cmake~=0.5.0` and `[tool.cibuildwheel]` specifies only `before-all = \"uname -a\"` with no architecture list or skip rules. The two downstream 0.15.0 patches in `riseproject-dev/python-wheels` are not riscv64-specific and are out of scope.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `C_EXTENSION.md`, `docs/`, and `CHANGES.md` do not list per-architecture wheel matrices, and `CHANGES.md` is updated only in release-prep PRs (`#464`, `#472`), matching `#447` which edited only `.github/workflows/release.yml`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/ioncmodule.c`, `src/_ioncmodule.h`, and `src/ion-c` (v1.1.7, commit `51d6d75`) contain portable C/C++ with no architecture-specific assembly, intrinsics, or `#if` guards excluding `riscv64`, verified by compiling and importing `_ioncmodule.so` on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-amazon-ion--ion-python--694-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-amazon-ion--ion-python--694-r0.json",
+            "sha256": "32d718a7701ef1244666f7794ce305a491340ab722ad264989f47c9955ae4b74"
+          },
+          "summary": "Planned a minimal configuration_integration contribution for amazon-ion/ion-python: add riscv64 to cibw_arch in .github/workflows/release.yml on the existing QEMU-enabled ubuntu-24.04 job (pypa/cibuildwheel@v3.2.0), matching the aarch64 topology and Windows ARM64 precedent (#447). Verified locally on linux/riscv64 that 0.16.1 builds and loads the ion-c v1.1.7 C extension with no source or CMake changes."
+        },
+        {
+          "evidence_id": "ci-1507557403-51343657096-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/main.yml run 51343657096 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-26T10:50:29.467126+00:00",
+      "template_sections": [
+        "*Issue #, if available:*",
+        "*Description of changes:*"
+      ],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/amazon-ion/ion-python\n\n### Packages\n\namazon-ion\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 78 (amazon.ion 0.16.1). The RISE index has riscv64 wheels up to 0.15.0.\n\n- The PyPI page links no source repository (only the docs), but the package is built from this repo, with ion-c as the `src/ion-c` submodule. Wheels come from `.github/workflows/release.yml`: one `ubuntu-24.04` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel v3.2.0 with `CIBW_ARCHS_LINUX: \"i686 x86_64 aarch64\"`, manylinux and musllinux, cp310 to cp314. riscv64 would join that list under QEMU.\n- Downstream patches (0.15.0): package the NOTICE and the vendored ion-c and decNumber licences, and require CMake 3.30 so free-threaded builds configure. Neither is riscv64-specific; the CMake one matters only if riscv64 ships free-threaded wheels, which upstream does not build today.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-amazon-ion.yml.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "1a7fcb261ad95ba6e1ddbb786b4450cf977fe0f0a411b8278d05782cf07e16bc",
+        "id": 7192993759,
+        "number": 694,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/694"
+      }
+    },
+    "contribution_id": "amazon-ion--ion-python/694",
+    "dedupe_key": "amazon-ion--ion-python/694@g0.r3:submission_rewrite",
+    "distributions": [
+      "amazon-ion"
+    ],
+    "expected_head": "6b76cf3c80206b4994fb31450a0156793ed1f973",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/amazon-ion--ion-python",
+    "fork_name": "amazon-ion--ion-python",
+    "fork_repository_id": 1507557403,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-amazon-ion--ion-python--694-r0",
+      "ci-1507557403-51343657096-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 694,
+    "upstream": "amazon-ion/ion-python",
+    "upstream_facing": false,
+    "upstream_repository_id": 55726462
+  },
+  "digests": {
+    "task_id": "236f1eb2920e5a8f9cbd14b87d4bc7cd1867d9b8aa5f63249b0d4d3aa02b5f70"
+  },
+  "evidence_id": "task-236f1eb2920e5a8f9cbd14b87d4bc7cd",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task amazon-ion--ion-python/694@g0.r3:submission_rewrite"
+}
