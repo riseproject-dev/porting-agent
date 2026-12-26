@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T11:50:24.205959+00:00",
+  "cause": {
+    "id": "upstream-branch-4a9d4df71da58b8a4399a1e7ed07c1a86f2ac620",
+    "type": "tick"
+  },
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/publish.yml",
+    "from_state": "handoff.preparing",
+    "head": "4a9d4df71da58b8a4399a1e7ed07c1a86f2ac620",
+    "series_head": "b3258f6ce901ac0588ab23a0302e92df06cac146",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51943028588
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {}
+}

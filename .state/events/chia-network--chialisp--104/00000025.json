@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T11:50:24.205959+00:00",
+  "cause": {
+    "id": "review-1506015759-1-5060327508",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "evidence_id": "review-1506015759-1-5060327508",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 7
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51943028588
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 8
+  }
+}

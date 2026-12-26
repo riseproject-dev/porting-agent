@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-26T11:50:24.205959+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "comment_ids": [
+      5060327508
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Why not using the chianetwork/ubuntu-22.04-risc-builder:latest container on the ubuntu-24.04-riscv runners?",
+        "commit_id": "1904eff71574fe4415ecd1969e9c9c95f6d0c421",
+        "id": 5060327508,
+        "intent": "repair",
+        "line": 1,
+        "path": ".github/workflows/build-riscv.yml",
+        "review_id": 6514192075,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/Chia-Network--chialisp/pull/1#discussion_r5060327508",
+        "version": "2026-12-26T11:55:15Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "638017362caa68854a54843695fbfd3b3790f2f4"
+  },
+  "evidence_id": "review-1506015759-1-5060327508",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Why not using the chianetwork/ubuntu-22.04-risc-builder:latest container on the ubuntu-24.04-riscv runners?"
+}

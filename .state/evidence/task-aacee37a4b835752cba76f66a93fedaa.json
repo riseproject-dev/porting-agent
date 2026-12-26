@@ -1,0 +1,181 @@
+{
+  "collected_at": "2026-12-26T11:50:24.205959+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-riscv.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "test:",
+          "fix:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-aacee37a4b835752cba76f66a93fedaa",
+        "path": ".state/evidence/history-aacee37a4b835752cba76f66a93fedaa.json",
+        "sha256": "9d5c2d3ff68ab3d64152b2db0b002d013a5a8f73b76ac70c46b3f38e759d2ff6"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5060327508
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Why not using the chianetwork/ubuntu-22.04-risc-builder:latest container on the ubuntu-24.04-riscv runners?",
+                "commit_id": "1904eff71574fe4415ecd1969e9c9c95f6d0c421",
+                "id": 5060327508,
+                "line": 1,
+                "path": ".github/workflows/build-riscv.yml",
+                "review_id": 6514192075,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/Chia-Network--chialisp/pull/1#discussion_r5060327508"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506015759-1-5060327508",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Why not using the chianetwork/ubuntu-22.04-risc-builder:latest container on the ubuntu-24.04-riscv runners?"
+        },
+        {
+          "evidence_id": "ci-1506015759-51468507140-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/dependency-review.yml run 51468507140 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`chialisp` 0.7.0 is a leaf PyPI package with zero Python runtime dependencies; its legacy name `clvm-tools-rs` has three PyPI reverse dependents (`chialisp-builder`, `chia-puzzles-py`, `clvm-tools`).\n\nComparing the graph against the checkout (`pyproject.toml` and `Cargo.toml`): the graph accurately reflects that PyPI `chialisp` has no Python runtime dependencies (`requires_dist` is null on PyPI). Build-time dependencies (`maturin>=1.3.2`, pinned to `maturin==1.10.2` in CI) and Rust crate dependencies (`Cargo.toml` / `Cargo.lock`, including `chia-bls 0.52.1` and `clvmr 0.22.0`) are not represented as PyPI runtime edges in the graph because the graph only indexes PyPI `chialisp` (no crates.io node exists for `chialisp`). All Rust crate dependencies build from source on `riscv64gc-unknown-linux-gnu` and `maturin==1.10.2` publishes a `manylinux_2_31_riscv64` wheel on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-riscv.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build-riscv.yml` is the dedicated RISC-V build workflow (parallel to `build-arm64-wheels.yml` and `build-m1-wheel.yml`) and must be updated from QEMU/`ubuntu-22.04-risc-builder` to native `ubuntu-24.04-riscv` with `quay.io/pypa/manylinux_2_39_riscv64`, Rust `1.97.1`, and `maturin==1.10.2`.",
+                  "paths": [
+                    ".github/workflows/build-riscv.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/build-riscv.yml` runs `cargo test --release` and should install and test the built `cp310-abi3-manylinux_2_39_riscv64` wheel with `resources/tests/test_clvm_step.py` and `resources/tests/test_compile_from_string.py` (which have zero external dependencies).",
+                  "paths": [
+                    ".github/workflows/build-riscv.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build-riscv.yml` needs `permissions: {id-token: write, contents: read}` and a `publish_wheels` job on `ubuntu-latest` matching `build-arm64-wheels.yml` (`Chia-Network/actions/setjobenv@main`, `pypa/gh-action-pypi-publish@release/v1` with `skip-existing: true`, and optional S3 dev upload).",
+                  "paths": [
+                    ".github/workflows/build-riscv.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.3.2`, `pyo3` extension module) and `Cargo.toml` (`pyo3` `abi3-py310`) are already architecture-neutral and verified to produce valid `cp310-abi3-manylinux_*_riscv64` wheels in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `CHANGELOG.md`, and `https://chialisp.com/` do not maintain a per-architecture wheel support table, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/` and `python/` contain zero non-WASM architecture-specific code (only `wasm/src/api.rs` checks `#[cfg(target_arch = \"wasm32\")]`), and all Rust dependencies (`chia-bls`, `clvmr`) already build on `riscv64gc-unknown-linux-gnu`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--chialisp--104-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--chialisp--104-r0.json",
+            "sha256": "cbde3cd91c40e0d53a082f94c2e9f821b916b4df12f94e2fc9913aacd1512454"
+          },
+          "summary": "Recommend develop (configuration_integration) scoped to .github/workflows/build-riscv.yml. PyPI chialisp 0.7.0 lacks a linux/riscv64 wheel, while upstream already has a dedicated native-per-architecture wheel workflow topology (build-arm64-wheels.yml on ubuntu-24.04-arm, PR #432) and a manually disabled QEMU-based build-riscv.yml (PR #50). Modernizing build-riscv.yml onto native ubuntu-24.04-riscv inside quay.io/pypa/manylinux_2_39_riscv64 with Rust 1.97.1, maturin==1.10.2 (public PyPI has a riscv64 wheel), self-contained Python wheel tests, and a publish_wheels job matching build-arm64-wheels.yml enables official riscv64 wheel releases without needing pypi.riseproject.dev."
+        }
+      ],
+      "requested_at": "2026-12-26T11:50:24.205959+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/chialisp\n\n### Packages\n\nchialisp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chialisp.yml (cibuildwheel)\n- version analysed: 0.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin>=1.3.2`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "902e8a8350b3bcd0f16895d5ed5b2fccbf10d7016dfad01178488f675c7d6091",
+        "id": 6703692509,
+        "number": 104,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/104"
+      }
+    },
+    "contribution_id": "chia-network--chialisp/104",
+    "dedupe_key": "chia-network--chialisp/104@g0.r8:development_repair",
+    "distributions": [
+      "chialisp"
+    ],
+    "expected_head": "638017362caa68854a54843695fbfd3b3790f2f4",
+    "feedback_evidence_ids": [
+      "review-1506015759-1-5060327508"
+    ],
+    "fork": "riseproject-upstreaming/Chia-Network--chialisp",
+    "fork_name": "Chia-Network--chialisp",
+    "fork_repository_id": 1506015759,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506015759-1-5060327508",
+      "ci-1506015759-51468507140-1",
+      "plan-chia-network--chialisp--104-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 8,
+    "task": "development_repair",
+    "tracking_issue": 104,
+    "upstream": "Chia-Network/chialisp",
+    "upstream_facing": false,
+    "upstream_repository_id": 405151288
+  },
+  "digests": {
+    "task_id": "aacee37a4b835752cba76f66a93fedaa801cebcdcc427293319b4816924a7945"
+  },
+  "evidence_id": "task-aacee37a4b835752cba76f66a93fedaa",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task chia-network--chialisp/104@g0.r8:development_repair"
+}

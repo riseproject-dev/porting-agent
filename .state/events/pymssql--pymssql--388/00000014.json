@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-26T11:50:24.205959+00:00",
+  "cause": {
+    "id": "ci-1507560568-51168882346-1",
+    "type": "observation"
+  },
+  "contribution_id": "pymssql--pymssql/388",
+  "details": {
+    "clean_head": "fe584724ae41d330924895bfac1961f286406aa3",
+    "evidence_id": "ci-1507560568-51168882346-1",
+    "from_state": "handoff.preparing",
+    "head": "7d4777c120aceff99361216247ac778ae8257e90",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51943028588
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {}
+}

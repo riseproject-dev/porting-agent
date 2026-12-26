@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T11:50:24.205959+00:00",
+  "cause": {
+    "id": "upstream-branch-cd075daa826dbed9265ff282f4fc640c4d5bbd63",
+    "type": "tick"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml, .github/workflows/pypi.yml",
+    "from_state": "handoff.preparing",
+    "head": "cd075daa826dbed9265ff282f4fc640c4d5bbd63",
+    "series_head": "288522adb948c27a07b2ab79eeab60645ec5106e",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51943028588
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

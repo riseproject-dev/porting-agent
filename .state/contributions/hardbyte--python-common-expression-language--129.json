@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "abecb501b60318b45fc884c086b0179c800a1b2d",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-26T11:50:24.205959+00:00",
+  "clean_head_sha": "abecb501b60318b45fc884c086b0179c800a1b2d",
   "contribution_id": "hardbyte--python-common-expression-language/129",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -113,7 +119,7 @@
     "number": 129,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/129"
   },
-  "updated_at": "2026-12-26T11:41:01.631156+00:00",
+  "updated_at": "2026-12-26T11:50:24.205959+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",

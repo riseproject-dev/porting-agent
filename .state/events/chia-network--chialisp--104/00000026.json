@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T11:50:24.205959+00:00",
+  "cause": {
+    "id": "chia-network--chialisp/104@g0.r8:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_patch",
+    "work": "chia-network--chialisp/104@g0.r8:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51943028588
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "agent_running"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507558841-51327569416-1",
-    "head": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+    "command_id": "package-comment-8092315424",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/657#issuecomment-8092315424",
+    "head": "7a7af5c3c2f20095e916014e88a43eaee655a540",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1507558841-51327569416-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T11:50:24.205959+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-hukkin--tomli--657-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 657,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/657"
   },
-  "updated_at": "2026-12-26T11:41:01.631156+00:00",
+  "updated_at": "2026-12-26T11:50:24.205959+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",

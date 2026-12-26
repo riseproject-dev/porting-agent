@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-26T11:50:24.205959+00:00",
+  "cause": {
+    "id": "upstream-branch-abecb501b60318b45fc884c086b0179c800a1b2d",
+    "type": "tick"
+  },
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "abecb501b60318b45fc884c086b0179c800a1b2d",
+    "series_head": "a6b82c559f9d54285cf42fcccae7c0ea7ef62f17",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51943028588
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {}
+}
