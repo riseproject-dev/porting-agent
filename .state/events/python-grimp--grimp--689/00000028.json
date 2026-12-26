@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T21:04:23.889827+00:00",
+  "cause": {
+    "id": "package-comment-8103330253",
+    "type": "tick"
+  },
+  "contribution_id": "python-grimp--grimp/689",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "023e15f21212ccef318b4241491f407c5b837d8c",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/689#issuecomment-8103330253",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52007788662
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

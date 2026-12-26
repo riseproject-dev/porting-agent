@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T21:04:23.889827+00:00",
+  "cause": {
+    "id": "package-comment-8103331073",
+    "type": "tick"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "8262259f352c6e39691a0255e6fb8796a4ec29ac",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/636#issuecomment-8103331073",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52007788662
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

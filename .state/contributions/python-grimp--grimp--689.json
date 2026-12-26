@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 6
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507560799-51946115430-1",
-    "head": "1ab19bcfa0ed302912abf4f8f7dd0647dd8effd6",
+    "command_id": "package-comment-8103330253",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/689#issuecomment-8103330253",
+    "head": "023e15f21212ccef318b4241491f407c5b837d8c",
     "revision": 6
   },
   "last_ci_evidence_id": "ci-1507560799-51946115430-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T21:04:23.889827+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-python-grimp--grimp--689-r0",
   "prerequisite_ids": [],
@@ -120,7 +127,7 @@
     "number": 689,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
   },
-  "updated_at": "2026-12-26T20:53:08.091699+00:00",
+  "updated_at": "2026-12-26T21:04:23.889827+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "058037822cd84a2a2ea0cd1fe611348263c30121",
