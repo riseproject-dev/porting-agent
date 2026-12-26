@@ -1,0 +1,156 @@
+{
+  "collected_at": "2026-12-26T13:02:30.694542+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/pypi_upload.yml",
+      "pyproject.toml",
+      "docs/faq.md",
+      "CHANGES.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "c518f0f3ee40638905451910a193891d7d969e77",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6ecb14776ae8a69c575b09b77addc855",
+        "path": ".state/evidence/history-6ecb14776ae8a69c575b09b77addc855.json",
+        "sha256": "30bef476e5846776223fe1a627e3979fda776ca5af229dc8b96f78d44ea940ad"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All 12 runtime and optional dependencies of `black` `26.12.0` match `pyproject.toml`, with 772 direct PyPI reverse dependents and a Debian `resolute` `riscv64` binary package.\n\n- **Runtime dependencies (6):** `click`, `mypy-extensions`, `packaging`, `pathspec`, `platformdirs`, and `pytokens` match `[project.dependencies]` in `pyproject.toml`; all 6 ship `py3-none-any` wheels on public PyPI.\n- **Optional extras (6):** `aiohttp` (`d`), `colorama` (`colorama`), `ipython` and `tokenize-rt` (`jupyter`), `uvloop` and `winloop` (`uvloop`) match `[project.optional-dependencies]`. Note that `project_graph_query` flattens core and optional extras together into `core:directlyDependsOn`.\n- **Graph omissions vs checkout:** Build-system and CI dependencies (`hatchling`, `hatch-vcs`, `hatch-fancy-pypi-readme`, `hatch-mypyc`, `mypy==2.4.1`, `cibuildwheel==4.4.0`, `pytest`, `pytest-xdist`) are not represented as `core:directlyDependsOn` edges on the PyPI package node and were audited directly from `pyproject.toml` and PyPI. Transitive `aiohttp` dependency `frozenlist` (`1.8.0`) has no `riscv64` wheel on public PyPI (sdist only; `cp312`-`cp314` wheels on `pypi.riseproject.dev`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/pypi_upload.yml",
+                "pyproject.toml",
+                "docs/faq.md",
+                "CHANGES.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/pypi_upload.yml` generates the `cibuildwheel` matrix in `configure` and runs `cibuildwheel` in `mypyc`; `pyproject.toml` holds `[tool.cibuildwheel]` and `[tool.cibuildwheel.linux]` (`before-build`, image overrides, and environment variables) in case `manylinux_2_39_riscv64` requires arch-specific tuning.",
+                  "paths": [
+                    ".github/workflows/pypi_upload.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Every wheel built by `cibuildwheel` in `.github/workflows/pypi_upload.yml` automatically runs `pytest {project} -k \"not incompatible_with_mypyc\" -n auto` with `test-extras = [\"d\", \"jupyter\"]` inside `manylinux_2_39_riscv64`. `.github/workflows/test.yml` is not required for this initial wheel contribution because `actions/setup-python` does not provide prebuilt `riscv64` archives for all CPython `3.11`-`3.15` and `pypy3.12` versions.",
+                  "paths": [
+                    ".github/workflows/pypi_upload.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`publish-mypyc` in `.github/workflows/pypi_upload.yml` downloads `*-mypyc-wheels` and publishes them to PyPI via `pypa/gh-action-pypi-publish`, automatically publishing `riscv64` wheels once built by `mypyc`. `.github/workflows/cut_release.yml` (PyInstaller lacks a public PyPI `riscv64` wheel) and `.github/workflows/docker.yml` (fork-guarded by `if: github.repository == 'psf/black'`) are intentionally out of scope for this bounded PyPI wheel PR.",
+                  "paths": [
+                    ".github/workflows/pypi_upload.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines `[build-system]`, `[tool.hatch.build.targets.wheel.hooks.mypyc]`, `[dependency-groups].cibw`, and `[tool.cibuildwheel]` including build/skip/test settings.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/faq.md` (`labels/mypyc-support`) documents which platforms receive compiled mypyc wheels, and `CHANGES.md` requires a one-line `### Packaging` entry enforced by `.github/workflows/changelog.yml`.",
+                  "paths": [
+                    "docs/faq.md",
+                    "CHANGES.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`psf/black` contains only pure Python source code under `src/`; C extensions are generated at wheel-build time by `mypyc` via `hatch-mypyc`. Downstream `riseproject-dev/python-wheels` built `black` `26.5.1`-`26.10.1` on `riscv64` with zero source patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-psf--black--92-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-psf--black--92-r0.json",
+            "sha256": "9653174a307f9361e95e5c96d38c32f44331bc831fd8e53d70bce48ff2ad1d1e"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `psf/black`: PyPI `26.12.0` ships compiled `cp311`-`cp315` mypyc wheels for x86_64 Linux, macOS, and Windows (plus a pure-Python fallback wheel) but no `manylinux_riscv64` wheels. `cibuildwheel==4.4.0` natively pins `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based), all build/runtime dependencies are on public PyPI (only test transitive dep `frozenlist` lacks a public PyPI riscv64 wheel), and `psf/black` uses native-per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`). Scoped `allowed_paths` to `.github/workflows/pypi_upload.yml`, `pyproject.toml`, `docs/faq.md`, and `CHANGES.md`."
+        },
+        {
+          "evidence_id": "ci-1506167048-51117574315-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/changelog.yml run 51117574315 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-26T13:02:30.694542+00:00",
+      "template_sections": [
+        "### Description",
+        "### Checklist - did you ..."
+      ],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/psf/black\n\n### Packages\n\nblack\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-black.yml (cibuildwheel)\n- version analysed: 26.10.1 (no riscv64 wheel on pypi.org)\n- build requirements: `hatch-fancy-pypi-readme`, `hatch-vcs>=0.3.0`, `hatchling>=1.27.0`\n- runtime dependencies: `click>=8.0.0`, `mypy-extensions>=0.4.3`, `packaging>=22.0`, `pathspec>=1.0.0`, `platformdirs>=2`, `pytokens~=0.4.0`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "d64419a4ad78b1b66689f31128978fb68b3195b74a7491f37226a5dcdc0942a8",
+        "id": 6703659794,
+        "number": 92,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/92"
+      }
+    },
+    "contribution_id": "psf--black/92",
+    "dedupe_key": "psf--black/92@g0.r8:submission_rewrite",
+    "distributions": [
+      "black"
+    ],
+    "expected_head": "23fa340a3ac78920cddbe309246ec7985e94a15e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/psf--black",
+    "fork_name": "psf--black",
+    "fork_repository_id": 1506167048,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-psf--black--92-r0",
+      "ci-1506167048-51117574315-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 8,
+    "task": "submission_rewrite",
+    "tracking_issue": 92,
+    "upstream": "psf/black",
+    "upstream_facing": false,
+    "upstream_repository_id": 125266328
+  },
+  "digests": {
+    "task_id": "6ecb14776ae8a69c575b09b77addc855cf99835be16166b136776cd7a16b98e9"
+  },
+  "evidence_id": "task-6ecb14776ae8a69c575b09b77addc855",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task psf--black/92@g0.r8:submission_rewrite"
+}

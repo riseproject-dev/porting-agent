@@ -1,0 +1,183 @@
+{
+  "collected_at": "2026-12-26T13:02:30.694542+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-5028093d38db0d1980140465d5b2c4f9",
+        "path": ".state/evidence/history-5028093d38db0d1980140465d5b2c4f9.json",
+        "sha256": "7aea30c19b103174ff842556c48ced70b4151ad11065012d6d0146f59a95ce3c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5060637492
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "This `mirror:` argument is not necessary.",
+                "commit_id": "638b250426f37b4939c99e26f26a299276eac4c3",
+                "id": 5060637492,
+                "line": 34,
+                "path": ".github/workflows/release.yml",
+                "review_id": 6514594625,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/eerimoq--bitstruct/pull/1#discussion_r5060637492"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506166386-1-5060637492",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "This `mirror:` argument is not necessary."
+        },
+        {
+          "evidence_id": "ci-1506166386-51155332174-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 51155332174 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`bitstruct` `8.24.0` has zero runtime dependencies and 5 direct reverse dependencies in the package graph (`asn1tools`, `cantools`, `ldfparser`, `cbitstruct`, `python-otbr-api`).\n\nThis matches `pyproject.toml` (`dependencies = []`, `requires-python = \">=3.9\"`). Build-time (`setuptools >= 68.0`) and test-time (`pytest` and its transitive dependencies `iniconfig`, `packaging`, `pluggy`, `pygments`) dependencies are not represented as runtime `core:directlyDependsOn` edges in the graph, and all of them are pure-Python `py3-none-any.whl` packages on public PyPI. No RISE index (`pypi.riseproject.dev`) is required to build or test `bitstruct` on riscv64."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`release.yml` defines the `build_wheels` runner matrix (`ubuntu-24.04-riscv`) and `cibuildwheel` invocation (replacing or gating `actions/setup-python@v4` which does not support riscv64). `pyproject.toml` holds `[tool.cibuildwheel]` settings (`build-frontend = \"build\"`, `skip = \"pp*\"`) if any riscv64-specific cibuildwheel adjustment is needed.",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` in `release.yml` runs `[tool.cibuildwheel]` `test-command = \"pytest  -v --assert=plain {project}/tests\"` inside every built riscv64 manylinux and musllinux container. `.github/workflows/pythonpackage.yml` is intentionally x86_64-only per `@eerimoq`'s fast-CI preference in `#20` and `#36` and should not be modified.",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` downloads all `wheel-*` and `sdist` artifacts via `actions/download-artifact@v4` (`merge-multiple: true`) and publishes them with `pypa/gh-action-pypi-publish@release/v1`; adding `ubuntu-24.04-riscv` automatically uploads `wheel-ubuntu-24.04-riscv` into that publish pipeline.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py` unconditionally compiles `bitstruct.c` on all CPython platforms and `MANIFEST.in` already includes all C/header/test/doc files, so neither requires changes. `pyproject.toml` is included for `[tool.cibuildwheel]` configuration.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/index.rst` do not enumerate supported wheel architectures or runners, so no documentation files need modification.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/bitstruct/c.c`, `src/bitstruct/bitstream.c`, and `src/bitstruct/bitstream.h` are portable C99 with zero architecture-specific `#ifdef`s; verified on `linux/riscv64` in Docker where `bitstruct.c` compiled cleanly and all 51 tests passed.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-eerimoq--bitstruct--91-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-eerimoq--bitstruct--91-r0.json",
+            "sha256": "ca8aab11fe14c04a603669bc901a5250d48f22253ecaa7a1a784715a4d297f33"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `eerimoq/bitstruct` (PyPI `8.24.0` has 99 wheels and 0 `riscv64` wheels). Verified `bitstruct.c` builds cleanly and passes all 51 `pytest` tests on `linux/riscv64` in Docker with zero source changes and no RISE index dependencies. `.github/workflows/release.yml` uses dedicated native runners per architecture (`ubuntu-24.04-arm`, `windows-11-arm`, `macos-15-intel`, `macos-15`), so adding `ubuntu-24.04-riscv` and switching from `actions/setup-python@v4` to `pypa/cibuildwheel@v4` (or system `python3` on riscv64) adds official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels."
+        }
+      ],
+      "requested_at": "2026-12-26T13:02:30.694542+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/eerimoq/bitstruct\n\n### Packages\n\nbitstruct\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bitstruct.yml (cibuildwheel)\n- version analysed: 8.23.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=68.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-bitstruct`\n- python-wheels upstreaming-state already tracks this project (contributions: eerimoq--bitstruct/969)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "6729e882c18c5ffd15187af25c21ae87efed1866a664602b81883e7ed4d7757a",
+        "id": 6703656953,
+        "number": 91,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/91"
+      }
+    },
+    "contribution_id": "eerimoq--bitstruct/91",
+    "dedupe_key": "eerimoq--bitstruct/91@g0.r7:development_repair",
+    "distributions": [
+      "bitstruct"
+    ],
+    "expected_head": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+    "feedback_evidence_ids": [
+      "review-1506166386-1-5060637492"
+    ],
+    "fork": "riseproject-upstreaming/eerimoq--bitstruct",
+    "fork_name": "eerimoq--bitstruct",
+    "fork_repository_id": 1506166386,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506166386-1-5060637492",
+      "ci-1506166386-51155332174-1",
+      "plan-eerimoq--bitstruct--91-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 7,
+    "task": "development_repair",
+    "tracking_issue": 91,
+    "upstream": "eerimoq/bitstruct",
+    "upstream_facing": false,
+    "upstream_repository_id": 34602308
+  },
+  "digests": {
+    "task_id": "5028093d38db0d1980140465d5b2c4f9c9d34681f616a178505a15520b85e42c"
+  },
+  "evidence_id": "task-5028093d38db0d1980140465d5b2c4f9",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task eerimoq--bitstruct/91@g0.r7:development_repair"
+}

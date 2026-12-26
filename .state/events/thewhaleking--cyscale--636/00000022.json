@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T13:02:30.694542+00:00",
+  "cause": {
+    "id": "review-1506374441-1-5060632453",
+    "type": "observation"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "evidence_id": "review-1506374441-1-5060632453",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 5
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51951341521
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 6
+  }
+}

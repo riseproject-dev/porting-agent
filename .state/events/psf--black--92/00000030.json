@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T13:02:30.694542+00:00",
+  "cause": {
+    "id": "comment-8093633942",
+    "type": "command"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51951341521
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "preparing"
+  }
+}

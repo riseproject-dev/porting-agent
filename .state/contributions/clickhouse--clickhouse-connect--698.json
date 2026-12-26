@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-26T12:10:33.367808+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-clickhouse--clickhouse-connect--698-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -120,12 +114,24 @@
     "number": 698,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/698"
   },
-  "updated_at": "2026-12-26T12:10:33.367808+00:00",
+  "updated_at": "2026-12-26T13:02:30.694542+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",
     "full_name": "ClickHouse/clickhouse-connect",
     "repository_id": 463288368
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1507557794,
+    "head_sha": "4a9d4df71da58b8a4399a1e7ed07c1a86f2ac620",
+    "id": 6063941308,
+    "number": 1540,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/ClickHouse/clickhouse-connect/pull/1540"
+  }
 }
