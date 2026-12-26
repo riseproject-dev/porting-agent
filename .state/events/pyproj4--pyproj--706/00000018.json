@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T15:52:36.568293+00:00",
+  "cause": {
+    "id": "ci-1507560658-51952728736-1",
+    "type": "observation"
+  },
+  "contribution_id": "pyproj4--pyproj/706",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "8e23ad0af1431b869e75891591c9f3cc1ed8572b",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51970282534
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
