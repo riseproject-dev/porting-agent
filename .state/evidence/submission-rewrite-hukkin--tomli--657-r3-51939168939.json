@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T11:20:52.642728+00:00",
+  "contribution_id": "hukkin--tomli/657",
+  "data": {
+    "approved_head": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+    "artifact": {
+      "artifact_id": 17909291182,
+      "expires_at": "2027-01-25T11:20:39Z",
+      "run_id": "51939168939"
+    },
+    "base_sha": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+    "body": "## Summary\n\nExtend the existing `binary-wheels` matrix in `.github/workflows/tests.yaml` to build and test mypyc-compiled Linux `riscv64` binary wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) using `cibuildwheel` v4.3.0 under QEMU on `ubuntu-latest`:\n\n- Add an `include` row (`os: ubuntu-latest`, `arch: riscv64`) to the `binary-wheels` matrix, with a conditional `docker/setup-qemu-action` step pinned to full commit SHA (`v4.4.0`) for `platforms: riscv64` and `CIBW_ARCHS_LINUX: riscv64`.\n- Give the job (`Binary wheels for Linux (riscv64)`) and uploaded artifact (`artifact-binary-ubuntu-latest-riscv64`) distinct names so `actions/upload-artifact` v7 uploads cleanly and `pypi-publish` collects the wheels automatically via `pattern: artifact-*`.\n- All build and test dependencies (`setuptools`, `tomli-w`, `mypy`, `librt`, `ast-serialize`, and pure-Python transitive dependencies) resolve directly as wheels from public PyPI on `linux/riscv64`, with no extra package index required.\n\n## Motivation\n\nPython and the Python packaging ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). `tomli` is among the most downloaded packages on PyPI and is tracked on the [RISE riscv64 Python wheel dashboard](https://pypi.riseproject.dev/dashboard/).\n\n`tomli` already publishes a pure-Python `py3-none-any` wheel, so `riscv64` users can install it today without a compiler, and we are not aware of a specific upstream user request for `riscv64` wheels. Adding mypyc-compiled `riscv64` wheels brings `riscv64` to parity with the existing Linux `x86_64` and `aarch64` binary wheels for parsing speed.\n\n## CI cost and native runner alternative\n\n- **No third-party runners or GitHub App required**: this row runs on standard GitHub-hosted `ubuntu-latest` runners via QEMU, keeping the Trusted Publishing release workflow free of third-party infrastructure.\n- **Build time**: In fork CI (`https://github.com/riseproject-upstreaming/hukkin--tomli/actions/runs/51327569416`), `Binary wheels for Linux (riscv64)` completed in **54m 52s**, compared to 5m 26s for `Binary wheels for Linux` (`x86_64`) and 6m 42s for `Binary wheels for Linux (arm64)`.\n- **Native runner alternative**: If you prefer faster native builds (~10-15 minutes instead of ~55 minutes under QEMU), free native `ubuntu-24.04-riscv` runners are available via the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App (requires installing the app on the repository; jobs stay queued until it is installed). We can switch the matrix row to `ubuntu-24.04-riscv` if you prefer that trade-off.\n\n## Verification\n\n- **Fork CI** (`https://github.com/riseproject-upstreaming/hukkin--tomli/actions/runs/51327569416`):\n  - `Binary wheels for Linux (riscv64)`: passed (54m 52s), building and testing the `riscv64` wheels via `CIBW_TEST_COMMAND` (`python -m unittest discover --start-directory {project}`).\n  - `linters` (`pre-commit run --all-files`, including `zizmor` and `check-yaml`): passed (50s).\n  - `allgood`: passed.\n- **Local `linux/riscv64` container** (CPython 3.12.16, `gcc`, `MYPYC_OPT_LEVEL=0`): built `tomli-2.5.0-cp312-cp312-linux_riscv64.whl` with all build dependencies resolved as wheels from public PyPI and passed `python -m unittest discover` (18 tests, 1 skipped).\n- **Temporary fork-only CI adjustments (not part of this PR)**: Fork validation temporarily included two fork-only commits (omitted here) to disable `macos-latest` runners (unavailable on the fork) and to exclude `tests (3.8, ubuntu-latest)` and `tests (3.9, ubuntu-latest)`, which currently fail upstream in `Set up Python` after `ubuntu-latest` moved to Ubuntu 26.04 (see `https://github.com/hukkin/tomli/actions/runs/50863886143`).\n\n## Note on existing PR\n\nOpen PR `hukkin/tomli#284` proposes the same QEMU `riscv64` approach; if you prefer to merge `#284` instead, feel free to close this PR.",
+    "candidate_tree": "8ff0c4e1bba06ea6028927168bb6125fa0b17f48",
+    "clean_tree": "abe38ab23ed259e014905ab2b0c2b7179923c9f9",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 binary wheels\n\nExtend the binary-wheels matrix in .github/workflows/tests.yaml with a\nLinux riscv64 row built under QEMU on ubuntu-latest using SHA-pinned\ndocker/setup-qemu-action v4.4.0 and CIBW_ARCHS_LINUX=riscv64.\n\nKeep the job name and artifact-binary-* upload name distinct from the\nx86_64 ubuntu-latest row so actions/upload-artifact v7 uploads cleanly\nand pypi-publish collects the riscv64 wheels via pattern: artifact-*.\n\nValidated locally in a linux/riscv64 container (CPython 3.12.16, gcc,\nMYPYC_OPT_LEVEL=0): built tomli-2.5.0-cp312-cp312-linux_riscv64.whl\nwith all build dependencies resolved as wheels from public PyPI and\npassed python -m unittest discover (18 tests, 1 skipped).",
+        "tree": "abe38ab23ed259e014905ab2b0c2b7179923c9f9"
+      }
+    ],
+    "head": "b1f4453ad69153c6803adc7f17cfdb849f0e18ea",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "8ddf9340c56f208a0dbba1f1435f9b88ffd9251ead12f404507bebbe132a2575",
+    "text_digest": "c098c0c3adfaa7249c1c17631ccfdc015e684ce7d3ac1e82b07804c27b62d61a",
+    "title": "Build Linux riscv64 binary wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "8ddf9340c56f208a0dbba1f1435f9b88ffd9251ead12f404507bebbe132a2575"
+  },
+  "evidence_id": "submission-rewrite-hukkin--tomli--657-r3-51939168939",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

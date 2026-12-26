@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T11:20:52.642728+00:00",
+  "contribution_id": "amazon-ion--ion-python/694",
+  "data": {
+    "approved_head": "6b76cf3c80206b4994fb31450a0156793ed1f973",
+    "artifact": {
+      "artifact_id": 17909251954,
+      "expires_at": "2027-01-25T11:23:21Z",
+      "run_id": "51939173329"
+    },
+    "base_sha": "453abf25542e58fdfdf79440b57492f8a87437b3",
+    "body": "*Issue #, if available:*\n\nN/A (no existing upstream issue for Linux `riscv64` wheels).\n\n*Description of changes:*\n\nAdd `riscv64` to `cibw_arch` (`\"i686 x86_64 aarch64 riscv64\"`) for the `ubuntu-24.04` matrix entry in `.github/workflows/release.yml`, matching the existing Linux `aarch64` QEMU topology and the Windows ARM64 addition (#447).\n\n### Motivation\n\nPython now officially supports `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, `amazon-ion` publishes Linux wheels for `i686`, `x86_64`, and `aarch64`, so users installing `amazon-ion` on `riscv64` have to build the `ion-c` C extension from source (requiring a C/C++ compiler and CMake) or fall back to pure Python.\n\n`amazon-ion` is among the most downloaded packages on PyPI and is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/). This PR is part of RISE's ecosystem-wide effort to enable upstream `riscv64` wheel publication; we are not aware of a specific downstream user issue filed in this repository yet.\n\n### Cost and alternative\n\n- **No new infrastructure or GitHub App:** The existing `ubuntu-24.04` job in `.github/workflows/release.yml` already runs `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.2.0`, which natively supports `riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`. All build-time dependencies (`py-build-cmake`, `cmake`, `ninja`) resolve from public PyPI.\n- **CI build time:** In the `v0.16.1` release run (`https://github.com/amazon-ion/ion-python/actions/runs/47582283290`), `Build wheels on ubuntu-24.04` took 51.7 minutes (`i686`, `x86_64`, `aarch64`). In fork CI validation (`https://github.com/riseproject-upstreaming/amazon-ion--ion-python/actions/runs/51343657092`), the same job with `riscv64` included completed in 57.3 minutes (~5.6 minutes additional runtime, well inside the 360-minute job limit).\n- **Alternative:** If maintainers prefer native execution rather than QEMU emulation, RISE also provides native `ubuntu-24.04-riscv` GitHub runners ([RISE RISC-V GitHub Runners](https://ci.riseproject.dev/)).\n- **Scope:** Only `.github/workflows/release.yml` is modified; existing `i686`, `x86_64`, `aarch64`, macOS, Windows, test, and PyPI publishing steps are unchanged, and `CHANGES.md` is left for release preparation.\n\n### Verification\n\n- **Fork CI:** `Build wheels on ubuntu-24.04` succeeded in [run 51343657092](https://github.com/riseproject-upstreaming/amazon-ion--ion-python/actions/runs/51343657092) (producing the `dist-ubuntu-24.04` artifact with `riscv64` `manylinux` and `musllinux` wheels), and `.github/workflows/main.yml` passed in [run 51343657096](https://github.com/riseproject-upstreaming/amazon-ion--ion-python/actions/runs/51343657096).\n- **Temporary fork-only CI adjustments (not included in this PR):** Because `release.yml` only triggers on GitHub releases (`refs/tags/`), fork validation temporarily added a `pull_request` trigger with `permissions: contents: read` and `fail-fast: false` (keeping `source-distribution` and `upload-distributions` disabled on pull requests), and temporarily removed GitHub-hosted `macos-*` matrix entries on the fork because macOS runners were unavailable there.\n- **Local `linux/riscv64` testing:** Built `amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl` in an Ubuntu 24.04 `linux/riscv64` container (Python 3.12.3, GCC 13.3.0, CMake 3.28.3) using public PyPI build dependencies, verified `amazon._ioncmodule` loads (`c_ext=True`, `ion-c` v1.1.7), and ran 4,960 pytest unit tests with 0 failures.\n\nBy submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license.",
+    "candidate_tree": "0ccf091d1881c560fc423331e5e7a1440e7a0203",
+    "clean_tree": "e0cd3e779902f06449fc36823d1e073b0d02b2af",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 support to release wheel builds\n\nAdd `riscv64` to `cibw_arch` for the `ubuntu-24.04` wheel-build matrix\nentry in `.github/workflows/release.yml`.\n\nThe `build-wheels` job already configures QEMU (`docker/setup-qemu-action@v3`\nwith `platforms: all`) and `pypa/cibuildwheel@v3.2.0`, which natively\nsupports `riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` and\n`quay.io/pypa/musllinux_1_2_riscv64`. This mirrors the existing `aarch64`\nQEMU topology and Windows ARM64 addition (#447) without changing other\narchitectures, test jobs, or the PyPI publishing path.\n\nVerification:\n- Fork CI (`release.yml` on `ubuntu-24.04` with QEMU and cibuildwheel\n  v3.2.0): `Build wheels on ubuntu-24.04` succeeded in 57.3 minutes\n  (compared to 51.7 minutes in the v0.16.1 release run).\n- Local `linux/riscv64` container (Ubuntu 24.04, Python 3.12.3, GCC 13.3.0,\n  CMake 3.28.3): built `amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl`\n  from public PyPI build dependencies, loaded `amazon._ioncmodule`\n  (`c_ext=True`, `ion-c` v1.1.7), and passed 4960 pytest unit tests.",
+        "tree": "e0cd3e779902f06449fc36823d1e073b0d02b2af"
+      }
+    ],
+    "head": "da6f7804df4d76681b69825b94359adf090669e4",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b",
+    "text_digest": "660f51282e4d5c6a196b85507ee4eaa56d6b7739e79f2a5e7775dee6258aeb60",
+    "title": "Add Linux riscv64 support to release wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b"
+  },
+  "evidence_id": "submission-rewrite-amazon-ion--ion-python--694-r3-51939173329",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-26T11:20:52.642728+00:00",
+  "contribution_id": "amazon-ion--ion-python/694",
+  "data": {
+    "artifact": {
+      "artifact_id": 17909251954,
+      "run_id": "51939173329"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6b76cf3c80206b4994fb31450a0156793ed1f973",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "6b76cf3c80206b4994fb31450a0156793ed1f973"
+      },
+      "series": {
+        "bytes": 1960,
+        "sha256": "dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b",
+        "text": "From 684ae1f156f192e69af5bf2f9a83ec8814497eaf Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 21:41:49 +0000\nSubject: [PATCH] Add Linux riscv64 support to release wheel builds\n\nAdd `riscv64` to `cibw_arch` for the `ubuntu-24.04` wheel-build matrix\nentry in `.github/workflows/release.yml`.\n\nThe `build-wheels` job already configures QEMU (`docker/setup-qemu-action@v3`\nwith `platforms: all`) and `pypa/cibuildwheel@v3.2.0`, which natively\nsupports `riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` and\n`quay.io/pypa/musllinux_1_2_riscv64`. This mirrors the existing `aarch64`\nQEMU topology and Windows ARM64 addition (#447) without changing other\narchitectures, test jobs, or the PyPI publishing path.\n\nVerification:\n- Fork CI (`release.yml` on `ubuntu-24.04` with QEMU and cibuildwheel\n  v3.2.0): `Build wheels on ubuntu-24.04` succeeded in 57.3 minutes\n  (compared to 51.7 minutes in the v0.16.1 release run).\n- Local `linux/riscv64` container (Ubuntu 24.04, Python 3.12.3, GCC 13.3.0,\n  CMake 3.28.3): built `amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl`\n  from public PyPI build dependencies, loaded `amazon._ioncmodule`\n  (`c_ext=True`, `ion-c` v1.1.7), and passed 4960 pytest unit tests.\n---\n .github/workflows/release.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 9c8c680..c59b697 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -83,7 +83,7 @@ jobs:\n           # Pinned: the first release on the Ubuntu 26.04 image behind ubuntu-latest failed to\n           # build the i686 wheels, while ubuntu-24.04 built them for v0.15.0.\n           - os: ubuntu-24.04\n-            cibw_arch: \"i686 x86_64 aarch64\"\n+            cibw_arch: \"i686 x86_64 aarch64 riscv64\"\n \n     steps:\n       - uses: actions/checkout@v5\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 96a49d5149bb49ef05c3fb40ecdc92cbd0e0a30c onto base_sha 453abf25542e58fdfdf79440b57492f8a87437b3 on branch rewrite (HEAD 684ae1f156f192e69af5bf2f9a83ec8814497eaf), omitting {debug} commits 7a93af1b122d and 6b76cf3c8020. Amended the commit message to separate fork CI (57.3 min vs 51.7 min in v0.16.1) from local linux/riscv64 verification (4960 pytest tests). Drafted PR text matching .github/PULL_REQUEST_TEMPLATE.md verbatim with RISE motivation links, QEMU runtime cost, native runner alternative, and fork-only CI adjustment disclosure.",
+          "evidence": "git rev-parse HEAD^{tree} == 96a49d5149bb^{tree} (e0cd3e779902f06449fc36823d1e073b0d02b2af); series.mbox sha256 dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b; text_digest 660f51282e4d5c6a196b85507ee4eaa56d6b7739e79f2a5e7775dee6258aeb60; fork release.yml run 51343657092 job 158623113214 completed in 57.3 min; 3-reviewer round 1 returned OK / OK with notes (0 P0, 0 P1, 3 P2).",
+          "lesson": "Verifying live fork release.yml job duration via github-authenticated provides exact runtime numbers for maintainers even when history.json only records the final main.yml gate run.",
+          "outcome": "adopted",
+          "title": "Single reshaped commit on rewrite branch with full PR template and RISE/CI context"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug commit on base_sha on branch rewrite and verified exact tree equivalence",
+          "why": "Drop fork-only {debug} commits while preserving the approved code change unchanged and aligning the commit message with project commit conventions."
+        },
+        {
+          "what": "Queried live fork CI run 51343657092 (release.yml) and upstream PRs #447/#468 via github-authenticated",
+          "why": "Gather exact measured Build wheels on ubuntu-24.04 duration (57.3 min) and confirm PR template and style conventions."
+        },
+        {
+          "what": "Drafted PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran Round 1 of the 3-reviewer loop",
+          "why": "Independently verify tree equivalence, commit rules, template compliance, and reviewer expectations before packaging porting-out/."
+        }
+      ],
+      "contribution_id": "amazon-ion--ion-python/694",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "14236ffab2dc2c510ecc051374b542b984aab671aa4521cfef9ffb426a0a5651",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that fork release.yml run 51343657092 and its 57.3-minute Build wheels on ubuntu-24.04 duration are not present in plan.json or history.json, and asked the controller to confirm the live measurement.",
+            "resolution": "Confirmed directly via github-authenticated actions_list(list_workflow_jobs, 51343657092): job 158623113214 ran 13:30:10Z-14:27:29Z (57.3 min). No edit needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork CI 57.3-minute duration sourced from live GitHub Actions rather than history.json"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted that the two run URLs in the Cost section of text.md are wrapped in inline-code backticks rather than clickable Markdown links (unlike the Verification section).",
+            "resolution": "Optional formatting note only; both URLs are accurate and run 51343657092 is already a clickable link in the Verification section. Deferred to avoid an unnecessary second review round.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Backticked GitHub Actions run URLs in Cost section of PR body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted that describing 57.3 min vs 51.7 min as '~5.6 minutes additional runtime' compares two separate runs on different days and suggested '+5.6 minutes compared to the v0.16.1 run'.",
+            "resolution": "Optional phrasing nuance; the sentence already states both absolute runtimes (51.7 min and 57.3 min) with their run URLs. Deferred.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Cross-run duration delta phrasing (~5.6 minutes additional runtime)"
+          }
+        ],
+        "round_digests": [
+          "dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering tree integrity/scope/attribution, commit conventions/facts, and PR template/reviewer expectations on series sha256 dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b and text_digest 660f51282e4d5c6a196b85507ee4eaa56d6b7739e79f2a5e7775dee6258aeb60. All 3 passed (1 OK, 2 OK with notes) with 0 P0, 0 P1, and 3 optional P2 notes deferred.",
+        "text_digest": "660f51282e4d5c6a196b85507ee4eaa56d6b7739e79f2a5e7775dee6258aeb60"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for amazon-ion/ion-python: cherry-picked the single non-debug commit (96a49d5149bb) onto base_sha 453abf25542e on branch rewrite (684ae1f156f1), dropping both fork-only {debug} commits and refining the commit message to separate fork CI and local verification. Drafted PR title and body matching .github/PULL_REQUEST_TEMPLATE.md, CONTRIBUTING.md, and reviewer expectations; 3-reviewer round 1 passed with 0 P0/P1 findings and 3 optional P2 notes.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 96a49d5149bb",
+          "evidence": "Both resolve to tree e0cd3e779902f06449fc36823d1e073b0d02b2af; diff touches only .github/workflows/release.yml (+1/-1).",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI release.yml wheel build run 51343657092",
+          "evidence": "Build wheels on ubuntu-24.04 (job 158623113214) succeeded in 57.3 min and produced artifact dist-ubuntu-24.04 (25307970 bytes).",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop Round 1 (3 independent read-only reviewers)",
+          "evidence": "Reviewer 1: OK; Reviewer 2: OK with notes (1 P2); Reviewer 3: OK with notes (2 P2); series sha256 dea239d756d162d659a4f809bd04004a41412bb683d349314fa0c3f5e2d8380b, text_digest 660f51282e4d5c6a196b85507ee4eaa56d6b7739e79f2a5e7775dee6258aeb60.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "amazon-ion--ion-python/694@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T10:50:29.467126+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51939173329"
+    }
+  },
+  "digests": {
+    "report": "6309ffaee08681bb1f9505b5aa017065adaeacd8dedef22e9a8c9164c0f49ac9"
+  },
+  "evidence_id": "report-amazon-ion--ion-python--694-r3-51939173329",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for amazon-ion/ion-python: cherry-picked the single non-debug commit (96a49d5149bb) onto base_sha 453abf25542e on branch rewrite (684ae1f156f1), dropping both fork-only {debug} commits and refining the commit message to separate fork CI and local verification. Drafted PR title and body matching .github/PULL_REQUEST_TEMPLATE.md, CONTRIBUTING.md, and reviewer expectations; 3-reviewer round 1 passed with 0 P0/P1 findings and 3 optional P2 notes."
+}

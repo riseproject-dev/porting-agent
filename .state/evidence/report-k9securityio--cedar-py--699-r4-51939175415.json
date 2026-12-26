@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-26T11:20:52.642728+00:00",
+  "contribution_id": "k9securityio--cedar-py/699",
+  "data": {
+    "artifact": {
+      "artifact_id": 17909775086,
+      "run_id": "51939175415"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "3d86a040cb733cfaf9b3a042f0961856c254a9b1",
+    "head_before": "436febe58096bbf363363b210e6897b65866055e",
+    "patch": {
+      "base": "436febe58096bbf363363b210e6897b65866055e",
+      "head": "3d86a040cb733cfaf9b3a042f0961856c254a9b1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/k9securityio--cedar-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept commit 1 (4dfd11b8a5b8f34db1139f9f657a403414ae7969, actions/setup-python v7.1.0), amended commit 2 (aeb29acf0e2b5595393834635fe2db5df01f022c) to run pip install --upgrade pip unconditionally in the Linux test venv loop and updated its commit message, and cherry-picked commit 3 (be32776bea210de65d92a6d839d8c5ef2190f20b, {debug} ci: disable macos job on fork).",
+          "evidence": "riscv64 container validation exit 0 (sha256:427d7bea3c5460afeac248e1aa07b46385b79535fa2b5502afac66b6db209206); zizmor==1.25.2 exit 0 with 0 findings (sha256:201255d4a74473ebac3fb3e76a76b39b4b0da569c9abf2b3d9fea214c90af3a9); Round 1 review verdicts OK / OK with notes / OK with notes.",
+          "lesson": "Running pip install --upgrade pip unconditionally in each test venv removes architecture-specific branching while keeping pre-build/pre-upload supply-chain isolation intact.",
+          "outcome": "adopted",
+          "title": "Fold unconditional pip upgrade into the Linux riscv64 commit via rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote the series on riscv64-dev from base_sha (2206c9adad64947770d948f3bee2b3ef471d5254) to replace the riscv64/3.10 conditional guard with unconditional pip install --upgrade pip in commit 2 and re-apply the {debug} macOS commit on top.",
+          "why": "Command authority (@luhenry) requested on PR #1 comment 5060155543: \"Run it on every architectures, it shouldn't hurt.\" Folding the fix into commit 2 avoids fixup commits per skills/port-project/references/commits-and-series.md."
+        }
+      ],
+      "contribution_id": "k9securityio--cedar-py/699",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "7177a0084c6d13867e33939798294eccd0e6b226eaf93dfcb49f3deec495824c",
+      "open_items": [
+        "Verify fork CI on pushed head be32776bea210de65d92a6d839d8c5ef2190f20b passes linux (ubuntu-22.04, x86_64), linux (ubuntu-22.04, aarch64), and linux (ubuntu-22.04, riscv64) across Python 3.10, 3.13, 3.14t, and 3.15 with unconditional pip install --upgrade pip.",
+        "Optional P2 deferred: if upstream maintainers ask to pin the actions/setup-python RISE mirror URL to a commit SHA instead of main, update .github/workflows/CI.yml."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/CI.yml:96 points mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main instead of a pinned commit SHA.",
+            "resolution": "Deferred: setup-python runs strictly after Build wheels and Upload wheels under contents: read, matching actions/setup-python's own default; can pin to a SHA if upstream requests it.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "actions/setup-python RISE mirror uses floating main branch"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "The fork-only {debug} commit body includes a 90-char GitHub Actions run URL (series.mbox:139).",
+            "resolution": "Deferred: {debug} commits are dropped before upstream submission and excluded from non-debug commit-rule checks.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Bare URL exceeds 80 chars in {debug} commit body"
+          }
+        ],
+        "round_digests": [
+          "895edef5cb0165553b008bb3982a72a758ef398ecb68e0217c36bd1382ef978a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions: OK; tests/CI/security: OK with notes; simplicity/scope/conventions: OK with notes) on series sha256:895edef5cb0165553b008bb3982a72a758ef398ecb68e0217c36bd1382ef978a. Zero P0/P1 findings; 2 optional P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64-dev series from base_sha to fold in command-authority review feedback (review-1507559214-1-5060155543): removed the riscv64/3.10 conditional around pip install --upgrade pip in .github/workflows/CI.yml so it runs unconditionally across all Linux architectures and tested Python versions, preserved the actions/setup-python bump and {debug} macOS disable commits, and validated with the riscv64 container, zizmor==1.25.2, and a 3-reviewer round.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container YAML parse, bash -n syntax check, and pip install --upgrade pip in fresh venv",
+          "evidence": "docker run --platform linux/riscv64 exit 0, uname -m = riscv64, pip 24.0 -> 26.3.1, log sha256:427d7bea3c5460afeac248e1aa07b46385b79535fa2b5502afac66b6db209206",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow lint with zizmor==1.25.2",
+          "evidence": "pipx run zizmor==1.25.2 --offline .github/workflows/ exit 0 (0 findings, 9 suppressed), log sha256:201255d4a74473ebac3fb3e76a76b39b4b0da569c9abf2b3d9fea214c90af3a9",
+          "result": "passed"
+        },
+        {
+          "check": "Full QEMU maturin wheel build and pytest/integration-tests",
+          "evidence": "No Rust, Python, or wheel-build inputs changed since passing fork CI run 51301185907; fork CI will validate the updated test loop on native x86_64, aarch64, and riscv64 runners.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "k9securityio--cedar-py/699@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T10:50:29.467126+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51939175415"
+    }
+  },
+  "digests": {
+    "report": "b1d4c35c2047d97b74e0b367d0382adc80d5433deab6389da0ffda0320cc6220"
+  },
+  "evidence_id": "report-k9securityio--cedar-py--699-r4-51939175415",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64-dev series from base_sha to fold in command-authority review feedback (review-1507559214-1-5060155543): removed the riscv64/3.10 conditional around pip install --upgrade pip in .github/workflows/CI.yml so it runs unconditionally across all Linux architectures and tested Python versions, preserved the actions/setup-python bump and {debug} macOS disable commits, and validated with the riscv64 container, zizmor==1.25.2, and a 3-reviewer round."
+}

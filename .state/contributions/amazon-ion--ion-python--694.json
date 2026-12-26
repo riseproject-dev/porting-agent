@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T04:50:29.467126+00:00",
-    "dedupe_key": "amazon-ion--ion-python/694@g0.r3:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-26T11:01:21.192383+00:00",
-    "reason_ids": [
-      "plan-amazon-ion--ion-python--694-r0",
-      "ci-1507557403-51343657096-1"
-    ],
-    "requested_at": "2026-12-26T10:50:29.467126+00:00",
-    "revision": 3,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/amazon-ion/ion-python\n\n### Packages\n\namazon-ion\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 78 (amazon.ion 0.16.1). The RISE index has riscv64 wheels up to 0.15.0.\n\n- The PyPI page links no source repository (only the docs), but the package is built from this repo, with ion-c as the `src/ion-c` submodule. Wheels come from `.github/workflows/release.yml`: one `ubuntu-24.04` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel v3.2.0 with `CIBW_ARCHS_LINUX: \"i686 x86_64 aarch64\"`, manylinux and musllinux, cp310 to cp314. riscv64 would join that list under QEMU.\n- Downstream patches (0.15.0): package the NOTICE and the vendored ion-c and decNumber licences, and require CMake 3.30 so free-threaded builds configure. Neither is riscv64-specific; the CMake one matters only if riscv64 ships free-threaded wheels, which upstream does not build today.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-amazon-ion.yml.\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "1a7fcb261ad95ba6e1ddbb786b4450cf977fe0f0a411b8278d05782cf07e16bc",
-      "id": 7192993759,
-      "number": 694,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/694"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -103,7 +82,8 @@
   "processed_results": [
     17582794880,
     17596144404,
-    17667076391
+    17667076391,
+    17909251954
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -117,7 +97,7 @@
   "scope_paths": [
     ".github/workflows/release.yml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-amazon-ion--ion-python--694-r3-51939173329",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -128,7 +108,7 @@
     "number": 694,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/694"
   },
-  "updated_at": "2026-12-26T11:01:21.192383+00:00",
+  "updated_at": "2026-12-26T11:20:52.642728+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "453abf25542e58fdfdf79440b57492f8a87437b3",

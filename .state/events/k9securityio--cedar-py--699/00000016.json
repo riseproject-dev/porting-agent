@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-26T11:20:52.642728+00:00",
+  "cause": {
+    "id": "51939175415",
+    "type": "result"
+  },
+  "contribution_id": "k9securityio--cedar-py/699",
+  "details": {
+    "branch_head": "3d86a040cb733cfaf9b3a042f0961856c254a9b1",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "3d86a040cb733cfaf9b3a042f0961856c254a9b1",
+    "previous_head": "436febe58096bbf363363b210e6897b65866055e",
+    "report_evidence_id": "report-k9securityio--cedar-py--699-r4-51939175415",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51939985342
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

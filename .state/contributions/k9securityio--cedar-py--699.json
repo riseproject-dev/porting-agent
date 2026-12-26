@@ -1,35 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-27T04:50:29.467126+00:00",
-    "dedupe_key": "k9securityio--cedar-py/699@g0.r4:development_repair",
-    "feedback_evidence_ids": [
-      "review-1507559214-1-5060155543"
-    ],
-    "generation": 0,
-    "launched_at": "2026-12-26T11:01:21.192383+00:00",
-    "reason_ids": [
-      "review-1507559214-1-5060155543",
-      "ci-1507559214-51301185907-1",
-      "plan-k9securityio--cedar-py--699-r0"
-    ],
-    "requested_at": "2026-12-26T10:50:29.467126+00:00",
-    "revision": 4,
-    "task": "development_repair",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/k9securityio/cedar-py\n\n### Packages\n\ncedarpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 84 (cedarpy 4.12.3). The RISE index has riscv64 wheels up to 4.12.2.\n\n- The PyPI metadata of cedarpy has no GitHub URL; this repo is the source (package `cedarpy`, release tags up to `v4.12.3`).\n- Topology in `.github/workflows/CI.yml`: `PyO3/maturin-action` on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm`, each inside a digest-pinned `manylinux2014` container; the wheels are then tested on the runner with `actions/setup-python`. Manylinux only, no musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row with a pinned `manylinux_2_39_riscv64` container (riscv64 has no `manylinux2014` image).\n- The Linux job name is pinned because branch protection on `main` requires the checks by name; a new row must keep that working.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cedarpy.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "bc1cb07b6db678d931cd3415b2624638d53373929acb7bdce9bb715e2a787e5f",
-      "id": 7193001201,
-      "number": 699,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/699"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "failed_tasks": 0,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -40,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": "436febe58096bbf363363b210e6897b65866055e"
+      "head_sha": "3d86a040cb733cfaf9b3a042f0961856c254a9b1"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -59,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "436febe58096bbf363363b210e6897b65866055e",
+    "head_sha": "3d86a040cb733cfaf9b3a042f0961856c254a9b1",
     "name": "riseproject-upstreaming/k9securityio--cedar-py",
     "pr_number": 1,
     "repository_id": 1507559214
@@ -67,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": "ci-1507559214-51301185907-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -80,9 +56,7 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-1507559214-1-5060155543"
-  ],
+  "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
   "phase": "development",
   "plan_evidence_id": "plan-k9securityio--cedar-py--699-r0",
@@ -92,7 +66,8 @@
   "processed_results": [
     17584766896,
     17600867768,
-    17648683418
+    17648683418,
+    17909775086
   ],
   "processed_review_comment_ids": [
     5060155543
@@ -102,7 +77,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -121,7 +96,7 @@
     "number": 699,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/699"
   },
-  "updated_at": "2026-12-26T11:01:21.192383+00:00",
+  "updated_at": "2026-12-26T11:20:52.642728+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2206c9adad64947770d948f3bee2b3ef471d5254",

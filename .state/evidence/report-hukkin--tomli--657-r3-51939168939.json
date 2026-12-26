@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-26T11:20:52.642728+00:00",
+  "contribution_id": "hukkin--tomli/657",
+  "data": {
+    "artifact": {
+      "artifact_id": 17909291182,
+      "run_id": "51939168939"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1"
+      },
+      "series": {
+        "bytes": 3188,
+        "sha256": "8ddf9340c56f208a0dbba1f1435f9b88ffd9251ead12f404507bebbe132a2575",
+        "text": "From 7cde5f2a6c926f15400b3429ed5cccde8aa3c624 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:39:49 +0000\nSubject: [PATCH] Build Linux riscv64 binary wheels\n\nExtend the binary-wheels matrix in .github/workflows/tests.yaml with a\nLinux riscv64 row built under QEMU on ubuntu-latest using SHA-pinned\ndocker/setup-qemu-action v4.4.0 and CIBW_ARCHS_LINUX=riscv64.\n\nKeep the job name and artifact-binary-* upload name distinct from the\nx86_64 ubuntu-latest row so actions/upload-artifact v7 uploads cleanly\nand pypi-publish collects the riscv64 wheels via pattern: artifact-*.\n\nValidated locally in a linux/riscv64 container (CPython 3.12.16, gcc,\nMYPYC_OPT_LEVEL=0): built tomli-2.5.0-cp312-cp312-linux_riscv64.whl\nwith all build dependencies resolved as wheels from public PyPI and\npassed python -m unittest discover (18 tests, 1 skipped).\n---\n .github/workflows/tests.yaml | 15 +++++++++++++--\n 1 file changed, 13 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/tests.yaml b/.github/workflows/tests.yaml\nindex 1520cee..cd9b196 100644\n--- a/.github/workflows/tests.yaml\n+++ b/.github/workflows/tests.yaml\n@@ -90,17 +90,27 @@ jobs:\n         token: ${{ secrets.CODECOV_TOKEN }}\n \n   binary-wheels:\n-    name: Binary wheels for ${{ startsWith(matrix.os, 'macos-') && 'macOS' || startsWith(matrix.os, 'windows-11-arm') && 'Windows (arm64)' || startsWith(matrix.os, 'windows-') && 'Windows' || endsWith(matrix.os, '-arm') && 'Linux (arm64)' || 'Linux' }}\n+    name: Binary wheels for ${{ matrix.arch == 'riscv64' && 'Linux (riscv64)' || startsWith(matrix.os, 'macos-') && 'macOS' || startsWith(matrix.os, 'windows-11-arm') && 'Windows (arm64)' || startsWith(matrix.os, 'windows-') && 'Windows' || endsWith(matrix.os, '-arm') && 'Linux (arm64)' || 'Linux' }}\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest]\n+        arch: ['']\n+        include:\n+        - os: ubuntu-latest\n+          arch: riscv64\n \n     steps:\n     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n       with:\n         persist-credentials: false\n \n+    - name: Set up QEMU\n+      if: matrix.arch == 'riscv64'\n+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n+      with:\n+        platforms: riscv64\n+\n     - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0\n       with:\n         python-version: '3.x'\n@@ -114,11 +124,12 @@ jobs:\n       uses: pypa/cibuildwheel@adba99c781d3746d38b3a09b1cf797965bcb7fe6 # v4.3.0\n       env:\n         CIBW_ARCHS_MACOS: x86_64 arm64\n+        CIBW_ARCHS_LINUX: ${{ matrix.arch == 'riscv64' && 'riscv64' || 'auto' }}\n         TOMLI_USE_MYPYC: '1'\n \n     - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1\n       with:\n-        name: artifact-binary-${{ matrix.os }}\n+        name: artifact-binary-${{ matrix.os }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}\n         path: wheelhouse/*.whl\n         if-no-files-found: error\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 43a86ade8b795c6ef9b4ec53372a607cd1ed426f, cherry-picked 030f378e39d53cb8ff0b00780ecf17ed143d36f6 (leaving the two {debug} commits out), kept the existing commit message which already obeys all hukkin/tomli commit rules, and wrote the PR title and body covering motivation, CI cost, native runner alternative, verification evidence, and #284 coordination.",
+          "evidence": "Tree hash abe38ab23ed259e014905ab2b0c2b7179923c9f9 matches 030f378e39d53cb8ff0b00780ecf17ed143d36f6^{tree} identically; series.mbox sha256=8ddf9340c56f208a0dbba1f1435f9b88ffd9251ead12f404507bebbe132a2575; 3 independent reviewers returned OK / OK with notes / OK.",
+          "lesson": "Keeping development commits aligned with upstream conventions from the start makes submission_rewrite a clean cherry-pick with identical tree verification.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch and write maintainer-focused PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug series on base_sha (43a86ade8b795c6ef9b4ec53372a607cd1ed426f) on branch rewrite via git cherry-pick.",
+          "why": "Drop the two fork-only {debug} commits while preserving the exact approved tree and commit conventions."
+        },
+        {
+          "what": "Drafted the upstream PR title and body and verified them against plan.json, repository files, and fork CI run 51327569416.",
+          "why": "Meet all maintainer expectations and upstream engagement guidelines (motivation, CI cost, native runner alternative, verification, fork-only adjustments, and coordination on #284)."
+        },
+        {
+          "what": "Ran Round 1 of the 3-reviewer review loop on series.mbox and text.md.",
+          "why": "Independently verify commit conventions, PR text quality, tree integrity, and workflow security before delivery."
+        }
+      ],
+      "contribution_id": "hukkin--tomli/657",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "97d4dd8cb6dbaacd38821d057b8390f654b53611e93eca86d6ba932a876e0ffc",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Fork and upstream GitHub Actions run URLs in text.md are formatted as inline code spans rather than clickable Markdown links.",
+            "resolution": "Deferred as an optional P2 formatting preference; URLs remain accurate and readable, and no P0 or P1 findings were raised.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Backtick-wrapped CI run URLs in PR body are non-clickable"
+          }
+        ],
+        "round_digests": [
+          "8ddf9340c56f208a0dbba1f1435f9b88ffd9251ead12f404507bebbe132a2575"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent reviewers covering commit conventions/attribution (OK), PR title/description and maintainer expectations (OK with notes: 1 P2 note on backticked run URLs), and tree integrity/scope/workflow security (OK). Stopped after Round 1 with optional_only.",
+        "text_digest": "c098c0c3adfaa7249c1c17631ccfdc015e684ce7d3ac1e82b07804c27b62d61a"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission for hukkin/tomli by rebuilding the single non-debug commit on base_sha (dropping both fork-only {debug} commits), verifying tree identity against 030f378e39d53cb8ff0b00780ecf17ed143d36f6, drafting the upstream PR title and description, and completing a 3-reviewer review loop with zero P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 030f378e39d53cb8ff0b00780ecf17ed143d36f6",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == 030f378e39d53cb8ff0b00780ecf17ed143d36f6^{tree} == abe38ab23ed259e014905ab2b0c2b7179923c9f9; empty git diff.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and upstream PR template/CONTRIBUTING check",
+          "evidence": "Title 'Build Linux riscv64 binary wheels' (33 chars, uppercase imperative, no prefix, no period, no Signed-off-by); confirmed no PR template or CONTRIBUTING file exists in ./fork.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51327569416 job durations and outcomes",
+          "evidence": "Binary wheels for Linux (riscv64) 54m 52s, Linux x86_64 5m 26s, Linux arm64 6m 42s, linters 50s, allgood 2s (all success).",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (Round 1)",
+          "evidence": "3 parallel reviewer children completed: task-1 OK, task-2 OK with notes (1 P2), task-3 OK. Zero P0 or P1 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "hukkin--tomli/657@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T10:50:29.467126+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51939168939"
+    }
+  },
+  "digests": {
+    "report": "8ae3f1ba38952bc052b98ac5ac94c8d867c8c7d398b8fdfeefda3a561e1a1fae"
+  },
+  "evidence_id": "report-hukkin--tomli--657-r3-51939168939",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission for hukkin/tomli by rebuilding the single non-debug commit on base_sha (dropping both fork-only {debug} commits), verifying tree identity against 030f378e39d53cb8ff0b00780ecf17ed143d36f6, drafting the upstream PR title and description, and completing a 3-reviewer review loop with zero P0/P1 findings."
+}
