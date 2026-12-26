@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T20:11:39.265837+00:00",
+  "cause": {
+    "id": "comment-8102141819",
+    "type": "command"
+  },
+  "contribution_id": "docling-project--docling-nlp/156",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52002023713
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "preparing"
+  }
+}
