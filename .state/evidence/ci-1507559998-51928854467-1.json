@@ -1,0 +1,381 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "61d9aa2c957cc4a26aa831ffac6b53be7c3af1e9",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007305,
+        "name": "build-and-test-cpp-x86_64 (ubuntu-22.04, mkl)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007478,
+        "name": "build-and-test-cpp-x86_64-address_sanitizer",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007479,
+        "name": "build-python-wheels (ubuntu-22.04, auto64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007483,
+        "name": "build-and-test-cpp-x86_64-thread_sanitizer",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007505,
+        "name": "build-python-wheels (ubuntu-24.04-riscv, riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007515,
+        "name": "build-and-test-cpp-arm64-and-riscv64 (ubuntu-22.04-arm, openblas, ARMV8)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007517,
+        "name": "build-and-test-cpp-arm64-and-riscv64 (ubuntu-24.04-riscv, openblas, RISCV64_GENERIC)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007529,
+        "name": "build-python-wheels (macos-15, arm64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007572,
+        "name": "build-and-test-cpp-arm64-and-riscv64 (macos-15, ruy)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007588,
+        "name": "check-python-style",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007590,
+        "name": "build-python-wheels-rocm (ubuntu-24.04)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007592,
+        "name": "build-python-wheels-rocm (windows-2022)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007610,
+        "name": "build-and-test-cpp-arm64-and-riscv64 (windows-11-arm, openblas-windows)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007628,
+        "name": "build-python-wheels (macos-15-intel, x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007646,
+        "name": "build-python-wheels (windows-2022, auto64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007657,
+        "name": "build-and-test-cpp-x86_64 (ubuntu-22.04, dnnl)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007688,
+        "name": "build-python-wheels (windows-11-arm, ARM64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160553007690,
+        "name": "build-python-wheels (ubuntu-22.04-arm, aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160553009095,
+        "name": "build-and-test-mps",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160553009320,
+        "name": "build-and-test-optional-options",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160570618388,
+        "name": "test-python314-native-finalizer",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 160570618546,
+        "name": "test-python-wheels (ubuntu-24.04, rocm-python-wheels-Linux, *cp312*manylinux*x86_64.whl, true)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 160570618549,
+        "name": "test-python-wheels (ubuntu-22.04, python-wheels-Linux-auto64, *cp312*manylinux*x86_64.whl, 4.57.6)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160570618554,
+        "name": "test-python-wheels (windows-2022, python-wheels-Windows-auto64, *cp312*win*amd64.whl)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 160570618556,
+        "name": "test-python-wheels (ubuntu-22.04-arm, python-wheels-Linux-aarch64, *cp312*manylinux*_aarch64.whl)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 160570618569,
+        "name": "test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160570618573,
+        "name": "test-python-wheels (windows-2022, rocm-python-wheels-Windows, *cp312*win*amd64.whl, true)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160570618592,
+        "name": "test-python-wheels (macos-15, python-wheels-macOS-arm64, *cp312*macosx*arm64.whl)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160570618640,
+        "name": "test-python-wheels (windows-11-arm, python-wheels-Windows-ARM64, *cp312*win_arm64.whl)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 160570618660,
+        "name": "test-python-wheels (ubuntu-22.04, python-wheels-Linux-auto64, *cp312*manylinux*x86_64.whl)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160570620014,
+        "name": "test-legacy-converters",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160570620241,
+        "name": "release-gate",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160572431568,
+        "name": "publish-python-wheels-on-pypi",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160572431673,
+        "name": "build-and-push-docker-images",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160572432013,
+        "name": "build-and-deploy-docs",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/OpenNMT--CTranslate2",
+    "repository_id": 1507559998,
+    "run_attempt": 1,
+    "run_id": 51928854467,
+    "test_merge_sha": null,
+    "workflow_id": 464338600,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-26T10:31:29.735718+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "debug_present": false,
+  "evidence_id": "ci-1507559998-51928854467-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51928854467 attempt 1: failed"
+}
