@@ -1,0 +1,208 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147534,
+        "name": "test (3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147710,
+        "name": "test (3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147713,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147721,
+        "name": "test (3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147733,
+        "name": "test (pypy-3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147746,
+        "name": "test (3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147754,
+        "name": "test (3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147759,
+        "name": "test (pypy-3.9)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147801,
+        "name": "test (3.15t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147805,
+        "name": "test (pypy-3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147834,
+        "name": "test (3.14t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147840,
+        "name": "test (3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147890,
+        "name": "Build wheels on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147945,
+        "name": "Build wheels on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147988,
+        "name": "Build wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637147995,
+        "name": "Build wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160637148038,
+        "name": "Build wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160646818313,
+        "name": "Publish distribution 📦 to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/eerimoq--bitstruct",
+    "repository_id": 1506166386,
+    "run_attempt": 1,
+    "run_id": 51955612535,
+    "test_merge_sha": null,
+    "workflow_id": 462997066,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-26T14:03:10.695619+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "debug_present": false,
+  "evidence_id": "ci-1506166386-51955612535-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 51955612535 attempt 1: passed"
+}

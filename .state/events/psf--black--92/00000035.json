@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T14:03:10.695619+00:00",
+  "cause": {
+    "id": "package-comment-8094946827",
+    "type": "tick"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "ae83bd921cc73f6d1e94447f6fe6c388d7709163",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/92#issuecomment-8094946827",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51957734021
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

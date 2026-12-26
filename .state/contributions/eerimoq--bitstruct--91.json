@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 7,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1506166386-51955612535-1",
+    "head": "ff90c1342e505d5376e159087b9822cff35cff6e",
+    "revision": 8
+  },
+  "last_ci_evidence_id": "ci-1506166386-51955612535-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-26T14:03:10.695619+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-eerimoq--bitstruct--91-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -99,7 +109,7 @@
     "number": 91,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/91"
   },
-  "updated_at": "2026-12-26T13:44:04.585870+00:00",
+  "updated_at": "2026-12-26T14:03:10.695619+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
