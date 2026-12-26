@@ -1,0 +1,78 @@
+{
+  "collected_at": "2026-12-26T08:50:05.758259+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "comment_ids": [
+      5059717421,
+      5059720143,
+      5059723047
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Merge this if block into the above with `arch == aarch64 or arch == riscv64` block above , and make the build steps in common with aarch64 to reduce code duplication.",
+        "commit_id": "1f32847ce5a6356ef18abeb27ade77213f4b3487",
+        "id": 5059717421,
+        "intent": "repair",
+        "line": 25,
+        "path": "python/tools/prepare_build_environment_linux.sh",
+        "review_id": 6513469373,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/pull/1#discussion_r5059717421",
+        "version": "2026-12-26T08:52:56Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Why not using pip? It may require upgrading pip with `pip install --upgrade pip` beforehand",
+        "commit_id": "1f32847ce5a6356ef18abeb27ade77213f4b3487",
+        "id": 5059720143,
+        "intent": "repair",
+        "line": 6,
+        "path": "python/tools/prepare_build_environment_linux.sh",
+        "review_id": 6513469373,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/pull/1#discussion_r5059720143",
+        "version": "2026-12-26T08:52:56Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Why does upstream needs pip<24.1? Check the commit history, pull request, and issues to figure that out",
+        "commit_id": "1f32847ce5a6356ef18abeb27ade77213f4b3487",
+        "id": 5059723047,
+        "intent": "repair",
+        "line": 11,
+        "path": "python/tools/prepare_test_environment.sh",
+        "review_id": 6513469373,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/pull/1#discussion_r5059723047",
+        "version": "2026-12-26T08:52:56Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "d9d326a888ad779aa25a93347521d41248348a18"
+  },
+  "evidence_id": "review-1507559998-1-5059723047",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Merge this if block into the above with `arch == aarch64 or arch == riscv64` block above , and make the build steps in common with aarch64 to reduce code duplication.\n\nWhy not using pip? It may require upgrading pip with `pip install --upgrade pip` beforehand\n\nWhy does upstream needs pip<24.1? Check the commit history, pull request, and issues to figure that out"
+}

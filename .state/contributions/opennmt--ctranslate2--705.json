@@ -1,10 +1,34 @@
 {
-  "active_task": null,
-  "activity": "awaiting_submission",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-27T02:50:05.758259+00:00",
+    "dedupe_key": "opennmt--ctranslate2/705@g0.r7.rerun1:development_repair",
+    "feedback_evidence_ids": [
+      "review-1507559998-1-5059723047"
+    ],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "review-1507559998-1-5059723047",
+      "ci-1507559998-51827783587-2",
+      "plan-opennmt--ctranslate2--705-r0"
+    ],
+    "requested_at": "2026-12-26T08:50:05.758259+00:00",
+    "revision": 7,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/OpenNMT/CTranslate2\n\n### Packages\n\nctranslate2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 95 (ctranslate2 4.9.4). The RISE index has riscv64 wheels up to 4.8.2.\n\n- Topology in `.github/workflows/ci.yml` (`build-python-wheels`, published to PyPI by `publish-python-wheels-on-pypi` in the same workflow): cibuildwheel on native runners, `auto64` on `ubuntu-22.04` and `aarch64` on `ubuntu-22.04-arm`, `manylinux_2_28` images, musllinux skipped. riscv64 would be a native `ubuntu-24.04-riscv` row on `manylinux_2_39`.\n- `python/tools/prepare_build_environment_linux.sh` (`CIBW_BEFORE_ALL_LINUX`) has two branches: `aarch64` builds OpenBLAS and configures with `-DWITH_OPENBLAS=ON -DWITH_RUY=ON`; everything else is treated as x86_64 (CUDA from the rhel8 x86_64 repo, oneDNN, `-msse4.1`). riscv64 needs its own branch, likely modelled on aarch64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ctranslate2.yml. Its one patch defines `_GNU_SOURCE` in the pinned cpuinfo under `third_party/ruy/third_party/cpuinfo`, so `syscall()` is declared on riscv64; it backports pytorch/cpuinfo commit 4e5be9e1, which a submodule bump of Ruy's cpuinfo would also bring in.\n- Open PR `#1914` (contributor `@little-creator`, 2025-08-20) adds RVV kernels for CPU dispatch; no maintainer review. It is about performance, not wheels.\n",
+      "description_digest": "ceda10c9d225bce9fb6b79645911110c994fe996e4a829aea090581b3e7b29a7",
+      "id": 7193009691,
+      "number": 705,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 6,
+    "attempts_used": 7,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -21,17 +45,7 @@
     "spent_estimate_usd_cents": 0
   },
   "ci_bootstrap_head": null,
-  "ci_rerun": {
-    "evidence_id": null,
-    "head_sha": "d9d326a888ad779aa25a93347521d41248348a18",
-    "runs": [
-      {
-        "from_attempt": 1,
-        "run_attempt": 2,
-        "run_id": 51827783587
-      }
-    ]
-  },
+  "ci_rerun": null,
   "clean_head_ci_dispatch": null,
   "clean_head_ci_evidence_id": null,
   "clean_head_ci_since": null,
@@ -52,11 +66,7 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": {
-    "command_id": "observation-ci-1507559998-51827783587-2",
-    "head": "d9d326a888ad779aa25a93347521d41248348a18",
-    "revision": 6
-  },
+  "handoff_request": null,
   "last_ci_evidence_id": "ci-1507559998-51827783587-2",
   "merge": null,
   "owners": {
@@ -70,15 +80,11 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "submit_upstream",
-    "reminded_at": null,
-    "requested_at": "2026-12-26T03:38:22.123361+00:00"
-  },
-  "phase": "handoff",
+  "pending_feedback_evidence_ids": [
+    "review-1507559998-1-5059723047"
+  ],
+  "pending_human_action": null,
+  "phase": "development",
   "plan_evidence_id": "plan-opennmt--ctranslate2--705-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -92,14 +98,17 @@
     17884450039
   ],
   "processed_review_comment_ids": [
-    5056384416
+    5056384416,
+    5059717421,
+    5059720143,
+    5059723047
   ],
   "processed_review_ids": [],
   "project_id": "opennmt--ctranslate2",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 6,
+  "revision": 7,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_grant": {
@@ -135,7 +144,7 @@
     "number": 705,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
   },
-  "updated_at": "2026-12-26T03:38:22.123361+00:00",
+  "updated_at": "2026-12-26T08:50:05.758259+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
