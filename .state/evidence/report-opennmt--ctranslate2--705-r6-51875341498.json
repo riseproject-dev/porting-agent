@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-26T01:19:10.193836+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17884450039,
+      "run_id": "51875341498"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d9d326a888ad779aa25a93347521d41248348a18",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- [x] CI failure ci-1507559998-51827783587-1 (cancelled job `test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl)`, cause `unknown`): Diagnosed as a transient runner slowdown/timeout not caused by the patch; no code change needed (delivering `no_change` so trusted code reruns the cancelled job).\n- [x] Verified workflow, scripts, and test syntax in the `linux/riscv64` reproduction container (exit 0).\n\nRoot cause and evidence:\n1. In fork CI run https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51827783587 (head `d9d326a888ad779aa25a93347521d41248348a18`), 34 of 35 jobs either succeeded or were expected skips, including `build-and-test-cpp-arm64-and-riscv64 (ubuntu-24.04-riscv, openblas, RISCV64_GENERIC)` (36m 27s) and `build-python-wheels (ubuntu-24.04-riscv, riscv64)` (37m 44s). Only `test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl)` (https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51827783587/job/160244095465, runner `rise-riscv-runner-ototf8r4k`, recorded `cancel_cause: unknown`) was cancelled.\n2. The job started at `2026-12-25T18:55:07Z` and was cancelled at `2026-12-26T00:55:25Z` (exactly 6h 0m, the GitHub Actions 360-minute default job timeout; `test-python-wheels` sets no custom `timeout-minutes` and run `51827783587` is the latest run, so no concurrency cancellation occurred).\n3. The runner instance `rise-riscv-runner-ototf8r4k` was more than 2.3x slower than normal from the start: Step 5 (`Prepare test environment`) took 16m 57s (`18:55:25Z` to `19:12:22Z`), compared to 7m 7s in run https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51164166302/job/158168412699 and 7m 9s in run https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51384639615/job/158843166056. Step 10 (`Test Python wheel`) ran for 5h 42m 44s (`19:12:36Z` to `00:55:20Z`) before hitti [truncated: 907 more characters]",
+        "expected_head": "d9d326a888ad779aa25a93347521d41248348a18",
+        "failure_cluster": "transient_ci_timeout_ubuntu_24_04_riscv",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full native pytest wheel suite on ubuntu-24.04-riscv (not re-run locally under QEMU because the suite already passed on identical wheel/test code in run 51384639615 and no files were modified; trusted code will rerun the cancelled fork CI job)."
+        ],
+        "validation_performed": [
+          "Compared step timestamps of test-python-wheels (ubuntu-24.04-riscv) across fork CI runs 51164166302, 51384639615 (passed), and 51827783587 (cancelled at 360-minute timeout) via github-authenticated actions_list.",
+          "Verified .github/workflows/ci.yml YAML syntax, 16-job needs graph, absence of custom timeout-minutes on test-python-wheels, shell syntax of prepare_build_environment_linux.sh and prepare_test_environment.sh, and AST syntax of python/tests/test_transformers.py in the linux/riscv64 QEMU container (uname -m=riscv64, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Compared job 160244095465 (run 51827783587) step durations against job 158843166056 (run 51384639615, passed) and job 158168412699 (run 51164166302), confirmed no concurrency cancellation and no changes to wheel build/test code since passing run 51384639615, and validated the workflow/scripts in the linux/riscv64 container.",
+          "evidence": "Run 51827783587 job 160244095465 on rise-riscv-runner-ototf8r4k took 16m 57s for Prepare test environment (vs 7m 7s and 7m 9s previously, 2.38x slower) and 5h 42m 44s for Test Python wheel (vs 2h 26m 49s passing in run 51384639615), hitting the 360-minute GitHub Actions limit at 00:55:25Z. Container check exited 0 (log sha256 7846903431bfa2e6e3093ed29819e61738365c27bec656e6e905d089b91f93c4).",
+          "lesson": "When a job hits the 360-minute timeout far above its normal ~2h 35m duration on an unchanged test/wheel configuration and even pip setup is >2.3x slower, it is a transient runner slowdown and should be rerun via no_change.",
+          "outcome": "adopted",
+          "title": "Classify cancelled riscv64 wheel test job as transient runner timeout and request rerun via no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 51827783587 job timings and compared them against prior runs 51384639615 (passed) and 51164166302, plus verified .github/workflows/ci.yml and scripts in the linux/riscv64 container.",
+          "why": "Determine the cause of cancel_cause=unknown on test-python-wheels (ubuntu-24.04-riscv) per Rule 3 and decide whether a patch change or rerun (no_change) is required."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/OpenNMT--CTranslate2/actions/runs/51827783587/job/160244095465 ran 2026-12-25T18:55:07Z to 2026-12-26T00:55:25Z on rise-riscv-runner-ototf8r4k (Prepare test environment 16m 57s, Test Python wheel 5h 42m 44s, cancelled).",
+          "what": "Fork CI job test-python-wheels (ubuntu-24.04-riscv, python-wheels-Linux-riscv64, *cp312*manylinux*_riscv64.whl) cancelled at 360-minute timeout in run 51827783587"
+        }
+      ],
+      "history_digest": "00cc9ddf7f4c6723b7f9a11548e9be72abcdde82b7c4048fd3c5d2bec59fa1cf",
+      "open_items": [
+        "Observe rerun of test-python-wheels (ubuntu-24.04-riscv) on head d9d326a888ad779aa25a93347521d41248348a18."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole cancelled job in fork CI run 51827783587 (test-python-wheels on ubuntu-24.04-riscv, job 160244095465) as a transient 360-minute GitHub Actions job timeout on a >2.3x slower runner instance (rise-riscv-runner-ototf8r4k), not caused by the patch. Delivered no_change (operation: none) so trusted code reruns the cancelled job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub Actions step-timing comparison across runs 51164166302, 51384639615, and 51827783587",
+          "evidence": "Normal Prepare+Test duration is ~2h 34m (passed in run 51384639615); run 51827783587 hit the 6h GitHub Actions timeout on rise-riscv-runner-ototf8r4k with 2.38x slower setup.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 QEMU container validation of .github/workflows/ci.yml, shell scripts, and test_transformers.py",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m=riscv64, 16 jobs, all needs resolved, no custom timeout-minutes on test-python-wheels; log sha256 7846903431bfa2e6e3093ed29819e61738365c27bec656e6e905d089b91f93c4).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T00:49:38.987725+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51875341498"
+    }
+  },
+  "digests": {
+    "report": "6e10298f338cce2dc09895f03ec0cd033c3db42aed8e03c166c429f9d300bc1c"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r6-51875341498",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole cancelled job in fork CI run 51827783587 (test-python-wheels on ubuntu-24.04-riscv, job 160244095465) as a transient 360-minute GitHub Actions job timeout on a >2.3x slower runner instance (rise-riscv-runner-ototf8r4k), not caused by the patch. Delivered no_change (operation: none) so trusted code reruns the cancelled job."
+}
