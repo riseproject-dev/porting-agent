@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-26T13:11:39.431328+00:00",
+  "cause": {
+    "id": "package-comment-8093942240",
+    "type": "tick"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "ea7362026923abb0e29ea70a3a355d68c4caf11b",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/691#issuecomment-8093942240",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51952330422
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

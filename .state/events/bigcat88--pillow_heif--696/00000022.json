@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T13:11:39.431328+00:00",
+  "cause": {
+    "id": "ci-1507557743-51949406525-1",
+    "type": "observation"
+  },
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51952330422
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

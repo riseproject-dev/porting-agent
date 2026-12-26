@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-26T13:11:39.431328+00:00",
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "data": {
+    "approved_head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "artifact": {
+      "artifact_id": 17913986078,
+      "expires_at": "2027-01-25T13:13:33Z",
+      "run_id": "51951371372"
+    },
+    "base_sha": "09c28f50aac8e4b879c05af931e79ca31c07839d",
+    "body": "### Summary\n\nThis adds `riscv64` Linux wheel builds (`manylinux` and `musllinux`) to `.github/workflows/artifacts_build.yml`, following the existing QEMU-backed `aarch64` setup on `ubuntu-22.04`:\n\n- Add `riscv64` to `CIBW_ARCHS_LINUX` and `cp*-manylinux_riscv64` to `CIBW_BUILD` in `build_ubuntu_manylinux_wheels`.\n- Add `riscv64` to `CIBW_ARCHS_LINUX` and `cp*-musllinux_riscv64` to `CIBW_BUILD` in `build_ubuntu_musllinux_wheels`.\n- Update the inline architecture comments in both jobs.\n\nBoth `pypa/cibuildwheel` v4.3.1 and `docker/setup-qemu-action` v4.4.0 already support `riscv64`. Leaving `CIBW_MANYLINUX_RISCV64_IMAGE` and `CIBW_MUSLLINUX_RISCV64_IMAGE` unset lets `cibuildwheel` select `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` automatically. Both jobs keep `workflow_dispatch` as the sole trigger, install `unixODBC` headers (`unixODBC-devel` / `unixodbc-dev`), and continue to run `auditwheel repair --exclude \"libodbc.so.*\"` so wheels link against the system `unixODBC` library.\n\n### Motivation\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, users installing `pyodbc` on `riscv64` fall back to building from the source distribution, which requires a C++ compiler and `unixODBC` development headers.\n\n`pyodbc` is among the most downloaded packages on PyPI (and a direct dependency of packages such as SQLAlchemy and Ibis) and is tracked on the [RISE dashboard of riscv64 wheels](https://pypi.riseproject.dev/dashboard/). We are proposing this proactively as part of RISE's ecosystem enablement for `linux/riscv64`, rather than in response to a specific user issue filed here.\n\n### Cost and alternatives\n\n- **Infrastructure:** Uses the existing GitHub-hosted `ubuntu-22.04` runners with QEMU and `cibuildwheel`. No third-party runners, GitHub Apps, or extra package indexes are required.\n- **Build time:** In the 5.5.0 release run (https://github.com/mkleehammer/pyodbc/actions/runs/42431880817), `build_ubuntu_manylinux_wheels` took 19.2 minutes and `build_ubuntu_musllinux_wheels` took 19.0 minutes (`x86_64` + `aarch64`). With `riscv64` added under QEMU in the fork validation run below, `build_ubuntu_manylinux_wheels` took 35.1 minutes and `build_ubuntu_musllinux_wheels` took 34.7 minutes (about 16 minutes added per job; the workflow remains manual `workflow_dispatch`-only).\n- **Alternative:** If the extra ~16 minutes per release build under QEMU is a concern, native `ubuntu-24.04-riscv` runners are available via the [RISC-V GitHub Runners](https://ci.riseproject.dev/) app, which would build `riscv64` in its own native job. We used QEMU here to match the existing `aarch64` setup and avoid introducing a third-party runner app.\n\n### Verification\n\n- **Fork Actions build:** https://github.com/riseproject-upstreaming/mkleehammer--pyodbc/actions/runs/51256234620\n  - `Build wheels on Ubuntu manylinux` succeeded (35.1 min) and uploaded `wheels_ubuntu_manylinux__0f32fb4a23ac7102141dde1b281b428b6dcaf564`.\n  - `Build wheels on Ubuntu musllinux` succeeded (34.7 min) and uploaded `wheels_ubuntu_musllinux__0f32fb4a23ac7102141dde1b281b428b6dcaf564`.\n  - **Fork-only adjustments used for CI validation (not included in this PR):** Two temporary commits on the fork added a `pull_request` trigger to `artifacts_build.yml` so the fork PR could run the workflow, and disabled the two macOS jobs (`macos-15-intel` and `macos-15`) because GitHub-hosted macOS runners were unavailable (`no_runner`) on the fork. Neither change is part of this PR.\n- **Local `linux/riscv64` test:** Built `pyodbc` 5.5.0 into a `linux_riscv64` wheel inside an `ubuntu-24.04-riscv` container, installed it, imported `pyodbc` 5.5.0, and verified dynamic linkage against the system `/lib/riscv64-linux-gnu/libodbc.so.2` (`unixODBC` 2.3.12).\n",
+    "candidate_tree": "3c5167d9aae04044f53bad2943d886d220ca2309",
+    "clean_tree": "37d0eb0f1d61554deb68d5c381cc98a930001250",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheels to release artifacts build\n\nAdd riscv64 to CIBW_ARCHS_LINUX and CIBW_BUILD in both\nbuild_ubuntu_manylinux_wheels and build_ubuntu_musllinux_wheels,\nfollowing the existing QEMU-backed aarch64 setup on ubuntu-22.04.\n\npypa/cibuildwheel@v4.3.1 and docker/setup-qemu-action@v4.4.0 already\nsupport riscv64 and default to manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 when CIBW_MANYLINUX_RISCV64_IMAGE and\nCIBW_MUSLLINUX_RISCV64_IMAGE are left unset. Both jobs continue to\ninstall unixODBC headers and exclude libodbc.so.* via auditwheel repair.",
+        "tree": "37d0eb0f1d61554deb68d5c381cc98a930001250"
+      }
+    ],
+    "head": "67b893d7e6dfbb70d2757f0795491dfa94ab6321",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ad4980fbcf1a314692828d0b0f8c52920ffb6854345786e2a77d62f18e4e7b77",
+    "text_digest": "232fd7b578a72b29ea184f8c3881cb5d4aeef62164d6a9405576784a97646a42",
+    "title": "Add Linux riscv64 wheels to release artifacts build",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ad4980fbcf1a314692828d0b0f8c52920ffb6854345786e2a77d62f18e4e7b77"
+  },
+  "evidence_id": "submission-rewrite-mkleehammer--pyodbc--392-r3-51951371372",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

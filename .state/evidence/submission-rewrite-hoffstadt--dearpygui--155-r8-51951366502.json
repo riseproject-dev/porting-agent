@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-26T13:11:39.431328+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "approved_head": "908643862c459b6ba20478ec6702c0cc5395b5f0",
+    "artifact": {
+      "artifact_id": 17913484755,
+      "expires_at": "2027-01-25T13:15:10Z",
+      "run_id": "51951366502"
+    },
+    "base_sha": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+    "body": "**Description:**\n\nAdd native Linux `riscv64` wheel builds and PR build checks to `.github/workflows/Deployment.yml` and `.github/workflows/EmbeddedBuild.yml`, following the existing `aarch64` precedent from #2625.\n\n**Motivation**\n\nPython and the broader packaging ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Currently `dearpygui` publishes wheels on PyPI for Windows, macOS arm64, `manylinux1_x86_64`, and `manylinux2014_aarch64`, with no sdist and no `linux/riscv64` wheels. `dearpygui` is a direct dependency of `manim` and is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/). This contribution comes from the RISE Python ecosystem enablement effort rather than a specific user issue.\n\n**Changes**\n\n1. **Upgrade `actions/setup-python` from `v5` to `v7.1.0` in `.github/workflows/Deployment.yml`**: required for the `mirror` input so `linux/riscv64` can install CPython from `riseproject-dev/python-versions` (since `actions/python-versions` does not publish `linux/riscv64` builds).\n2. **Add `build-linux-riscv64-wheels` to `.github/workflows/Deployment.yml`**: builds `manylinux_2_39_riscv64` wheels for Python 3.10-3.15 on `ubuntu-24.04-riscv` (using [RISC-V GitHub Runners](https://ci.riseproject.dev/)) and wires its `linuxriscv64build*` artifacts into `deploy-packages` for both PyPI and TestPyPI `twine upload`.\n3. **Add `build-riscv64-Linux` to `.github/workflows/EmbeddedBuild.yml`**: mirrors `build-aarch64-Linux` on `ubuntu-24.04-riscv`, using the runner's default `g++` toolchain (Ubuntu 24.04 ships `g++` 13 and does not package `g++-10`).\n\n**Fork CI verification**\n\nTested on the development fork (`riseproject-upstreaming/hoffstadt--DearPyGui#1`):\n- [Deployment run 51160297050](https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/51160297050): all 6 `build-linux-riscv64-wheels` jobs (Python 3.10-3.15) built wheels and passed `testing/simple_tests.py`, alongside the existing Linux x64, Linux aarch64, and Windows wheel jobs.\n- [Embedded Build run 51160297173](https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/51160297173): `build-riscv64-Linux` passed alongside `build-Ubuntu`, `build-aarch64-Linux`, and `build-windows`.\n- [Static Analysis run 51160297216](https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/51160297216): passed.\n\nTo obtain that fork CI evidence without modifying upstream behavior, the fork branch temporarily included two fork-only debug commits (omitted from this PR):\n- disabling `build-MacOS` and `build-mac-silicon-wheels` because the fork does not have GitHub-hosted macOS runners;\n- adding a `pull_request` trigger to `Deployment.yml`, skipping `deploy-packages` on `pull_request`, gating `Mark Versions` to `workflow_dispatch` (so `setup.py` falls back to `wip_version`), setting `fail-fast: false` on `build-linux-riscv64-wheels`, and running `testing/simple_tests.py` against each built riscv64 wheel.\n\n**Concerning Areas:**\n\n- **RISC-V GitHub Runners App requirement**: `ubuntu-24.04-riscv` runners are provided by the [RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App. The App needs to be installed on `hoffstadt/DearPyGui` (with repository runner access per the setup instructions at https://ci.riseproject.dev/); until it is installed, `ubuntu-24.04-riscv` jobs will remain queued.\n- **Alternative without a third-party runner app**: If you prefer not to install a third-party runner app (for example in `Deployment.yml`), the riscv64 wheel builds can instead run on GitHub-hosted `ubuntu-24.04` runners under QEMU user-mode emulation (e.g., via `cibuildwheel` or a `manylinux_2_39_riscv64` container), at the cost of slower builds (roughly 10-15x slower) and emulated rather than native execution. Happy to switch to that approach if preferred.\n- **Build times**: On the native `ubuntu-24.04-riscv` runners, `build-riscv64-Linux` took ~36.5 minutes (vs. ~7-8 minutes on `build-aarch64-Linux` and `build-Ubuntu`), and each `build-linux-riscv64-wheels` matrix leg took ~29-30 minutes (including wheel smoke testing, vs. ~3-4.5 minutes on `build-linux-aarch64-wheels` and `build-linux-x64-wheels`).\n- **`actions/setup-python` upgrade**: Upgraded from `v5` to `v7.1.0` across all jobs in `Deployment.yml`. Verified on Windows, Linux x64, Linux aarch64, and Linux riscv64 in Deployment run 51160297050; macOS was not exercised on the fork because the fork lacks macOS runners.\n- **Python versions and wheel tag**: Linux riscv64 wheels target Python 3.10-3.15 with the `manylinux_2_39_riscv64` tag (matching Ubuntu 24.04 / glibc 2.39). Existing jobs, job names (including `build-Ubuntu`), and Python version matrices (3.8-3.15) are unchanged.\n",
+    "candidate_tree": "4a4207079455723d151630578a1c14448fee9d6b",
+    "clean_tree": "ec4b575eb3e839c6119e9db1cbaa026b12dfddde",
+    "commits": [
+      {
+        "message": "ci: upgrade actions/setup-python to v7.1.0 in Deployment.yml\n\nUpgrade actions/setup-python from v5 to v7.1.0 in Deployment.yml.\n\nLinux riscv64 wheel builds require the mirror input introduced in\nactions/setup-python v7.1.0 to install CPython from\nriseproject-dev/python-versions, as actions/python-versions does not\npublish linux/riscv64 builds.",
+        "tree": "6f367654bfc0b3aca3da525c1a62a470953b0bc2"
+      },
+      {
+        "message": "ci: add Linux riscv64 builds to Deployment.yml and EmbeddedBuild.yml\n\nAdd native Linux riscv64 jobs running on ubuntu-24.04-riscv from\nRISC-V GitHub Runners [1]:\n\n- Add build-linux-riscv64-wheels to Deployment.yml for Python 3.10-3.15\n  using actions/setup-python@v7.1.0 with the riseproject-dev/python-versions\n  mirror and manylinux_2_39_riscv64 wheel tagging, and wire its\n  linuxriscv64build* artifacts into deploy-packages for PyPI and TestPyPI.\n- Add build-riscv64-Linux to EmbeddedBuild.yml mirroring build-aarch64-Linux\n  using the runner's default g++ toolchain (ubuntu-24.04-riscv ships g++ 13\n  and does not ship g++-10).\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "ec4b575eb3e839c6119e9db1cbaa026b12dfddde"
+      }
+    ],
+    "head": "20bb8fb275debca5faec0f9b15d551f3618440fb",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ec1a17c20c7f47c3167d402b635f74794503df1467282543e3d8758a1c81da32",
+    "text_digest": "0829f804264a1ddd1f2b1386b3f85b4f49e6c479b20e91cc1423eb4730770b91",
+    "title": "ci: add Linux riscv64 builds to Deployment.yml and EmbeddedBuild.yml",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ec1a17c20c7f47c3167d402b635f74794503df1467282543e3d8758a1c81da32"
+  },
+  "evidence_id": "submission-rewrite-hoffstadt--dearpygui--155-r8-51951366502",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

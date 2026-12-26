@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-26T13:11:39.431328+00:00",
+  "cause": {
+    "id": "review-1507350784-1-5060539591",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--actions/641",
+  "details": {
+    "evidence_id": "review-1507350784-1-5060539591",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51952330422
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 4
+  }
+}

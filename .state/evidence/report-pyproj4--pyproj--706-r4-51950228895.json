@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-26T13:11:39.431328+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "data": {
+    "artifact": {
+      "artifact_id": 17913073848,
+      "run_id": "51950228895"
+    },
+    "changed_files": [
+      "pyproject.toml"
+    ],
+    "head_after": "8e23ad0af1431b869e75891591c9f3cc1ed8572b",
+    "head_before": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+    "patch": {
+      "base": "67fcb8d82f1e7df0b47a81ace12943bc15400956",
+      "head": "8e23ad0af1431b869e75891591c9f3cc1ed8572b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyproj4--pyproj"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the cp314t-manylinux_riscv64 override in pyproject.toml so cp312-cp314t manylinux_riscv64 use default test-groups=['test'], and updated the ['cp315*-manylinux_riscv64', '*-musllinux_riscv64'] override to include pandas;python_version<'3.16' and xarray;python_version<'3.15', omitting only shapely.",
+          "evidence": "Verified pandas 3.1.2 wheels for cp311-cp315t manylinux+musllinux in riseproject-dev/python-wheels commit 51ed988eb39f57f377e8adacda43262cb0fbc48d, numpy 2.5.5 for cp312-cp315t manylinux+musllinux, shapely 2.2.0 only for cp312-cp314t manylinux; cibuildwheel 4.3.5 check exited 0 (log sha256 17e946065de13a427a3e5b5859d13a20a5e0d5da1cc42d77ff18d4eacbb504e1); 3/3 reviewers returned OK.",
+          "lesson": "With pandas 3.1.2 published across all cp312-cp315t manylinux and musllinux riscv64 targets, only shapely remains missing on cp315* and musllinux.",
+          "outcome": "adopted",
+          "title": "Rewrite series to drop cp314t override and restore pandas/xarray on cp315*/musllinux"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited RISE index wheel coverage for pandas, numpy, shapely, and PyPI runtime dependencies for pandas and xarray",
+          "why": "Review comment 5060516327 noted that pypi.riseproject.dev now has 314t and 315t pandas wheels (riseproject-dev/python-wheels commit 51ed988eb39f57f377e8adacda43262cb0fbc48d)."
+        },
+        {
+          "what": "Rewrote the riscv64-dev series from base_sha folding the simplified pyproject.toml overrides into commit 1 and re-applying the {debug} macOS commit on top",
+          "why": "Keep fixups folded into the feature commit and preserve {debug} commits after all non-debug commits per series conventions."
+        },
+        {
+          "what": "Validated cibuildwheel 4.3.5 override resolution and PEP 508 markers in the linux/riscv64 container and ran a 3-reviewer loop",
+          "why": "Confirm all 12 riscv64 targets and non-riscv64 controls resolve expected test_groups, test_requires, and test_environment."
+        }
+      ],
+      "contribution_id": "pyproj4--pyproj/706",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "78a743a8f7f7211936410e3466824baa2f36d64903deb1d65cc597b0b3030e49",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cf13dad9f4f7dda680681e63b9c1a3840338aac07eafa38184ef16a0a0e3fecd"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh reviewers (correctness/regressions, tests/validation, simplicity/scope/conventions) on series.mbox sha256 cf13dad9f4f7dda680681e63b9c1a3840338aac07eafa38184ef16a0a0e3fecd. All 3 reviewers returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5060516327 from @luhenry by rewriting the series from base_sha to remove the obsolete cp314t-manylinux_riscv64 override and restore pandas and xarray in the cp315*/musllinux riscv64 override in pyproject.toml, omitting only shapely where riscv64 wheels remain unavailable. Verified with cibuildwheel 4.3.5 in the linux/riscv64 container and passed a 1-round 3-reviewer loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "RISE index wheel and PyPI dependency audit",
+          "evidence": "riseproject-dev/python-wheels commit 51ed988eb39f57f377e8adacda43262cb0fbc48d (pandas 3.1.2), docs/packages/numpy.yaml (2.5.5), docs/packages/shapely.yaml (2.2.0), PyPI JSON metadata.",
+          "result": "passed"
+        },
+        {
+          "check": "TOML/YAML syntax, cibuildwheel 4.3.5 option resolution, and PEP 508 markers on linux/riscv64",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba (uname -m = riscv64); log sha256 17e946065de13a427a3e5b5859d13a20a5e0d5da1cc42d77ff18d4eacbb504e1.",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and diff check against expected_head",
+          "evidence": "series.bundle verified (64ad8058a370..dee7c3dbc956); net changed_files vs 67fcb8d82f1e is ['pyproject.toml']; patches.mbox sha256 cf13dad9f4f7dda680681e63b9c1a3840338aac07eafa38184ef16a0a0e3fecd.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux/musllinux wheel build and pytest with live RISE index",
+          "evidence": "Docker-in-Docker is unsupported and pypi.riseproject.dev is not in sandbox egress; deferred to fork CI on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyproj4--pyproj/706@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:31:12.130154+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51950228895"
+    }
+  },
+  "digests": {
+    "report": "474bf158e9e36eaf2af5b9eee7d2cff88422fa7d2ba7b30654850b20ad3caa97"
+  },
+  "evidence_id": "report-pyproj4--pyproj--706-r4-51950228895",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5060516327 from @luhenry by rewriting the series from base_sha to remove the obsolete cp314t-manylinux_riscv64 override and restore pandas and xarray in the cp315*/musllinux riscv64 override in pyproject.toml, omitting only shapely where riscv64 wheels remain unavailable. Verified with cibuildwheel 4.3.5 in the linux/riscv64 container and passed a 1-round 3-reviewer loop cleanly."
+}

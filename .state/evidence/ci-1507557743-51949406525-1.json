@@ -1,0 +1,176 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "3120f68eca60ba884c35ed32aad0fd359d759c39",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617714697,
+        "name": "Check version",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617750807,
+        "name": "Source distribution",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617750878,
+        "name": "windows • arm64",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617750893,
+        "name": "musllinux • x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617750912,
+        "name": "musllinux • aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617750931,
+        "name": "musllinux • riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617750962,
+        "name": "manylinux • x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617751000,
+        "name": "manylinux • aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160617751018,
+        "name": "manylinux • riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160617752802,
+        "name": "macosx • ${{ matrix.arch }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160629779907,
+        "name": "Upload coverage",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160629779945,
+        "name": "Check dists",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160629868408,
+        "name": "Upload to PyPI",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 160629869764,
+        "name": "Create GitHub release",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 160629874981,
+        "name": "Wheels Successful",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/bigcat88--pillow_heif",
+    "repository_id": 1507557743,
+    "run_attempt": 1,
+    "run_id": 51949406525,
+    "test_merge_sha": null,
+    "workflow_id": 464332319,
+    "workflow_path": ".github/workflows/wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-26T13:11:39.431328+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "debug_present": false,
+  "evidence_id": "ci-1507557743-51949406525-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/wheels.yml run 51949406525 attempt 1: passed"
+}

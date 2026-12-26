@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-26T13:11:39.431328+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "artifact": {
+      "artifact_id": 17913484755,
+      "run_id": "51951366502"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "908643862c459b6ba20478ec6702c0cc5395b5f0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "908643862c459b6ba20478ec6702c0cc5395b5f0"
+      },
+      "series": {
+        "bytes": 7857,
+        "sha256": "ec1a17c20c7f47c3167d402b635f74794503df1467282543e3d8758a1c81da32",
+        "text": "From abb128bd722a19cbae8efe2b2b73bf0aaac089c2 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:28:35 +0000\nSubject: [PATCH 1/2] ci: upgrade actions/setup-python to v7.1.0 in\n Deployment.yml\n\nUpgrade actions/setup-python from v5 to v7.1.0 in Deployment.yml.\n\nLinux riscv64 wheel builds require the mirror input introduced in\nactions/setup-python v7.1.0 to install CPython from\nriseproject-dev/python-versions, as actions/python-versions does not\npublish linux/riscv64 builds.\n---\n .github/workflows/Deployment.yml | 10 +++++-----\n 1 file changed, 5 insertions(+), 5 deletions(-)\n\ndiff --git a/.github/workflows/Deployment.yml b/.github/workflows/Deployment.yml\nindex 1634f48..d665ae1 100644\n--- a/.github/workflows/Deployment.yml\n+++ b/.github/workflows/Deployment.yml\n@@ -41,7 +41,7 @@ jobs:\n       uses: actions/checkout@v4\n \n     - name: Setup Python ${{ matrix.python-version }}\n-      uses: actions/setup-python@v5\n+      uses: actions/setup-python@v7.1.0\n       with:\n         python-version: ${{ matrix.python-version }}\n \n@@ -85,7 +85,7 @@ jobs:\n         uses: actions/checkout@v4\n \n       - name: Setup Python ${{ matrix.python-version }}\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: ${{ matrix.python-version }}\n \n@@ -128,7 +128,7 @@ jobs:\n       uses: actions/checkout@v4\n \n     - name: Setup Python ${{ matrix.python-version }}\n-      uses: actions/setup-python@v5\n+      uses: actions/setup-python@v7.1.0\n       with:\n         python-version: ${{ matrix.python-version }}\n \n@@ -173,7 +173,7 @@ jobs:\n       uses: actions/checkout@v4\n \n     - name: Setup Python ${{ matrix.python-version }}\n-      uses: actions/setup-python@v5\n+      uses: actions/setup-python@v7.1.0\n       with:\n         python-version: ${{ matrix.python-version }}\n \n@@ -214,7 +214,7 @@ jobs:\n       uses: actions/checkout@v4\n \n     - name: Set up Python 3.9\n-      uses: actions/setup-python@v5\n+      uses: actions/setup-python@v7.1.0\n       with:\n         python-version: 3.9\n \n-- \n2.56.1\n\n\nFrom 885ac240572716103caf584ba6f01bee0155c443 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:28:37 +0000\nSubject: [PATCH 2/2] ci: add Linux riscv64 builds to Deployment.yml and\n EmbeddedBuild.yml\n\nAdd native Linux riscv64 jobs running on ubuntu-24.04-riscv from\nRISC-V GitHub Runners [1]:\n\n- Add build-linux-riscv64-wheels to Deployment.yml for Python 3.10-3.15\n  using actions/setup-python@v7.1.0 with the riseproject-dev/python-versions\n  mirror and manylinux_2_39_riscv64 wheel tagging, and wire its\n  linuxriscv64build* artifacts into deploy-packages for PyPI and TestPyPI.\n- Add build-riscv64-Linux to EmbeddedBuild.yml mirroring build-aarch64-Linux\n  using the runner's default g++ toolchain (ubuntu-24.04-riscv ships g++ 13\n  and does not ship g++-10).\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/Deployment.yml    | 48 ++++++++++++++++++++++++++++-\n .github/workflows/EmbeddedBuild.yml | 38 +++++++++++++++++++++++\n 2 files changed, 85 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/Deployment.yml b/.github/workflows/Deployment.yml\nindex d665ae1..99784e7 100644\n--- a/.github/workflows/Deployment.yml\n+++ b/.github/workflows/Deployment.yml\n@@ -203,9 +203,53 @@ jobs:\n         path: ${{ github.workspace }}/dist/*.whl\n         overwrite: true\n \n+  build-linux-riscv64-wheels:\n+\n+    runs-on: ubuntu-24.04-riscv\n+    strategy:\n+      matrix:\n+        python-version: [ \"3.10\", \"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\" ]\n+\n+    steps:\n+\n+    - name: Checkout\n+      uses: actions/checkout@v4\n+\n+    - name: Setup Python ${{ matrix.python-version }}\n+      uses: actions/setup-python@v7.1.0\n+      with:\n+        python-version: ${{ matrix.python-version }}\n+        mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main\n+\n+    - name: Retrieve submodules/Dependencies\n+      run: |\n+        git submodule update --init --recursive ./thirdparty/imgui\n+        git submodule update --init --recursive ./thirdparty/implot\n+        git submodule update --init --recursive ./thirdparty/glfw\n+        sudo apt-get update\n+        sudo apt-get install libglu1-mesa-dev libgl1-mesa-dev xorg-dev libxrandr-dev -y\n+\n+    - name: Mark Versions\n+      run: |\n+        cd $GITHUB_WORKSPACE\n+        echo ${{ github.event.inputs.version }} > version_number.txt\n+\n+    - name: Build Wheel\n+      run: |\n+        cd $GITHUB_WORKSPACE\n+        python -m pip install --upgrade pip wheel setuptools\n+        python -m setup bdist_wheel --plat-name manylinux_2_39_riscv64 --dist-dir dist\n+\n+    - name: Upload Linux ${{ matrix.python-version }} Wheel\n+      uses: actions/upload-artifact@v4\n+      with:\n+        name: linuxriscv64build${{ matrix.python-version }}\n+        path: ${{ github.workspace }}/dist/*.whl\n+        overwrite: true\n+\n   deploy-packages:\n \n-    needs: [build-windows-wheels, build-linux-x64-wheels, build-linux-aarch64-wheels, build-mac-silicon-wheels]\n+    needs: [build-windows-wheels, build-linux-x64-wheels, build-linux-aarch64-wheels, build-linux-riscv64-wheels, build-mac-silicon-wheels]\n     runs-on: windows-2022\n \n     steps:\n@@ -233,6 +277,7 @@ jobs:\n         python -m twine upload apple10sbuild*/* -u __token__ -p ${{ secrets.PYPI_PASSWORD }} --skip-existing\n         python -m twine upload linuxbuild*/* -u __token__ -p ${{ secrets.PYPI_PASSWORD }} --skip-existing\n         python -m twine upload linuxaarchbuild*/* -u __token__ -p ${{ secrets.PYPI_PASSWORD }} --skip-existing\n+        python -m twine upload linuxriscv64build*/* -u __token__ -p ${{ secrets.PYPI_PASSWORD }} --skip-existing\n \n     - name: Test PyPi Deployment\n       shell: cmd\n@@ -243,3 +288,4 @@ jobs:\n         python -m twine upload --repository testpypi apple10sbuild*/* -u __token__ -p ${{ secrets.TEST_PYPI_PASSWORD }} --skip-existing\n         python -m twine upload --repository testpypi linuxbuild*/* -u __token__ -p ${{ secrets.TEST_PYPI_PASSWORD }} --skip-existing\n         python -m twine upload --repository testpypi linuxaarchbuild*/* -u __token__ -p ${{ secrets.TEST_PYPI_PASSWORD }} --skip-existing\n+        python -m twine upload --repository testpypi linuxriscv64build*/* -u __token__ -p ${{ secrets.TEST_PYPI_PASSWORD }} --skip-existing\ndiff --git a/.github/workflows/EmbeddedBuild.yml b/.github/workflows/EmbeddedBuild.yml\nindex e21d690..18d47e6 100644\n--- a/.github/workflows/EmbeddedBuild.yml\n+++ b/.github/workflows/EmbeddedBuild.yml\n@@ -176,3 +176,41 @@ jobs:\n         cmake .. -DMV_TESTS_ONLY=True\n         cd ..\n         cmake --build cmake-build-debug --config Debug\n+\n+  build-riscv64-Linux:\n+\n+    runs-on: ubuntu-24.04-riscv\n+    if: ${{! contains(github.event.head_commit.message, '[individual]') || contains(github.event.head_commit.message, '[linux]')}}\n+\n+    steps:\n+\n+    - name: Checkout\n+      uses: actions/checkout@v4\n+\n+    - name: Retrieve submodules\n+      run: git submodule update --init --recursive\n+\n+    - name: Install Dependencies\n+      run: |\n+        cd $GITHUB_WORKSPACE\n+        sudo apt-get update\n+        sudo apt-get install -y libgl1-mesa-dev xorg-dev\n+\n+    - name: Build Python\n+      run: |\n+        cd $GITHUB_WORKSPACE\n+        cd thirdparty/cpython\n+        mkdir -p build/debug\n+        chmod +x configure\n+        cd build/debug\n+        ../../configure --with-pydebug --enable-shared\n+        make -j$(nproc)\n+\n+    - name: Build DearPyGui\n+      run: |\n+        cd $GITHUB_WORKSPACE\n+        mkdir cmake-build-debug\n+        cd cmake-build-debug\n+        cmake .. -DMV_TESTS_ONLY=True\n+        cd ..\n+        cmake --build cmake-build-debug --config Debug --parallel\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt the two non-debug commits (actions/setup-python@v7.1.0 upgrade first, Linux riscv64 workflow additions second) on base_sha 4ce7337c6493 on branch rewrite, and drafted the PR description with exact **Description:** and **Concerning Areas:** lines, reminder checklist removed, RISC-V GitHub Runners App details, QEMU alternative, exact job durations, and disclosure of omitted {debug} commits.",
+          "evidence": "Commit 1 tree 6f367654bfc0b3aca3da525c1a62a470953b0bc2 and commit 2 tree ec4b575eb3e839c6119e9db1cbaa026b12dfddde match 78f37ace and d4fdb2d1; git diff d4fdb2d1 rewrite is empty; fork CI runs 51160297050, 51160297173, and 51160297216 verified via github-authenticated actions_list; Round 1 review loop returned 1 OK and 2 OK with notes (0 P0, 0 P1).",
+          "lesson": "Keeping the exact bold **Description:** and **Concerning Areas:** lines from .github/PULL_REQUEST_TEMPLATE.md satisfies the template section check while omitting the reminder checklist.",
+          "outcome": "adopted",
+          "title": "Two-commit cherry-pick rewrite with exact PR template sections and verified fork CI evidence"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, plan.json contribution_guidelines, fork PR template/CONTRIBUTING/CODEOWNERS, and fork GitHub Actions runs on head 908643862c45.",
+          "why": "Verify commit conventions, PR template requirements (fixing prior submission_rewrite failure from missing **Description:** and **Concerning Areas:**), reviewer expectations, and exact fork CI evidence."
+        },
+        {
+          "what": "Cherry-picked the 2 non-debug commits (78f37ace4ae1 and d4fdb2d1dd80) onto base_sha 4ce7337c6493 on branch rewrite, dropping the 2 {debug} commits, and switched ./fork back to riscv64.",
+          "why": "Produce a clean upstream series with exact intermediate and final trees matching the approved non-debug commits and no code changes."
+        },
+        {
+          "what": "Drafted upstream PR title and body in /tmp/gh-aw/agent/review-loop/text.md and ran Round 1 of the independent review loop with 3 fresh read-only reviewers.",
+          "why": "Independently validate commit conventions, tree fidelity, PR template compliance, upstream engagement details, security, and factual accuracy."
+        }
+      ],
+      "contribution_id": "hoffstadt--dearpygui/155",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "1d10829e44db4a16e6a08740d15bbadf188a33ea9c7bae25ddce7ed6c039b232",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that '(roughly 10-15x slower)' in text.md line 31 does not explicitly state the baseline (native x86_64 builds).",
+            "resolution": "Optional wording note; deferred so delivered text.md matches Round 1 review verbatim.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Unanchored 10-15x multiplier in QEMU build-time trade-off"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that text.md line 34 summarizes existing Python matrices as '(3.8-3.15)', whereas build-mac-silicon-wheels uses 3.10-3.15.",
+            "resolution": "Optional wording note; deferred so delivered text.md matches Round 1 review verbatim.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor imprecision in existing Python version matrix parenthetical"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted that history.json only records Static Analysis run 51160297216, so runs 51160297050 and 51160297173 and their durations must be confirmed directly via GitHub Actions.",
+            "resolution": "Already verified directly via github-authenticated actions_list on riseproject-upstreaming/hoffstadt--DearPyGui before drafting text.md.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Confirm Deployment run 51160297050 and Embedded Build run 51160297173 via GitHub Actions API"
+          }
+        ],
+        "round_digests": [
+          "ec1a17c20c7f47c3167d402b635f74794503df1467282543e3d8758a1c81da32"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (commit conventions/tree fidelity, PR template/contributing guidelines/upstream engagement, reviewer expectations/security/factual accuracy) on series.mbox and text.md. Verdicts: 1 OK, 2 OK with notes (0 P0, 0 P1, 3 P2 optional/verification notes).",
+        "text_digest": "0829f804264a1ddd1f2b1386b3f85b4f49e6c479b20e91cc1423eb4730770b91"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite for hoffstadt/DearPyGui: rebuilt the 2 approved non-debug commits on base_sha without code changes, authored PR title and description matching .github/PULL_REQUEST_TEMPLATE.md (**Description:** and **Concerning Areas:**) with verified fork CI links and timings, and verified via a 1-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equality of rewrite commits against approved non-debug commits",
+          "evidence": "rewrite commit 1 (abb128bd) tree 6f367654bfc0b3aca3da525c1a62a470953b0bc2 matches 78f37ace; commit 2 (885ac240) tree ec4b575eb3e839c6119e9db1cbaa026b12dfddde matches d4fdb2d1; git diff d4fdb2d1 rewrite is empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs on riseproject-upstreaming/hoffstadt--DearPyGui at head 908643862c459b6ba20478ec6702c0cc5395b5f0",
+          "evidence": "github-authenticated actions_list confirmed Deployment run 51160297050 (all 6 riscv64 Python 3.10-3.15 wheel builds + Test Wheel passed in 28m59s-29m46s), Embedded Build run 51160297173 (build-riscv64-Linux passed in 36m31s), and Static Analysis run 51160297216 passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 1 independent review loop (3 fresh read-only reviewers)",
+          "evidence": "Reviewer 1 OK, Reviewer 2 OK with notes (2 P2), Reviewer 3 OK with notes (1 P2); 0 P0 and 0 P1 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "hoffstadt--dearpygui/155@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:41:53.595627+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "51951366502"
+    }
+  },
+  "digests": {
+    "report": "178fbf34ff16df6590461539a88898083f597c02af7fb587d6a81aa3dc1620ec"
+  },
+  "evidence_id": "report-hoffstadt--dearpygui--155-r8-51951366502",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite for hoffstadt/DearPyGui: rebuilt the 2 approved non-debug commits on base_sha without code changes, authored PR title and description matching .github/PULL_REQUEST_TEMPLATE.md (**Description:** and **Concerning Areas:**) with verified fork CI links and timings, and verified via a 1-round independent review loop."
+}

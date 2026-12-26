@@ -1,0 +1,131 @@
+{
+  "collected_at": "2026-12-26T13:11:39.431328+00:00",
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "data": {
+    "artifact": {
+      "artifact_id": 17913986078,
+      "run_id": "51951371372"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "40de942fd6529ca67c0f8c0a67d36a501a841cab"
+      },
+      "series": {
+        "bytes": 3253,
+        "sha256": "ad4980fbcf1a314692828d0b0f8c52920ffb6854345786e2a77d62f18e4e7b77",
+        "text": "From de51ede14eb3c1e41f4ea08a44018f37e77d9b7c Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 20:13:47 +0000\nSubject: [PATCH] Add Linux riscv64 wheels to release artifacts build\n\nAdd riscv64 to CIBW_ARCHS_LINUX and CIBW_BUILD in both\nbuild_ubuntu_manylinux_wheels and build_ubuntu_musllinux_wheels,\nfollowing the existing QEMU-backed aarch64 setup on ubuntu-22.04.\n\npypa/cibuildwheel@v4.3.1 and docker/setup-qemu-action@v4.4.0 already\nsupport riscv64 and default to manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 when CIBW_MANYLINUX_RISCV64_IMAGE and\nCIBW_MUSLLINUX_RISCV64_IMAGE are left unset. Both jobs continue to\ninstall unixODBC headers and exclude libodbc.so.* via auditwheel repair.\n---\n .github/workflows/artifacts_build.yml | 16 ++++++++--------\n 1 file changed, 8 insertions(+), 8 deletions(-)\n\ndiff --git a/.github/workflows/artifacts_build.yml b/.github/workflows/artifacts_build.yml\nindex 297bc30..3a6b87f 100644\n--- a/.github/workflows/artifacts_build.yml\n+++ b/.github/workflows/artifacts_build.yml\n@@ -75,7 +75,7 @@ jobs:\n       - uses: actions/checkout@v7.0.1\n \n       - name: Set up QEMU\n-        # QEMU is needed for Linux aarch64 wheels\n+        # QEMU is needed for Linux aarch64 and riscv64 wheels\n         uses: docker/setup-qemu-action@v4.4.0\n \n       - name: Build wheels\n@@ -83,10 +83,10 @@ jobs:\n         env:\n           # https://github.com/pypa/manylinux#docker-images\n           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28\n-          CIBW_ARCHS_LINUX: x86_64 aarch64\n+          CIBW_ARCHS_LINUX: x86_64 aarch64 riscv64\n           CIBW_BEFORE_ALL_LINUX: yum -y install unixODBC-devel\n-          # Intel64 and ARM64 wheels\n-          CIBW_BUILD: \"cp*-manylinux_x86_64 cp*-manylinux_aarch64\"\n+          # Intel64, ARM64, and RISC-V 64 wheels\n+          CIBW_BUILD: \"cp*-manylinux_x86_64 cp*-manylinux_aarch64 cp*-manylinux_riscv64\"\n           # the raw wheel filename is not PyPi compliant so the wheel must be repaired but\n           # suppress the addition of unixODBC libs to the wheel with --exclude's\n           CIBW_REPAIR_WHEEL_COMMAND_LINUX:\n@@ -109,7 +109,7 @@ jobs:\n       - uses: actions/checkout@v7.0.1\n \n       - name: Set up QEMU\n-        # QEMU is needed for Linux aarch64 wheels\n+        # QEMU is needed for Linux aarch64 and riscv64 wheels\n         uses: docker/setup-qemu-action@v4.4.0\n \n       - name: Build wheels\n@@ -117,10 +117,10 @@ jobs:\n         env:\n           # https://github.com/pypa/manylinux#docker-images\n           CIBW_MUSLLINUX_X86_64_IMAGE: musllinux_1_2\n-          CIBW_ARCHS_LINUX: x86_64 aarch64\n+          CIBW_ARCHS_LINUX: x86_64 aarch64 riscv64\n           CIBW_BEFORE_ALL_LINUX: apk add unixodbc-dev\n-          # Intel64 and ARM64 wheels\n-          CIBW_BUILD: \"cp*-musllinux_x86_64 cp*-musllinux_aarch64\"\n+          # Intel64, ARM64, and RISC-V 64 wheels\n+          CIBW_BUILD: \"cp*-musllinux_x86_64 cp*-musllinux_aarch64 cp*-musllinux_riscv64\"\n           # the raw wheel filename is not PyPi compliant so the wheel must be repaired but\n           # suppress the addition of unixODBC libs to the wheel with --exclude's\n           CIBW_REPAIR_WHEEL_COMMAND_LINUX:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 09c28f50aac8e4b879c05af931e79ca31c07839d and cherry-picked the sole non-debug commit 5240d8645be4b84a4361b45d9b2c98a24d44e36c (new commit de51ede14eb3c1e41f4ea08a44018f37e77d9b7c), excluding both {debug} commits (11d55307772f and 40de942fd652). Drafted PR title and description with RISE motivation links, build-time delta from upstream run 42431880817 vs fork run 51256234620, native runner alternative, and fork-only CI adjustment disclosures.",
+          "evidence": "Tree SHA 37d0eb0f1d61554deb68d5c381cc98a930001250 matches 5240d8645be4b84a4361b45d9b2c98a24d44e36c^{tree} identically; series.mbox sha256 ad4980fbcf1a314692828d0b0f8c52920ffb6854345786e2a77d62f18e4e7b77; 3 parallel reviewers returned OK, OK with notes (2 optional P2 notes), OK.",
+          "lesson": "Keeping the upstream commit clean from development allows a direct cherry-pick submission rewrite with zero code or message churn.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch and draft PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits of base_sha..expected_head onto branch rewrite",
+          "why": "Drop the two fork-only {debug} commits while preserving the exact approved non-debug tree and commit conventions."
+        },
+        {
+          "what": "Query fork and upstream artifacts_build.yml runs and draft upstream PR title and description",
+          "why": "Provide accurate CI build-time comparisons, fork wheel artifact links, and fork-only CI disclosures for upstream maintainers."
+        },
+        {
+          "what": "Run independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Verify tree equivalence, commit conventions, upstream engagement, security, and contribution guideline compliance before delivery."
+        }
+      ],
+      "contribution_id": "mkleehammer--pyodbc/392",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "64d888e506bdef402b92899f41eff0c3593f49e9e07a31c29c9504c26aadc463",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted text.md line 19 could explicitly state no specific user is known to have requested pyodbc on riscv64 rather than only noting no user issue was filed here.",
+            "resolution": "Deferred as optional style note; existing wording is already honest about proactive RISE ecosystem enablement.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional wording refinement on proactive demand statement"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted fork run 51256234620 durations/artifact names and upstream run 42431880817 tenths-of-a-minute durations came from live GitHub Actions API queries rather than plan.json/history.json.",
+            "resolution": "Deferred as informational note; all cited values were verified directly via github-authenticated actions_list.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Verification-boundary note on GitHub Actions API run metadata"
+          }
+        ],
+        "round_digests": [
+          "ad4980fbcf1a314692828d0b0f8c52920ffb6854345786e2a77d62f18e4e7b77"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel independent read-only reviewers covering tree equivalence/commit conventions (OK), PR text/upstream engagement/reviewer expectations (OK with notes, 2 optional P2 notes), and security/guidelines completeness (OK). Stopped after Round 1 with 0 P0 and 0 P1 findings.",
+        "text_digest": "232fd7b578a72b29ea184f8c3881cb5d4aeef62164d6a9405576784a97646a42"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the single non-debug commit of mkleehammer/pyodbc on base_sha without the two fork-only {debug} commits, drafted the upstream PR title and description per contribution guidelines and upstream-engagement guidance, and passed a 1-round independent review loop with 0 P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite HEAD against approved non-debug commit",
+          "evidence": "git rev-parse 5240d8645be4b84a4361b45d9b2c98a24d44e36c^{tree} == HEAD^{tree} == 37d0eb0f1d61554deb68d5c381cc98a930001250",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution check",
+          "evidence": "Title is 51-char imperative with no trailing period; no Signed-off-by required; author matches checkout identity; no AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template and contributing docs check in checkout",
+          "evidence": "Verified no PR template in root, .github/, or docs/; read HACKING.md and plan.json contribution_guidelines.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork and upstream Actions run timing and artifact check via github-authenticated",
+          "evidence": "Upstream run 42431880817 (19.2 min / 19.0 min) vs fork run 51256234620 (35.1 min / 34.7 min, 5 artifacts uploaded).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "mkleehammer--pyodbc/392@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-26T12:41:53.595627+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51951371372"
+    }
+  },
+  "digests": {
+    "report": "c6958a1ea6aa7e1c6e52348c1c1d253213f7352d8beca448d89afaad392b2b0a"
+  },
+  "evidence_id": "report-mkleehammer--pyodbc--392-r3-51951371372",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the single non-debug commit of mkleehammer/pyodbc on base_sha without the two fork-only {debug} commits, drafted the upstream PR title and description per contribution guidelines and upstream-engagement guidance, and passed a 1-round independent review loop with 0 P0/P1 findings."
+}
