@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-26T21:42:42.088802+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-mosquito--cysystemd--150-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -129,12 +123,24 @@
     "number": 150,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/150"
   },
-  "updated_at": "2026-12-26T21:42:42.088802+00:00",
+  "updated_at": "2026-12-27T00:02:50.779758+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "58d45c088aa84c0237161daba5c153553b7f1c8b",
     "full_name": "mosquito/cysystemd",
     "repository_id": 66869380
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166798,
+    "head_sha": "bfeb17d65306bead6c74d0ee69bad790a70e9419",
+    "id": 6071917074,
+    "number": 74,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/mosquito/cysystemd/pull/74"
+  }
 }

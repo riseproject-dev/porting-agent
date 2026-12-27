@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-27T00:02:50.779758+00:00",
+  "cause": {
+    "id": "comment-8106920120",
+    "type": "command"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "author": "mosquito",
+    "from_state": "upstream_review.waiting_human",
+    "head": "1b021ed4f0f4009ccd9215f89bd77c749458e9fc",
+    "pr_number": 93,
+    "pr_state": "merged",
+    "replaces_pr_number": 92,
+    "to_state": "upstream_tracking.idle",
+    "url": "https://github.com/mosquito/caio/pull/93",
+    "verb": "track_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "phase": "upstream_review"
+  },
+  "kind": "track_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52028579697
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "idle",
+    "phase": "upstream_tracking"
+  }
+}

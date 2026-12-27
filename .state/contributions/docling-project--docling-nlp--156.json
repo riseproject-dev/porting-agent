@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-26T21:15:02.510135+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-docling-project--docling-nlp--156-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -129,12 +123,24 @@
     "number": 156,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/156"
   },
-  "updated_at": "2026-12-26T21:15:02.510135+00:00",
+  "updated_at": "2026-12-27T00:02:50.779758+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "b9107f1bad55e271e44f1fd033aad6a146bf67b8",
     "full_name": "docling-project/docling-nlp",
     "repository_id": 595117796
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166312,
+    "head_sha": "fd1de1f7a637a55d58983bb3eb79c425cf8a38f0",
+    "id": 6071933448,
+    "number": 118,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/docling-project/docling-nlp/pull/118"
+  }
 }

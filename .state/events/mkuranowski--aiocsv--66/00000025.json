@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-27T00:02:50.779758+00:00",
+  "cause": {
+    "id": "comment-8106939576",
+    "type": "command"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "resume_upstream_review"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 4
+  },
+  "kind": "resume_upstream_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52028579697
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 5
+  }
+}
