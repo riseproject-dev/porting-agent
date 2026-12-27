@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-27T21:33:40.047023+00:00",
+  "cause": {
+    "id": "upstream-pr-6060509143",
+    "type": "observation"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "pr_number": 2598,
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_pr_closed_unmerged"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review"
+  },
+  "kind": "record_pr_closed_unmerged",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52173795021
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
