@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-27T22:12:59.492312+00:00",
+  "contribution_id": "pycqa--isort/672",
+  "data": {
+    "artifact": {
+      "artifact_id": 18004060430,
+      "run_id": "52178112337"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we respond to `@DanielNoord` on PyCQA/isort#2926 (https://github.com/PyCQA/isort/pull/2926#issuecomment-8131155500) regarding the 221-minute `ubuntu-24.04-riscv` release build time and his request for `riscv64` install data?\n\n`@DanielNoord` noted that 221 minutes is too long for the release pipeline (`.github/workflows/release.yml` blocks PyPI and GitHub Release publishing on `.github/workflows/build.yml`) and asked how many users install `isort` on `riscv64`.\n\nFacts (https://github.com/riseproject-upstreaming/PyCQA--isort/actions/runs/51343161474/job/158619353130):\n- The 221-minute duration comes from building all 14 mypyc wheels (7 `manylinux` + 7 `musllinux`: `cp311`-`cp315t`) sequentially in one job (~16 min/wheel), vs ~14 min on `ubuntu-latest`.\n- Sharding `ubuntu-24.04-riscv` across parallel matrix rows via `CIBW_BUILD` could cut wall-clock time to ~16-20 min (14 rows), ~32 min (7 rows by Python version), or ~110 min (2 rows by libc), at the cost of hard-coding selectors in `.github/workflows/build.yml`.\n- `isort` already publishes a `py3-none-any` wheel on PyPI, so `riscv64` installs already work without a compiler; compiled wheels are a speed-up only.\n\nOptions:\n1. Reply on PyCQA/isort#2926 without pushing a commit: answer the install-data question honestly (sharing any RISE/PyPI figures) and ask whether `@DanielNoord` would accept sharding `ubuntu-24.04-riscv` into parallel jobs (~15-30 min wall-clock).\n2. Push a commit sharding `ubuntu-24.04-riscv` in `.github/workflows/build.yml` (specify: 2, 7, or 14 rows, and whether to keep `musllinux`) before replying.\n3. Close PyCQA/isort#2926, since `py3-none-any` already works on `riscv64` and RISE builds the compiled wheels downstream.\n\nRecommendation: Option 1. Do not churn the PR until `@DanielNoord` says whether a sharded `ubuntu-24.04-riscv` matrix is acceptable; if he still declines, take Option 3.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "2e76dac64d14c483116ccce88f1ee4a731b57afa",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer `@DanielNoord` expressed reluctance to add a 221-minute step to the release pipeline and requested `riscv64` user install data on https://github.com/PyCQA/isort/pull/2926#issuecomment-8131155500; human decision and reply are required before changing or closing the PR."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we respond to `@DanielNoord` on PyCQA/isort#2926 (https://github.com/PyCQA/isort/pull/2926#issuecomment-8131155500) regarding the 221-minute `ubuntu-24.04-riscv` release build time and his request for `riscv64` install data?\n\n`@DanielNoord` noted that 221 minutes is too long for the release pipeline (`.github/workflows/release.yml` blocks PyPI and GitHub Release publishing on `.github/workflows/build.yml`) and asked how many users install `isort` on `riscv64`.\n\nFacts (https://github.com/riseproject-upstreaming/PyCQA--isort/actions/runs/51343161474/job/158619353130):\n- The 221-minute duration comes from building all 14 mypyc wheels (7 `manylinux` + 7 `musllinux`: `cp311`-`cp315t`) sequentially in one job (~16 min/wheel), vs ~14 min on `ubuntu-latest`.\n- Sharding `ubuntu-24.04-riscv` across parallel matrix rows via `CIBW_BUILD` could cut wall-clock time to ~16-20 min (14 rows), ~32 min (7 rows by Python version), or ~110 min (2 rows by libc), at the cost of hard-coding selectors in `.github/workflows/build.yml`.\n- `isort` already publishes a `py3-none-any` wheel on PyPI, so `riscv64` installs already work without a compiler; compiled wheels are a speed-up only.\n\nOptions:\n1. Reply on PyCQA/isort#2926 without pushing a commit: answer the install-data question honestly (sharing any RISE/PyPI figures) and ask whether `@DanielNoord` would accept sharding `ubuntu-24.04-riscv` into parallel jobs (~15-30 min wall-clock).\n2. Push a commit sharding `ubuntu-24.04-riscv` in `.github/workflows/build.yml` (specify: 2, 7, or 14 rows, and whether to keep `musllinux`) before replying.\n3. Close PyCQA/isort#2926, since `py3-none-any` already works on `riscv64` and RISE builds the compiled wheels downstream.\n\nRecommendation: Option 1. Do not churn the PR until `@DanielNoord` says whether a sharded `ubuntu-24.04-riscv` matrix is acceptable; if he still declines, take Option 3.",
+        "expected_head": "2e76dac64d14c483116ccce88f1ee4a731b57afa",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "No code changes were made and no local riscv64 Docker build or review loop was run because upstream maintainer intent requires a human decision and reply before modifying the PR branch."
+        ],
+        "validation_performed": [
+          "Reviewed task history (/tmp/gh-aw/agent/history.json), plan (/tmp/gh-aw/agent/plan.json), upstream PR comment https://github.com/PyCQA/isort/pull/2926#issuecomment-8131155500, and fork build job timings in https://github.com/riseproject-upstreaming/PyCQA--isort/actions/runs/51343161474.",
+          "Inspected .github/workflows/build.yml, .github/workflows/release.yml, git log --follow on .github/workflows/build.yml, and PyCQA/isort#2758."
+        ]
+      }
+    },
+    "question_evidence_id": "question-pycqa--isort--672-r4-52178112337",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver `needs_clarification` with no code change and lay out three options for the owner: reply first offering parallel sharding, proactively push a sharded `ubuntu-24.04-riscv` matrix, or close PyCQA/isort#2926.",
+          "evidence": "Maintainer comment https://github.com/PyCQA/isort/pull/2926#issuecomment-8131155500 asks for install data and states reluctance to add a 221-minute step to release.yml; fork run https://github.com/riseproject-upstreaming/PyCQA--isort/actions/runs/51343161474/job/158619353130 took 221 min for 14 sequential mypyc wheels (~16 min/wheel) vs ~14 min on ubuntu-latest.",
+          "lesson": "When an upstream maintainer questions motivation/demand and build cost without requesting a specific change, consult the human owner before churning the PR branch.",
+          "outcome": "adopted",
+          "title": "Pause for human decision and reply (`needs_clarification`)"
+        },
+        {
+          "description": "Split the single `ubuntu-24.04-riscv` row into parallel matrix rows via `CIBW_BUILD` (by libc or Python version) to cut wall-clock release time from ~221 min to ~16-32 min.",
+          "evidence": "Hard-coding CPython/libc selectors departs from the project's single-row-per-OS matrix precedent (PyCQA/isort#2758) and does not answer the maintainer's demand question if he decides not to ship riscv64 compiled wheels.",
+          "lesson": "Do not push a structural workflow rewrite before the maintainer indicates whether a faster sharded build is acceptable.",
+          "outcome": "abandoned",
+          "title": "Proactively shard `ubuntu-24.04-riscv` in `.github/workflows/build.yml`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Analyzed maintainer feedback on PyCQA/isort#2926, release pipeline blocking behavior, and fork CI job timings",
+          "why": "Determine whether a code change is requested or whether a human reply and scope decision are needed first"
+        }
+      ],
+      "contribution_id": "pycqa--isort/672",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "34376a798253fae8012636c6b00f6295376638d932f99b8c055c3755798a6259",
+      "open_items": [
+        "Human decision on whether to reply on PyCQA/isort#2926 offering parallel sharding and answering the install-data question, proactively push a sharded matrix, or close the PR."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Paused for human clarification (`needs_clarification`, no code change) after upstream maintainer `@DanielNoord` objected to the 221-minute `ubuntu-24.04-riscv` release build duration and asked for `riscv64` install data on PyCQA/isort#2926.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Fork Build run 51343161474 job timing inspection",
+          "evidence": "ubuntu-24.04-riscv (job 158619353130): 13:31:29Z to 17:12:34Z (~221 min); ubuntu-latest: ~14 min; windows-11-arm: ~9 min; windows-latest: ~7 min.",
+          "result": "passed"
+        },
+        {
+          "check": "Release pipeline and precedent check",
+          "evidence": ".github/workflows/release.yml gates release-pypi and release-github on `needs: [\"build\"]`; PyCQA/isort#2758 added windows-11-arm as a single matrix row.",
+          "result": "passed"
+        },
+        {
+          "check": "Local linux/riscv64 reproduction and review loop",
+          "evidence": "Skipped because outcome is needs_clarification with operation none and no series was modified.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "pycqa--isort/672@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-27T21:43:06.906023+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "52178112337"
+    }
+  },
+  "digests": {
+    "report": "51a5a5a8829e0724576b9b06ac65660942781ee01588034dad70fd267ee03557"
+  },
+  "evidence_id": "report-pycqa--isort--672-r4-52178112337",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Paused for human clarification (`needs_clarification`, no code change) after upstream maintainer `@DanielNoord` objected to the 221-minute `ubuntu-24.04-riscv` release build duration and asked for `riscv64` install data on PyCQA/isort#2926."
+}
