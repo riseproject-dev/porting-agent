@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-27T21:43:06.906023+00:00",
+  "cause": {
+    "id": "review-12550138-2926-8131155500",
+    "type": "observation"
+  },
+  "contribution_id": "pycqa--isort/672",
+  "details": {
+    "evidence_id": "review-12550138-2926-8131155500",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52175055017
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 4
+  }
+}
