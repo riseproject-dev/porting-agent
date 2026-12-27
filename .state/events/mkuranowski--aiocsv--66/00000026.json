@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-27T00:12:16.859056+00:00",
+  "cause": {
+    "id": "review-284045787-41-8092356131",
+    "type": "observation"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "evidence_id": "review-284045787-41-8092356131",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 5
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52028601031
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 6
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-27T00:12:16.859056+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      8092356131
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "> Is PyPI now accepting RISC-V packges? I remember it throwing 400 Bad Request when I tried to push a RISC-V package (not for `aiocsv`, for something else, but still).\n\nYes, it’s also been possible to install riscv64 packages with pip. Check https://pypi.riseproject.dev/dashboard/ for the packages that are already available on RISC-V",
+        "commit_id": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+        "created_at": "2026-12-26T11:56:35Z",
+        "id": 8092356131,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/MKuranowski/aiocsv/pull/41#issuecomment-8092356131",
+        "version": "2026-12-26T11:56:35Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "eb617b4d4478f7b97fa5798b5a2428038ef2c509"
+  },
+  "evidence_id": "review-284045787-41-8092356131",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "> Is PyPI now accepting RISC-V packges? I remember it throwing 400 Bad Request when I tried to push a RISC-V package (not for `aiocsv`, for something else, but still).\n\nYes, it’s also been possible to install riscv64 packages with pip. Check https://pypi.riseproject.dev/dashboard/ for the packages that are already available on RISC-V"
+}

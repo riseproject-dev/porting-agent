@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-27T00:12:16.859056+00:00",
+  "cause": {
+    "id": "merge-235211272-93-fc505d43252d",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "evidence_id": "merge-235211272-93-fc505d43252d",
+    "from_state": "upstream_tracking.idle",
+    "merge_sha": "fc505d43252dd53c345e8d48fc08382cbcb4d2df",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "phase": "upstream_tracking"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52028601031
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "phase": "release_wait"
+  }
+}
