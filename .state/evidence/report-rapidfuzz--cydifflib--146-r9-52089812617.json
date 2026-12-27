@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-27T10:12:47.662050+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17968858190,
+      "run_id": "52089812617"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "ae1165b669d370fbd6ecdba38e7fc34d1afb3138",
+    "head_before": "1ee2f7d94d11907aa8b3edfd5f40cdb4873e0f00",
+    "patch": {
+      "base": "1ee2f7d94d11907aa8b3edfd5f40cdb4873e0f00",
+      "head": "ae1165b669d370fbd6ecdba38e7fc34d1afb3138",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/rapidfuzz--CyDifflib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Use conditional runs-on and job name expressions in build_wheels_linux, skip docker/setup-qemu-action@v3 and actions/setup-python@v5 for riscv64, keep direct pypa/cibuildwheel@v3.4.1, and remove riscv64 from CIBW_TEST_SKIP so manylinux tests run natively.",
+          "evidence": "YAML valid (exit 0); linux/riscv64 container sdist+wheel build and pytest 29 passed (exit 0, log sha256 c3d402552acaacd7ead822fa1b02b8cbc9d4ea2498e2d2fbe2b3f82e7e906fc3); pypa/cibuildwheel@v3.4.1 action.yml verified free of v4.4.0 pip hash-checking; Round 2 review loop 3/3 OK.",
+          "lesson": "pypa/cibuildwheel@v3.4.1 runs directly on ubuntu-24.04-riscv using preinstalled toolcache Python 3.11-3.14; gating off bare actions/setup-python@v5 for riscv64 keeps the workflow clean without adding riscv64-only venv workarounds.",
+          "outcome": "adopted",
+          "title": "Switch riscv64 matrix rows in build_wheels_linux to ubuntu-24.04-riscv with direct pypa/cibuildwheel@v3.4.1"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched sibling repo rapidfuzz/RapidFuzz (releasebuild.yml, PRs #475 and #482, commit 4518f63), pypa/cibuildwheel@v3.4.1 action.yml, actions/setup-python@v5, and riseproject-dev/riscv-runner Dockerfile.ubuntu.",
+          "why": "Confirm the exact native ubuntu-24.04-riscv pattern used by @maxbachmann and verify whether pypa/cibuildwheel@v3.4.1 and actions/setup-python@v5 work directly on ubuntu-24.04-riscv."
+        },
+        {
+          "what": "Appended one commit to .github/workflows/build.yml switching riscv64 jobs in build_wheels_linux to ubuntu-24.04-riscv, gating docker/setup-qemu-action@v3 and actions/setup-python@v5 with if: matrix.arch != 'riscv64', and removing riscv64 from CIBW_TEST_SKIP.",
+          "why": "Satisfy @maxbachmann's comment on rapidfuzz/CyDifflib#12 while keeping the change minimal, inside allowed_paths, using allowed operation append, and with no {debug} commits."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "88017b2a8d2371a0c0bc276023d4c3afe8b592ae11c320eedb471c3ac078439e",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer 1 flagged that - uses: actions/setup-python@v5 in build_wheels_linux was not gated off on ubuntu-24.04-riscv, where builds run inside manylinux/musllinux containers via pypa/cibuildwheel@v3.4.1.",
+            "resolution": "Added if: matrix.arch != 'riscv64' to actions/setup-python@v5 in .github/workflows/build.yml; verified fixed with no regressions by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Bare actions/setup-python@v5 ran unconditionally on ubuntu-24.04-riscv"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewers 1 (P0) and 2 (P1) questioned whether pypa/cibuildwheel@v3.4.1 hits the ubuntu-24.04-riscv system pip hash-checking issue seen in rapidfuzz/RapidFuzz.",
+            "resolution": "Verified from pypa/cibuildwheel@v3.4.1 action.yml, riseproject-dev/riscv-runner Dockerfile.ubuntu, RapidFuzz#482, RapidFuzz@4518f63, and GUIDE.md that the pip 24.0 issue only affects v4.4.0; withdrawn by all Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Direct pypa/cibuildwheel@v3.4.1 invocation vs RapidFuzz v4.4.0 venv workaround"
+          }
+        ],
+        "round_digests": [
+          "9368e8cb2895f6588d7dad5d1daebf51c97442263bfad9a5c5490dc7e787643f",
+          "37c891c9bdd2184e1b133aef0fc859c20117f62628fab1d363f56145ccc89610"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds with 3 fresh read-only reviewers per round. Round 1 raised two findings on ubuntu-24.04-riscv step handling (actions/setup-python@v5 and pypa/cibuildwheel@v3.4.1). Gated actions/setup-python@v5 with if: matrix.arch != 'riscv64' and provided primary-source verification for pypa/cibuildwheel@v3.4.1. Round 2 confirmed Finding 1 fixed, withdrew Finding 2, and returned 3/3 OK on the delivered series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed upstream maintainer @maxbachmann's request on rapidfuzz/CyDifflib#12 by appending commit 1f5a1c25578b898e245886a1474a060abf53a8ad to switch build_wheels_linux riscv64 jobs from ubuntu-latest + QEMU to the native ubuntu-24.04-riscv runner, skipping QEMU and setup-python on riscv64 and enabling native manylinux pytest runs.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "YAML syntax check of fork/.github/workflows/build.yml via python3 yaml.safe_load",
+          "evidence": "exit 0; parsed all 6 jobs (build_sdist, build_wheels_windows, build_wheels_macos, build_wheels_linux, build_wheels_pyodide, deploy-wheels)",
+          "result": "passed"
+        },
+        {
+          "check": "Local linux/riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba",
+          "evidence": "exit 0; uname -m=riscv64; built cydifflib-1.2.0.tar.gz and cydifflib-1.2.0-cp312-cp312-linux_riscv64.whl; pytest 29 passed in 9.83s; log sha256 c3d402552acaacd7ead822fa1b02b8cbc9d4ea2498e2d2fbe2b3f82e7e906fc3",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 fresh reviewer subagents per round)",
+          "evidence": "Round 2 (digest 37c891c9bdd2184e1b133aef0fc859c20117f62628fab1d363f56145ccc89610): 3/3 OK, 0 open findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r9:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-27T09:22:14.521998+00:00",
+      "revision": 9,
+      "task": "upstream_revision",
+      "worker_run_id": "52089812617"
+    }
+  },
+  "digests": {
+    "report": "9d218915a39e95b6903e6389998ee973b8476389eaecd79cd093c3925d02328c"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r9-52089812617",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed upstream maintainer @maxbachmann's request on rapidfuzz/CyDifflib#12 by appending commit 1f5a1c25578b898e245886a1474a060abf53a8ad to switch build_wheels_linux riscv64 jobs from ubuntu-latest + QEMU to the native ubuntu-24.04-riscv runner, skipping QEMU and setup-python on riscv64 and enabling native manylinux pytest runs."
+}
