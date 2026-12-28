@@ -73,6 +73,25 @@ Tracking again replaces the pull request, and tracking the pull request of the f
 
 The controller cache is an optimization for GitHub reads, not a source of lifecycle truth. A cache failure must not create a transition; each remote effect still requires its read-back.
 
+No stored answer is used without asking the server. Every read for which an answer is stored is a conditional request, and the stored body is used only when the reply is `304 Not Modified`, which does not count against the GitHub rate limit. The controller workflow keeps the cache file from one tick to the next.
+
+GitHub's ETag depends on the token, not only on the answer. It is the SHA-256 of the `Accept` and `Authorization` headers of the request, each followed by a colon, and of the uncompressed body (`collect.github_etag`); a compressed answer carries the same value after `W/`. GitHub does not document this. Every run has an App installation token of its own, so the ETag one run stored never matches in the next. A conditional read of the GitHub API therefore sends two ETags in `If-None-Match` (`collect._GitHubAdapter`): the stored one, and the one computed from the stored body with the token of the request. GitHub replies `304` when either matches. If GitHub computes an ETag another way, neither matches and it sends the whole answer: the failure is a full read, never a stale answer.
+
+GitHub also says that its answers vary with `Authorization`. The token is never stored, so the cache could not match a stored answer on it; the name is removed from the `Vary` header of an answer before it is stored. This is safe because every stored answer is revalidated with the token of the request.
+
+What keeps the reads revalidated:
+
+- Every read of the GitHub API sends the same `Accept` header, which is part of the hash.
+- A read uses the same URL and parameters on every tick. Another page size or filter is another entry, with another ETag.
+- The pages of a list are the ones the `Link` header names, so each page is an entry of its own.
+- `If-Modified-Since` is sent as well when the stored answer has a `Last-Modified` date. GitHub decides by the ETag when it gets both.
+
+The repository-level list of workflow runs (`actions/runs?head_sha=...`) has an ETag that is not the computed one, for a reason that is not known. A run with another token reads it in full.
+
+An entry no read asked for in seven days is dropped when the file is opened, and a file above its size bound loses first the entries asked for longest ago. A `304` renews the date an entry was last asked for.
+
+To check the cache, read the log of a tick run with `--verbose`. It has one line per read with the status of the reply and the validator sent, and one more line for each full answer of GitHub whose ETag is not the computed one. The last line of the tick gives the totals, which the report also holds under `http_cache`: `requests`, `revalidated` (the `304` replies) and `other_etag`.
+
 ## The plan decides
 
 A verified plan admits development, parks, or closes a contribution. A rejected or unusable plan is retried within its budget; only `/upstreaming refresh` starts a new planning generation.

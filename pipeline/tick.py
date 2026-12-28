@@ -3168,6 +3168,7 @@ def _run(options: TickOptions, scratch: Path) -> int:
             code = 1
     output.report["writes"] = list(collect.WRITES)
     output.report["http_cache"] = collect.http_cache_report()
+    LOG.info("%s", collect.http_summary())
     text = report.write(output.report, options.report)
     if not options.report:
         print(text)

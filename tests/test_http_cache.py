@@ -3,6 +3,7 @@
 """The HTTP cache of the reads: always revalidated, never holding a token."""
 
 import base64
+import hashlib
 import http.server
 import json
 import os
@@ -10,7 +11,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -176,6 +177,178 @@ class TestRevalidation(CacheCase):
         ((value,),) = query(self.path, "select value from responses")
         self.assertIsInstance(value, str)
         self.assertEqual(json.loads(value)["status_code"], 200)
+
+
+class GitHub(Server):
+    """A GitHub that answers as the REST API does: the ETag of an answer is
+    the SHA-256 of the ``Accept`` and ``Authorization`` headers of its
+    request and of its body, weak when ``weak``, the answer varies with
+    ``Authorization``, and ``If-None-Match`` may list several ETags. An
+    answer of ``/opaque`` has an ETag that depends on its body alone."""
+
+    VARY = "Accept, Authorization, Cookie, Accept-Encoding, Accept, X-Requested-With"
+
+    def __init__(self):
+        self.body, self.requests, self.weak = {"v": 1}, [], False
+        outer = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                outer.requests.append((self.path, dict(self.headers)))
+                body = json.dumps(outer.body).encode()
+                if self.path.startswith("/opaque"):
+                    etag = f'"opaque-{hashlib.sha256(body).hexdigest()[:8]}"'
+                else:
+                    etag = collect.github_etag(self.headers, body)
+                asked = [e.strip().removeprefix("W/")
+                         for e in self.headers.get("If-None-Match", "").split(",")]
+                unchanged = etag in asked
+                self.send_response(304 if unchanged else 200)
+                self.send_header("ETag", ("W/" if outer.weak else "") + etag)
+                self.send_header("Vary", outer.VARY)
+                self.send_header("Cache-Control", "private, max-age=60, s-maxage=60")
+                if unchanged:
+                    self.end_headers()
+                    return
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.server.server_port}"
+
+
+class TestAnotherToken(CacheCase):
+    """Every run has a token of its own, and GitHub's ETag depends on it."""
+
+    def setUp(self):
+        super().setUp()
+        self.server.close()
+        self.server = GitHub()
+        self.addCleanup(self.server.close)
+        self.before = dict(collect.HTTP_STATS)
+        self.other_etag = self.before["other_etag"]
+
+    def api(self, token=TOKEN, **kwargs):
+        """A client whose reads of the test server go through the adapter of
+        the GitHub API."""
+        api = super().api(token, **kwargs)
+        prefix = self.server.base + "/"
+        if not isinstance(api._session.get_adapter(prefix), collect._GitHubAdapter):
+            api._session.mount(prefix, collect._GitHubAdapter(api._session.cache))
+        return api
+
+    def run_with(self, token, path="/doc"):
+        """One read of a new run with ``token``: the body, and whether the
+        server answered 304."""
+        self.forget_sessions()
+        before = dict(collect.HTTP_STATS)
+        body = self.api(token).get(path)
+        return body, collect.HTTP_STATS["revalidated"] - before["revalidated"] == 1
+
+    def test_the_etag_is_the_hash_of_accept_authorization_and_the_body(self):
+        headers = {"Accept": "application/vnd.github+json", "Authorization": "Bearer t",
+                   "User-Agent": "x"}
+        expected = hashlib.sha256(b"application/vnd.github+json:Bearer t:[1]").hexdigest()
+        self.assertEqual(collect.github_etag(headers, b"[1]"), f'"{expected}"')
+        anonymous = hashlib.sha256(b"application/vnd.github+json:[1]").hexdigest()
+        self.assertEqual(collect.github_etag({"Accept": "application/vnd.github+json"}, b"[1]"),
+                         f'"{anonymous}"')
+
+    def test_the_session_sends_the_reads_of_the_github_api_through_the_adapter(self):
+        session = collect._read_session()
+        self.assertIsInstance(session.get_adapter("https://api.github.com/repos/o/r"),
+                              collect._GitHubAdapter)
+        self.assertNotIsInstance(session.get_adapter("https://pypi.org/pypi/p/json"),
+                                 collect._GitHubAdapter)
+
+    def test_a_run_with_another_token_gets_a_304(self):
+        self.assertEqual(self.run_with("one"), ({"v": 1}, False))
+        self.assertEqual(self.run_with("two"), ({"v": 1}, True))
+        self.assertEqual(self.run_with("three"), ({"v": 1}, True))
+        body = json.dumps({"v": 1}).encode()
+        headers = [h for _p, h in self.server.requests]
+        etags = [collect.github_etag(h, body) for h in headers]
+        self.assertEqual(len(set(etags)), 3)
+        # The stored ETag first, then the one computed for the token of the
+        # request. A 304 stores the ETag of its token.
+        self.assertEqual([h.get("If-None-Match") for h in headers],
+                         [None, f"{etags[0]}, {etags[1]}", f"{etags[1]}, {etags[2]}"])
+        self.assertEqual(query(self.path, "select count(*) from responses"), [(1,)])
+
+    def test_the_same_token_sends_the_stored_etag_alone(self):
+        api = self.api("one")
+        api.get("/doc")
+        api.get("/doc")
+        etag = collect.github_etag(self.server.requests[0][1], json.dumps({"v": 1}).encode())
+        self.assertEqual(self.conditional(), [None, etag])
+
+    def test_a_weak_etag_is_matched_too(self):
+        self.server.weak = True
+        self.assertEqual(self.run_with("one"), ({"v": 1}, False))
+        self.assertEqual(self.run_with("one"), ({"v": 1}, True))
+        self.assertEqual(self.run_with("two"), ({"v": 1}, True))
+        stored, widened = self.conditional()[1:]
+        self.assertRegex(stored, r'^W/"[0-9a-f]{64}"$')
+        self.assertRegex(widened, r'^W/"[0-9a-f]{64}", "[0-9a-f]{64}"$')
+        self.assertEqual(collect.HTTP_STATS["other_etag"], self.other_etag)
+
+    def test_a_changed_answer_is_read_in_full_and_replaces_the_stored_one(self):
+        self.run_with("one")
+        self.server.body = {"v": 2}
+        self.assertEqual(self.run_with("two"), ({"v": 2}, False))
+        self.assertEqual(self.run_with("three"), ({"v": 2}, True))
+
+    def test_the_stored_answer_does_not_vary_with_the_token_and_holds_none(self):
+        self.run_with("ghs_ONEONEONEONEONE")
+        self.run_with("ghs_TWOTWOTWOTWOTWO")
+        ((value,),) = query(self.path, "select value from responses")
+        vary = json.loads(value)["headers"]["Vary"]
+        self.assertEqual(vary, "Accept, Cookie, Accept-Encoding, Accept, X-Requested-With")
+        raw = Path(self.path).read_bytes()
+        for name in os.listdir(os.path.dirname(self.path)):
+            raw += (Path(os.path.dirname(self.path)) / name).read_bytes()
+        self.assertNotIn(b"ghs_", raw)
+        self.assertNotIn(b"Bearer", raw)
+
+    def test_an_answer_stored_before_the_adapter_is_revalidated_by_another_token(self):
+        """A file of an earlier version holds answers that vary with
+        ``Authorization``: they are revalidated as well."""
+        self.forget_sessions()
+        CacheCase.api(self, "one").get("/doc")
+        ((value,),) = query(self.path, "select value from responses")
+        self.assertIn("Authorization", json.loads(value)["headers"]["Vary"])
+        self.assertEqual(self.run_with("two"), ({"v": 1}, True))
+
+    def test_an_etag_that_is_not_the_one_computed_is_counted_and_logged(self):
+        with self.assertLogs("porting.github", level="DEBUG") as logs:
+            self.assertEqual(self.run_with("one", "/opaque"), ({"v": 1}, False))
+            self.assertEqual(self.run_with("one", "/doc"), ({"v": 1}, False))
+        self.assertEqual(collect.HTTP_STATS["other_etag"] - self.other_etag, 1)
+        marked = [line for line in logs.output if "not the one computed" in line]
+        self.assertEqual(marked, [f"DEBUG:porting.github:GET {self.server.base}/opaque: "
+                                  "the ETag of the answer is not the one computed from it"])
+        self.assertIn("1 answers of GitHub have an ETag that is not the one computed",
+                      self.summary())
+        # The stored ETag is still sent: GitHub decides whether it holds.
+        self.assertEqual(self.run_with("two", "/opaque"), ({"v": 1}, True))
+        self.assertEqual(collect.HTTP_STATS["other_etag"] - self.other_etag, 1)
+
+    def test_the_summary_gives_the_reads_and_the_304_replies(self):
+        self.run_with("one")
+        self.run_with("two")
+        self.assertEqual(self.summary(), "2 reads, 1 answered `304 Not Modified`")
+
+    def summary(self):
+        """The summary line of the reads since ``setUp``."""
+        now = {name: collect.HTTP_STATS[name] - self.before[name] for name in self.before}
+        with mock.patch.dict(collect.HTTP_STATS, now):
+            return collect.http_summary()
 
 
 class TestNoSecrets(CacheCase):
@@ -392,17 +565,38 @@ class TestWhatIsNotCached(CacheCase):
 
 
 class TestBounds(CacheCase):
-    def test_old_entries_are_dropped_when_the_cache_is_opened(self):
+    def age(self, **dates):
+        """Set the dates of the one stored entry."""
+        ((value,),) = query(self.path, "select value from responses limit 1")
+        query(self.path, "update responses set value = ?", json.dumps({**json.loads(value), **dates}))
+        self.forget_sessions()
+
+    def test_entries_no_read_asked_for_are_dropped_when_the_cache_is_opened(self):
         self.api().get("/doc")
         self.api().get("/plain")
-        ((value,),) = query(self.path, "select value from responses limit 1")
-        old = json.loads(value)
-        old["created_at"] = "2020-01-01T00:00:00+00:00"
-        query(self.path, "update responses set value = ?", json.dumps(old))
-        self.forget_sessions()
+        self.age(created_at="2020-01-01T00:00:00+00:00", expires="2020-01-01T00:00:00+00:00")
         self.api()
         self.assertEqual(self.conditional()[0], None)
         self.assertEqual(query(self.path, "select count(*) from responses"), [(0,)])
+
+    def test_an_old_entry_that_a_read_still_asks_for_is_kept(self):
+        """A 304 keeps the creation date of the entry: what counts is when
+        the server last answered for it."""
+        self.api().get("/doc")
+        self.age(created_at="2020-01-01T00:00:00+00:00")
+        self.api()
+        self.assertEqual(query(self.path, "select count(*) from responses"), [(1,)])
+
+    def test_a_304_renews_the_date_an_entry_was_last_asked_for(self):
+        self.api().get("/doc")
+        long_ago = (datetime.now(timezone.utc) - timedelta(days=6)).isoformat()
+        self.age(created_at=long_ago, expires=long_ago)
+        self.api().get("/doc")
+        self.assertEqual(self.conditional(), [None, '"e1"'])
+        ((value,),) = query(self.path, "select value from responses")
+        self.assertEqual(json.loads(value)["created_at"], long_ago)
+        asked = datetime.fromisoformat(json.loads(value)["expires"])
+        self.assertLess(datetime.now(timezone.utc) - asked, timedelta(minutes=1))
 
     def test_a_file_over_the_size_bound_is_emptied(self):
         self.api().get("/doc")
@@ -411,14 +605,14 @@ class TestBounds(CacheCase):
             self.api()
         self.assertEqual(query(self.path, "select count(*) from responses"), [(0,)])
 
-    def test_a_file_over_the_size_bound_keeps_its_newest_entries(self):
-        """Above the bound the oldest entries go first, until the file is
-        under ``HTTP_CACHE_TRIM`` of the bound: the file is never emptied
-        whole."""
+    def test_a_file_over_the_size_bound_keeps_the_entries_asked_for_last(self):
+        """Above the bound the entries asked for longest ago go first, until
+        the file is under ``HTTP_CACHE_TRIM`` of the bound: the file is never
+        emptied whole."""
 
         class Entry:
-            def __init__(self, created_at):
-                self.created_at = created_at
+            def __init__(self, expires):
+                self.expires = expires
 
         class Responses(dict):
             def vacuum(self):

@@ -7,12 +7,14 @@ for ``pipeline.tick`` and ``ci_evidence``.
 
 ``Api`` wraps the GitHub REST API with the token in ``GH_TOKEN``/
 ``GITHUB_TOKEN`` (``requests``), handles pagination and refuses anything but
-a GET. When ``PORTING_HTTP_CACHE`` names a file, reads go through an HTTP
-cache that is always revalidated (see ``http_cache_path``).
+a GET. When the tick names a cache file (``--http-cache``), reads go through
+an HTTP cache that is always revalidated (see ``_cached_session``), also by a
+run whose token differs from the one that filled it (``_GitHubAdapter``).
 """
 
 from __future__ import annotations
 
+import hashlib
 import http.client
 import io
 import json
@@ -33,6 +35,7 @@ from typing import Any, Iterable
 
 import requests
 import requests_cache
+from requests.adapters import HTTPAdapter
 
 from pipeline import ci_evidence, commands, intake, issue_links, lifecycle
 from pipeline.branches import DEV_REF, UPSTREAM_REF
@@ -101,8 +104,9 @@ def _transport_error(url: str, error: BaseException) -> CollectError:
 # ``python -m pipeline tick --http-cache PATH`` (``configure``). Unset,
 # nothing is cached and no file is created.
 _HTTP_CACHE_PATH: str | None = None
-# Entries older than this are dropped when the cache is opened, and a file
-# larger than the size bound is emptied: the cache is only an optimization.
+# Entries that no read asked for in this long are dropped when the cache is
+# opened, and a file larger than the size bound is trimmed: the cache is only
+# an optimization.
 HTTP_CACHE_MAX_AGE = timedelta(days=7)
 HTTP_CACHE_MAX_BYTES = 256 * 1024 * 1024
 # The share of the bound a cache above it is brought back to, by dropping its
@@ -179,6 +183,73 @@ class _Session(_ArtifactRedirect, requests.Session):
 
 class _CachedSession(_ArtifactRedirect, requests_cache.CachedSession):
     pass
+
+
+def github_etag(headers, body: bytes) -> str:
+    """The ETag GitHub gives to an answer, from the headers of its request
+    and its uncompressed body.
+
+    GitHub documents none of this. Its ETag is the SHA-256 of the ``Accept``
+    and ``Authorization`` headers of the request, each followed by a colon,
+    and of the body; a compressed answer carries the same value after ``W/``.
+    So the ETag of an answer changes with the token, even when the answer
+    does not."""
+    digest = hashlib.sha256()
+    for name in ("Accept", "Authorization"):
+        value = headers.get(name)
+        if value is not None:
+            digest.update(value.encode() + b":")
+    digest.update(body)
+    return f'"{digest.hexdigest()}"'
+
+
+def _same_etag(given: str | None, computed: str) -> bool:
+    """Whether the ETag of an answer is ``computed``, weak or not."""
+    return (given or "").strip().removeprefix("W/") == computed
+
+
+class _GitHubAdapter(HTTPAdapter):
+    """Sends the reads of the cached session to the GitHub API.
+
+    Every run has a token of its own (an App installation token), and the
+    ETag of an answer depends on the token (``github_etag``): asked with the
+    ETag another token got, GitHub sends the whole answer again every time.
+    So a conditional request also carries the ETag the stored answer has
+    with the token of this request, computed from the stored body, and
+    GitHub replies 304 when either matches. If GitHub computes an ETag
+    another way, neither matches and it sends the whole answer: the failure
+    is a full read, never a stale one."""
+
+    def __init__(self, cache, **kwargs):
+        super().__init__(**kwargs)
+        self.cache = cache
+
+    def send(self, request, *args, **kwargs):
+        known = request.headers.get("If-None-Match")
+        if known:
+            stored = self.cache.get_response(self.cache.create_key(request))
+            # Only the answer the session revalidates is hashed: the one
+            # whose ETag the session put in the request.
+            if stored is not None and stored.headers.get("ETag") == known:
+                expected = github_etag(request.headers, stored.content)
+                if not _same_etag(known, expected):
+                    request.headers["If-None-Match"] = f"{known}, {expected}"
+        return super().send(request, *args, **kwargs)
+
+    def build_response(self, req, resp):
+        """Let a stored answer be offered to a request with another token.
+
+        GitHub says its answer varies with ``Authorization``, a header that
+        is never stored, so the session could not tell that a stored answer
+        belongs to the request. It need not: no stored answer is used
+        before GitHub was asked whether it still holds, with the token of
+        the request."""
+        response = super().build_response(req, resp)
+        names = [name.strip() for name in response.headers.get("Vary", "").split(",")]
+        if any(name.lower() == "authorization" for name in names):
+            response.headers["Vary"] = ", ".join(
+                name for name in names if name and name.lower() != "authorization")
+        return response
 
 
 def http_cache_path() -> str | None:
@@ -260,16 +331,25 @@ def _usable_row(response, now: datetime) -> bool:
         and response.expires is not None and response.expires <= now
 
 
+def _last_asked(response) -> datetime:
+    """When the server last answered for a stored response, in full or with
+    a 304. Every response expires as it is stored (``expire_after=0``) and a
+    304 stores it again, so this is its expiry; its creation date is the
+    day of its last full answer, which a response that never changes keeps
+    for ever."""
+    return response.expires
+
+
 def _prune(session: requests.Session) -> None:
-    """Drop what is too old, what cannot be read or revalidated, and the
-    redirect aliases, so that nothing restored from a file is ever served
-    without the server being asked."""
+    """Drop what no read asked for in ``HTTP_CACHE_MAX_AGE``, what cannot be
+    read or revalidated, and the redirect aliases, so that nothing restored
+    from a file is ever served without the server being asked."""
     cache = session.cache
     now = datetime.now(timezone.utc)
     for key in list(cache.responses.keys()):
         try:
             response = cache.responses[key]
-            keep = _usable_row(response, now) and now - response.created_at <= HTTP_CACHE_MAX_AGE
+            keep = _usable_row(response, now) and now - _last_asked(response) <= HTTP_CACHE_MAX_AGE
         except Exception:  # an entry of any other shape is dropped
             keep = False
         if not keep:
@@ -280,8 +360,9 @@ def _prune(session: requests.Session) -> None:
 
 def _trim(session: requests.Session, file: Path) -> None:
     """Bring a cache file above ``HTTP_CACHE_MAX_BYTES`` back under
-    ``HTTP_CACHE_TRIM`` of it by dropping its oldest entries first, so the
-    entries the last runs used are kept: the file is never emptied whole."""
+    ``HTTP_CACHE_TRIM`` of it by dropping first the entries that were asked
+    for longest ago, so the entries the last runs used are kept: the file is
+    never emptied whole."""
     cache = session.cache
     for _ in range(8):
         if not file.exists() or file.stat().st_size <= HTTP_CACHE_MAX_BYTES * HTTP_CACHE_TRIM:
@@ -289,20 +370,22 @@ def _trim(session: requests.Session, file: Path) -> None:
         ages = []
         for key in list(cache.responses.keys()):
             try:
-                ages.append((cache.responses[key].created_at, key))
+                ages.append((_last_asked(cache.responses[key]), key))
             except Exception:  # an entry that cannot be read is dropped
                 del cache.responses[key]
         if not ages:
             return
         ages.sort()
-        for _created, key in ages[:max(1, len(ages) // 4)]:
+        for _asked, key in ages[:max(1, len(ages) // 4)]:
             del cache.responses[key]
         cache.responses.vacuum()
 
 
-# What the reads of this process sent: requests, and the answers the HTTP
-# cache revalidated (a 304, which does not count against the rate limit).
-HTTP_STATS = {"requests": 0, "revalidated": 0}
+# What the reads of this process sent: requests, the answers the HTTP cache
+# revalidated (a 304, which does not count against the rate limit), and the
+# full answers of GitHub whose ETag is not the one computed from them
+# (``github_etag``), which a run with another token reads in full again.
+HTTP_STATS = {"requests": 0, "revalidated": 0, "other_etag": 0}
 # The reads of the thread that sends them, beside the reads of the process
 # (``HTTP_STATS``): the tracking issues of a tick are computed in threads
 # (``tick._tick``), and the step of one issue counts its own reads.
@@ -313,13 +396,14 @@ _THREAD = threading.local()
 def _thread_stats() -> dict[str, int]:
     stats = getattr(_THREAD, "stats", None)
     if stats is None:
-        stats = _THREAD.stats = {"requests": 0, "revalidated": 0}
+        stats = _THREAD.stats = dict.fromkeys(HTTP_STATS, 0)
     return stats
 
 
 def _count(name: str) -> None:
-    """Count one read (``requests``) or one read revalidated from the cache
-    (``revalidated``), for the process and for the thread."""
+    """Count one read (``requests``), one read revalidated from the cache
+    (``revalidated``) or one full answer with an ETag that is not the one
+    computed (``other_etag``), for the process and for the thread."""
     with _STATS_LOCK:
         HTTP_STATS[name] += 1
     _thread_stats()[name] += 1
@@ -370,6 +454,16 @@ def http_cache_report() -> dict:
             "max_bytes": HTTP_CACHE_MAX_BYTES}
 
 
+def http_summary() -> str:
+    """One line on the reads of this process, for the end of its log."""
+    line = (f"{HTTP_STATS['requests']} reads, {HTTP_STATS['revalidated']} answered "
+            "`304 Not Modified`")
+    if HTTP_STATS["other_etag"]:
+        line += (f"; {HTTP_STATS['other_etag']} answers of GitHub have an ETag that is not the "
+                 "one computed from them: a run with another token reads them in full again")
+    return line
+
+
 def _cached_session(path: str) -> requests.Session:
     """A session whose GETs are cached in the SQLite file ``path``.
 
@@ -378,6 +472,9 @@ def _cached_session(path: str) -> requests.Session:
     request is sent with ``If-None-Match``/``If-Modified-Since`` taken from
     the stored ``ETag``/``Last-Modified`` and a 304 reuses the stored body;
     a response without a validator is not stored and is simply fetched again.
+    A read of the GitHub API also carries the ETag its stored answer has with
+    the token of the request (``_GitHubAdapter``), so a run revalidates what
+    a run with another token stored.
     ``always_revalidate`` states the same for the entries that are stored,
     ``cache_control`` is off so that no ``max-age`` of a response ever keeps
     one fresh, and ``stale_if_error`` is off so that a failed request is never
@@ -388,11 +485,13 @@ def _cached_session(path: str) -> requests.Session:
     file = Path(path)
 
     def open_session() -> requests.Session:
-        return _CachedSession(
+        session = _CachedSession(
             str(file), backend="sqlite", serializer="json", use_cache_dir=False,
             expire_after=0, always_revalidate=True, cache_control=False, stale_if_error=False,
             allowable_methods=("GET",), allowable_codes=(200,), filter_fn=_storable,
             ignored_parameters=_SECRET_PARAMETERS)
+        session.mount(API + "/", _GitHubAdapter(session.cache))
+        return session
     for attempt in (0, 1):
         session = None
         try:
@@ -521,6 +620,11 @@ class Api:
             with session.get(url, headers=headers, timeout=30, allow_redirects=self._follow) as r:
                 if getattr(r, "from_cache", False):
                     _count("revalidated")
+                elif r.status_code == 200 and r.headers.get("ETag") and not r.history \
+                        and not _same_etag(r.headers["ETag"], github_etag(headers, r.content)):
+                    _count("other_etag")
+                    LOG.debug("GET %s: the ETag of the answer is not the one computed from it",
+                              url)
                 if 300 <= r.status_code < 400 and not self._follow:
                     raise self._redirected(url, r.status_code)
                 if not 200 <= r.status_code < 300:
