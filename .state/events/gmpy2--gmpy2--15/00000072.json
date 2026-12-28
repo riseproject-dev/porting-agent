@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-28T10:13:23.873690+00:00",
+  "cause": {
+    "id": "release-7d741c55e925-2e5e66fc361286e4",
+    "type": "observation"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "gmpy2: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "2e5e66fc361286e4",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52273258784
+  },
+  "schema_version": 1,
+  "sequence": 72,
+  "to": {}
+}
