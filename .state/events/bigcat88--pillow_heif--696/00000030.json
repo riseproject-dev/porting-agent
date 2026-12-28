@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-28T08:18:27.766636+00:00",
+  "cause": {
+    "id": "review-405143758-536-8144225567",
+    "type": "observation"
+  },
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "details": {
+    "evidence_id": "review-405143758-536-8144225567",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 6
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52255206751
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}
