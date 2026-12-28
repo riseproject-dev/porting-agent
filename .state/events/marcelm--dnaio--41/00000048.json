@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-28T16:38:59.207752+00:00",
+  "cause": {
+    "id": "reminder-16",
+    "type": "tick"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "upstream_review.waiting_human",
+    "pending_human_action": "answer_reviewer",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-23T16:34:42.578903+00:00",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52338492098
+  },
+  "schema_version": 1,
+  "sequence": 48,
+  "to": {}
+}
