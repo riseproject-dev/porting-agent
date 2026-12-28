@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-28T08:51:52.504904+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we proceed with https://github.com/bigcat88/pillow_heif/pull/536 now that `@bigcat88` put it on hold until Pillow has riscv64 wheels on PyPI and `master` moved to x265 4.4?\n\nIn https://github.com/bigcat88/pillow_heif/pull/536#issuecomment-8144225567, `@bigcat88` asked to wait until Pillow publishes riscv64 wheels on PyPI (leaving the PR open until then) and noted that `master` now uses x265 4.4, which does not build on riscv64 yet.\n\nVerified facts:\n- Pillow 13.0.0 has no riscv64 wheels on PyPI; upstream Pillow declined them in https://github.com/python-pillow/Pillow/issues/9462 and https://github.com/python-pillow/Pillow/pull/9463, and https://github.com/riseproject-dev/porting-agent/issues/649 is parked.\n- Upstream `master` bumped `libheif/build_libs.py` to x265 4.4 in https://github.com/bigcat88/pillow_heif/commit/40f34d4f14516c958334044321c1472c33b4e817. Because `build_libs.py` links 8/10/12-bit multilib x265, it hits https://github.com/Multicorewareinc/x265/issues/1098 (open, no fix PR), and `libheif/build_libs.py` is outside `allowed_paths`.\n- No code change was requested on the PR.\n\nOptions:\n1. Pause or park this contribution while leaving https://github.com/bigcat88/pillow_heif/pull/536 open as `@bigcat88` suggested, and reply on the PR noting we will wait and track https://github.com/Multicorewareinc/x265/issues/1098.\n2. Close https://github.com/bigcat88/pillow_heif/pull/536 and park or abandon this contribution until Pillow publishes riscv64 wheels on PyPI and x265 4.4 builds on riscv64.\n3. Wait for a fix to https://github.com/Multicorewareinc/x265/issues/1098 (or widen scope to `libheif/build_libs.py`) and refresh/rebase onto `master`.\n\nRecommendation: Option 1. `@bigcat88` offered to keep the PR open, no code change is actionable within scope today, and pausing avoids branch churn while waiting on Pillow PyPI wheels and the upstream x265 fix.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "bigcat88--pillow_heif/696@g0.r7:upstream_revision",
+      "generation": 0,
+      "revision": 7,
+      "task": "upstream_revision",
+      "worker_run_id": "52258433185"
+    }
+  },
+  "evidence_id": "question-bigcat88--pillow_heif--696-r7-52258433185",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we proceed with https://github.com/bigcat88/pillow_heif/pull/536 now that `@bigcat88` put it on hold until Pillow has riscv64 wheels on PyPI and `master` moved to x265 4.4?\n\nIn https://github.com/bigcat88/pillow_heif/pull/536#issuecomment-8144225567, `@bigcat88` asked to wait until Pillow publishes riscv64 wheels on PyPI (leaving the PR open until then) and noted that `master` now uses x265 4.4, which does not build on riscv64 yet.\n\nVerified facts:\n- Pillow 13.0.0 has no riscv64 wheels on PyPI; upstream Pillow declined them in https://github.com/python-pillow/Pillow/issues/9462 and https://github.com/python-pillow/Pillow/pull/9463, and https://github.com/riseproject-dev/porting-agent/issues/649 is parked.\n- Upstream `master` bumped `libheif/build_libs.py` to x265 4.4 in https://github.com/bigcat88/pillow_heif/commit/40f34d4f14516c958334044321c1472c33b4e817. Because `build_libs.py` links 8/10/12-bit multilib x265, it hits https://github.com/Multicorewareinc/x265/issues/1098 (open, no fix PR), and `libheif/build_libs.py` is outside `allowed_paths`.\n- No code change was requested on the PR.\n\nOptions:\n1. Pause or park this contribution while leaving https://github.com/bigcat88/pillow_heif/pull/536 open as `@bigcat88` suggested, and reply on the PR noting we will wait and track https://github.com/Multicorewareinc/x265/issues/1098.\n2. Close https://github.com/bigcat88/pillow_heif/pull/536 and park or abandon this contribution until Pillow publishes riscv64 wheels on PyPI and x265 4.4 builds on riscv64.\n3. Wait for a fix to https://github.com/Multicorewareinc/x265/issues/1098 (or widen scope to `libheif/build_libs.py`) and refresh/rebase onto `master`.\n\nRecommendation: Option 1. `@bigcat88` offered to keep the PR open, no code change is actionable within scope today, and pausing avoids branch churn while waiting on Pillow PyPI wheels and the upstream x265 fix."
+}
