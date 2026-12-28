@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-28T20:33:49.346998+00:00",
+  "cause": {
+    "id": "release-9ce036d481cd-f207c586dde93535",
+    "type": "observation"
+  },
+  "contribution_id": "qchateau--cbitstruct/99",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "cbitstruct: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "f207c586dde93535",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52378909996
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {}
+}
