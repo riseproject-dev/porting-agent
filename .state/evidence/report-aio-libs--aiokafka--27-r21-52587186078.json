@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-29T18:46:54.811100+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 18173133658,
+      "run_id": "52587186078"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Upstream maintainer `@ods` declined to merge aio-libs/aiokafka#1230 in its current form (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-8195215060). Should we offer to switch the riscv64 wheel build to QEMU on GitHub-hosted `ubuntu-latest`, or accept the decision and close/park the PR?\n\nOn https://github.com/aio-libs/aiokafka/pull/1230/commits/4285c1614ec812d992b865c228a9ae621f93a680, `@ods` raised four concerns about `ubuntu-24.04-riscv` in `.github/workflows/publish.yml`:\n- Limited demand for `aiokafka` riscv64 wheels relative to maintenance cost.\n- Supply-chain security: third-party runners publishing wheels to PyPI without independent verification.\n- Release reliability: `test-wheels-riscv64-linux` in `deploy.needs` could block all releases on external runner outages.\n- Operational dependency: installing an additional GitHub App.\n\nHe noted source builds remain fine and left aio-libs/aiokafka#1230 open. Fork CI https://github.com/riseproject-upstreaming/aio-libs--aiokafka/actions/runs/49585630597 passed. Switching to QEMU on `ubuntu-latest` resolves the third-party runner, app, and external reliability concerns (~10-15x slower builds), which needs human approval.\n\nOptions:\n1. Reply on aio-libs/aiokafka#1230 offering QEMU (`docker/setup-qemu-action` + `cibuildwheel` on `ubuntu-latest`), noting slower builds, and ask if `@ods` would accept that given his demand concern; rework only if he agrees.\n2. Accept `@ods`'s decision, thank him on aio-libs/aiokafka#1230, close the PR, and park/abandon until GitHub-hosted riscv64 runners or stronger demand exist.\n3. Reply defending the native `ubuntu-24.04-riscv` runner model (unlikely to succeed given his explicit refusal of third-party release runners).\n\nRecommendation: 1, falling back to 2 if `@ods` still declines due to limited demand.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer @ods declined merging aio-libs/aiokafka#1230 in its current form due to limited demand, third-party runner supply-chain security, release reliability, and the extra GitHub App requirement (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-8195215060)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Upstream maintainer `@ods` declined to merge aio-libs/aiokafka#1230 in its current form (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-8195215060). Should we offer to switch the riscv64 wheel build to QEMU on GitHub-hosted `ubuntu-latest`, or accept the decision and close/park the PR?\n\nOn https://github.com/aio-libs/aiokafka/pull/1230/commits/4285c1614ec812d992b865c228a9ae621f93a680, `@ods` raised four concerns about `ubuntu-24.04-riscv` in `.github/workflows/publish.yml`:\n- Limited demand for `aiokafka` riscv64 wheels relative to maintenance cost.\n- Supply-chain security: third-party runners publishing wheels to PyPI without independent verification.\n- Release reliability: `test-wheels-riscv64-linux` in `deploy.needs` could block all releases on external runner outages.\n- Operational dependency: installing an additional GitHub App.\n\nHe noted source builds remain fine and left aio-libs/aiokafka#1230 open. Fork CI https://github.com/riseproject-upstreaming/aio-libs--aiokafka/actions/runs/49585630597 passed. Switching to QEMU on `ubuntu-latest` resolves the third-party runner, app, and external reliability concerns (~10-15x slower builds), which needs human approval.\n\nOptions:\n1. Reply on aio-libs/aiokafka#1230 offering QEMU (`docker/setup-qemu-action` + `cibuildwheel` on `ubuntu-latest`), noting slower builds, and ask if `@ods` would accept that given his demand concern; rework only if he agrees.\n2. Accept `@ods`'s decision, thank him on aio-libs/aiokafka#1230, close the PR, and park/abandon until GitHub-hosted riscv64 runners or stronger demand exist.\n3. Reply defending the native `ubuntu-24.04-riscv` runner model (unlikely to succeed given his explicit refusal of third-party release runners).\n\nRecommendation: 1, falling back to 2 if `@ods` still declines due to limited demand.",
+        "expected_head": "4285c1614ec812d992b865c228a9ae621f93a680",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full build/test suite and review loop (no code changed; paused for human decision on maintainer refusal of third-party runners)",
+          "gh act workflow execution (no workflow file modified)"
+        ],
+        "validation_performed": [
+          "Read full task history (/tmp/gh-aw/agent/history.json), plan (/tmp/gh-aw/agent/plan.json), and upstream PR aio-libs/aiokafka#1230 comments and reviews via github-authenticated",
+          "Verified ./fork branch riscv64 is clean at 4285c1614ec812d992b865c228a9ae621f93a680 with only the two approved non-debug commits (d4fcd3b, 4285c16) on top of b0dcd9eb",
+          "Verified uname -m == riscv64 and checkout state in pinned riscv64 Docker image (exit 0, log sha256 3cb096e144cd6affc86b57300180ea0c17dad685a8af7b98a9fee1175500fafa)"
+        ]
+      }
+    },
+    "question_evidence_id": "question-aio-libs--aiokafka--27-r21-52587186078",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver outcome needs_clarification with operation none and a structured QUESTION FOR A HUMAN laying out options: (1) offer QEMU on GitHub-hosted ubuntu-latest on aio-libs/aiokafka#1230, (2) accept @ods's decision and close/park, or (3) defend the native runner model.",
+          "evidence": "https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-8195215060 (author @ods, COLLABORATOR); fork CI https://github.com/riseproject-upstreaming/aio-libs--aiokafka/actions/runs/49585630597 passed; Docker riscv64 check exit 0 (log sha256 3cb096e144cd6affc86b57300180ea0c17dad685a8af7b98a9fee1175500fafa).",
+          "lesson": "When a maintainer refuses third-party release runners and questions platform demand, do not unilaterally push a topology rewrite; ask the human owner to reply and decide.",
+          "outcome": "adopted",
+          "title": "Pause for human decision (needs_clarification)"
+        },
+        {
+          "description": "Modify .github/workflows/publish.yml to build riscv64 wheels via QEMU on GitHub-hosted ubuntu-latest without waiting for maintainer or owner confirmation.",
+          "evidence": "Task allowed_operations is [\"append\"] only; @ods also cited limited demand and did not request a QEMU PR; skills/port-project/references/upstream-engagement.md and github-ci.md direct asking the human owner before switching topology or churning the branch.",
+          "lesson": "A topology change after maintainer refusal needs human confirmation and maintainer buy-in before pushing new commits.",
+          "outcome": "abandoned",
+          "title": "Unilaterally switch publish.yml to QEMU on ubuntu-latest"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited review-26046938-1230-8195215060, full task history, plan-aio-libs--aiokafka--27-r0, and upstream PR aio-libs/aiokafka#1230 via github-authenticated.",
+          "why": "Determine whether maintainer feedback requests a concrete in-scope code change or requires a human decision on strategy/topology."
+        },
+        {
+          "what": "Verified ./fork branch riscv64 at 4285c1614ec812d992b865c228a9ae621f93a680 in the pinned riscv64 reproduction image.",
+          "why": "Confirm the branch state and reproduction environment before returning needs_clarification."
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 21,
+      "failures": [],
+      "history_digest": "b40dd81b760ab349f1ead580729f9720f2716e6849dda35ccfdc5f0ab6bed5db",
+      "open_items": [
+        "Human owner must decide whether to reply on aio-libs/aiokafka#1230 offering QEMU on GitHub-hosted ubuntu-latest or to thank @ods and close/park the PR."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upstream maintainer @ods declined to merge aio-libs/aiokafka#1230 in its current form due to limited demand, third-party runner supply-chain security, release reliability, and the extra GitHub App requirement. No code was changed; delivered needs_clarification asking the human owner whether to offer a QEMU-on-ubuntu-latest alternative or close/park the PR.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR aio-libs/aiokafka#1230 comments, reviews, and recent publish.yml commits via github-authenticated",
+          "evidence": "Confirmed @ods comment 8195215060 is the latest comment; PR #1230 remains open on head 4285c1614ec812d992b865c228a9ae621f93a680; no new upstream commits to publish.yml since b0dcd9eb.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 Docker image check on ./fork (uname -m, HEAD, git status)",
+          "evidence": "Exit 0, riscv64, HEAD 4285c1614ec812d992b865c228a9ae621f93a680, clean tree (log sha256 3cb096e144cd6affc86b57300180ea0c17dad685a8af7b98a9fee1175500fafa).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r21:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-29T18:14:45.208686+00:00",
+      "revision": 21,
+      "task": "upstream_revision",
+      "worker_run_id": "52587186078"
+    }
+  },
+  "digests": {
+    "report": "5827cdc42c52a5898a6a654e5ab23a780d81d51f6b739734f532518ae408f149"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r21-52587186078",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upstream maintainer @ods declined to merge aio-libs/aiokafka#1230 in its current form due to limited demand, third-party runner supply-chain security, release reliability, and the extra GitHub App requirement. No code was changed; delivered needs_clarification asking the human owner whether to offer a QEMU-on-ubuntu-latest alternative or close/park the PR."
+}
