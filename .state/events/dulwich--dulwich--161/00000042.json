@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-29T01:30:30.547379+00:00",
+  "cause": {
+    "id": "release-c660eb6870ea-1eb70def4d0ccb32",
+    "type": "observation"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "dulwich: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "1eb70def4d0ccb32",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52425517018
+  },
+  "schema_version": 1,
+  "sequence": 42,
+  "to": {}
+}
