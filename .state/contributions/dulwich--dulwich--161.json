@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1506166340-51101927143-1",
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-156187-2641-c660eb6870ea",
+    "merge_sha": "c660eb6870ea04f16e2edd707d0f4cbfa7df2604",
+    "merged_at": "2026-12-29T01:27:31Z",
+    "target_ref": "main"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -82,14 +87,8 @@
   "pending_feedback_evidence_ids": [
     "review-156187-2641-7998938761"
   ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": "2026-12-28T23:53:43.729894+00:00",
-    "requested_at": "2026-12-23T23:45:20.135811+00:00"
-  },
-  "phase": "upstream_review",
+  "pending_human_action": null,
+  "phase": "release_wait",
   "plan_evidence_id": "plan-dulwich--dulwich--161-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -135,7 +134,7 @@
     "number": 161,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/161"
   },
-  "updated_at": "2026-12-28T23:53:43.729894+00:00",
+  "updated_at": "2026-12-29T01:21:33.581744+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",
