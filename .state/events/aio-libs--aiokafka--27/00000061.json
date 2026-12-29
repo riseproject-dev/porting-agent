@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-29T18:14:45.208686+00:00",
+  "cause": {
+    "id": "aio-libs--aiokafka/27@g0.r21:upstream_revision",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "upstream_review.fix_needed",
+    "task": "upstream_revision",
+    "to_state": "upstream_review.agent_running",
+    "verb": "request_review_revision",
+    "work": "aio-libs--aiokafka/27@g0.r21:upstream_revision"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_review_revision",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52583254613
+  },
+  "schema_version": 1,
+  "sequence": 61,
+  "to": {
+    "activity": "agent_running"
+  }
+}
