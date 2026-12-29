@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-29T03:23:23.702716+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should `@luhenry` reply to `@termim` on https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, and should the PR keep `ubuntu-24.04-riscv` or switch to QEMU on `ubuntu-latest`?\n\nIn https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, `@termim` asked: \"`@luhenry` I was not able to start the workflow. Any special requirements?\"\n\nIn upstream run https://github.com/pymssql/pymssql/actions/runs/51952117854 on `fe584724ae41d330924895bfac1961f286406aa3`, all 24 other wheel/sdist jobs passed, while `ubuntu-24.04-riscv` stayed queued and was cancelled (24h on attempt 2, ~8.5h on attempt 3) because the RISE RISC-V Runners GitHub App is not installed on the `pymssql` org (`macos-15` was also cancelled, unrelated to our 1-line diff). Fork run https://github.com/riseproject-upstreaming/pymssql--pymssql/actions/runs/51168882346 passed all 29 jobs.\n\nNote: upstream `master` has since bumped `pypa/cibuildwheel` to `v4.4.0` in https://github.com/pymssql/pymssql/commit/3e581476a8c3f3f46be870c062a494aaa28b3f74, which may need a `pip` upgrade on `ubuntu-24.04-riscv` if rebased later.\n\nOptions:\n1. Reply on `pymssql/pymssql#1047` pointing `@termim` to the RISE RISC-V Runners GitHub App setup at `ci.riseproject.dev` (`Self-hosted runners: Read & Write` for the `pymssql` org), reiterate the QEMU fallback, and resume unchanged once he responds.\n2. Switch `pymssql/pymssql#1047` from `ubuntu-24.04-riscv` to QEMU (`docker/setup-qemu-action`) on `ubuntu-latest` now so upstream CI runs without the RISE GitHub App.\n\nRecommendation: Option 1. `@termim` asked a question rather than requesting a code change; pushing unrequested commits would churn the PR before he chooses between the RISE GitHub App and QEMU.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "pymssql--pymssql/388@g0.r3:upstream_revision",
+      "generation": 0,
+      "revision": 3,
+      "task": "upstream_revision",
+      "worker_run_id": "52438974326"
+    }
+  },
+  "evidence_id": "question-pymssql--pymssql--388-r3-52438974326",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should `@luhenry` reply to `@termim` on https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, and should the PR keep `ubuntu-24.04-riscv` or switch to QEMU on `ubuntu-latest`?\n\nIn https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, `@termim` asked: \"`@luhenry` I was not able to start the workflow. Any special requirements?\"\n\nIn upstream run https://github.com/pymssql/pymssql/actions/runs/51952117854 on `fe584724ae41d330924895bfac1961f286406aa3`, all 24 other wheel/sdist jobs passed, while `ubuntu-24.04-riscv` stayed queued and was cancelled (24h on attempt 2, ~8.5h on attempt 3) because the RISE RISC-V Runners GitHub App is not installed on the `pymssql` org (`macos-15` was also cancelled, unrelated to our 1-line diff). Fork run https://github.com/riseproject-upstreaming/pymssql--pymssql/actions/runs/51168882346 passed all 29 jobs.\n\nNote: upstream `master` has since bumped `pypa/cibuildwheel` to `v4.4.0` in https://github.com/pymssql/pymssql/commit/3e581476a8c3f3f46be870c062a494aaa28b3f74, which may need a `pip` upgrade on `ubuntu-24.04-riscv` if rebased later.\n\nOptions:\n1. Reply on `pymssql/pymssql#1047` pointing `@termim` to the RISE RISC-V Runners GitHub App setup at `ci.riseproject.dev` (`Self-hosted runners: Read & Write` for the `pymssql` org), reiterate the QEMU fallback, and resume unchanged once he responds.\n2. Switch `pymssql/pymssql#1047` from `ubuntu-24.04-riscv` to QEMU (`docker/setup-qemu-action`) on `ubuntu-latest` now so upstream CI runs without the RISE GitHub App.\n\nRecommendation: Option 1. `@termim` asked a question rather than requesting a code change; pushing unrequested commits would churn the PR before he chooses between the RISE GitHub App and QEMU."
+}

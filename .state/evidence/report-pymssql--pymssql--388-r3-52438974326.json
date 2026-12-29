@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-29T03:23:23.702716+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "artifact": {
+      "artifact_id": 18111061238,
+      "run_id": "52438974326"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should `@luhenry` reply to `@termim` on https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, and should the PR keep `ubuntu-24.04-riscv` or switch to QEMU on `ubuntu-latest`?\n\nIn https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, `@termim` asked: \"`@luhenry` I was not able to start the workflow. Any special requirements?\"\n\nIn upstream run https://github.com/pymssql/pymssql/actions/runs/51952117854 on `fe584724ae41d330924895bfac1961f286406aa3`, all 24 other wheel/sdist jobs passed, while `ubuntu-24.04-riscv` stayed queued and was cancelled (24h on attempt 2, ~8.5h on attempt 3) because the RISE RISC-V Runners GitHub App is not installed on the `pymssql` org (`macos-15` was also cancelled, unrelated to our 1-line diff). Fork run https://github.com/riseproject-upstreaming/pymssql--pymssql/actions/runs/51168882346 passed all 29 jobs.\n\nNote: upstream `master` has since bumped `pypa/cibuildwheel` to `v4.4.0` in https://github.com/pymssql/pymssql/commit/3e581476a8c3f3f46be870c062a494aaa28b3f74, which may need a `pip` upgrade on `ubuntu-24.04-riscv` if rebased later.\n\nOptions:\n1. Reply on `pymssql/pymssql#1047` pointing `@termim` to the RISE RISC-V Runners GitHub App setup at `ci.riseproject.dev` (`Self-hosted runners: Read & Write` for the `pymssql` org), reiterate the QEMU fallback, and resume unchanged once he responds.\n2. Switch `pymssql/pymssql#1047` from `ubuntu-24.04-riscv` to QEMU (`docker/setup-qemu-action`) on `ubuntu-latest` now so upstream CI runs without the RISE GitHub App.\n\nRecommendation: Option 1. `@termim` asked a question rather than requesting a code change; pushing unrequested commits would churn the PR before he chooses between the RISE GitHub App and QEMU.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "fe584724ae41d330924895bfac1961f286406aa3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer @termim asked a question about workflow runner requirements on pymssql/pymssql#1047; a human reply and decision on RISE GitHub App installation vs QEMU fallback are required before modifying the branch."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should `@luhenry` reply to `@termim` on https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, and should the PR keep `ubuntu-24.04-riscv` or switch to QEMU on `ubuntu-latest`?\n\nIn https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, `@termim` asked: \"`@luhenry` I was not able to start the workflow. Any special requirements?\"\n\nIn upstream run https://github.com/pymssql/pymssql/actions/runs/51952117854 on `fe584724ae41d330924895bfac1961f286406aa3`, all 24 other wheel/sdist jobs passed, while `ubuntu-24.04-riscv` stayed queued and was cancelled (24h on attempt 2, ~8.5h on attempt 3) because the RISE RISC-V Runners GitHub App is not installed on the `pymssql` org (`macos-15` was also cancelled, unrelated to our 1-line diff). Fork run https://github.com/riseproject-upstreaming/pymssql--pymssql/actions/runs/51168882346 passed all 29 jobs.\n\nNote: upstream `master` has since bumped `pypa/cibuildwheel` to `v4.4.0` in https://github.com/pymssql/pymssql/commit/3e581476a8c3f3f46be870c062a494aaa28b3f74, which may need a `pip` upgrade on `ubuntu-24.04-riscv` if rebased later.\n\nOptions:\n1. Reply on `pymssql/pymssql#1047` pointing `@termim` to the RISE RISC-V Runners GitHub App setup at `ci.riseproject.dev` (`Self-hosted runners: Read & Write` for the `pymssql` org), reiterate the QEMU fallback, and resume unchanged once he responds.\n2. Switch `pymssql/pymssql#1047` from `ubuntu-24.04-riscv` to QEMU (`docker/setup-qemu-action`) on `ubuntu-latest` now so upstream CI runs without the RISE GitHub App.\n\nRecommendation: Option 1. `@termim` asked a question rather than requesting a code change; pushing unrequested commits would churn the PR before he chooses between the RISE GitHub App and QEMU.",
+        "expected_head": "fe584724ae41d330924895bfac1961f286406aa3",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "Local Docker riscv64 reproduction and review loop were not run because outcome is needs_clarification with operation none and no code changes."
+        ],
+        "validation_performed": [
+          "Inspected /tmp/gh-aw/agent/history.json, /tmp/gh-aw/agent/plan.json, and fork git log/diff at expected_head fe584724ae41d330924895bfac1961f286406aa3.",
+          "Inspected upstream PR pymssql/pymssql#1047 comments, reviews, and workflow run 51952117854 (attempts 2 and 3) via github-authenticated.",
+          "Checked recent commits on upstream master for .github/workflows/build_wheels.yml."
+        ]
+      }
+    },
+    "question_evidence_id": "question-pymssql--pymssql--388-r3-52438974326",
+    "report": {
+      "approaches": [
+        {
+          "description": "Classified comment 8172247079 as a maintainer question about runner prerequisites rather than a code-change request, verified that all 24 other wheel/sdist jobs passed in run 51952117854 while ubuntu-24.04-riscv was cancelled due to no runner, and paused for @luhenry to reply on pymssql/pymssql#1047.",
+          "evidence": "PR comment https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079, upstream run https://github.com/pymssql/pymssql/actions/runs/51952117854 (24 passed, ubuntu-24.04-riscv and macos-15 cancelled), fork run https://github.com/riseproject-upstreaming/pymssql--pymssql/actions/runs/51168882346 (29/29 passed).",
+          "lesson": "When an upstream maintainer asks about runner prerequisites without requesting a code change, do not churn the PR branch; pause with needs_clarification for the human owner to answer.",
+          "outcome": "adopted",
+          "title": "Return needs_clarification for human reply on upstream PR"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed @termim's comment on pymssql/pymssql#1047 and inspected upstream workflow run 51952117854 and recent master commits",
+          "why": "Determine whether the maintainer requested a code change or only needed an explanation of runner requirements before deciding on native RISE runners vs QEMU."
+        }
+      ],
+      "contribution_id": "pymssql--pymssql/388",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "0d29696e5c8af681754eb9d5e08720566390727a6a7f444c30d2aee6ea2091c9",
+      "open_items": [
+        "Human owner @luhenry needs to reply to @termim on https://github.com/pymssql/pymssql/pull/1047#issuecomment-8172247079 explaining the RISE RISC-V Runners GitHub App installation (Self-hosted runners: Read & Write) and reiterating the QEMU alternative.",
+        "Decide whether to keep ubuntu-24.04-riscv (once the app is installed) or switch to QEMU on ubuntu-latest.",
+        "Upstream master bumped pypa/cibuildwheel from 4.3.5 to 4.4.0 in https://github.com/pymssql/pymssql/commit/3e581476a8c3f3f46be870c062a494aaa28b3f74; if the PR is later rebased, check pip compatibility on ubuntu-24.04-riscv."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upstream maintainer @termim asked why the workflow did not start on pymssql/pymssql#1047; no code change was requested. Upstream run 51952117854 shows ubuntu-24.04-riscv stayed queued and was cancelled because the RISE RISC-V Runners GitHub App is not installed on the pymssql org. Delivered needs_clarification so @luhenry can reply to @termim and decide whether to wait for app installation or switch to QEMU.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Inspect upstream PR #1047 comments and reviews",
+          "evidence": "Single comment 8172247079 from @termim asking about workflow startup requirements; zero reviews.",
+          "result": "passed"
+        },
+        {
+          "check": "Inspect upstream workflow run 51952117854 jobs",
+          "evidence": "24 jobs succeeded; ubuntu-24.04-riscv queued >8h in attempt 3 (and 24h in attempt 2) and cancelled; macos-15 cancelled.",
+          "result": "passed"
+        },
+        {
+          "check": "Check fork branch diff against base_sha",
+          "evidence": "git -C fork diff d871a6d5665d..fe584724ae41 shows only the 1-line ubuntu-24.04-riscv matrix addition in .github/workflows/build_wheels.yml.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "pymssql--pymssql/388@g0.r3:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-29T02:50:48.571749+00:00",
+      "revision": 3,
+      "task": "upstream_revision",
+      "worker_run_id": "52438974326"
+    }
+  },
+  "digests": {
+    "report": "322b937692b29bf1fbdbebfb54de6de1b12f58c854362bdaefb9213b97cb59c6"
+  },
+  "evidence_id": "report-pymssql--pymssql--388-r3-52438974326",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upstream maintainer @termim asked why the workflow did not start on pymssql/pymssql#1047; no code change was requested. Upstream run 51952117854 shows ubuntu-24.04-riscv stayed queued and was cancelled because the RISE RISC-V Runners GitHub App is not installed on the pymssql org. Delivered needs_clarification so @luhenry can reply to @termim and decide whether to wait for app installation or switch to QEMU."
+}
