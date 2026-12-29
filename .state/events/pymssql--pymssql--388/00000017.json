@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-29T02:50:48.571749+00:00",
+  "cause": {
+    "id": "review-12704584-1047-8172247079",
+    "type": "observation"
+  },
+  "contribution_id": "pymssql--pymssql/388",
+  "details": {
+    "evidence_id": "review-12704584-1047-8172247079",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 2
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52436116893
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 3
+  }
+}
