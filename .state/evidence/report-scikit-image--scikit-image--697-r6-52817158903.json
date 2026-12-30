@@ -1,0 +1,93 @@
+{
+  "collected_at": "2026-12-30T19:12:15.950907+00:00",
+  "contribution_id": "scikit-image--scikit-image/697",
+  "data": {
+    "artifact": {
+      "artifact_id": 18269839127,
+      "run_id": "52817158903"
+    },
+    "changed_files": [
+      ".github/workflows/wheels-recipe.yaml",
+      "pyproject.toml"
+    ],
+    "head_after": "3adb352412259abac1511b2e49d53a643effc4ff",
+    "head_before": "5c0394d64ceb67c1473ef13945c88c8bf3d9dabb",
+    "patch": {
+      "base": "5c0394d64ceb67c1473ef13945c88c8bf3d9dabb",
+      "head": "3adb352412259abac1511b2e49d53a643effc4ff",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/scikit-image--scikit-image"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (7e23574) adds ubuntu-24.04-riscv to build_wheel_linux with no matrix.exclude (matching ubuntu-latest and ubuntu-22.04-arm across manylinux/musllinux and cp312/cp314t/cp315t), scopes timeout-minutes to 120 and PIP_EXTRA_INDEX_URL to https://pypi.riseproject.dev/simple/ on riscv64, and sets select = '*-m*linux_riscv64' in pyproject.toml. Commits 2-3 (082bc9f, fe18a3d) preserve the fork {debug} commits. Commit 4 (4a564e9, {debug}) adds matrix.include rows for cp314t and cp315t (manylinux and musllinux) on pull_request.",
+          "evidence": "Verified wheel availability for numpy 2.5.5, scipy 1.18.1, pillow 13.0.0 on riseproject-dev/python-wheels and Cython 3.3.2, ninja 1.13.2, coverage 7.18.1 on PyPI. Linux/riscv64 reproduction container exited 0 (log sha256 6324db6692fd86500a9768feb58c8021ea0764bce243e0333f6e5c9aa153d828). 1-round review loop returned 3/3 OK.",
+          "lesson": "Enabling musllinux on riscv64 also requires changing the pyproject.toml override from *-manylinux_riscv64 to *-m*linux_riscv64 (placed after *-musllinux*) so musllinux_riscv64 does not inherit optional_free_threaded.",
+          "outcome": "adopted",
+          "title": "Rewrite from base_sha removing musllinux/cp315t exclusions and matching *-m*linux_riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Enable musllinux and cp315t riscv64 wheel builds in build_wheel_linux (.github/workflows/wheels-recipe.yaml) and broaden the riscv64 cibuildwheel override in pyproject.toml to *-m*linux_riscv64.",
+          "why": "Address authority review comment 5101684026 noting that musllinux and cp315t scipy wheels are now available on pypi.riseproject.dev, folding the change cleanly into Commit 1 via a rewrite from base_sha."
+        }
+      ],
+      "contribution_id": "scikit-image--scikit-image/697",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "7b90215c3972c0310a2cb76eba8764e2149546c4a3e1270b566ce477f5cb8e45",
+      "open_items": [
+        "Verify in fork CI on the pushed head that all 6 ubuntu-24.04-riscv jobs (cp312, cp314t, cp315t x manylinux, musllinux) build and pass pytest --doctest-plus within the 120-minute timeout."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6d71800f3fc3c1150a237d4072bb04c9fd92dd3f0dafe7c41d936694e279bf21"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions). All 3 returned OK with zero findings on series.mbox sha256 6d71800f3fc3c1150a237d4072bb04c9fd92dd3f0dafe7c41d936694e279bf21."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series from base_sha (3f61816d) to remove the musllinux and cp315t exclusions on ubuntu-24.04-riscv in build_wheel_linux per authority review comment 5101684026, broadened the pyproject.toml override to *-m*linux_riscv64, scoped timeout-minutes to 120 on riscv64, and expanded the fork {debug} include rows to test all 6 riscv64 wheels on pull_request.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML/TOML parsing, build_wheel_linux matrix structure, cibuildwheel==4.3.5 selector/override resolution for all 6 riscv64 combos and x86_64/aarch64 baselines, and empty PIP_EXTRA_INDEX_URL parsing on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, uname -m=riscv64, log sha256 6324db6692fd86500a9768feb58c8021ea0764bce243e0333f6e5c9aa153d828.",
+          "result": "passed"
+        },
+        {
+          "check": "Full scikit-image musllinux and cp315t wheel builds and pytest --doctest-plus",
+          "evidence": "No Docker-in-Docker or pypi.riseproject.dev egress in sandbox; deferred to native ubuntu-24.04-riscv fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "scikit-image--scikit-image/697@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-30T18:32:21.266655+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "52817158903"
+    }
+  },
+  "digests": {
+    "report": "b83c087a57e99debaa586aef30f43eb1298ee845e8009f62a8ab34d7314e6d5b"
+  },
+  "evidence_id": "report-scikit-image--scikit-image--697-r6-52817158903",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series from base_sha (3f61816d) to remove the musllinux and cp315t exclusions on ubuntu-24.04-riscv in build_wheel_linux per authority review comment 5101684026, broadened the pyproject.toml override to *-m*linux_riscv64, scoped timeout-minutes to 120 on riscv64, and expanded the fork {debug} include rows to test all 6 riscv64 wheels on pull_request."
+}

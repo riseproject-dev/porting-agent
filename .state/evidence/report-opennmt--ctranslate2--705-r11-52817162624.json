@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-30T19:12:15.950907+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 18270455328,
+      "run_id": "52817162624"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a95cfb751ee73d74653da36fae97200d38c6d67b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "a95cfb751ee73d74653da36fae97200d38c6d67b"
+      },
+      "series": {
+        "bytes": 13169,
+        "sha256": "a77e67b6c70fec3b93baf9ebea43384e197e1ece7869c82724720a2f673217dc",
+        "text": "From c4e98b7c3f8f1655908268b56ce7ab66d9e6fec4 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 30 Dec 2026 18:58:34 +0000\nSubject: [PATCH 1/3] Update PyTorch, pip, and CMake in Python CI scripts\n\nBump the test PyTorch pin from 2.12 to 2.15.0 in\npython/tests/requirements.txt and the MPS CI job to match\ntools/release-gates/requirements.txt. Linux riscv64 CPU wheels on the\nRISE index start at PyTorch 2.13.0 and include 2.15.0, which is also\npublished for all existing Linux, macOS, and Windows x86_64/ARM64 CI\nplatforms.\n\nReplace the obsolete pip<24.1 downgrade in\npython/tools/prepare_test_environment.sh with\n`python -m pip install --upgrade pip`. The pip<24.1 pin was added in\nPR #1747 (e6a8f942) when python/tests/requirements.txt still included\nfairseq==0.12.2 (whose omegaconf<2.1 metadata pip >= 24.1 rejected).\nPR #2056 (5dfc5d82) moved fairseq and the other legacy dependencies to\npython/tests/requirements-legacy.txt and the separate\ntest-legacy-converters job (which retains its own pip<24.1 pin), so\nprepare_test_environment.sh no longer needs pip<24.1. Upgrading pip\nalso ensures manylinux_2_31_riscv64 and manylinux_2_39_riscv64 wheel\ntags are recognized on riscv64.\n\nIn python/tools/prepare_build_environment_linux.sh, upgrade pip and\ninstall cmake>=4.1 across all Linux architectures (PyPI cmake wheels\nfor riscv64 start at 4.1.0, and manylinux2014 wheels are published for\nx86_64 and aarch64), and export CMAKE_POLICY_VERSION_MINIMUM=3.5 for\nCMake 4.x compatibility with older subprojects (oneDNN 3.1.1 in\nbuild_onednn.sh and Ruy's cpuinfo/clog subproject), matching the\nWindows and macOS build scripts.\n---\n .github/workflows/ci.yml                        | 2 +-\n python/tests/requirements.txt                   | 2 +-\n python/tools/prepare_build_environment_linux.sh | 4 +++-\n python/tools/prepare_test_environment.sh        | 3 +--\n 4 files changed, 6 insertions(+), 5 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 1f00e9a..b961180 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -454,7 +454,7 @@ jobs:\n           CMAKE_BUILD_PARALLEL_LEVEL: 5\n         run: |\n           python -m pip install -r python/install_requirements.txt pytest\n-          python -m pip install 'transformers==5.24.0' 'torch==2.12' sentencepiece\n+          python -m pip install 'transformers==5.24.0' 'torch==2.15.0' sentencepiece\n           python -m pip install ./python\n \n       - name: Test Python CPU selection and explicit MPS inference\ndiff --git a/python/tests/requirements.txt b/python/tests/requirements.txt\nindex f2ae007..b248e6d 100644\n--- a/python/tests/requirements.txt\n+++ b/python/tests/requirements.txt\n@@ -3,5 +3,5 @@ sentencepiece;platform_system=='Linux'\n protobuf;platform_system=='Linux'\n pytest\n wurlitzer==3.1.*;sys_platform=='linux'\n-torch==2.12\n+torch==2.15.0\n safetensors\ndiff --git a/python/tools/prepare_build_environment_linux.sh b/python/tools/prepare_build_environment_linux.sh\nindex 13f31e6..718ab21 100755\n--- a/python/tools/prepare_build_environment_linux.sh\n+++ b/python/tools/prepare_build_environment_linux.sh\n@@ -3,7 +3,9 @@\n set -e\n set -x\n \n-pip install \"cmake==3.24.*\"\n+pip install --upgrade pip\n+pip install \"cmake>=4.1\"\n+export CMAKE_POLICY_VERSION_MINIMUM=3.5\n \n if [ \"$CIBW_ARCHS\" == \"aarch64\" ]; then\n \ndiff --git a/python/tools/prepare_test_environment.sh b/python/tools/prepare_test_environment.sh\nindex 7479da4..b78c0a7 100755\n--- a/python/tools/prepare_test_environment.sh\n+++ b/python/tools/prepare_test_environment.sh\n@@ -3,8 +3,7 @@\n set -e\n set -x\n \n-# force use pip < 24.1\n-python -m pip install 'pip<24.1'\n+python -m pip install --upgrade pip\n \n # Install test rquirements\n pip cache purge\n-- \n2.56.1\n\n\nFrom ffe7a38e87858099b562d8c2e90c8e53a4e30220 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 30 Dec 2026 18:58:34 +0000\nSubject: [PATCH 2/3] Define _GNU_SOURCE for cpuinfo on Linux riscv64\n\nRuy's pinned third_party/cpuinfo submodule does not recognize riscv64\nin its CMakeLists.txt and omits _GNU_SOURCE, leaving syscall()\nundeclared in src/api.c on Linux riscv64 (a compilation error under\nGCC 14). Define _GNU_SOURCE=1 on the cpuinfo target for Linux riscv64\nbuilds.\n---\n CMakeLists.txt | 3 +++\n 1 file changed, 3 insertions(+)\n\ndiff --git a/CMakeLists.txt b/CMakeLists.txt\nindex d869387..8a529ce 100644\n--- a/CMakeLists.txt\n+++ b/CMakeLists.txt\n@@ -541,6 +541,9 @@ if (WITH_RUY)\n   set(CMAKE_POSITION_INDEPENDENT_CODE ON)\n   set(CPUINFO_LIBRARY_TYPE static CACHE STRING \"cpuinfo library type\")\n   add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)\n+  if(TARGET cpuinfo AND CMAKE_SYSTEM_NAME STREQUAL \"Linux\" AND CMAKE_SYSTEM_PROCESSOR MATCHES \"^riscv\")\n+    target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1)\n+  endif()\n   unset(CMAKE_POSITION_INDEPENDENT_CODE)\n   list(APPEND LIBRARIES ruy)\n endif()\n-- \n2.56.1\n\n\nFrom 70c8a3eec38f468aa96116c7c7ff1bf32ac7a1d3 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 30 Dec 2026 18:58:34 +0000\nSubject: [PATCH 3/3] Add Linux riscv64 C++ and Python wheel CI support\n\nAdd native linux/riscv64 C++ test, Python wheel build, and wheel test\ncoverage following the existing ubuntu-22.04-arm (aarch64) topology,\nusing ubuntu-24.04-riscv from RISC-V GitHub Runners [1]:\n\n- Rename build-and-test-cpp-arm64 to\n  build-and-test-cpp-arm64-and-riscv64 (updating its needs references)\n  and add an ubuntu-24.04-riscv row using OpenBLAS 0.3.34\n  (TARGET=RISCV64_GENERIC) and Ruy.\n- Add an ubuntu-24.04-riscv (arch: riscv64) row to build-python-wheels\n  (cibuildwheel selects quay.io/pypa/manylinux_2_39_riscv64). In\n  python/tools/prepare_build_environment_linux.sh, share the OpenBLAS\n  0.3.34 build (parameterized by OPENBLAS_TARGET) and CMake configure\n  step between aarch64 and riscv64.\n- Add an ubuntu-24.04-riscv row to test-python-wheels and configure\n  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with\n  PIP_PREFER_BINARY=true on riscv64 for test/runtime dependencies that\n  lack public PyPI riscv64 wheels (numpy, pyyaml, sentencepiece,\n  torch).\n- Relax the text_token_probs sum tolerance in\n  TestWhisper::test_transformers_whisper_align from abs=1e-3 to\n  abs=1e-2 on riscv64 only (keeping abs=1e-3 on all other platforms\n  and preserving exact result.alignments checks), as CpuIsa::GENERIC\n  uses libm std::exp/std::erf and scalar OpenBLAS SGEMM (~0.004 drift\n  on a ~20.0 sum of 22-23 token probabilities).\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/ci.yml                      | 27 ++++++++++++++++---\n python/tests/test_transformers.py             |  4 ++-\n .../tools/prepare_build_environment_linux.sh  | 12 ++++++---\n 3 files changed, 35 insertions(+), 8 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex b961180..7ce0d48 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -196,7 +196,7 @@ jobs:\n         run: |\n           TSAN_OPTIONS=\"ignore_noninstrumented_modules=1:halt_on_error=1\" tests/ctranslate2_test tests/data\n \n-  build-and-test-cpp-arm64:\n+  build-and-test-cpp-arm64-and-riscv64:\n     if: github.event.action != 'labeled' || github.event.label.name == 'full_ci'\n     # macOS runners are scarce: on pull requests without the \"full_ci\" label the macOS job runs\n     # on a cheap runner and skips every step.\n@@ -210,6 +210,10 @@ jobs:\n         include:\n           - os: ubuntu-22.04-arm\n             backend: openblas\n+            openblas_target: ARMV8\n+          - os: ubuntu-24.04-riscv\n+            backend: openblas\n+            openblas_target: RISCV64_GENERIC\n           - os: macos-15\n             backend: ruy\n           - os: windows-11-arm\n@@ -226,7 +230,7 @@ jobs:\n           wget https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34.tar.gz\n           tar xzvf OpenBLAS-0.3.34.tar.gz\n           cd OpenBLAS-0.3.34\n-          make TARGET=ARMV8 NO_LAPACK=1 -j $(nproc)\n+          make TARGET=${{ matrix.openblas_target }} NO_LAPACK=1 -j $(nproc)\n           sudo make PREFIX=/usr/local install -j $(nproc)\n           cd ..\n           export OpenBLAS_HOME=/usr/local\n@@ -495,6 +499,8 @@ jobs:\n         include:\n         - os: ubuntu-22.04-arm\n           arch: aarch64\n+        - os: ubuntu-24.04-riscv\n+          arch: riscv64\n         - os: macos-15\n           arch: arm64\n         - os: macos-15-intel\n@@ -637,6 +643,10 @@ jobs:\n             artifact_pattern: python-wheels-Linux-aarch64\n             wheel_pattern: \"*cp312*manylinux*_aarch64.whl\"\n \n+          - os: ubuntu-24.04-riscv\n+            artifact_pattern: python-wheels-Linux-riscv64\n+            wheel_pattern: \"*cp312*manylinux*_riscv64.whl\"\n+\n           - os: windows-2022\n             artifact_pattern: python-wheels-Windows-auto64\n             wheel_pattern: \"*cp312*win*amd64.whl\"\n@@ -669,6 +679,15 @@ jobs:\n       - uses: actions/checkout@v5\n         if: env.SKIP_BUILD != 'true'\n \n+      # Public PyPI lacks riscv64 wheels for numpy, pyyaml, sentencepiece, and torch\n+      # (e.g. https://github.com/numpy/numpy/issues/26730); use the RISE index for riscv64.\n+      - name: Configure RISE Python index (riscv64)\n+        if: matrix.os == 'ubuntu-24.04-riscv'\n+        shell: bash\n+        run: |\n+          echo \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple\" >> \"$GITHUB_ENV\"\n+          echo \"PIP_PREFER_BINARY=true\" >> \"$GITHUB_ENV\"\n+\n       - name: Prepare test environment\n         if: env.SKIP_BUILD != 'true'\n         shell: bash\n@@ -828,7 +847,7 @@ jobs:\n       - build-and-test-cpp-x86_64\n       - build-and-test-cpp-x86_64-address_sanitizer\n       - build-and-test-cpp-x86_64-thread_sanitizer\n-      - build-and-test-cpp-arm64\n+      - build-and-test-cpp-arm64-and-riscv64\n       - build-python-wheels\n       - test-python-wheels\n       - test-python314-native-finalizer\n@@ -862,7 +881,7 @@ jobs:\n       - build-and-test-cpp-x86_64\n       - build-and-test-cpp-x86_64-address_sanitizer\n       - build-and-test-cpp-x86_64-thread_sanitizer\n-      - build-and-test-cpp-arm64\n+      - build-and-test-cpp-arm64-and-riscv64\n       - build-python-wheels\n       - test-python-wheels\n       - test-legacy-converters\ndiff --git a/python/tests/test_transformers.py b/python/tests/test_transformers.py\nindex 8b858bb..9c37ee8 100644\n--- a/python/tests/test_transformers.py\n+++ b/python/tests/test_transformers.py\n@@ -1,6 +1,7 @@\n import inspect\n import json\n import os\n+import platform\n import shutil\n \n import numpy as np\n@@ -919,9 +920,10 @@ class TestWhisper:\n             [test_case[\"num_frames\"] for test_case in test_cases],\n         )\n \n+        probs_abs_tol = 1e-2 if platform.machine() == \"riscv64\" else 1e-3\n         for result, test_case in zip(results, test_cases):\n             assert np.sum(result.text_token_probs) == pytest.approx(\n-                test_case[\"expected_text_token_probs_sum\"], abs=1e-3\n+                test_case[\"expected_text_token_probs_sum\"], abs=probs_abs_tol\n             )\n \n             assert result.alignments == [\ndiff --git a/python/tools/prepare_build_environment_linux.sh b/python/tools/prepare_build_environment_linux.sh\nindex 718ab21..a1cc621 100755\n--- a/python/tools/prepare_build_environment_linux.sh\n+++ b/python/tools/prepare_build_environment_linux.sh\n@@ -7,7 +7,13 @@ pip install --upgrade pip\n pip install \"cmake>=4.1\"\n export CMAKE_POLICY_VERSION_MINIMUM=3.5\n \n-if [ \"$CIBW_ARCHS\" == \"aarch64\" ]; then\n+if [ \"$CIBW_ARCHS\" == \"aarch64\" ] || [ \"$CIBW_ARCHS\" == \"riscv64\" ]; then\n+\n+    if [ \"$CIBW_ARCHS\" == \"aarch64\" ]; then\n+        OPENBLAS_TARGET=ARMV8\n+    else\n+        OPENBLAS_TARGET=RISCV64_GENERIC\n+    fi\n \n     OPENBLAS_VERSION=0.3.34\n     curl -L -O https://github.com/OpenMathLib/OpenBLAS/releases/download/v${OPENBLAS_VERSION}/OpenBLAS-${OPENBLAS_VERSION}.tar.gz\n@@ -15,7 +21,7 @@ if [ \"$CIBW_ARCHS\" == \"aarch64\" ]; then\n     cd OpenBLAS-*\n     # NUM_THREADS: maximum value for intra_threads\n     # NUM_PARALLEL: maximum value for inter_threads\n-    make -j$(nproc) TARGET=ARMV8 NO_SHARED=1 BUILD_SINGLE=1 NO_LAPACK=1 ONLY_CBLAS=1 USE_OPENMP=1\n+    make -j$(nproc) TARGET=${OPENBLAS_TARGET} NO_SHARED=1 BUILD_SINGLE=1 NO_LAPACK=1 ONLY_CBLAS=1 USE_OPENMP=1\n     make -j$(nproc) install NO_SHARED=1\n     cd ..\n     rm -r OpenBLAS-*\n@@ -49,7 +55,7 @@ fi\n \n mkdir build-release && cd build-release\n \n-if [ \"$CIBW_ARCHS\" == \"aarch64\" ]; then\n+if [ \"$CIBW_ARCHS\" == \"aarch64\" ] || [ \"$CIBW_ARCHS\" == \"riscv64\" ]; then\n     cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_CLI=OFF -DWITH_MKL=OFF -DOPENMP_RUNTIME=COMP -DCMAKE_PREFIX_PATH=\"/opt/OpenBLAS\" -DWITH_OPENBLAS=ON -DWITH_RUY=ON ..\n else\n     cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=\"-msse4.1\" -DBUILD_CLI=OFF -DWITH_DNNL=ON -DOPENMP_RUNTIME=COMP -DWITH_CUDA=ON -DWITH_CUDNN=OFF -DCUDA_DYNAMIC_LOADING=ON -DCMAKE_CUDA_FLAGS=\"-Xfatbin=-compress-all\" -DCMAKE_CUDA_ARCHITECTURES=\"53-real;60-real;61-real;70-real;75-real;80-real;86;100-real;120-real\" -DWITH_TENSOR_PARALLEL=ON ..\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt 80eb731d, ea1143e2, and a69a4a4e onto base_sha 767f1168 on branch rewrite, wrapping body lines to <= 72 chars and dropping {debug} commit a95cfb75. Kept riscv64 checked out as the approved comparison branch.",
+          "evidence": "All 3 commit trees matched approved trees (3c847154, edfb845f, 92077268); series.mbox sha256 a77e67b6c70fec3b93baf9ebea43384e197e1ece7869c82724720a2f673217dc.",
+          "lesson": "Keeping the 3-commit split (upgrades, cpuinfo fix, riscv64 enablement) satisfies max_commits=3 and all observed OpenNMT/CTranslate2 commit conventions.",
+          "outcome": "adopted",
+          "title": "Cherry-pick 3 non-debug commits on rewrite branch with wrapped messages"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the 3 non-debug commits on base_sha on branch rewrite with wrapped commit messages and verified byte-for-byte tree identity against the approved series.",
+          "why": "Prepare the clean upstream series without the fork-only {debug} commit while adhering to the project's commit conventions."
+        },
+        {
+          "what": "Drafted the upstream PR title and description covering motivation, changes, RISE runner app requirements, QEMU alternative, observed CI durations, PyPI storage footprint, and fork CI verification.",
+          "why": "Satisfy upstream-engagement rules, CONTRIBUTING.md instructions, and maintainer expectations recorded in plan-opennmt--ctranslate2--705-r0."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 11,
+      "failures": [],
+      "history_digest": "512fe8e3e6a6c217f7dded8547a8ba192e2ffcaa5844ce1fb3f818b9f665ed86",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md claimed full fork CI passed across all macOS jobs without noting that PR #1 lacked the full_ci label (skipping macOS jobs and build-and-test-mps) and built only the cp312-* cp314-* PR subset.",
+            "resolution": "Updated text.md Verification and CI durations to state default PR CI without full_ci, note skipped macOS/full_ci-gated jobs, and qualify build-python-wheels duration as PR subset cp312-* cp314-*.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR verification text overstated macOS CI execution and omitted PR wheel subset"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said installing ctranslate2 on riscv64 falls back to compiling from source, whereas PyPI publishes binary wheels only (no sdist), so pip install fails.",
+            "resolution": "Reworded Motivation in text.md to state that PyPI publishes binary wheels only (no sdist), so pip install ctranslate2 fails on linux/riscv64 and requires manual source compilation.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Motivation misstated PyPI sdist fallback behavior"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "CONTRIBUTING.md documents the 50 GB PyPI project storage limit and plan.json noted it should be acknowledged when adding riscv64 wheels.",
+            "resolution": "Added a PyPI storage footprint bullet noting manylinux_2_39_riscv64 produces CPU-only OpenBLAS+Ruy wheels comparable in size to aarch64.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "PyPI 50 GB storage quota from CONTRIBUTING.md not acknowledged"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Verification grouped Linux and Windows x86_64/ARM64 before listing C++ test, wheel build, and wheel test jobs, though Windows x86_64 C++ tests (build-and-test-optional-options) are full_ci-gated.",
+            "resolution": "Deferred as an optional wording note; the sentence already explicitly states that full_ci-gated jobs are skipped on PRs without full_ci.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor phrasing ambiguity on Windows x86_64 C++ test vs wheel jobs in Verification"
+          }
+        ],
+        "round_digests": [
+          "a77e67b6c70fec3b93baf9ebea43384e197e1ece7869c82724720a2f673217dc",
+          "a77e67b6c70fec3b93baf9ebea43384e197e1ece7869c82724720a2f673217dc"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of independent read-only reviewers on series.mbox and text.md. Round 1 (3 reviewers) confirmed series.mbox is clean and identified 2 P1 factual inaccuracies and 1 P2 note in text.md. After fixing all 3 in text.md, Round 2 (2 reviewers) confirmed every Round 1 finding resolved with only 1 optional P2 wording note left.",
+        "text_digest": "475500e3a7450dd36f4d9748cd4a81824292e79aae663fac30e70866f6037dd0"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the 3 approved non-debug commits on base_sha (dropping the fork-only {debug} commit) with wrapped commit messages following OpenNMT/CTranslate2 conventions, drafted the upstream PR title and description, and completed a 2-round review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Commit tree identity for all 3 rewritten commits against approved non-debug commits",
+          "evidence": "git rev-parse matched 3c847154, edfb845f, and 92077268 identically; {debug} commit a95cfb75 excluded.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit conventions and PR text review loop (2 rounds, 5 fresh read-only reviewers)",
+          "evidence": "Round 1 (3 reviewers): series.mbox clean, 2 P1 + 1 P2 in text.md fixed. Round 2 (2 reviewers): all resolved, 1 optional P2 deferred.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r11:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-30T18:32:21.266655+00:00",
+      "revision": 11,
+      "task": "submission_rewrite",
+      "worker_run_id": "52817162624"
+    }
+  },
+  "digests": {
+    "report": "c39a22b26d6827ed37f9f35c07dceb05915c95397eb56571e9c5d124aee5fb8e"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r11-52817162624",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the 3 approved non-debug commits on base_sha (dropping the fork-only {debug} commit) with wrapped commit messages following OpenNMT/CTranslate2 conventions, drafted the upstream PR title and description, and completed a 2-round review loop."
+}
