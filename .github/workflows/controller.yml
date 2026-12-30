@@ -184,6 +184,9 @@ jobs:
       # The actor of the dispatches this workflow makes with the App token,
       # which are not a human launching the controller.
       PORTING_APP_ACTOR: riseproject-dev[bot]
+      # The tick runs its tracking issues in threads: on a free-threaded
+      # build of Python they run in parallel. `uv run` installs it.
+      UV_PYTHON: 3.14t
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
