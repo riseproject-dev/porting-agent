@@ -81,6 +81,14 @@ tools:
     - "*"
   edit:
 mcp-servers:
+  rise-riscv-runner:
+    # Short-lived riscv64 machines on physical boards, reached over SSH. The
+    # token is the one the first pre-agent step obtains for this run.
+    url: "https://riseriscvrunnerappqdvknz9s-mcp.functions.fnc.fr-par.scw.cloud/mcp"
+    headers:
+      Authorization: "Bearer ${{ steps.rise-riscv-runner-token.outputs.token }}"
+    allowed: ["list_configs", "allocate", "status", "keepalive", "release", "list_machines"]
+    required: true
   pi-web-access:
     # Docker Hub's node image, by digest, through Google's pull-through
     # mirror: Docker Hub limits anonymous pulls per address, and runners that
@@ -151,6 +159,28 @@ pre-agent-steps:
     uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
     with:
       platforms: riscv64
+  # The RISE RISC-V Runners service accepts the OIDC token of a run whose
+  # repository has its GitHub App installed: no secret is stored here. The
+  # access token lasts six hours, longer than a job.
+  - name: Get a RISE RISC-V Runners access token
+    id: rise-riscv-runner-token
+    env:
+      MCP_URL: https://riseriscvrunnerappqdvknz9s-mcp.functions.fnc.fr-par.scw.cloud
+    run: |
+      set -euo pipefail
+      oidc=$(curl -fsS --retry 3 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+        "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$MCP_URL/mcp" | jq -er .value)
+      echo "::add-mask::$oidc"
+      answer=$(curl -sS --retry 3 "$MCP_URL/oauth/token" \
+        --data-urlencode grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
+        --data-urlencode "assertion=$oidc")
+      token=$(jq -r '.access_token // empty' <<<"$answer")
+      if [ -z "$token" ]; then
+        echo "::error::no RISE RISC-V Runners token: $(jq -r '.error_description // .error // "unreadable answer"' <<<"$answer")"
+        exit 1
+      fi
+      echo "::add-mask::$token"
+      echo "token=$token" >> "$GITHUB_OUTPUT"
   - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
     with:
       enable-cache: false

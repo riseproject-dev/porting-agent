@@ -174,6 +174,23 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         ):
             self.assertNotIn("RISEPROJECT_APP_PRIVATE_KEY", str(trusted_boundary))
 
+    def test_riscv_runner_token_comes_from_the_run_identity(self):
+        for name in ("planner", "worker"):
+            authored = source(name)
+            server = authored["mcp-servers"]["rise-riscv-runner"]
+            step = next(s for s in authored["pre-agent-steps"]
+                        if s.get("id") == "rise-riscv-runner-token")
+            self.assertEqual(server["url"], step["env"]["MCP_URL"] + "/mcp")
+            self.assertEqual(
+                server["headers"]["Authorization"],
+                "Bearer ${{ steps.rise-riscv-runner-token.outputs.token }}",
+            )
+            self.assertEqual(authored["permissions"]["id-token"], "write")
+            self.assertIn("audience=$MCP_URL/mcp", step["run"])
+            self.assertIn("set -euo pipefail", step["run"])
+            self.assertNotIn("secrets.", step["run"])
+            self.assertNotIn("GITHUB_ENV", step["run"])
+
     def test_completeness_gate_and_result_resolution_are_trusted(self):
         planner = source("planner")
         pre_steps = planner["jobs"]["safe_outputs"]["pre-steps"]
