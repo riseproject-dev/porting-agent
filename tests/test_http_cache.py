@@ -109,6 +109,21 @@ class CacheCase(unittest.TestCase):
         return [h.get("If-None-Match") for _p, h in self.server.requests]
 
 
+class TestConnections(CacheCase):
+    def test_a_session_keeps_one_connection_per_issue_thread(self):
+        from pipeline import tick
+        self.assertEqual(tick.ISSUE_THREADS, collect.READ_THREADS)
+        cached = collect._cached_session(self.path)
+        self.addCleanup(cached.close)
+        for session in (cached, collect._Session()):
+            for url in (collect.API + "/repos/o/r", "https://pypi.org/pypi/x/json",
+                        "http://127.0.0.1:1/x"):
+                with self.subTest(session=type(session).__name__, url=url):
+                    self.assertEqual(session.get_adapter(url)._pool_maxsize,
+                                     collect.READ_THREADS)
+        self.assertIsInstance(cached.get_adapter(collect.API + "/x"), collect._GitHubAdapter)
+
+
 class TestRevalidation(CacheCase):
     def test_a_second_read_is_conditional_and_a_304_returns_the_cached_body(self):
         api = self.api()

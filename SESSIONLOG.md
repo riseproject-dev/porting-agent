@@ -498,3 +498,4 @@ One bullet per commit, oldest first: what changed and how.
 - The request form no longer prefills the issue title with `[upstreaming] `, and the contract test no longer checks for it.
 - A fork workflow that must be disabled and that GitHub has not registered yet no longer blocks provisioning: it is recorded in `workflows_to_disable` and a later tick disables it once GitHub lists it (effect `disable_workflows`), and the Actions switch is reapplied only when GitHub lists no workflow at all.
 - The tick job of the Controller runs on a free-threaded build of Python (`UV_PYTHON: 3.14t` in `controller.yml`), so the threads of the tracking issues run in parallel.
+- The sessions that read GitHub keep 16 connections to a host instead of 10 (`collect.READ_THREADS`, which is also the number of issue threads), so no thread of a tick has to open a connection for each read.

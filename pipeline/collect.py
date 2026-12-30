@@ -161,6 +161,12 @@ def _redacted_url(url: str) -> str:
         [(k, "***") for k, _ in query], safe="*")).geturl()
 
 
+# The threads that read GitHub at once (the tracking issues of a tick). A
+# session keeps this many connections to a host, one per thread: a thread
+# that finds none opens another, with its TLS handshake, and drops it after.
+READ_THREADS = 16
+
+
 class _ArtifactRedirect:
     """Follow GitHub's artifact redirect without leaking its bearer token.
     ``requests`` calls ``rebuild_auth`` for every redirect it follows; it also
@@ -169,6 +175,8 @@ class _ArtifactRedirect:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for scheme in ("https://", "http://"):
+            self.mount(scheme, HTTPAdapter(pool_maxsize=READ_THREADS))
         self.hooks["response"].append(_log_answer)
 
     def rebuild_auth(self, prepared_request, response):
@@ -496,7 +504,7 @@ def _cached_session(path: str) -> requests.Session:
             expire_after=0, always_revalidate=True, cache_control=False, stale_if_error=False,
             allowable_methods=("GET",), allowable_codes=(200,), filter_fn=_storable,
             ignored_parameters=_SECRET_PARAMETERS)
-        session.mount(API + "/", _GitHubAdapter(session.cache))
+        session.mount(API + "/", _GitHubAdapter(session.cache, pool_maxsize=READ_THREADS))
         return session
     for attempt in (0, 1):
         session = None

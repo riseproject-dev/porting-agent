@@ -101,7 +101,7 @@ A verified plan admits development, parks, or closes a contribution. A rejected 
 A tick has three steps (`tick._run`):
 
 1. Load the policy and the committed state.
-2. Tick every tracking issue: the issues that carry the `upstreaming-request` label, and the issues that track a contribution. A thread pool runs `tick.tick_issue` for each, sixteen at a time. The Controller runs the tick on a free-threaded build of Python (`UV_PYTHON: 3.14t`), so the threads run in parallel.
+2. Tick every tracking issue: the issues that carry the `upstreaming-request` label, and the issues that track a contribution. A thread pool runs `tick.tick_issue` for each, sixteen at a time. The Controller runs the tick on a free-threaded build of Python (`UV_PYTHON: 3.14t`), so the threads run in parallel. Each session keeps one connection per thread to a host (`collect.READ_THREADS`).
 3. Commit the files of `.state/` that changed, and push them. This step knows nothing of the issues.
 
 ## One tracking issue at a time

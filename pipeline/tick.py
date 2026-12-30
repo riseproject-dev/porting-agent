@@ -2864,7 +2864,7 @@ def durable(api: collect.Api, root: Path) -> bool:
 # One tracking issue
 
 # The tracking issues ticked at once.
-ISSUE_THREADS = 16
+ISSUE_THREADS = collect.READ_THREADS
 # The run of a task that is no longer requested is read for its late Result
 # this long after its task file was recorded.
 LATE_RESULTS = timedelta(days=3)
