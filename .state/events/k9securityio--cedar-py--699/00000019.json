@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-30T12:37:05.899561+00:00",
+  "cause": {
+    "id": "reminder-5",
+    "type": "tick"
+  },
+  "contribution_id": "k9securityio--cedar-py/699",
+  "details": {
+    "bound_to": {
+      "head": "3d86a040cb733cfaf9b3a042f0961856c254a9b1",
+      "revision": 5
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T12:31:12.130154+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52750541235
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {}
+}
