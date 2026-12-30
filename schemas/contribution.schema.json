@@ -248,6 +248,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "archived": {
+          "description": "Whether the item of the tracking issue is archived on the organization project. While it is, the controller only reads whether it still is.",
+          "type": "boolean"
         }
       }
     },

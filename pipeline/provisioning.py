@@ -1105,9 +1105,11 @@ def yields(record: dict, others, policy: dict) -> bool:
     """Whether an older request in ``others`` that is due may take the fork
     of ``record``: the tick provisions every tracking issue on its own, and
     two requests never set up the same fork at once. The younger one is
-    provisioned once the older left `queued.provisioning`."""
+    provisioned once the older left `queued.provisioning`. A request whose
+    tracking issue is archived is not provisioned, so none waits for it."""
     names = {name.lower() for name in fork_names(record)}
-    return any(refusal(other, policy) is None and _due_order(other) < _due_order(record)
+    return any(not other["tracking_issue"].get("archived")
+               and refusal(other, policy) is None and _due_order(other) < _due_order(record)
                and names & {name.lower() for name in fork_names(other)} for other in others)
 
 

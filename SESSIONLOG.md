@@ -500,3 +500,4 @@ One bullet per commit, oldest first: what changed and how.
 - The tick job of the Controller runs on a free-threaded build of Python (`UV_PYTHON: 3.14t` in `controller.yml`), so the threads of the tracking issues run in parallel.
 - The sessions that read GitHub keep 16 connections to a host instead of 10 (`collect.READ_THREADS`, which is also the number of issue threads), so no thread of a tick has to open a connection for each read.
 - The canonical title of issue #1 in `pipeline/canary.py`, its fixture and the test issues no longer carry the `[upstreaming] ` prefix.
+- A tracking issue whose item is archived on the organization project is suspended: a tick reads only whether it still is (`tick.record_archived`), records it as `tracking_issue.archived`, and resumes the contribution once it is unarchived.

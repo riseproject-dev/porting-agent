@@ -43,6 +43,8 @@ The controller follows a renamed or transferred repository. A missing or renamed
 
 The controller owns tracking-issue and project status. It maps queued work to `Todo`, planning and development to `In progress`, handoff, upstream review, and a tracked upstream PR to `In review`, and completed work to `Done`; parked or abandoned issues use `Not planned`. On the project, a parked issue is `Parked` and an abandoned one keeps its project status. A contribution that tracks an upstream PR for accounting is `In Review` there, and `Waiting for Human` once that PR is closed without a merge, like every wait for a human. Do not edit these fields manually.
 
+To suspend a contribution without ending it, archive its item on the project; unarchive the item to resume it. [Archived issues]({{ '/state-machine/engine/' | relative_url }}#archived-issues) describes what stops.
+
 Removing the intake label withdraws an unstarted request only. Once work exists, abandon it instead:
 
 ```text

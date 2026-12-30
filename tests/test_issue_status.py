@@ -436,6 +436,13 @@ class TestProjectBoard(unittest.TestCase):
         self.assertEqual((receipts[0]["project_item_id"], receipts[0]["board_result"]),
                          ("item-12", "unchanged"))
 
+    def test_the_status_of_an_archived_item_is_not_written(self):
+        github = FakeGitHub([issue_object(12)], board={12: "Todo"})
+        item = github.item
+        github.item = lambda number: {**item(number), "isArchived": True}
+        receipts, _ = run([rec("upstream_review", "waiting_ci_or_review")], github)
+        self.assertEqual((receipts[0]["board_result"], github.board_writes()), ("archived", []))
+
     def test_released_is_done_parked_is_parked_and_closed_keeps_the_status(self):
         github = FakeGitHub([issue_object(12, "Done", state="closed")], board={12: "In Review"})
         run([rec("released", "idle")], github)

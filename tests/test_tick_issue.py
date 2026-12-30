@@ -184,6 +184,40 @@ class TestOneRead(IssueCase):
         # From then on it is read, once, and nothing is added or recorded.
         self.assertEqual(self.project_tick(record), ([issue_status.BOARD_ITEM_QUERY], record))
 
+    def test_of_an_archived_issue_only_the_project_item_is_read_until_it_is_unarchived(self):
+        named = {"id": 5000, "number": 12, "project_item_id": "PVTI_1"}
+        item = [issue_status.BOARD_ITEM_QUERY]
+        for name, fields in {**STATES, "closed": {"phase": "closed", "activity": "idle"}}.items():
+            with self.subTest(state=name):
+                self.github = GitHub()
+                self.github.item["isArchived"] = True
+                first = self.record(tracking_issue=named, **fields)
+                for before in (first, {**first, "tracking_issue": {**named, "archived": True}}):
+                    self.github.urls.clear()
+                    queries, record = self.project_tick(before)
+                    self.assertEqual((queries, len(self.github.urls)), (item, 1))
+                    self.assertEqual(record, {**first, "tracking_issue": {**named,
+                                                                          "archived": True}})
+        self.github = GitHub()
+        first = self.record(activity="waiting_ci", tracking_issue={**named, "archived": True})
+        queries, record = self.project_tick(first)
+        self.assertEqual(queries, item)
+        self.assertIn(f"https://api.github.com/repos/{CONTROL_REPO}/issues/12", self.github.urls)
+        self.assertEqual(record["tracking_issue"], {**named, "archived": False})
+        self.assertEqual(record["revision"], first["revision"])
+
+    def test_an_archived_issue_stays_so_while_its_item_cannot_be_read(self):
+        def respond(url, **_kwargs):
+            self.github.urls.append(url)
+            return Response(body=b"{}", status=502)
+        record = self.record(tracking_issue={"id": 5000, "number": 12, "archived": True,
+                                             "project_item_id": "PVTI_1"})
+        t = self.tick_of(record, api=collect.Api("t", session=Session(respond)))
+        with contextlib.redirect_stderr(io.StringIO()):
+            report = tick_module.tick_issue(t, 12)
+        self.assertEqual((report["archived_issues"], report["written"]), ([12], []))
+        self.assertEqual({u.rsplit("/", 1)[1] for u in self.github.urls}, {"graphql"})
+
     def test_github_down_skips_the_issue(self):
         self.github.fail = {"/issues/12"}
         with contextlib.redirect_stderr(io.StringIO()):

@@ -106,6 +106,8 @@ A tick has three steps (`tick._run`):
 
 ## One tracking issue at a time
 
+The tick first reads whether the issue is [archived on the project](#archived-issues), and does nothing else for one that is.
+
 One thread does everything for one tracking issue, in this order, and nothing passes from one issue to another. Intake and provisioning read the records of the other contributions as they were committed.
 
 1. **Read.** Everything the issue needs is read from GitHub: the issue and its comments, the runs and Results of its tasks, the branch, the CI, the pull requests, and its item on the organization project (`tick.read_issue`).
@@ -167,6 +169,14 @@ The issue footer links the tracking issue, fork, pull requests, and status page.
 The organization project mirrors lifecycle progress, including human waits and submission readiness. It is informational; the state record remains authoritative.
 
 The ids of the project, of its `Status` field and of the options are read once per tick, for all issues (`issue_status.read_board`). The record of the contribution names the item of its issue (`tracking_issue.project_item_id`), and the first step reads the current status of that item. An issue whose record names no item, or one that is gone, is added to the project, which returns the item it already has if there is one, and the id is recorded. A status changed by hand is set back by the next tick.
+
+### Archived issues
+
+Archiving the item of a tracking issue on the organization project suspends its contribution. Each tick then makes one read for the issue, of whether the item is still archived, and nothing else: the tracking issue, the development PR, the upstream PR, the CI and the task runs are not read, commands are not applied, no task is launched, and nothing is written to GitHub. A planner or worker run that is already going is not cancelled.
+
+The record holds this as `tracking_issue.archived`. It is not a lifecycle state: phase, activity and revision do not change. The first tick after the item is unarchived sets it to `false` and does everything it does for any other issue, including the commands posted and the Results produced in the meantime. A Result whose artifact expired by then is recovered as a lost one.
+
+When the item cannot be read, the recorded value holds. A record that names no project item is never archived, and an item deleted from the project counts as unarchived.
 
 ### Closed tracking issues
 

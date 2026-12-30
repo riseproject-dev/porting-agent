@@ -28,6 +28,9 @@ submission package is posted and a human has to open the upstream PR. It is set 
 GraphQL API with the same token (organization projects write): a tracking
 issue that is not an item of the project yet is added to it, and a status the
 project's own workflows or a human moved is set back by the next tick.
+
+An item archived on the project suspends its tracking issue (``archived``):
+the tick reads nothing else of it and writes nothing to it.
 """
 from __future__ import annotations
 
@@ -272,6 +275,7 @@ query($item: ID!) {
   node(id: $item) {
     ... on ProjectV2Item {
       id
+      isArchived
       fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
     }
   }
@@ -284,6 +288,7 @@ mutation($project: ID!, $content: ID!) {
   addProjectV2ItemById(input: {projectId: $project, contentId: $content}) {
     item {
       id
+      isArchived
       fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
     }
   }
@@ -338,6 +343,17 @@ def read_board_item(api, record: dict) -> dict | None:
         return None
 
 
+def archived(api, record: dict) -> bool:
+    """Whether the item of the tracking issue is archived on the project. What
+    the record says (`tracking_issue.archived`) holds while the item cannot be
+    read, and an issue whose record names no item is not archived."""
+    try:
+        item = read_board_item(api, record)
+    except StatusError:
+        return bool(record["tracking_issue"].get("archived"))
+    return bool((item or {}).get("isArchived"))
+
+
 def board_status(record: dict) -> str | None:
     """The project status ``record`` maps to; ``None`` keeps the current one."""
     return board_status_of_state(f"{record['phase']}.{record['activity']}")
@@ -377,6 +393,10 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
                 if not item.get("id"):
                     raise StatusError("the added project item has no id")
             receipt["project_item_id"] = item["id"]
+            if item.get("isArchived"):
+                # GitHub refuses a write to it; the next tick records it.
+                receipt["board_result"] = "archived"
+                continue
             current = (item.get("fieldValueByName") or {}).get("name")
             receipt["board_current"] = current
             if str(current or "").casefold() == status.casefold():

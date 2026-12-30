@@ -325,6 +325,9 @@ class TestReconcilerPass(unittest.TestCase):
         self.assertEqual(provisioning.run(api, [young], OPEN, self.fail, others=[old]), {})
         self.assertEqual(api.writes, [])
         self.assertFalse(provisioning.yields(old, [young], OPEN))
+        # An archived request is not provisioned: none waits for it.
+        archived = {**old, "tracking_issue": {**old["tracking_issue"], "archived": True}}
+        self.assertFalse(provisioning.yields(young, [archived], OPEN))
 
     def test_the_tick_takes_its_credentials_out_of_the_environment(self):
         source = (ROOT / "pipeline/tick.py").read_text()
