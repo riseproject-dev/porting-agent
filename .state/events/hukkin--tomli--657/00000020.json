@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-30T11:52:58.615069+00:00",
+  "cause": {
+    "id": "reminder-3",
+    "type": "tick"
+  },
+  "contribution_id": "hukkin--tomli/657",
+  "details": {
+    "bound_to": {
+      "head": "7a7af5c3c2f20095e916014e88a43eaee655a540",
+      "revision": 3
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "mismatch": null,
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/657#issuecomment-8092315424",
+    "pending_human_action": "open_upstream_pr",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T11:50:24.205959+00:00",
+    "submitter": "luhenry",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52743158256
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}
