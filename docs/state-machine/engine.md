@@ -108,7 +108,7 @@ A tick has three steps (`tick._run`):
 
 One thread does everything for one tracking issue, in this order, and nothing passes from one issue to another. Intake and provisioning read the records of the other contributions as they were committed.
 
-1. **Read.** Everything the issue needs is read from GitHub: the issue and its comments, the runs and Results of its tasks, the branch, the CI, and the pull requests (`tick.read_issue`). The answers are saved as `.state/github/issue-<number>.json`.
+1. **Read.** Everything the issue needs is read from GitHub: the issue and its comments, the runs and Results of its tasks, the branch, the CI, the pull requests, and its item on the organization project (`tick.read_issue`, `tick.read_board_item`). The answers are saved as `.state/github/issue-<number>.json`.
 2. **Project** the committed state onto the issue, when it is the state of `origin/main`.
 3. **Fold** the Results and the observations into the state.
 4. **Act.** Make the remote effects that are due in the state just folded.
@@ -165,6 +165,8 @@ The issue footer links the tracking issue, fork, pull requests, and status page.
 ### Project status
 
 The organization project mirrors lifecycle progress, including human waits and submission readiness. It is informational; the state record remains authoritative.
+
+The ids of the project, of its `Status` field and of the options are read once per tick, for all issues (`issue_status.read_board`). The first step of each issue reads its own item and current status, which is saved as `board_item` in `.state/github/issue-<number>.json`. A status changed by hand is set back by the next tick.
 
 ### Closed tracking issues
 

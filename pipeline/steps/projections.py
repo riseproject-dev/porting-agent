@@ -61,10 +61,11 @@ def _guarded(name: str, call) -> dict:
 
 
 def project(root: Path, record: dict, status: github_status.Status, issue: dict | None,
-            repository: issue_status.Repository) -> dict[str, dict]:
+            repository: issue_status.Repository,
+            board_item: dict | issue_status.StatusError | None) -> dict[str, dict]:
     """Every projection of the committed state of ``record`` onto its
     tracking issue ``issue``, in order. What the tick read already
-    (``status``) is not read again."""
+    (``status``, ``board_item``) is not read again."""
     url, token, number = run_url(), status.token, record["tracking_issue"]["number"]
     return {
         "command_reactions": _guarded("command_reactions", lambda: command_reactions.publish(
@@ -74,7 +75,8 @@ def project(root: Path, record: dict, status: github_status.Status, issue: dict 
             reader=status)),
         "issue_status": _guarded("issue_status", lambda: issue_status.project(
             root, issue_status.Api(token), emit=lambda text: LOG.warning("%s", text),
-            records=[record], repository=repository, listed={number: dict(issue)} if issue else {})),
+            records=[record], repository=repository, listed={number: dict(issue)} if issue else {},
+            items={number: board_item})),
         "command_feedback": _guarded("command_feedback", lambda: command_feedback.publish(
             root, token, issue=number, reader=status)),
     }

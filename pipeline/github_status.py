@@ -22,7 +22,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from pipeline import collect
+from pipeline import collect, issue_status
 from pipeline.common import FORK_ORG
 from pipeline.state import SECRET_PATTERNS
 
@@ -114,16 +114,20 @@ class Status(collect.Api):
         """Ask GitHub again for everything: it was written to."""
         self._answers.clear()
 
-    def record(self, number: int, issue: dict | None, settled_runs: set[str]) -> dict:
+    def record(self, number: int, issue: dict | None, settled_runs: set[str],
+               board_item: dict | issue_status.StatusError | None = None) -> dict:
         """The state record of everything read so far. ``issue`` is the
         tracking issue (``None`` when it was deleted, or not read because its
-        contribution ended) and ``settled_runs``
-        the ids of the task runs no later tick has to read."""
+        contribution ended), ``settled_runs`` the ids of the task runs no
+        later tick has to read, and ``board_item`` the issue on the project
+        (``issue_status.read_board_item``), or why it could not be read."""
+        if isinstance(board_item, issue_status.StatusError):
+            board_item = {"error": board_item.code or "unreadable"}
         reads: dict[str, Any] = {}
         for (url, _version), answer in self._answers.items():
             path = url.removeprefix(self.base)
             reads[path] = {"error": answer.status or "unreadable"} \
                 if isinstance(answer, collect.CollectError) else {"body": _saved(path, answer[0])}
         return {"schema_version": 1, "status_id": status_id(number), "issue_number": number,
-                "issue": slim(issue), "reads": reads,
+                "issue": slim(issue), "board_item": board_item, "reads": reads,
                 "settled_runs": sorted(settled_runs, key=int)}

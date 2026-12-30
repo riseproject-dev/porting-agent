@@ -2991,6 +2991,20 @@ def read_issue(t: Tick, status: github_status.Status, number: int, snap: Snapsho
     return inputs
 
 
+def read_board_item(t: Tick, number: int, snap: Snapshot
+                    ) -> dict | issue_status.StatusError | None:
+    """The tracking issue on the organization project, a part of the first
+    step, or the error of its read, which only keeps the project status from
+    being set. ``None`` when no contribution sets it."""
+    if all(issue_status.board_status(c) is None for c in snap.contributions.values()):
+        return None
+    try:
+        return issue_status.read_board_item(issue_status.Api(t.api.token), number)
+    except issue_status.StatusError as error:
+        LOG.warning("issue #%d: its project item could not be read: %s", number, error)
+        return error
+
+
 def remote_effects(t: Tick, status: github_status.Status, snap: Snapshot, others: list[dict],
                    report: dict) -> Act:
     """The ``act`` of ``tick``: create the fork and the development branch of
@@ -3065,11 +3079,12 @@ def tick_issue(t: Tick, number: int) -> dict[str, Any]:
             report["skipped_issues"] = [{"issue": number, "message": isolation.clean_text(error)}]
             return report
         issue = inputs["tracking_issues"].get(number)
-        save([(github_status.KIND, status.record(number, issue, settled))])
+        board_item = read_board_item(t, number, snap)
+        save([(github_status.KIND, status.record(number, issue, settled, board_item))])
         if t.durable:
             report["projections"] = [
                 {"issue": number, **projections.project(t.root, record, status, issue,
-                                                        t.repository)}
+                                                        t.repository, board_item)}
                 for record in snap.contributions.values()]
         output = tick(status, snap, policy=t.policy, now=t.now, others=others,
                       run_id=os.environ.get("GITHUB_RUN_ID"), pipeline=t.pipeline,

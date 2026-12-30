@@ -236,6 +236,7 @@ class TestTheTickCommits(CommitCase):
                 mock.patch("pipeline.tick.inventory.collect_publications", return_value=set()), \
                 mock.patch("pipeline.issue_status.labeled_issues", return_value={}), \
                 mock.patch("pipeline.issue_status.read_repository", return_value=None), \
+                mock.patch("pipeline.issue_status.read_board_item", return_value=None), \
                 mock.patch("pipeline.observe_ci.read_ahead"), \
                 mock.patch("pipeline.conversation.read"), \
                 mock.patch("pipeline.collect.tracking_issues", return_value={}), \
@@ -290,7 +291,7 @@ class TestProjections(unittest.TestCase):
                 mock.patch("pipeline.issue_status.project", side_effect=collect.DryRun("POST x")), \
                 mock.patch("pipeline.command_feedback.publish", return_value=[]):
             out = projections.project(
-                Path("."), contribution(), mock.Mock(token="t"), None, None)
+                Path("."), contribution(), mock.Mock(token="t"), None, None, None)
         self.assertEqual(list(out), ["command_reactions", "status_ledger", "issue_status",
                                      "command_feedback"])
         self.assertEqual(out["command_reactions"], {"failed": "RuntimeError: down"})

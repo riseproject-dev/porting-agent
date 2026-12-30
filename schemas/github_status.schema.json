@@ -5,12 +5,34 @@
   "description": "What GitHub answered about one tracking issue at the last tick that read it. Untrusted data.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "status_id", "issue_number", "issue", "reads", "settled_runs"],
+  "required": ["schema_version", "status_id", "issue_number", "issue", "board_item", "reads", "settled_runs"],
   "properties": {
     "schema_version": {"const": 1},
     "status_id": {"type": "string", "pattern": "^issue-[1-9][0-9]*$"},
     "issue_number": {"type": "integer", "minimum": 1},
     "issue": {"type": ["object", "null"]},
+    "board_item": {
+      "description": "The issue on the organization project; null when it was deleted or its project status is not set by the pipeline.",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["issue_id", "id", "status"],
+          "properties": {
+            "issue_id": {"type": "string"},
+            "id": {"type": ["string", "null"]},
+            "status": {"type": ["string", "null"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["error"],
+          "properties": {"error": {"type": ["integer", "string"]}}
+        }
+      ]
+    },
     "reads": {
       "type": "object",
       "description": "The answer to each read, by API path.",

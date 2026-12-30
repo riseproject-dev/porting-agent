@@ -100,10 +100,6 @@ BOARD_STATE_NAMES = {
     # to open the upstream PR from it.
     "handoff.waiting_upstream_pr": BOARD_WAITING_FOR_SUBMISSION,
 }
-# Items of the project read per tick (pages of 100), and tracking issues added
-# to it per tick.
-BOARD_PAGES = 10
-BOARD_ADDS = 20
 
 
 class StatusError(Exception):
@@ -274,16 +270,25 @@ def label_names(issue: dict) -> set[str]:
 
 
 BOARD_QUERY = """
-query($owner: String!, $number: Int!, $cursor: String) {
+query($owner: String!, $number: Int!) {
   organization(login: $owner) {
     projectV2(number: $number) {
       id
       field(name: "FIELD") { ... on ProjectV2SingleSelectField { id options { id name } } }
-      items(first: 100, after: $cursor) {
-        pageInfo { hasNextPage endCursor }
+    }
+  }
+}
+""".replace("FIELD", BOARD_FIELD)
+
+BOARD_ITEM_QUERY = """
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    issue(number: $number) {
+      id
+      projectItems(first: 50) {
         nodes {
           id
-          content { ... on Issue { number repository { nameWithOwner } } }
+          project { number owner { ... on Organization { login } } }
           fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
         }
       }
@@ -291,12 +296,6 @@ query($owner: String!, $number: Int!, $cursor: String) {
   }
 }
 """.replace("FIELD", BOARD_FIELD)
-
-BOARD_ISSUE_QUERY = """
-query($owner: String!, $name: String!, $number: Int!) {
-  repository(owner: $owner, name: $name) { issue(number: $number) { id } }
-}
-"""
 
 BOARD_ADD = """
 mutation($project: ID!, $content: ID!) {
@@ -314,96 +313,104 @@ mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
 """
 
 
-def read_board(api) -> tuple[str, str, dict[str, str], dict[int, dict]]:
-    """The project id, the id of its status field, the option id of each
-    status name (case-folded), and the item of each issue of the control
-    repository by number: ``{"id", "status"}``."""
-    items: dict[int, dict] = {}
-    cursor = project_id = field_id = None
-    options: dict[str, str] = {}
-    for _ in range(BOARD_PAGES):
-        data = api.graphql(BOARD_QUERY, {"owner": BOARD_OWNER, "number": BOARD_NUMBER,
-                                         "cursor": cursor})
-        board = (data.get("organization") or {}).get("projectV2")
-        if not isinstance(board, dict):
-            raise StatusError(f"the project {BOARD_OWNER}#{BOARD_NUMBER} is not readable")
-        field = board.get("field")
-        if not isinstance(field, dict) or not field.get("id"):
-            raise StatusError(f"the project has no single select field {BOARD_FIELD!r}")
-        project_id, field_id = board["id"], field["id"]
-        options = {str(o.get("name")).casefold(): o.get("id") for o in field.get("options") or []
-                   if isinstance(o, dict)}
-        page = board.get("items") or {}
-        for node in page.get("nodes") or []:
-            content = (node or {}).get("content") or {}
-            repository = str((content.get("repository") or {}).get("nameWithOwner", ""))
-            if repository.casefold() == CONTROL_REPO.casefold() and isinstance(content.get("number"), int):
-                items[content["number"]] = {"id": node["id"],
-                                            "status": (node.get("fieldValueByName") or {}).get("name")}
-        info = page.get("pageInfo") or {}
-        if not info.get("hasNextPage"):
-            break
-        cursor = info.get("endCursor")
-    return project_id, field_id, options, items
+@dataclass(frozen=True)
+class Board:
+    """The ids a write to the project needs: of the project, of its status
+    field, and of the option of each status name (case-folded)."""
+
+    project_id: str
+    field_id: str
+    options: dict[str, str]
+
+
+def read_board(api) -> Board:
+    data = api.graphql(BOARD_QUERY, {"owner": BOARD_OWNER, "number": BOARD_NUMBER})
+    board = (data.get("organization") or {}).get("projectV2")
+    if not isinstance(board, dict):
+        raise StatusError(f"the project {BOARD_OWNER}#{BOARD_NUMBER} is not readable")
+    field = board.get("field")
+    if not isinstance(field, dict) or not field.get("id"):
+        raise StatusError(f"the project has no single select field {BOARD_FIELD!r}")
+    return Board(board["id"], field["id"], {
+        str(o.get("name")).casefold(): o.get("id") for o in field.get("options") or []
+        if isinstance(o, dict)})
+
+
+def read_board_item(api, number: int) -> dict | None:
+    """The tracking issue ``number`` on the project: ``{"issue_id", "id",
+    "status"}``, with ``id`` and ``status`` ``None`` when it is not an item
+    of it, or ``None`` when the issue was deleted."""
+    owner, name = CONTROL_REPO.split("/", 1)
+    try:
+        issue = (api.graphql(BOARD_ITEM_QUERY, {"owner": owner, "name": name, "number": number})
+                 .get("repository") or {}).get("issue")
+    except StatusError as error:
+        if not error.not_found:
+            raise
+        issue = None
+    if not isinstance(issue, dict) or not issue.get("id"):
+        return None
+    for node in (issue.get("projectItems") or {}).get("nodes") or []:
+        project = (node or {}).get("project") or {}
+        if project.get("number") == BOARD_NUMBER and str(
+                (project.get("owner") or {}).get("login")).casefold() == BOARD_OWNER.casefold():
+            return {"issue_id": issue["id"], "id": node["id"],
+                    "status": (node.get("fieldValueByName") or {}).get("name")}
+    return {"issue_id": issue["id"], "id": None, "status": None}
+
+
+def board_status(record: dict) -> str | None:
+    """The project status ``record`` maps to; ``None`` keeps the current one."""
+    return board_status_of_state(f"{record['phase']}.{record['activity']}")
 
 
 def project_board(records: list[dict], receipts: list[dict], api, warn,
-                  repository: Repository | None = None) -> None:
+                  repository: Repository | None = None,
+                  items: dict[int, dict | StatusError | None] | None = None) -> None:
     """Bring the project status of every tracking issue to the one its phase
-    maps to, adding the issue to the project when it is not an item yet. Each
-    receipt gets `board_desired`, `board_current` and `board_result`."""
+    maps to, adding the issue to the project when it is not an item yet.
+    ``items`` are the ones the caller read (``read_board_item``), by issue.
+    Each receipt gets `board_desired`, `board_current` and `board_result`."""
     try:
-        project_id, field_id, options, items = \
-            read_board(api) if repository is None else _known(repository.board)
+        board = read_board(api) if repository is None else _known(repository.board)
     except StatusError as error:
         warn(f"the project could not be read ({error}); retried next tick")
         for receipt in receipts:
             receipt["board_result"] = "unread"
         return
-    owner, name = CONTROL_REPO.split("/", 1)
-    adds = 0
+    items = items or {}
     for record, receipt in zip(records, receipts):
         number = record["tracking_issue"]["number"]
-        status = board_status_of_state(f"{record['phase']}.{record['activity']}")
-        item = items.get(number)
-        receipt.update(board_desired=status, board_current=item["status"] if item else None)
+        status = board_status(record)
+        receipt.update(board_desired=status, board_current=None)
         if status is None:
             receipt["board_result"] = "kept"
             continue
-        if item and str(item["status"] or "").casefold() == status.casefold():
-            receipt["board_result"] = "unchanged"
-            continue
-        option = options.get(status.casefold())
-        if option is None:
-            warn(f"issue #{number}: the project has no status {status!r}")
-            receipt["board_result"] = "unknown_status"
-            continue
         try:
+            item = _known(items[number]) if number in items else read_board_item(api, number)
             if item is None:
-                if adds >= BOARD_ADDS:
-                    receipt["board_result"] = "deferred"
-                    continue
-                adds += 1
-                try:
-                    issue = (api.graphql(BOARD_ISSUE_QUERY, {"owner": owner, "name": name,
-                                                             "number": number})
-                             .get("repository") or {}).get("issue")
-                except StatusError as error:
-                    if not error.not_found:
-                        raise
-                    issue = None
-                if not isinstance(issue, dict) or not issue.get("id"):
-                    # Deleted by its owner: nothing is added.
-                    receipt["board_result"] = "issue_deleted"
-                    continue
-                added = api.graphql(BOARD_ADD, {"project": project_id, "content": issue["id"]})
+                # Deleted by its owner: nothing is added.
+                receipt["board_result"] = "issue_deleted"
+                continue
+            receipt["board_current"] = item["status"]
+            if str(item["status"] or "").casefold() == status.casefold():
+                receipt["board_result"] = "unchanged"
+                continue
+            option = board.options.get(status.casefold())
+            if option is None:
+                warn(f"issue #{number}: the project has no status {status!r}")
+                receipt["board_result"] = "unknown_status"
+                continue
+            item_id = item["id"]
+            if item_id is None:
+                added = api.graphql(BOARD_ADD, {"project": board.project_id,
+                                                "content": item["issue_id"]})
                 item_id = ((added.get("addProjectV2ItemById") or {}).get("item") or {}).get("id")
                 if not item_id:
                     raise StatusError("the added project item has no id")
-                item = {"id": item_id, "status": None}
                 receipt["board_added"] = True
-            api.graphql(BOARD_SET, {"project": project_id, "item": item["id"],
-                                    "field": field_id, "option": option})
+            api.graphql(BOARD_SET, {"project": board.project_id, "item": item_id,
+                                    "field": board.field_id, "option": option})
             receipt["board_result"] = "status_set"
         except StatusError as error:
             receipt["board_result"] = "failed"
@@ -457,11 +464,11 @@ def _annotation(message: str) -> str:
 @dataclass(frozen=True)
 class Repository:
     """What every tracking issue shares: the status names of the repository
-    (``None`` when it is not in the preview) and the project
-    (``read_board``), or the error that kept each from being read."""
+    (``None`` when it is not in the preview) and the ids of the
+    project (``read_board``), or the error that kept each from being read."""
 
     statuses: list[str] | StatusError | None
-    board: tuple | StatusError
+    board: Board | StatusError
 
 
 def read_repository(api) -> Repository:
@@ -482,12 +489,13 @@ def _known(value):
 
 def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
             repository: Repository | None = None,
-            listed: dict[int, dict] | None = None) -> list[dict]:
+            listed: dict[int, dict] | None = None,
+            items: dict[int, dict | StatusError | None] | None = None) -> list[dict]:
     """Bring the status, the labels and the links footer of every tracking
     issue, and its project status, to the ones its contribution maps to.
     Returns one receipt per issue. ``records`` limits it to these
-    contributions; ``repository`` and ``listed`` (the issues by number) are
-    what the caller read already."""
+    contributions; ``repository``, ``listed`` (the issues by number) and
+    ``items`` (``project_board``) are what the caller read already."""
     if records is None:
         records = tracking_records(root)
     receipts: list[dict] = []
@@ -513,7 +521,7 @@ def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
         warn(f"the tracking issues could not be listed ({error}); retried next tick")
         receipts = [{"issue": r["tracking_issue"]["number"], "contribution": r["contribution_id"],
                      "result": "unread"} for r in records]
-        project_board(records, receipts, api, warn, repository)
+        project_board(records, receipts, api, warn, repository, items)
         return receipts
     direct = 0
     for record in records:
@@ -583,5 +591,5 @@ def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
         except StatusError as error:
             receipt["result"] = "failed"
             warn(f"issue #{number} ({cid}): {error}; retried next tick")
-    project_board(records, receipts, api, warn, repository)
+    project_board(records, receipts, api, warn, repository, items)
     return receipts

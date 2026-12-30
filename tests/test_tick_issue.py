@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from pipeline import collect, effects, github_status, state
+from pipeline import collect, effects, github_status, issue_status, state
 from pipeline import tick as tick_module
 from pipeline.common import CONTROL_REPO, canonical_json
 from pipeline.options import TickOptions
@@ -94,6 +94,16 @@ class IssueCase(unittest.TestCase):
         self.addCleanup(collect.configure)
         self.root = Path(self.tmp.name)
         self.github = GitHub()
+        self.item = {"issue_id": "i", "id": "p", "status": "In Development"}
+        patch = mock.patch("pipeline.issue_status.read_board_item",
+                           side_effect=lambda _api, _number: self.board_item())
+        self.board_reads = patch.start()
+        self.addCleanup(patch.stop)
+
+    def board_item(self):
+        if isinstance(self.item, Exception):
+            raise self.item
+        return self.item
 
     def record(self, **fields):
         return contribution(**{"plan_evidence_id": "plan-1", "scope_paths": ["a"],
@@ -154,6 +164,22 @@ class TestOneRead(IssueCase):
         self.assertEqual(self.saved(), first)
         self.assertEqual(first["issue"]["number"], 12)
         self.assertIn("/repos/riseproject-upstreaming/proj/branches/riscv64-dev", first["reads"])
+
+    def test_the_project_item_is_read_once_saved_and_given_to_the_projection(self):
+        for item, saved in ((self.item, self.item),
+                            (issue_status.StatusError("HTTP 502", 502), {"error": 502})):
+            with self.subTest(saved=saved):
+                self.item = item
+                self.board_reads.reset_mock()
+                t = self.tick_of(self.record(activity="waiting_ci"), durable=True)
+                with mock.patch("pipeline.tick.projections.project", return_value={}) as project, \
+                        mock.patch.object(effects, "run", return_value={}), \
+                        contextlib.redirect_stderr(io.StringIO()):
+                    report = tick_module.tick_issue(t, 12)
+                self.board_reads.assert_called_once()
+                self.assertIs(project.call_args.args[-1], item)
+                self.assertEqual(self.saved()["board_item"], saved)
+                self.assertNotIn("skipped_issues", report)
 
     def test_github_down_skips_the_issue(self):
         self.github.fail = {"/issues/12"}
