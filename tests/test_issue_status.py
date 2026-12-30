@@ -643,7 +643,7 @@ class TestLinksFooter(unittest.TestCase):
         body = issue_links.with_footer(
             "### Upstream repository\n\nhttps://github.com/example/proj\n\n"
             "### Packages\n\nproj\n\n### Additional notes\n\nA note.", self.upstream())
-        issue = {"id": 1012, "number": 12, "title": "[upstreaming] example/proj",
+        issue = {"id": 1012, "number": 12, "title": "example/proj",
                  "body": body, "user": dict(OWNER)}
         request = intake.parse_request(issue, POLICY)
         self.assertEqual((request.notes, request.body), ("A note.", issue_links.strip(body)))

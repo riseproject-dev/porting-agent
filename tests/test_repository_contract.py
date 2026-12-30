@@ -129,7 +129,7 @@ class TestIssueFormAndCanary(unittest.TestCase):
 
     def test_ciso8601_frozen_request_contract(self):
         canary = json.loads((ROOT / "tests/fixtures/ciso8601-request.json").read_text())
-        self.assertEqual(canary["title"], "[upstreaming] ciso8601 riscv64 wheel support")
+        self.assertEqual(canary["title"], "ciso8601 riscv64 wheel support")
         self.assertEqual(canary["label"], "upstreaming-request")
         self.assertEqual(canary["canonicalRepository"], "riseproject-dev/porting-agent")
         self.assertEqual(

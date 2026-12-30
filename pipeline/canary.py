@@ -9,7 +9,7 @@ import hashlib
 
 ISSUE_ID = 6536262483
 ISSUE_NUMBER = 1
-ISSUE_TITLE = "[upstreaming] ciso8601 riscv64 wheel support"
+ISSUE_TITLE = "ciso8601 riscv64 wheel support"
 EXPECTED_BODY = """### Upstream repository
 
 https://github.com/closeio/ciso8601

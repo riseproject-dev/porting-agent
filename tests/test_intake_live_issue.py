@@ -24,7 +24,7 @@ def canonical_issue() -> dict:
     return {
         "id": 6536262483,
         "number": 1,
-        "title": "[upstreaming] ciso8601 riscv64 wheel support",
+        "title": "ciso8601 riscv64 wheel support",
         "body": BODY_PATH.read_text(),
         "user": dict(STRANGER),
         "labels": [{"name": "upstreaming-request"}],

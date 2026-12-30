@@ -75,7 +75,7 @@ class TestAgentWorkflowContracts(unittest.TestCase):
         issue = {
             "id": contribution["tracking_issue"]["id"],
             "number": 1,
-            "title": "[upstreaming] ciso8601 riscv64 wheel support",
+            "title": "ciso8601 riscv64 wheel support",
             "body": contribution["tracking_issue"]["description"],
             "labels": [{"name": "upstreaming-request"}],
         }
