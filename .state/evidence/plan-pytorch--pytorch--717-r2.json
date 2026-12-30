@@ -1,0 +1,1202 @@
+{
+  "collected_at": "2026-12-30T23:15:21.685437+00:00",
+  "contribution_id": "pytorch--pytorch/717",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "pytorch/pytorch/.github/workflows/_runner-determinator.yml",
+              "version": "main"
+            },
+            {
+              "name": "./.github/workflows/_linux-build.yml"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/riscv64.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "dynamic via _runner-determinator.yml (OSDC/ARC x86_64 pool)"
+            }
+          ],
+          "toolchain_setup": [
+            "ci-image:pytorch-linux-noble-riscv64-py3.12-gcc14-cross-build (GCC 14 + Python 3.12 crossenv)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[CPU] Compute the keep_zero_sign mask with a single a == b compare (#208792)",
+          "[CPU] Compute fp16 sigmoid_backward in float (#207510)",
+          "[ATen] Re-land: Handle vectorized_loop tail with masked vop, not scalar op (#200101)",
+          "Populate the CPU dispatch cache instead of storing the null it just read (#195328)",
+          "fix #166057: add tmp ptr to avoid gcc internal compiler error (#165717)"
+        ],
+        "observations": "PyTorch uses `pytorchmergebot` to squash-merge PRs onto `main` with `(#PR)` appended to the title and the PR description as the commit body. Commit titles use imperative mood, capitalize the first word after an optional bracketed tag such as `[RISC-V]` or `[CPU]`, and never end with a period. `Signed-off-by:` is not used (EasyCLA is enforced at the PR level). For our development series, keep small, self-contained commits (one kernel family each) so they can be submitted as separate upstream PRs.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": true,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[CPU]",
+            "[RISC-V]",
+            "[ATen]"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 200,
+          "range": "HEAD~200..HEAD on main at 5b1512b5378146cec4cf3e3918d0a0b1b0074ba7 (non-merge commits)"
+        },
+        "sources": [
+          {
+            "finding": "Measured 200 recent non-merge commits on `main` at `5b1512b5`: median title length 82, p90 106, max 162; 0 Signed-off-by trailers, 0 trailing periods, 188/191 capitalized first word after optional `[area]` bracket prefix, 194/200 squashed by mergebot with `(#PR)` suffix.",
+            "url": "https://github.com/pytorch/pytorch/commits/5b1512b5378146cec4cf3e3918d0a0b1b0074ba7"
+          },
+          {
+            "finding": "ATen CPU kernel commits commonly use `[CPU]` or `[ATen]` or `[RISC-V]` bracketed prefixes with imperative capitalized titles.",
+            "url": "https://github.com/pytorch/pytorch/commits/main/aten/src/ATen/native/cpu/BinaryOpsKernel.cpp"
+          }
+        ],
+        "title_lengths": {
+          "max": 162,
+          "median": 82,
+          "p90": 106
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Comprehensive developer guide covering issue/PR lifecycle, draft-first PR submission, `spin` building/linting/testing, Python and C++ unit tests, keeping PR stacks small, and mergebot/Dr. CI workflow.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/source/community/contribution_guide.md",
+            "summary": "High-level contribution overview redirecting contributors to `CONTRIBUTING.md`, PyTorch Wiki, and `dev-discuss.pytorch.org`.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/docs/source/community/contribution_guide.md"
+          }
+        ],
+        "instructions": [
+          "Open pull requests as drafts and mark ready for review only when code, tests, and description are complete.",
+          "Link an actionable tracking issue (`Part of #180975`) or name a supporting maintainer in the PR description so automation does not auto-close the PR.",
+          "Sign the Linux Foundation EasyCLA for all commit authors.",
+          "Run `spin fixlint` / `lintrunner` so all modified C++, Python, and CMake files pass lint.",
+          "Add or update unit tests and run relevant suites (`test/test_linalg.py`, `test/nn/test_convolution.py`, `test/test_binary_ufuncs.py`, `test/test_unary_ufuncs.py`, `test/test_nn.py`).",
+          "Include benchmark results (with hardware, ISA, VLEN, compiler, flags, median/spread, and regressions) for performance PRs.",
+          "Keep PRs and commit stacks small and self-contained (one kernel family per commit/PR) and set `release notes:` or `topic:` labels early."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "docs/source/community/contribution_guide.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide covering PR lifecycle, `spin fixlint` / `lintrunner`, unit testing with `test/run_test.py` and `pytest`, keeping PR stacks small, and Dr. CI checks.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Secondary community contribution guide pointing to `CONTRIBUTING.md`, GitHub issues, and `dev-discuss.pytorch.org`.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/docs/source/community/contribution_guide.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found single PR template at `.github/PULL_REQUEST_TEMPLATE.md` requiring linked actionable issue (`Part of #180975`) or supporting maintainer, BC-breaking note, human-written summary, and checklist.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Passes lint (`spin fixlint`)",
+              "Added/updated tests",
+              "Updated documentation (if applicable)",
+              "Included benchmark results (for PRs impacting perf)"
+            ],
+            "content": "Please open this PR as a draft and mark it ready for review once the description and code are ready to be looked at.\n\nBefore submitting, please review:\n- [PR lifecycle](https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md#pr-lifecycle) in the contributing guide\n\nGo through the following checklist\n- [ ] Passes lint (`spin fixlint`)\n- [ ] Added/updated tests\n- [ ] Updated documentation (if applicable)\n- [ ] Included benchmark results (for PRs impacting perf)\n\n---\n\n## Linked issue or supporting maintainer\n\nFixes #\nPart of #\nSupported by @\n\n## BC-breaking?\n\n## Summary (human written only)",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## Linked issue or supporting maintainer",
+              "## BC-breaking?",
+              "## Summary (human written only)"
+            ],
+            "url": "https://github.com/pytorch/pytorch/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Explain in the PR description why strip-mined RVV kernels behind `DispatchStub` are used instead of a full `Vectorized<T>` backend (citing open VLA RFC `#153471` and stale PRs `#135570`/`#175746`).",
+          "Ensure all RVV code is compiled by the existing `riscv64.yml` cross-build via `cmake/Codegen.cmake` without adding a global `-march=rv64gcv` flag.",
+          "Preserve and clearly comment GCC 14.2 ICE workarounds (`#166057`, `#165717`) and build cleanly with both GCC 14+ and recent Clang.",
+          "Include SpacemiT K1 (`iscas/spacemit-k1`) benchmark measurements comparing generic (`ATEN_CPU_CAPABILITY=default`), simple RVV, tuned RVV, and OpenBLAS (for FP32 GEMM), plus QEMU VLEN 128/256/512 and non-V/no-Zvfh correctness results.",
+          "Keep commits small and self-contained (one kernel family each), link `Part of #180975`, cross-reference `#207743` for FP16 GEMM, and set `module: risc-v` / `release notes:` or `topic:` labels early."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "cmake/Codegen.cmake",
+            "reviewers": [
+              {
+                "expectations": "Ensure CMake capability generation does not break other architectures or add noisy configure warnings, and compiles cleanly in `riscv64.yml` cross-build.",
+                "login": "atalman",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/205514#pullrequestreview-5977682228"
+                ],
+                "role": "CMake and build maintainer"
+              },
+              {
+                "expectations": "Follow existing `SVE` capability patterns and keep `rv64gc` baseline flags intact without global `-march=rv64gcv`.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/166602#pullrequestreview-3490308602"
+                ],
+                "role": "Core maintainer for CMake and RISC-V"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmake/MiscCheck.cmake",
+            "reviewers": [
+              {
+                "expectations": "Keep compiler feature probes minimal, cross-compile safe, and aligned with `find_package(ARM)`.",
+                "login": "atalman",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/205514#pullrequestreview-5977682228"
+                ],
+                "role": "CMake and build maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmake/Modules/FindRVV.cmake",
+            "reviewers": [
+              {
+                "expectations": "Mirror `cmake/Modules/FindARM.cmake` using `CHECK_CXX_SOURCE_COMPILES` without failing builds on toolchains lacking RVV.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/166602#pullrequestreview-3490308602"
+                ],
+                "role": "Core maintainer for CMake and RISC-V"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/Version.cpp",
+            "reviewers": [
+              {
+                "expectations": "Report `RVV` cleanly in `get_cpu_capability()` parallel to `SVE128`/`SVE256` without affecting other architectures.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/174927#pullrequestreview-3794479777"
+                ],
+                "role": "Core maintainer for ATen CPU capabilities"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/cpu/*",
+            "reviewers": [
+              {
+                "expectations": "Keep CPU feature probing isolated in `aten/src/ATen/cpu/` and handle Linux `riscv_hwprobe` safely on older kernels or hardware without V/Zvfh.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/174927#pullrequestreview-3794479777"
+                ],
+                "role": "Core maintainer for `aten/src/ATen/cpu/Utils.cpp`"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/DispatchStub.h",
+            "reviewers": [
+              {
+                "expectations": "Keep `CPUCapability` enum and `REGISTER_ARCH_DISPATCH` macros strictly parallel to `HAVE_SVE_CPU_DEFINITION` with zero impact on non-RISC-V builds.",
+                "login": "Skylion007",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/203200#pullrequestreview-5753489572"
+                ],
+                "role": "Active `DispatchStub` reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/DispatchStub.cpp",
+            "reviewers": [
+              {
+                "expectations": "Honor `ATEN_CPU_CAPABILITY=default` and `ATEN_CPU_CAPABILITY=rvv`, validate hardware support before returning `CPUCapability::RVV`, and never execute V instructions on non-V CPUs.",
+                "login": "Skylion007",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/195328#pullrequestreview-5061746365",
+                  "https://github.com/pytorch/pytorch/pull/203200#pullrequestreview-5753489572"
+                ],
+                "role": "Active `DispatchStub` reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/CPUBlas.h",
+            "reviewers": [
+              {
+                "expectations": "Preserve existing BLAS dispatch semantics and ABI on all non-RISC-V platforms.",
+                "login": "ezyang",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+                ],
+                "role": "Core maintainer for ATen native CPU ops"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/CPUBlas.cpp",
+            "reviewers": [
+              {
+                "expectations": "Do not replace OpenBLAS FP32 GEMM unless K1 benchmarks prove the RVV kernel is measurably faster; cover all transpose, alpha, and beta combinations.",
+                "login": "ezyang",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+                ],
+                "role": "Core maintainer for ATen native CPU ops"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/Convolution.cpp",
+            "reviewers": [
+              {
+                "expectations": "Replace the compile-time `__riscv_v_intrinsic` guard in `use_cpu_depthwise3x3_winograd` with a runtime RVV check so `rv64gc` builds can dispatch safely.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844"
+                ],
+                "role": "Core maintainer for ATen CPU convolution and RISC-V"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/ConvolutionMM2d.cpp",
+            "reviewers": [
+              {
+                "expectations": "Reuse the GEMM and unfold stubs cleanly without duplicating dispatch logic or regressing other architectures.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844"
+                ],
+                "role": "Core maintainer for ATen CPU convolution"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/native/cpu/*",
+            "reviewers": [
+              {
+                "expectations": "Provide VLEN-agnostic RVV kernels compiled in CI, maintain GCC 14.2 ICE workarounds, and include K1 benchmarks.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844",
+                  "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3366140406"
+                ],
+                "role": "Core maintainer for RISC-V and ATen CPU kernels"
+              },
+              {
+                "expectations": "Match generic edge-case semantics (NaN, Inf, signed zero, tails, in-place) and document max ULP error for math approximations.",
+                "login": "ezyang",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/200101#pullrequestreview-5446372470",
+                  "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+                ],
+                "role": "Core maintainer reviewing ATen CPU kernels"
+              },
+              {
+                "expectations": "Keep reduced-precision (FP16/BF16) math accurate by accumulating in FP32 and verify with thorough unit tests.",
+                "login": "ngimel",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/207510#pullrequestreview-6174774319"
+                ],
+                "role": "Core maintainer reviewing ATen CPU kernels"
+              },
+              {
+                "expectations": "Add clear comments explaining any compiler-ICE workarounds and keep C++ code warning-free.",
+                "login": "cyyever",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3364369315"
+                ],
+                "role": "ATen CPU collaborator"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "aten/src/ATen/test/*",
+            "reviewers": [
+              {
+                "expectations": "Keep C++ unit tests fast, deterministic, and passing under both `ATEN_CPU_CAPABILITY=default` and `RVV`.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3366140406"
+                ],
+                "role": "Core maintainer for ATen tests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "test/test_linalg.py",
+            "reviewers": [
+              {
+                "expectations": "Cover odd sizes, tail lengths, transpose combinations, alpha/beta values, and FP16/BF16/INT8/INT4 matmul correctness.",
+                "login": "ezyang",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+                ],
+                "role": "Core maintainer for ATen/linalg tests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "test/nn/test_convolution.py",
+            "reviewers": [
+              {
+                "expectations": "Include regression tests verifying 3x3 depthwise Winograd correctness on VLEN >= 256 as well as VLEN 128.",
+                "login": "malfet",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844"
+                ],
+                "role": "Core maintainer for convolution tests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "test/test_binary_ufuncs.py",
+            "reviewers": [
+              {
+                "expectations": "Verify NaN, Inf, signed zero, in-place, scalar-tensor, and tail-length parity with generic kernels.",
+                "login": "ezyang",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+                ],
+                "role": "Core maintainer for ATen ufunc tests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "test/test_unary_ufuncs.py",
+            "reviewers": [
+              {
+                "expectations": "Verify ULP accuracy and edge-case parity across FP32, FP16, and BF16.",
+                "login": "ngimel",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/207510#pullrequestreview-6174774319"
+                ],
+                "role": "Core maintainer for ATen ufunc tests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "test/test_nn.py",
+            "reviewers": [
+              {
+                "expectations": "Verify ReLU family, Sigmoid, Tanh, SiLU, GELU (both forms), Softmax, and LogSoftmax edge cases and numerical accuracy.",
+                "login": "ngimel",
+                "review_urls": [
+                  "https://github.com/pytorch/pytorch/pull/207510#pullrequestreview-6174774319"
+                ],
+                "role": "Core maintainer for NN activation and softmax tests"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "scripts/codeowners/CODEOWNERS",
+          "github-authenticated list_commits and pull_request_read(get_reviews) for cmake/Codegen.cmake, DispatchStub.{h,cpp}, Version.cpp, Utils.cpp, DepthwiseConvKernel.cpp, BlasKernel.cpp, BinaryOpsKernel.cpp"
+        ],
+        "sources": [
+          {
+            "finding": "CODEOWNERS lists `@lezcano` and `@nikitaved` for `*LinearAlgebra*` and `@janeyx99` for `Foreach*`/`Fused*`; no CODEOWNERS entry exists for `module: risc-v` or `aten/src/ATen/native/cpu/`.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/scripts/codeowners/CODEOWNERS"
+          },
+          {
+            "finding": "`@malfet` approved `DepthwiseConvKernel.cpp` RVV fix; `@cyyever` requested comments on GCC ICE workarounds.",
+            "url": "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3366140406"
+          },
+          {
+            "finding": "`@Skylion007` reviewed and approved `DispatchStub.cpp` changes.",
+            "url": "https://github.com/pytorch/pytorch/pull/203200#pullrequestreview-5753489572"
+          },
+          {
+            "finding": "`@atalman` reviewed and approved `cmake/Codegen.cmake` changes.",
+            "url": "https://github.com/pytorch/pytorch/pull/205514#pullrequestreview-5977682228"
+          },
+          {
+            "finding": "`@ezyang` reviewed and approved `BinaryOpsKernel.cpp` changes.",
+            "url": "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+          },
+          {
+            "finding": "`@ngimel` and `@atalman` reviewed and approved `BinaryOpsKernel.cpp` FP16 math changes.",
+            "url": "https://github.com/pytorch/pytorch/pull/207510#pullrequestreview-6174774319"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pytorch--pytorch/717",
+    "dependency_graph": {
+      "assessment": "PyTorch (`torch`) has 779 direct PyPI reverse dependents and no new runtime or build dependencies are required for this RVV kernel contribution. In `project_graph_query`, `torch` 2.16.0 records 19 direct PyPI dependencies: 10 CPU/pure-Python or cross-platform packages (`filelock`, `fsspec`, `jinja2`, `networkx`, `opt-einsum`, `optree`, `pyyaml`, `setuptools`, `sympy`, `typing-extensions`) and 9 CUDA/Triton packages that are disabled on CPU-only `riscv64` builds (`USE_CUDA=0`).\n\nComparing with the checkout's C++/CMake build, PyTorch links vendored/system native libraries (`cpuinfo`, `OpenBLAS`, `SLEEF`, `oneDNN`, `protobuf`, `OpenMP`). Per hard requirement #2 of `riseproject-dev/porting-agent#717`, this contribution adds zero new dependencies (no `torq-tile`, no XNNPACK/oneDNN/OpenBLAS/SLEEF modifications), relies only on standard `<riscv_vector.h>` intrinsics and Linux `riscv_hwprobe` / existing `cpuinfo` (noting `third_party/cpuinfo` currently lacks RISC-V `zvfh` helpers, so `riscv_hwprobe` handles V and Zvfh detection cleanly).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/torch",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?pkg ?dep WHERE { ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/torch> ; core:directlyDependsOn ?dep . } LIMIT 50",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/torch> core:isDirectDependencyOf ?rev . }",
+        "transitive_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep1 ?dep2 WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/torch/2.16.0> core:directlyDependsOn ?dep1 . ?dep1Ver core:isVersionOf ?dep1 ; core:directlyDependsOn ?dep2 . } LIMIT 40"
+      },
+      "result": {
+        "direct_dependencies": [
+          "filelock",
+          "fsspec",
+          "jinja2",
+          "networkx",
+          "opt-einsum",
+          "optree",
+          "pyyaml",
+          "setuptools",
+          "sympy",
+          "typing-extensions",
+          "triton",
+          "cuda-bindings",
+          "cuda-toolkit",
+          "nvidia-cublas",
+          "nvidia-cudnn-cu13",
+          "nvidia-cusolver",
+          "nvidia-cusparselt-cu13",
+          "nvidia-nccl-cu13",
+          "nvidia-nvshmem-cu13"
+        ],
+        "direct_reverse_dependents_count": 779,
+        "direct_reverse_dependents_sample": [
+          "datasets/5.2.0",
+          "ultralytics/8.4.263",
+          "spacy-transformers/2.0.3",
+          "pyannote-audio/4.2.0",
+          "flashinfer-python/0.7.8",
+          "optimum-intel/2.4.1"
+        ],
+        "transitive_dependency_samples": [
+          "jinja2 -> markupsafe",
+          "networkx -> numpy, scipy, matplotlib",
+          "nvidia-cudnn-cu13 -> nvidia-cublas -> nvidia-cuda-nvrtc"
+        ],
+        "version_with_direct_edges": "2.16.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/pytorch/pytorch/issues/180975",
+        "https://github.com/pytorch/pytorch/issues/211712",
+        "https://github.com/pytorch/pytorch/pull/207743",
+        "https://github.com/pytorch/pytorch/pull/175746",
+        "https://github.com/pytorch/pytorch/pull/198351",
+        "https://pypi.riseproject.dev/simple/torch/"
+      ],
+      "revision": "dcb1e928282ac3904860dc104013c2aa8062a3fc",
+      "riscv64_status": "PyTorch is rated yellow (build-only in-tree CI) with scalar-only ATen CPU execution on default riscv64 builds. In-tree CI cross-compiles with GCC 14 without running tests, RISE publishes natively built CPU wheels with 99.998% test pass rate, and ATen lacks an RVV `CPUCapability` or compute kernels beyond the single compile-time-gated `DepthwiseConvKernel.cpp`.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/pytorch.md",
+      "used_findings": {
+        "dependencies": "Used the report's audit of `cpuinfo` (missing `cpuinfo_has_riscv_zvfh()`), `OpenBLAS` (available for FP32 GEMM comparison), `oneDNN` (`USE_MKLDNN=0` in CI), `SLEEF`, `XNNPACK`, and GCC 14 cross-compilation toolchain requirements including the GCC 14.2 ICE in `DepthwiseConvKernel.cpp` (`#166057`).",
+        "prior_work_and_blockers": "Used the report's port timeline (`#127867`, `#135570`, `#143979`, `#165717`, `#180975`, `#194880`, `#198351`), identification of review bandwidth as the main upstream bottleneck, and confirmation that Phase 2 of `#180975` had not yet landed ATen compute kernels.",
+        "support_status": "Used the report's governance analysis (no `PLATFORMS.md`, individual maintainership, `@malfet` as primary historical RISC-V reviewer), confirmation that `DispatchStub` and `aten/src/ATen/cpu/Utils.cpp` have no RVV capability or extension probing, and RISE's native wheel validation baseline."
+      }
+    },
+    "expected_revision": 2,
+    "highlights": [
+      "PyTorch builds on linux/riscv64, but ATen CPU kernels lack runtime-dispatched RVV paths and run scalar code on RVV hardware.",
+      "The sole in-tree RVV kernel (`DepthwiseConvKernel.cpp`) is compile-time gated and corrupts output on VLEN >= 256 CPUs (`#211712`).",
+      "Decision: develop an `optimized_backend` series adding RVV `DispatchStub` runtime dispatch and VLEN-agnostic GEMM, Conv, and elementwise kernels.",
+      "Every kernel will use plain C++ `<riscv_vector.h>` intrinsics with zero new dependencies and be tuned and benchmarked on `iscas/spacemit-k1`."
+    ],
+    "history": [
+      {
+        "decision": "Merged the first RVV kernel in ATen (Winograd 3x3 depthwise convolution in `DepthwiseConvKernel.cpp`), guarded by compile-time `__riscv_v_intrinsic >= 12000`. `@malfet` approved while noting it was untested by CI.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844"
+        ],
+        "reviewers": [
+          "malfet"
+        ],
+        "url": "https://github.com/pytorch/pytorch/pull/127867"
+      },
+      {
+        "decision": "Merged GCC 14.2 ICE workaround in `DepthwiseConvKernel.cpp` (`#166057`), loading `*transform` into a temporary before `__riscv_vset_v_f32m1_f32m1x4`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3364369315",
+          "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3366140406"
+        ],
+        "reviewers": [
+          "malfet",
+          "cyyever"
+        ],
+        "url": "https://github.com/pytorch/pytorch/pull/165717"
+      },
+      {
+        "decision": "Closed as stale without maintainer review; attempted runtime RVV detection and dispatch.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pytorch/pytorch/pull/131115"
+      },
+      {
+        "decision": "Closed as stale without maintainer review; attempted RVV acceleration for `int4mm_kernel.cpp` (without FP16/Zvfh).",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pytorch/pytorch/pull/130521"
+      },
+      {
+        "decision": "Closed as stale without maintainer review; attempted RVV acceleration for `int8mm_kernel.cpp` (float32/bf16 only).",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pytorch/pytorch/pull/132146"
+      },
+      {
+        "decision": "Closed as stale without review and superseded by `#175746`; attempted a full RVV `Vectorized<T>` backend hardwired to 128-bit VLEN.",
+        "outcome": "superseded",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pytorch/pytorch/pull/135570"
+      },
+      {
+        "decision": "Closed as stale after 3 months with an approval from `@luhenry` but no PyTorch committer review; revised RVV `Vectorized<T>` backend still assuming fixed 256-bit vector width while VLA RFC `#153471` remains open.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/pytorch/pytorch/pull/175746#pullrequestreview-4344582306"
+        ],
+        "reviewers": [
+          "luhenry"
+        ],
+        "url": "https://github.com/pytorch/pytorch/pull/175746"
+      },
+      {
+        "decision": "Open PR adding a kernel-local RVV `FusedAdam` kernel. `@Skylion007` asked why not use `Vectorized<T>`, and automated review flagged that compile-time-only RVV code is not built by CI.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pytorch/pytorch/pull/198351#issuecomment-5817953308"
+        ],
+        "reviewers": [
+          "Skylion007"
+        ],
+        "url": "https://github.com/pytorch/pytorch/pull/198351"
+      },
+      {
+        "decision": "Open PR proposing opt-in FP16 GEMM via external `torq-tile` library (`USE_TORQ_TILE=1`); no maintainer review yet. Overlaps our dependency-free FP16 GEMM item 1a.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pytorch/pytorch/pull/207743"
+      },
+      {
+        "decision": "Accepted umbrella tracking issue (`proposal accepted`) for four-phase RISC-V enablement in PyTorch, including Phase 2 ATen compute kernels.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pytorch/pytorch/issues/171659#issuecomment-3708827931",
+          "https://github.com/pytorch/pytorch/issues/171659#issuecomment-3710287727"
+        ],
+        "reviewers": [
+          "malfet",
+          "ezyang"
+        ],
+        "url": "https://github.com/pytorch/pytorch/issues/180975"
+      },
+      {
+        "decision": "Open silent-correctness bug report confirming `DepthwiseConvKernel.cpp` RVV Winograd corrupts output on VLEN >= 256 CPUs.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pytorch/pytorch/issues/211712"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Nikita Shulga (`@malfet`)",
+        "role": "Core maintainer and historical reviewer for RISC-V, CMake/Codegen, and ATen CPU PRs; emphasizes CI buildability.",
+        "sources": [
+          "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844",
+          "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3366140406",
+          "https://github.com/pytorch/pytorch/issues/129553#issuecomment-2200680193"
+        ]
+      },
+      {
+        "name": "Edward Z. Yang (`@ezyang`)",
+        "role": "Core maintainer reviewing ATen CPU kernels (`BinaryOpsKernel.cpp`) and RISC-V upstreaming policy (`#171659`).",
+        "sources": [
+          "https://github.com/pytorch/pytorch/issues/171659#issuecomment-3708827931",
+          "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+        ]
+      },
+      {
+        "name": "Aaron Gokaslan (`@Skylion007`)",
+        "role": "Active reviewer for `DispatchStub.cpp` and ATen CPU vectorization PRs (`#195328`, `#203200`, `#198351`).",
+        "sources": [
+          "https://github.com/pytorch/pytorch/pull/203200#pullrequestreview-5753489572",
+          "https://github.com/pytorch/pytorch/pull/198351#issuecomment-5817953308"
+        ]
+      },
+      {
+        "name": "Andrey Talman (`@atalman`)",
+        "role": "Maintainer reviewing `cmake/Codegen.cmake`, riscv64 CI fixes (`#194880`), and ATen CPU PRs (`#207510`).",
+        "sources": [
+          "https://github.com/pytorch/pytorch/pull/205514#pullrequestreview-5977682228",
+          "https://github.com/pytorch/pytorch/pull/194880#pullrequestreview-5354622471"
+        ]
+      },
+      {
+        "name": "Natalia Gimelshein (`@ngimel`)",
+        "role": "Core maintainer reviewing ATen CPU kernel PRs (`BinaryOpsKernel.cpp`, `#207510`).",
+        "sources": [
+          "https://github.com/pytorch/pytorch/pull/207510#pullrequestreview-6174774319"
+        ]
+      },
+      {
+        "name": "Yuyang Cai (`@cyyever`)",
+        "role": "Active contributor and collaborator reviewing ATen CPU hygiene, `DepthwiseConvKernel.cpp`, `BlasKernel.cpp`, and `DispatchStub.cpp`.",
+        "sources": [
+          "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3364369315",
+          "https://github.com/pytorch/pytorch/pull/195328"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "PyTorch builds its C++ core (`libtorch_cpu.so`, including ATen CPU kernels compiled per `CPU_CAPABILITY` via `cmake/Codegen.cmake`) with CMake (>= 3.27, CI pins 4.0.0) and Ninja, wrapped by `scikit-build-core` / `python -m build --wheel --no-isolation`. Upstream riscv64 CI (`.github/workflows/riscv64.yml`) cross-compiles with `riscv64-linux-gnu-gcc-14` / `riscv64-linux-gnu-g++-14`, `USE_CUDA=0`, `USE_MKLDNN=0`, host `protoc`, and native SLEEF host tools.\n\nFor this contribution:\n- Kernel iteration uses standalone cross-compiled C++ microbenchmarks executed on `iscas/spacemit-k1` (single-threaded pinned and 8-core, L1/L2/beyond-L2 and edge sizes, comparing `ATEN_CPU_CAPABILITY=default`, simple RVV, tuned RVV, and OpenBLAS for FP32 GEMM).\n- Correctness tests run under QEMU user mode (VLEN 128, 256, 512, non-V, and V without Zvfh) and on `iscas/spacemit-k1` using `pytest` / `test/run_test.py` on `test/test_linalg.py`, `test/nn/test_convolution.py`, `test/test_binary_ufuncs.py`, `test/test_unary_ufuncs.py`, and `test/test_nn.py`.\n- Operator-level confirmation runs `benchmarks/operator_benchmark` (mm, matmul, bmm, conv, binary, unary, activation, gelu, softmax) on `iscas/spacemit-k1` with a cross-built PyTorch.",
+      "build_systems": [
+        "cmake",
+        "ninja",
+        "scikit-build-core",
+        "setuptools"
+      ],
+      "languages": [
+        "C++",
+        "Python",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Official PyPI `torch` releases publish wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, and `win_amd64` with zero `riscv64` wheels across all versions.",
+          "kind": "pypi",
+          "name": "torch",
+          "riscv64": "absent",
+          "url": "https://pypi.org/pypi/torch/json"
+        },
+        {
+          "evidence": "RISE publishes natively built CPU-only `manylinux_2_39_riscv64` wheels (e.g., `torch-2.11.0+cpu-cp312-cp312-manylinux_2_39_riscv64.whl` and `torch-2.13.0+cpu` wheels) without ATen RVV compute kernels.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (torch)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/torch/"
+        },
+        {
+          "evidence": "GitHub Releases carry only auto-generated source archives for all architectures, not prebuilt binaries or wheels.",
+          "kind": "github_release",
+          "name": "pytorch/pytorch GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pytorch/pytorch/releases"
+        },
+        {
+          "evidence": "Debian sid packages PyTorch for `riscv64`; Ubuntu 24.04/26.04 do not package PyTorch for any architecture.",
+          "kind": "distribution_package",
+          "name": "Debian sid (pytorch)",
+          "riscv64": "published",
+          "url": "https://tracker.debian.org/pkg/pytorch"
+        }
+      ],
+      "riscv64_toolchain": "Target builds use GCC 14+ (`riscv64-linux-gnu-g++-14`, matching upstream `.github/workflows/riscv64.yml` and Ubuntu 24.04) and recent Clang (Clang 18/19+), both supporting RVV 1.0 `<riscv_vector.h>` intrinsics (`__riscv_v_intrinsic >= 12000`) and Zvfh (`-march=rv64gcv_zvfh` or per-function `target(\"arch=+zvfh\")` attributes). Baseline compilation stays `rv64gc` so binaries run on hardware without V; per-capability compilation units in `cmake/Codegen.cmake` compile RVV kernels with `-march=rv64gcv` without leaking V into the global flags, while Zvfh helpers use per-function target attributes behind runtime `riscv_hwprobe` detection. Existing GCC 14.2 ICE workarounds (`#166057`, `#165717`) for RVV tuple `vset` read-modify-write patterns must be preserved. `iscas/spacemit-k1` (32/32 free in `rise-riscv-runner`) provides native VLEN=256 hardware for tuning and measurement."
+    },
+    "proposal": {
+      "admission_class": "optimized_backend",
+      "allowed_paths": [
+        "cmake/Codegen.cmake",
+        "cmake/MiscCheck.cmake",
+        "cmake/Modules/FindRVV.cmake",
+        "aten/src/ATen/Version.cpp",
+        "aten/src/ATen/cpu/*",
+        "aten/src/ATen/native/DispatchStub.h",
+        "aten/src/ATen/native/DispatchStub.cpp",
+        "aten/src/ATen/native/CPUBlas.h",
+        "aten/src/ATen/native/CPUBlas.cpp",
+        "aten/src/ATen/native/Convolution.cpp",
+        "aten/src/ATen/native/ConvolutionMM2d.cpp",
+        "aten/src/ATen/native/cpu/*",
+        "aten/src/ATen/test/*",
+        "test/test_linalg.py",
+        "test/nn/test_convolution.py",
+        "test/test_binary_ufuncs.py",
+        "test/test_unary_ufuncs.py",
+        "test/test_nn.py"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Deliver item 0 (runtime `RVV` dispatch) first and confirm cross-compilation with GCC 14 and Clang plus QEMU dispatch tests (VLEN 128/256/512, non-V, V without Zvfh).",
+        "Fix `#211712` in `DepthwiseConvKernel.cpp` in a standalone commit verified at VLEN 128 and 256.",
+        "Iterate on standalone microbenchmarks on `iscas/spacemit-k1` (`rise-riscv-runner`) in priority order (1a FP16 checking `#207743`, 1b BF16, 1c INT8/INT4, 1d FP32 vs OpenBLAS, 2b-2e Conv, 3a-3d Element-wise/Activation), keeping only kernels that beat baseline on K1.",
+        "Confirm end-to-end correctness with upstream test suites and operator-level speedups with `benchmarks/operator_benchmark` on `iscas/spacemit-k1` before nomination."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Probes compiler RVV support via `cmake/Modules/FindRVV.cmake` (called from `cmake/MiscCheck.cmake`, following `FindARM.cmake`) and registers `RVV` (`HAVE_RVV_CPU_DEFINITION`, `-march=rv64gcv`) in `cmake/Codegen.cmake` so existing `riscv64.yml` CI compiles `.RVV.cpp` kernel units without a global `-march=rv64gcv` flag.",
+          "paths": [
+            "cmake/Codegen.cmake",
+            "cmake/MiscCheck.cmake",
+            "cmake/Modules/FindRVV.cmake"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Covers C++ dispatch/kernel unit tests and Python upstream test suites for linalg/GEMM, convolution (including VLEN >= 256 depthwise Winograd regression tests), binary ufuncs, unary ufuncs, activations, and softmax.",
+          "paths": [
+            "aten/src/ATen/test/*",
+            "test/test_linalg.py",
+            "test/nn/test_convolution.py",
+            "test/test_binary_ufuncs.py",
+            "test/test_unary_ufuncs.py",
+            "test/test_nn.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Wheels, release workflows, and new CI runners are explicitly out of scope per `riseproject-dev/porting-agent#717`; existing `.github/workflows/riscv64.yml` will automatically compile the new `.RVV.cpp` units via `cmake/Codegen.cmake`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No package metadata, wheel build scripts, or dependencies change; hard requirement #2 forbids adding any new dependencies.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "PyTorch has no `PLATFORMS.md` or CPU kernel documentation matrix updated by ATen kernel PRs; rationale and GCC 14.2 ICE workarounds are documented in code comments and PR descriptions.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Covers item 0 runtime RVV/Zvfh dispatch (`DispatchStub.{h,cpp}`, `Version.cpp`, `aten/src/ATen/cpu/Utils.{h,cpp}`), item 1 GEMM/matmul (`CPUBlas.{h,cpp}`, `BlasKernel.cpp`, `ReducedPrecisionFloatGemvFastPathKernel.cpp`, `int8mm_kernel.cpp`, `int4mm_kernel.cpp`), item 2 convolution (`Convolution.cpp`, `ConvolutionMM2d.cpp`, `Unfold2d.cpp`, `DepthwiseConvKernel.cpp`), item 3 element-wise and activation (`BinaryOpsKernel.cpp`, `UnaryOpsKernel.cpp`, `Activation.cpp`, `SoftMaxKernel.cpp`, `CopyKernel.cpp`), and small shared RVV helper headers under `aten/src/ATen/native/cpu/`.",
+          "paths": [
+            "aten/src/ATen/Version.cpp",
+            "aten/src/ATen/cpu/*",
+            "aten/src/ATen/native/DispatchStub.h",
+            "aten/src/ATen/native/DispatchStub.cpp",
+            "aten/src/ATen/native/CPUBlas.h",
+            "aten/src/ATen/native/CPUBlas.cpp",
+            "aten/src/ATen/native/Convolution.cpp",
+            "aten/src/ATen/native/ConvolutionMM2d.cpp",
+            "aten/src/ATen/native/cpu/*"
+          ]
+        }
+      ],
+      "rationale": "PyTorch already builds on `linux/riscv64`, so this contribution is not a build or wheel port: it is a targeted performance optimization requested in `riseproject-dev/porting-agent#717` covering Phase 2 sections 2.2 (GEMM/matmul), 2.3 (Convolution), and 2.4 (Element-wise and activation) of upstream tracking issue `#180975` (`proposal accepted`).\n\nFollowing the SVE precedent in `cmake/Modules/FindARM.cmake`, `cmake/MiscCheck.cmake`, `cmake/Codegen.cmake`, `aten/src/ATen/native/DispatchStub.{h,cpp}`, and `aten/src/ATen/Version.cpp`, we add a runtime-dispatched `RVV` CPU capability (`HAVE_RVV_CPU_DEFINITION`, `CPU_CAPABILITY_RVV`) compiled with per-unit `-march=rv64gcv` while keeping the global baseline `rv64gc`. Runtime detection uses Linux `riscv_hwprobe` (with `cpuinfo` where available) to detect V and Zvfh independently, honoring `ATEN_CPU_CAPABILITY=default` and `ATEN_CPU_CAPABILITY=rvv`. Extensions beyond V (Zvfh) use per-function `target(\"arch=+zvfh\")` attributes guarded by runtime checks.\n\nNo full `Vectorized<T>` backend is added because `#135570` and `#175746` went stale and the VLA `Vectorized<T>` RFC (`#153471`) remains open; instead, we write VLEN-agnostic strip-mined `<riscv_vector.h>` loops behind existing ATen `DispatchStub`s with zero new dependencies. Before any tuning, we fix the confirmed VLEN >= 256 corruption bug in `DepthwiseConvKernel.cpp` (`#211712`) in its own commit and convert `use_cpu_depthwise3x3_winograd` in `Convolution.cpp` to a runtime check. Every kernel family is organized as a small, self-contained commit (item 0 + 1a first if scope must be cut), validated under QEMU user mode (VLEN 128/256/512, non-V, V without Zvfh) and on `iscas/spacemit-k1`, and tuned and benchmarked on `iscas/spacemit-k1` (keeping the simple loop whenever a tuned variant does not clearly beat it, and keeping OpenBLAS for FP32 GEMM unless RVV beats it).",
+      "required_changes": [
+        "Item 0: Add `FindRVV.cmake`, `HAVE_RVV_CPU_DEFINITION` / `CPUCapability::RVV` in `cmake/Codegen.cmake`, `DispatchStub.{h,cpp}`, `Version.cpp`, and `aten/src/ATen/cpu/Utils.{h,cpp}` with runtime `riscv_hwprobe` detection for V and Zvfh independently and `ATEN_CPU_CAPABILITY=default|rvv` support.",
+        "Item 1: Implement VLEN-agnostic RVV GEMM/GEMV kernels in `CPUBlas.cpp`, `BlasKernel.cpp`, `ReducedPrecisionFloatGemvFastPathKernel.cpp`, `int8mm_kernel.cpp`, and `int4mm_kernel.cpp` for FP16 (Zvfh target attribute), BF16 (integer widen to FP32), INT8/INT4 packed matmul, and FP32 (compared against OpenBLAS on K1).",
+        "Item 2: Fix the VLEN >= 256 corruption bug (`#211712`) in `DepthwiseConvKernel.cpp` in its own commit, convert `use_cpu_depthwise3x3_winograd` in `Convolution.cpp` to runtime dispatch, vectorize `Unfold2d.cpp` im2col+GEMM, and add direct 1x1/3x3/depthwise kernels only where K1 benchmarks show gains.",
+        "Item 3: Implement VLEN-agnostic RVV strip-mined kernels for arithmetic, type conversions, ReLU family, and exp-based ops (with documented max ULP error for in-tree `exp`/`tanh`/`erf`) in `BinaryOpsKernel.cpp`, `UnaryOpsKernel.cpp`, `Activation.cpp`, `SoftMaxKernel.cpp`, and `CopyKernel.cpp`."
+      ],
+      "why": [
+        "PyTorch builds on riscv64 but ATen CPU kernels have no runtime RVV dispatch and run scalar code, and `DepthwiseConvKernel.cpp` corrupts output on VLEN >= 256 (`#211712`).",
+        "Upstream tracking issue `#180975` is `proposal accepted` and maintainers (`@ezyang`, `@malfet`) accept flagged RISC-V ATen kernel PRs compiled by CI.",
+        "A bounded `optimized_backend` series in plain C++ `<riscv_vector.h>` intrinsics with zero new dependencies can deliver runtime dispatch plus GEMM, Conv, and elementwise RVV kernels.",
+        "`iscas/spacemit-k1` is available (32/32 free) via `rise-riscv-runner` to tune and benchmark every kernel against `ATEN_CPU_CAPABILITY=default`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official PyTorch blog index and RISE project blog announcements regarding PyTorch on riscv64."
+        },
+        "findings": "The official PyTorch blog has no RISC-V announcement. The RISE blog (`2026-08-18`) documents that PyTorch already builds and passes 99.998% of tests natively on riscv64, while explicitly identifying the lack of RVV acceleration in ATen CPU kernels as the primary performance gap.",
+        "queries": [
+          "pi-web-access fetch_content('https://pytorch.org/blog/')",
+          "Cross-checked RISE blog posts cited in sw-ecosystem/project-reports/pytorch.md"
+        ],
+        "sources": [
+          {
+            "finding": "Recent PyTorch blog posts cover AMD GPU kernels, CUDA graphs, and Linux wheel customization; no official PyTorch blog post announces RISC-V RVV kernels.",
+            "url": "https://pytorch.org/blog/"
+          },
+          {
+            "finding": "RISE blog post announcing natively built `torch` 2.13.0+cpu riscv64 wheels (212,038 tests, 99.998% pass rate) and explicitly noting that ATen ops still lack RVV acceleration and run scalar fallbacks.",
+            "url": "https://riseproject.dev/2026/08/18/pytorch-is-available-on-riscv64/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the full riscv64 workflow, reusable Linux build wiring, CMake CPU_CAPABILITY codegen pipeline, and recent CI fixes (#194880)."
+        },
+        "findings": "Upstream riscv64 CI (`.github/workflows/riscv64.yml`) is a label-gated cross-build using GCC 14 (`riscv64-linux-gnu-g++-14`) on x86_64 runners and has a fork guard (`if: github.repository_owner == 'pytorch'`). It builds PyTorch with default `rv64gc` flags and runs no tests. Because `cmake/Codegen.cmake` compiles every `aten/src/ATen/native/cpu/*.cpp` once per entry in `CPU_CAPABILITY_NAMES`, adding an `RVV` capability probed by `cmake/Modules/FindRVV.cmake` (following `FindARM.cmake` / `SVE`) makes the existing `riscv64.yml` cross-build compile all RVV kernel units with `-march=rv64gcv` automatically, without setting a global `-march=rv64gcv` flag and without touching `.github/workflows/riscv64.yml`.",
+        "queries": [
+          "Read fork/.github/workflows/riscv64.yml, fork/cmake/Codegen.cmake, fork/cmake/MiscCheck.cmake, fork/cmake/Modules/FindARM.cmake",
+          "github-authenticated pull_request_read on #194880 and issue_read comments on #180975"
+        ],
+        "sources": [
+          {
+            "finding": "Label-gated (`ciflow/riscv64/*`) and `workflow_dispatch` workflow running `pytorch-linux-noble-riscv64-py3_12-gcc14-cross-build` via `_linux-build.yml` on x86_64 OSDC/ARC runners, guarded by `if: github.repository_owner == 'pytorch'`. Build-only (no test job).",
+            "url": "https://github.com/pytorch/pytorch/blob/main/.github/workflows/riscv64.yml"
+          },
+          {
+            "finding": "Merged fix by `@zklaus` (approved by `@atalman` and `@isuruf`) restoring the riscv64 cross-compilation code path after an image-rename regression (`#187821`).",
+            "url": "https://github.com/pytorch/pytorch/pull/194880"
+          },
+          {
+            "finding": "Generates per-capability translation units (`${NAME}.${CPU_CAPABILITY}.cpp`) for every file in `aten/src/ATen/native/cpu/*.cpp` using `CPU_CAPABILITY_NAMES` and `CPU_CAPABILITY_FLAGS` (currently `DEFAULT`, `AVX2`, `AVX512`, `VSX`, `ZVECTOR`, `SVE256`, `SVE128`).",
+            "url": "https://github.com/pytorch/pytorch/blob/main/cmake/Codegen.cmake"
+          },
+          {
+            "finding": "Invokes `find_package(ARM)` (`cmake/Modules/FindARM.cmake`) to probe compiler SVE support via `CHECK_CXX_SOURCE_COMPILES`, which `cmake/Codegen.cmake` consumes to enable `HAVE_SVE_CPU_DEFINITION`.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/cmake/MiscCheck.cmake"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository root, .github/, docs/source/community/, and scripts/codeowners/ in the checkout at 5b1512b5378146cec4cf3e3918d0a0b1b0074ba7."
+        },
+        "findings": "PyTorch documents its contribution workflow in `CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md`. Contributors must open PRs as drafts, pass `spin fixlint`, add or update tests, include benchmark results for performance PRs, sign the Linux Foundation EasyCLA, and link an actionable tracking issue (`Part of #180975`) or supporting maintainer so automation does not auto-close the PR. No `PLATFORMS.md` or architecture support matrix file exists in the repository.",
+        "highlights": [
+          "PR template requires linking an actionable issue (`Part of #180975`) or a supporting maintainer, or automation closes the PR.",
+          "Performance PRs must include benchmark results, pass `spin fixlint`, add/update tests, and keep PR stacks small.",
+          "No `PLATFORMS.md` or CPU kernel documentation matrix exists to update; EasyCLA is enforced on PRs."
+        ],
+        "queries": [
+          "Read fork/CONTRIBUTING.md, fork/.github/PULL_REQUEST_TEMPLATE.md, fork/docs/source/community/contribution_guide.md, fork/scripts/codeowners/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "Documents PR lifecycle, draft-first workflow, `spin fixlint` / `lintrunner`, Python (`test/run_test.py`, `pytest`) and C++ unit testing, keeping PR stacks small, and Dr. CI / GreenLight checks.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Requires linking an actionable issue (`Part of #180975`) or supporting maintainer (PRs with neither are auto-closed unless author has write access), BC-breaking statement, concise human-written summary, and checklist (`spin fixlint`, tests, docs if applicable, benchmarks for perf PRs).",
+            "url": "https://github.com/pytorch/pytorch/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Deprecated in favor of PyTorch Wiki and `CONTRIBUTING.md`; directs contributors to GitHub issues and `dev-discuss.pytorch.org` for design discussions.",
+            "url": "https://github.com/pytorch/pytorch/blob/main/docs/source/community/contribution_guide.md"
+          },
+          {
+            "finding": "Defines individual-based four-tier technical governance; no `PLATFORMS.md` or formal architecture tier document exists in-tree.",
+            "url": "https://docs.pytorch.org/docs/main/community/governance.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed project-reports/ in riseproject-dev/sw-ecosystem and read the entire 546-line project-reports/pytorch.md at commit dcb1e928282ac3904860dc104013c2aa8062a3fc."
+        },
+        "findings": "The `sw-ecosystem` report (`project-reports/pytorch.md`, commit `dcb1e928`) rates PyTorch `yellow` (build-only CI) and confirms that ATen SIMD dispatch has no RVV `CPUCapability`, leaving all generic tensor ops at scalar speed except `DepthwiseConvKernel.cpp`. Current upstream research confirms these findings and adds three post-report developments: `#211712` (2026-12-29) confirmed VLEN >= 256 corruption in `DepthwiseConvKernel.cpp`, `#207743` (2026-12-03) opened an opt-in external `torq-tile` FP16 GEMM PR, and `#175746` was closed stale while `#198351` remains open.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports')",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports/pytorch.md')",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports/pytorch.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Full PyTorch RISC-V readiness report (readiness: yellow, build-only CI, dated 2026-09-30) documenting governance, port timeline, `DepthwiseConvKernel.cpp` as sole RVV kernel, absence of RVV `CPUCapability`, GCC 14 cross-build setup, `cpuinfo` Zvfh gap, and Phase 2 micro-kernel roadmap under `#180975`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/pytorch.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched PyTorch Developer Mailing List (dev-discuss.pytorch.org) and PyTorch Forums (discuss.pytorch.org) for RISC-V and RVV threads."
+        },
+        "findings": "PyTorch uses `dev-discuss.pytorch.org` as its Developer Mailing List and `discuss.pytorch.org` for user/community forums. Threads confirm ongoing community demand for RISC-V ATen kernel acceleration and highlight `pytorch/cpuinfo` maintenance latency (`dev-discuss` topic 1767), reinforcing the tracking issue requirement to support `riscv_hwprobe` directly for V and Zvfh detection.",
+        "queries": [
+          "pi-web-access web_search('site:dev-discuss.pytorch.org risc-v OR riscv64 OR RVV')",
+          "pi-web-access web_search('site:discuss.pytorch.org risc-v OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "PyTorch Developer Mailing List (`dev-discuss.pytorch.org`) thread discussing writing ATen kernels for a RISC-V vector CPU.",
+            "url": "https://dev-discuss.pytorch.org/t/could-i-static-link-a-model-using-pytorch-as-an-elf/3250"
+          },
+          {
+            "finding": "Developer Mailing List thread noting `pytorch/cpuinfo` maintenance bandwidth constraints, corroborating why `cpuinfo_has_riscv_zvfh()` remains unmerged and why direct `riscv_hwprobe` fallback is important.",
+            "url": "https://dev-discuss.pytorch.org/t/maintenance-of-pytorch-cpuinfo/1767"
+          },
+          {
+            "finding": "PyTorch Forums post by `@fernchen` mirroring the XuanTie RISC-V roadmap RFC (`#171659`).",
+            "url": "https://discuss.pytorch.org/t/risc-v-architecture-support-roadmap-for-pytorch/224278"
+          },
+          {
+            "finding": "PyTorch Forums thread by `@zhangfeiv0` seeking review support for RVV integration (`#135570`).",
+            "url": "https://discuss.pytorch.org/t/request-for-support-in-integrating-the-risc-v-vector-isa-extension/212305"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected recent commits and pull request reviews across all ATen CPU kernel, DispatchStub, CMake Codegen, and RISC-V PRs."
+        },
+        "findings": "Active reviewers for the target paths are `@malfet` (RISC-V, CMake, ATen CPU), `@Skylion007` (`DispatchStub`, CPU kernels), `@ezyang` (ATen CPU kernels, RISC-V policy), `@atalman` (`cmake/Codegen.cmake`, CI/build, CPU kernels), `@ngimel` (ATen CPU kernels), and `@cyyever` (ATen CPU hygiene and ICE comments). Recurring expectations:\n- Ensure RVV code is compiled by upstream CI (`riscv64.yml` cross-build) via `cmake/Codegen.cmake` rather than compile-time-only guards.\n- Explain in the PR description why strip-mined kernels behind `DispatchStub` are used instead of `Vectorized<T>` (citing `#153471`, `#135570`, `#175746`).\n- Comment GCC 14.2 ICE workarounds clearly.\n- Keep PRs small, self-contained, and accompanied by K1 benchmarks and correctness tests.",
+        "highlights": [
+          "`@malfet` approved all early RISC-V PRs and expects CI buildability; `@cyyever` expects comments on GCC ICE workarounds.",
+          "`@Skylion007` reviews `DispatchStub` and asks why kernels do not use `Vectorized<T>`: explain `#153471` in the PR description.",
+          "`@ezyang`, `@atalman`, and `@ngimel` actively review `cmake/Codegen.cmake` and `aten/src/ATen/native/cpu/` PRs."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews) on #127867, #165717, #166602, #174927, #194880, #195328, #198886, #200101, #203200, #205514, #207510, #208792",
+          "github-authenticated list_commits on DispatchStub.cpp, Codegen.cmake, DepthwiseConvKernel.cpp, BlasKernel.cpp, BinaryOpsKernel.cpp, Utils.cpp"
+        ],
+        "sources": [
+          {
+            "finding": "`@malfet` approved the first RVV kernel (`DepthwiseConvKernel.cpp`), noting it is not tested by CI and suggesting starting with vectorization if serious about RISC-V performance.",
+            "url": "https://github.com/pytorch/pytorch/pull/127867#pullrequestreview-2151858844"
+          },
+          {
+            "finding": "`@cyyever` requested comments documenting compiler ICE workarounds so future refactors do not revert them; `@malfet` approved (`pullrequestreview-3366140406`).",
+            "url": "https://github.com/pytorch/pytorch/pull/165717#pullrequestreview-3364369315"
+          },
+          {
+            "finding": "`@Skylion007` asked why a per-kernel RVV PR did not use the `Vectorized` API; PR descriptions must proactively explain that `#153471` (VLA `Vectorized` RFC) is still open and `#135570`/`#175746` went stale.",
+            "url": "https://github.com/pytorch/pytorch/pull/198351#issuecomment-5817953308"
+          },
+          {
+            "finding": "`@Skylion007` (and `@etaf`) actively review `DispatchStub.cpp` changes (`#195328`, `#203200`).",
+            "url": "https://github.com/pytorch/pytorch/pull/203200#pullrequestreview-5753489572"
+          },
+          {
+            "finding": "`@ezyang` actively reviews ATen CPU `BinaryOpsKernel.cpp` and vectorized loop changes (`#200101`, `#208792`), and `@ngimel` / `@atalman` review `BinaryOpsKernel.cpp` and `cmake/Codegen.cmake` (`#207510`, `#205514`).",
+            "url": "https://github.com/pytorch/pytorch/pull/208792#pullrequestreview-6265086664"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official PyPI `torch` metadata, RISE Python wheels simple index, GitHub Releases, and Debian sid packaging."
+        },
+        "findings": "Official PyPI `torch` has no riscv64 wheels, while RISE publishes natively built CPU riscv64 wheels at `https://pypi.riseproject.dev/simple/torch/`. Release workflows and wheels are explicitly out of scope for `riseproject-dev/porting-agent#717`, which focuses solely on in-tree ATen CPU RVV compute kernels.",
+        "queries": [
+          "pi-web-access fetch_content('https://pypi.org/pypi/torch/json', mode='raw')",
+          "pi-web-access fetch_content('https://pypi.riseproject.dev/simple/torch/', mode='raw')"
+        ],
+        "sources": [
+          {
+            "finding": "Official PyPI `torch` publishes x86_64, aarch64, macOS arm64, and win_amd64 wheels only; zero riscv64 wheels exist.",
+            "url": "https://pypi.org/pypi/torch/json"
+          },
+          {
+            "finding": "RISE index publishes natively built `manylinux_2_39_riscv64` CPU wheels (`torch-2.11.0+cpu` for cp311-cp314, etc.).",
+            "url": "https://pypi.riseproject.dev/simple/torch/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete immutable tracking issue description, all 12 conversation entries in history.json, and live comments on riseproject-dev/porting-agent#717."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#717` is an authoritative performance-porting request by `@luhenry` targeting ATen CPU RVV compute kernels in `pytorch/pytorch` (`main` branch). It explicitly excludes wheel/release/CI-runner work, normalization/reductions/attention/pooling, FP8/matrix extensions, `torch.compile`/Triton/TileLang, and changes to third-party libraries. It specifies four prioritized work groups: (0) runtime `RVV` dispatch (`DispatchStub`, `cmake/Codegen.cmake`, `Version.cpp`, `ATEN_CPU_CAPABILITY`, `riscv_hwprobe`/cpuinfo for V and Zvfh independently), (1) GEMM/matmul (FP16, BF16, INT8/INT4, FP32), (2) Convolution (fix `DepthwiseConvKernel.cpp` VLEN >= 256 bug first, runtime gate, im2col+GEMM, direct kernels where K1 shows gain, Conv1d), and (3) Element-wise and activation (arithmetic, type conversion, ReLU family, exp-based with stated max ULP error).",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json conversation",
+          "github-authenticated issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=717, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) requests ATen CPU RVV compute kernels for sections 2.2 (GEMM/matmul), 2.3 (Convolution), and 2.4 (Element-wise and activation) of `#180975`, plus item 0 runtime dispatch. Hard requirements: plain C++ `<riscv_vector.h>` intrinsics, zero new dependencies, tuning and benchmarking on `iscas/spacemit-k1`, no full `Vectorized<T>` backend, VLEN-agnostic code, and small self-contained commits. Explicitly forbids parking as already serving riscv64.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/717"
+          },
+          {
+            "finding": "Only follow-up comments were two `/upstreaming resume` commands by `@luhenry` after fixing fork-provisioning pipeline limits; no scope changes were posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/717#issuecomment-8237038335"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched pytorch/pytorch issues for riscv64/RVV across open and closed states and read the full text and comment threads of all primary RISC-V tracking, RFC, CI, and RVV bug issues."
+        },
+        "findings": "Upstream issue history confirms strong alignment with `riseproject-dev/porting-agent#717`:\n- `#180975` is labeled `proposal accepted` and explicitly tracks Phase 2 ATen compute kernels (GEMM/matmul, convolution, element-wise/activation).\n- `#211712` independently reproduces and confirms the exact VLEN >= 256 memory-layout bug in `DepthwiseConvKernel.cpp` suspected in work item 2a.\n- `#153471` confirms the VLA `Vectorized<T>` RFC is still open, explaining why strip-mined RVV kernels behind `DispatchStub` are the pragmatic near-term path rather than a full `Vectorized<T>` backend.\n- `#166057` documents a GCC 14.2 ICE pattern that new RVV tuple code must avoid.",
+        "queries": [
+          "github-authenticated search_issues(owner=pytorch, repo=pytorch, query='riscv64 RVV')",
+          "github-authenticated issue_read on pytorch/pytorch issues #180975, #211712, #171659, #153471, #147513, #141550, #129553, #166057"
+        ],
+        "sources": [
+          {
+            "finding": "Master tracking issue `[Tracking] RISC-V PyTorch enablement` (open, labeled `proposal accepted`, `module: risc-v`, `module: cpu`, `module: vectorization`) coordinating Phase 1 (CI), Phase 2 (ATen compute kernels), Phase 3 (torch.compile), and Phase 4 (Triton/TileLang).",
+            "url": "https://github.com/pytorch/pytorch/issues/180975"
+          },
+          {
+            "finding": "Open bug report `[RISC-V][RVV] Depthwise 3x3 Winograd kernel corrupts output on VLEN >= 256 CPUs` (filed 2026-12-29) confirming via standalone GCC 14 / Clang 19 + QEMU VLEN=128/256/512/1024 reproduction that `DepthwiseConvKernel.cpp` corrupts output (`NaN`/`Inf`) on VLEN >= 256 due to `vsseg4e32` into `vfloat32m1x4_t` and `row * 4` indexing.",
+            "url": "https://github.com/pytorch/pytorch/issues/211712"
+          },
+          {
+            "finding": "RFC `[RFC] RISC-V Architecture Support Roadmap for PyTorch` where `@ezyang` stated he is fine accepting appropriately flagged RISC-V patches while community maintains out-of-tree CI, and `@malfet` pointed to opt-in CI and out-of-tree webhook CI.",
+            "url": "https://github.com/pytorch/pytorch/issues/171659"
+          },
+          {
+            "finding": "Open issue `RVV support in PyTorch` where `@malfet` stated PyTorch would accept PRs enabling RVV `Vec` and matmul support, while stressing CI buildability and questioning legacy QNNPACK.",
+            "url": "https://github.com/pytorch/pytorch/issues/129553"
+          },
+          {
+            "finding": "Open RFC `RFC for vector length agnostic SVE Vectorized class`, confirming that the VLA `Vectorized<T>` abstraction remains unsettled upstream and blocks both SVE128/512 and RVV `Vectorized<T>` backends.",
+            "url": "https://github.com/pytorch/pytorch/issues/153471"
+          },
+          {
+            "finding": "Closed bug `[RISC-V][RVV][GCC 14.2] GCC ICE when building DepthwiseConvKernel.cpp`, documenting the GCC 14.2 GIMPLE ICE on read-modify-write `__riscv_vset_v_f32m1_f32m1x4(*transform, ...)` fixed by a temporary variable in `#165717`.",
+            "url": "https://github.com/pytorch/pytorch/issues/166057"
+          },
+          {
+            "finding": "Open issue `RISC-V CI support` tracking cross-compilation CI, self-hosted native runners, and riscv64 dependency wheels.",
+            "url": "https://github.com/pytorch/pytorch/issues/141550"
+          },
+          {
+            "finding": "Open RFC requesting review on earlier ISCAS RVV PRs (`#127867`, `#135570`, `#143979`); `@malfet` emphasized CI buildability before RVV support.",
+            "url": "https://github.com/pytorch/pytorch/issues/147513"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched 447 RISC-V/RVV pull requests across open, closed, and merged states and read full metadata, reviews, and comments on all RVV kernel, dispatch, and Vec backend PRs."
+        },
+        "findings": "The PR history reveals three critical lessons for this contribution:\n- Earlier RVV PRs (`#131115`, `#130521`, `#132146`, `#135570`, `#175746`) went stale without committer review rather than being rejected on technical grounds.\n- Reviewers explicitly ask \"why not the `Vectorized<T>` API?\" (`#198351`, `@Skylion007`), and automated PR review flags RVV code that is never compiled by CI when guarded only by compile-time `-march=rv64gcv` flags. Adding `RVV` to `cmake/Codegen.cmake` and `DispatchStub` solves the CI compilation gap because the existing `riscv64.yml` cross-build will compile the `.RVV.cpp` units automatically.\n- `#207743` is still open and introduces an external `torq-tile` dependency for FP16 GEMM; our dependency-free in-tree ATen implementation is the clean alternative and should cross-reference `#207743`.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=pytorch, repo=pytorch, query='riscv OR RVV OR riscv64', perPage=50)",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments) on #127867, #131115, #130521, #132146, #135570, #165717, #175746, #198351, #207743, #194880"
+        ],
+        "sources": [
+          {
+            "finding": "Merged (approved by `@malfet`) RVV Winograd 3x3 depthwise conv in `DepthwiseConvKernel.cpp`, guarded by compile-time `__riscv_v_intrinsic >= 12000`. Currently the only RVV kernel in ATen.",
+            "url": "https://github.com/pytorch/pytorch/pull/127867"
+          },
+          {
+            "finding": "Merged (approved by `@malfet`, commented by `@cyyever`) GCC 14.2 ICE workaround in `DepthwiseConvKernel.cpp`; `@cyyever` requested an explicit comment explaining the ICE so future refactors do not reintroduce it.",
+            "url": "https://github.com/pytorch/pytorch/pull/165717"
+          },
+          {
+            "finding": "Closed as stale without review: `risc-v: support rvv detection and dispatch` by `@zhangfeiv0`.",
+            "url": "https://github.com/pytorch/pytorch/pull/131115"
+          },
+          {
+            "finding": "Closed as stale without review: `Speedup int4mm_kernel with RVV` by `@zhangfeiv0` (lacked FP16/Zvfh at the time).",
+            "url": "https://github.com/pytorch/pytorch/pull/130521"
+          },
+          {
+            "finding": "Closed as stale without review: `Speedup int8mm_kernel with RVV` by `@wangfanv0` (lacked FP16/Zvfh at the time).",
+            "url": "https://github.com/pytorch/pytorch/pull/132146"
+          },
+          {
+            "finding": "Closed as stale without review: `vec: support RVV` by `@zhangfeiv0` (hardwired 128-bit VLEN with m2 grouping).",
+            "url": "https://github.com/pytorch/pytorch/pull/135570"
+          },
+          {
+            "finding": "Closed as stale despite `@luhenry` approval: revised RVV `Vectorized<T>` backend by `@cltang` (still assumed fixed 256-bit vector width, no PyTorch committer reviewed).",
+            "url": "https://github.com/pytorch/pytorch/pull/175746"
+          },
+          {
+            "finding": "Open PR `[CPU] Add RVV vectorized kernel for FusedAdam (float/double)` by `@zhangjian29`. `@Skylion007` asked why not use the `Vectorized` API; discussion noted `#135570`/`#175746` went stale and `#153471` (VLA `Vectorized` RFC) remains open. Automated review flagged that compile-time-only RVV guards are never compiled by CI.",
+            "url": "https://github.com/pytorch/pytorch/pull/198351"
+          },
+          {
+            "finding": "Open PR `[RISC-V][ATEN/CPU] Add FP16 GEMM support with torq-tile` by `@fernchen`, adding opt-in (`USE_TORQ_TILE=1`) external `torq-tile` dependency for FP16 GEMM. Still open with no maintainer review yet; our dependency-free ATen RVV FP16 GEMM overlaps this and must reference `#207743` upstream.",
+            "url": "https://github.com/pytorch/pytorch/pull/207743"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched pytorch.org and inspected the official local installation selector page."
+        },
+        "findings": "The official PyTorch website (`pytorch.org/get-started/locally/`) does not advertise riscv64 binaries or list RISC-V in its installation matrix. RISC-V community discussions appear on `discuss.pytorch.org` and `dev-discuss.pytorch.org` rather than on main marketing pages.",
+        "queries": [
+          "pi-web-access web_search('site:pytorch.org risc-v OR riscv64')",
+          "pi-web-access fetch_content('https://pytorch.org/get-started/locally/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official installation matrix lists Linux, Mac, and Windows without a riscv64 option, consistent with official PyPI lacking riscv64 wheels.",
+            "url": "https://pytorch.org/get-started/locally/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "PyTorch (`pytorch/pytorch`) already builds on `linux/riscv64` via an opt-in cross-compilation workflow (`.github/workflows/riscv64.yml`) and natively on RISE hardware, but ATen CPU compute kernels remain scalar-only for default `rv64gc` builds. `DispatchStub` and `cmake/Codegen.cmake` have no `RVV` CPU capability, and the only in-tree RVV kernel (`aten/src/ATen/native/cpu/DepthwiseConvKernel.cpp`) is compile-time gated on `__riscv_v_intrinsic >= 12000` and has a confirmed VLEN >= 256 memory-layout corruption bug (`#211712`).\n\nTracking issue `riseproject-dev/porting-agent#717` scopes this contribution to sections 2.2 (GEMM/matmul), 2.3 (Convolution), and 2.4 (Element-wise and activation) of upstream tracking issue `#180975` (`[Tracking] RISC-V PyTorch enablement`, labeled `proposal accepted`), plus the prerequisite item 0 runtime dispatch infrastructure. Following the owner's hard requirements, this plan recommends `develop` with admission class `optimized_backend`: implement runtime-detected `RVV` dispatch (V and Zvfh detected independently via `riscv_hwprobe` / `cpuinfo`, preserving `rv64gc` baseline compatibility and `ATEN_CPU_CAPABILITY=default`), fix the `DepthwiseConvKernel.cpp` VLEN >= 256 bug first, and deliver plain C++ `<riscv_vector.h>` strip-mined RVV kernels with zero new dependencies, validated under QEMU (VLEN 128/256/512, non-V, V without Zvfh) and tuned and benchmarked on `iscas/spacemit-k1`.",
+    "tracking_issue_description_digest": "eb532eecebc895e4c55c34bedbe7c38dd191af5e811ee551f3fb7239c5ae40bc"
+  },
+  "digests": {
+    "artifact": "sha256:a41108c38a794338603375333602b52432e542a797cabd3d84d67d1be4c6ea85"
+  },
+  "evidence_id": "plan-pytorch--pytorch--717-r2",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`optimized_backend`) for `pytorch/pytorch` ATen CPU RVV compute kernels (tracking issue `riseproject-dev/porting-agent#717`, aligned with accepted upstream roadmap `#180975`). Research confirmed that ATen has no RVV `CPUCapability` in `DispatchStub` or `cmake/Codegen.cmake`, that the sole in-tree RVV kernel (`DepthwiseConvKernel.cpp`) has a confirmed VLEN >= 256 corruption bug (`#211712`), and that `iscas/spacemit-k1` is available (32/32 free) for tuning and benchmarking plain C++ `<riscv_vector.h>` kernels with zero new dependencies."
+}
