@@ -25,7 +25,7 @@ host=${2:?jumpbox host}
 
 # Docker Hub's node image, by digest, through Google's pull-through mirror:
 # the image the workflows already run pi-web-access with.
-image=mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+image=mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 network=porting-jump
 subnet=172.31.252.0/24
 here=$(cd "$(dirname "$0")" && pwd)

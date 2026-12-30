@@ -1,5 +1,5 @@
-# gh-aw-metadata: {"schema_version":"v4","frontmatter_hash":"5eada0306a557a3af8fb111ca09b3648ae3fde659794050bd35bea97e5c44ede","body_hash":"e8e386312299b92e3ea0b025f34bc7eab8f30c5c139ee3f941585ad193684874","compiler_version":"v1.5.6","agent_id":"pi","agent_model":"google/gemini-4-neon","engine_versions":{"pi":"1.12.0"}}
-# gh-aw-manifest: {"version":1,"secrets":["COPILOT_GITHUB_TOKEN","GH_AW_DEFAULT_OTLP_ENDPOINT","GH_AW_DEFAULT_OTLP_HEADERS","GH_AW_GITHUB_MCP_SERVER_TOKEN","GH_AW_GITHUB_TOKEN","GITHUB_TOKEN","RISEPROJECT_APP_PRIVATE_KEY","RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"],"actions":[{"repo":"actions/checkout","sha":"3d3c42e5aac5ba805825da76410c181273ba90b1","version":"v7.0.1"},{"repo":"actions/create-github-app-token","sha":"64ab729a6294000f5aa4a4bc0b73d1f32bc45510","version":"v3.3.0"},{"repo":"actions/download-artifact","sha":"9000827ccba6bdab643e8b6fd33ac0654aef8333","version":"v8.0.2"},{"repo":"actions/github-script","sha":"3a2844b7e9c422d3c10d287c895573f7108da1b3","version":"v9.0.0"},{"repo":"actions/setup-node","sha":"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce","version":"v7.2.0"},{"repo":"actions/upload-artifact","sha":"043fb46d1a93c77aae656e7c1c64a875d1fc6a0a","version":"v7.0.1"},{"repo":"actions/upload-artifact","sha":"cf430e030ddbb5b0abf93d22962f4752f3646cd9","version":"v7.0.2"},{"repo":"astral-sh/setup-uv","sha":"20cfd1bf945f4377ade1205e4dbc17946fc9a30d","version":"v10.0.1"},{"repo":"docker/setup-qemu-action","sha":"99012661954931238ded8c8b007157a8430204e1","version":"v4.4.0"},{"repo":"github/gh-aw-actions/setup","sha":"29b01478ccbdb65ea27177feaa565e847ff2c698","version":"v1.5.6"}],"containers":[{"image":"ghcr.io/github/gh-aw-firewall/agent:0.30.2","digest":"sha256:0891f0cd50bd24b82581f5035870fe6c8b3762ed29a43de4640491c263bd4b9b","pinned_image":"ghcr.io/github/gh-aw-firewall/agent:0.30.2@sha256:0891f0cd50bd24b82581f5035870fe6c8b3762ed29a43de4640491c263bd4b9b"},{"image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.30.2","digest":"sha256:0e288afc7d6b8cf429bf5a880d5dda9c49d4b75350e4726874ec6942637e7ad9","pinned_image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.30.2@sha256:0e288afc7d6b8cf429bf5a880d5dda9c49d4b75350e4726874ec6942637e7ad9"},{"image":"ghcr.io/github/gh-aw-firewall/squid:0.30.2","digest":"sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f","pinned_image":"ghcr.io/github/gh-aw-firewall/squid:0.30.2@sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f"},{"image":"ghcr.io/github/gh-aw-mcpg:v0.6.0","digest":"sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630","pinned_image":"ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630"},{"image":"ghcr.io/github/gh-aw-node","digest":"sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f","pinned_image":"ghcr.io/github/gh-aw-node@sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f"},{"image":"ghcr.io/github/github-mcp-server:v2.1.0"},{"image":"mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f"}],"mcp_servers":[{"name":"github-authenticated","tools":["actions_list","get_commit","get_file_contents","get_pull_request","get_pull_request_comments","get_pull_request_diff","get_pull_request_files","get_pull_request_review_comments","get_pull_request_reviews","get_pull_request_status","issue_read","list_commits","list_issues","list_pull_requests","pull_request_read","search_code","search_issues","search_pull_requests"]},{"name":"pi-web-access","tools":["fetch_content","get_search_content","source_check","web_search"]},{"name":"rise-riscv-runner","tools":["allocate","keepalive","list_configs","list_machines","release","status"]},{"name":"safeoutputs","tools":["noop","report_incomplete","report_missing_data","report_missing_tool","upload_artifact"]}],"threat_detection":{"mode":"disabled"},"admission":false,"agent_metadata":{}}
+# gh-aw-metadata: {"schema_version":"v4","frontmatter_hash":"794352fbd386d021c796569a81b6f6e8155c86460f86d77870fd5c172daff3e8","body_hash":"e8e386312299b92e3ea0b025f34bc7eab8f30c5c139ee3f941585ad193684874","compiler_version":"v1.5.6","agent_id":"pi","agent_model":"google/gemini-4-neon","engine_versions":{"pi":"1.12.0"}}
+# gh-aw-manifest: {"version":1,"secrets":["COPILOT_GITHUB_TOKEN","GH_AW_DEFAULT_OTLP_ENDPOINT","GH_AW_DEFAULT_OTLP_HEADERS","GH_AW_GITHUB_MCP_SERVER_TOKEN","GH_AW_GITHUB_TOKEN","GITHUB_TOKEN","RISEPROJECT_APP_PRIVATE_KEY","RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"],"actions":[{"repo":"actions/checkout","sha":"3d3c42e5aac5ba805825da76410c181273ba90b1","version":"v7.0.1"},{"repo":"actions/create-github-app-token","sha":"acaece7d8da19e4b5d04e168913c70a76932682e","version":"v3.5.0"},{"repo":"actions/download-artifact","sha":"9000827ccba6bdab643e8b6fd33ac0654aef8333","version":"v8.0.2"},{"repo":"actions/github-script","sha":"3a2844b7e9c422d3c10d287c895573f7108da1b3","version":"v9.0.0"},{"repo":"actions/setup-node","sha":"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce","version":"v7.2.0"},{"repo":"actions/upload-artifact","sha":"cf430e030ddbb5b0abf93d22962f4752f3646cd9","version":"v7.0.2"},{"repo":"astral-sh/setup-uv","sha":"36300bab3f61b84e19f32b6bd26b7897f3c7e951","version":"v10.4.2"},{"repo":"docker/setup-qemu-action","sha":"99012661954931238ded8c8b007157a8430204e1","version":"v4.4.0"},{"repo":"github/gh-aw-actions/setup","sha":"29b01478ccbdb65ea27177feaa565e847ff2c698","version":"v1.5.6"}],"containers":[{"image":"ghcr.io/github/gh-aw-firewall/agent:0.30.2","digest":"sha256:0891f0cd50bd24b82581f5035870fe6c8b3762ed29a43de4640491c263bd4b9b","pinned_image":"ghcr.io/github/gh-aw-firewall/agent:0.30.2@sha256:0891f0cd50bd24b82581f5035870fe6c8b3762ed29a43de4640491c263bd4b9b"},{"image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.30.2","digest":"sha256:0e288afc7d6b8cf429bf5a880d5dda9c49d4b75350e4726874ec6942637e7ad9","pinned_image":"ghcr.io/github/gh-aw-firewall/api-proxy:0.30.2@sha256:0e288afc7d6b8cf429bf5a880d5dda9c49d4b75350e4726874ec6942637e7ad9"},{"image":"ghcr.io/github/gh-aw-firewall/squid:0.30.2","digest":"sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f","pinned_image":"ghcr.io/github/gh-aw-firewall/squid:0.30.2@sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f"},{"image":"ghcr.io/github/gh-aw-mcpg:v0.6.0","digest":"sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630","pinned_image":"ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630"},{"image":"ghcr.io/github/gh-aw-node","digest":"sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f","pinned_image":"ghcr.io/github/gh-aw-node@sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f"},{"image":"ghcr.io/github/github-mcp-server:v2.4.2"},{"image":"mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33"}],"mcp_servers":[{"name":"github-authenticated","tools":["actions_list","get_commit","get_file_contents","get_pull_request","get_pull_request_comments","get_pull_request_diff","get_pull_request_files","get_pull_request_review_comments","get_pull_request_reviews","get_pull_request_status","issue_read","list_commits","list_issues","list_pull_requests","pull_request_read","search_code","search_issues","search_pull_requests"]},{"name":"pi-web-access","tools":["fetch_content","get_search_content","source_check","web_search"]},{"name":"rise-riscv-runner","tools":["allocate","keepalive","list_configs","list_machines","release","status"]},{"name":"safeoutputs","tools":["noop","report_incomplete","report_missing_data","report_missing_tool","upload_artifact"]}],"threat_detection":{"mode":"disabled"},"admission":false,"agent_metadata":{}}
 # This file was automatically generated by gh-aw (v1.5.6). DO NOT EDIT. To debug this workflow, load the skill at https://github.com/github/gh-aw/blob/main/debug.md
 #
 #    ___                   _   _
@@ -37,13 +37,12 @@
 #
 # Custom actions used:
 #   - actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-#   - actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+#   - actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
 #   - actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
 #   - actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
 #   - actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-#   - actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
 #   - actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-#   - astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+#   - astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 #   - docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 #   - github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
 #
@@ -53,8 +52,8 @@
 #   - ghcr.io/github/gh-aw-firewall/squid:0.30.2@sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f
 #   - ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630
 #   - ghcr.io/github/gh-aw-node@sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f
-#   - ghcr.io/github/github-mcp-server:v2.1.0
-#   - mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+#   - ghcr.io/github/github-mcp-server:v2.4.2
+#   - mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 
 name: "Worker"
 on:
@@ -641,11 +640,11 @@ jobs:
       - name: Install pinned gh-act when available
         env:
           GH_TOKEN: ${{ github.token }}
-        run: "set -uo pipefail\nstatus=/tmp/gh-aw/agent/gh-act-status\nextension=\"$HOME/.local/share/gh/extensions/gh-act\"\ndownload=\"$RUNNER_TEMP/gh-act-download\"\ninstall_gh_act() {\n  mkdir -p \"$extension\" \"$download\" || return 1\n  fetched=false\n  for attempt in 1 2 3; do\n    if gh release download v0.2.98 --repo nektos/gh-act --pattern linux-amd64 \\\n        --dir \"$download\" --clobber; then fetched=true; break; fi\n    sleep $((attempt * 10))\n  done\n  [ \"$fetched\" = true ] || return 1\n  echo '34849b32013cb8ac63a1e74015e63602a3374ba3b43df952525739ad15abed7f  '\"$download\"'/linux-amd64' \\\n    | sha256sum -c - || return 1\n  install -m 0755 \"$download/linux-amd64\" \"$extension/gh-act\" || return 1\n  gh act --version\n}\nif install_gh_act; then\n  printf available > \"$status\"\nelse\n  rm -rf \"$extension\" \"$download\"\n  printf unavailable > \"$status\"\n  echo \"::warning::pinned gh-act is unavailable; the worker reproduces directly in the image\"\nfi\n"
+        run: "set -uo pipefail\nstatus=/tmp/gh-aw/agent/gh-act-status\nextension=\"$HOME/.local/share/gh/extensions/gh-act\"\ndownload=\"$RUNNER_TEMP/gh-act-download\"\ninstall_gh_act() {\n  mkdir -p \"$extension\" \"$download\" || return 1\n  fetched=false\n  for attempt in 1 2 3; do\n    if gh release download v0.2.99 --repo nektos/gh-act --pattern linux-amd64 \\\n        --dir \"$download\" --clobber; then fetched=true; break; fi\n    sleep $((attempt * 10))\n  done\n  [ \"$fetched\" = true ] || return 1\n  echo 'f6ba47f4ec80aa616fccbb7067733ae49c0f710987d2603ab95bd8a0afe0f27d  '\"$download\"'/linux-amd64' \\\n    | sha256sum -c - || return 1\n  install -m 0755 \"$download/linux-amd64\" \"$extension/gh-act\" || return 1\n  gh act --version\n}\nif install_gh_act; then\n  printf available > \"$status\"\nelse\n  rm -rf \"$extension\" \"$download\"\n  printf unavailable > \"$status\"\n  echo \"::warning::pinned gh-act is unavailable; the worker reproduces directly in the image\"\nfi\n"
       - name: Configure foreground review children
         run: "set -euo pipefail\nmkdir -p /tmp/gh-aw/pi-agent-dir/extensions/subagent\ncat > /tmp/gh-aw/pi-agent-dir/extensions/subagent/config.json <<'JSON'\n{\"asyncByDefault\": false, \"forceTopLevelAsync\": false, \"timeoutMs\": 2400000,\n \"maxSubagentDepth\": 1, \"maxSubagentSpawnsPerSession\": 32,\n \"parallel\": {\"maxTasks\": 4, \"concurrency\": 3}, \"scheduledRuns\": {\"enabled\": false},\n \"disabledFeatures\": [\"workflow-scripts\", \"missions\", \"panes\", \"agent-management\",\n                      \"lane-management\", \"watchdog\"]}\nJSON\n"
       - name: Install ripgrep and fd for the agent's grep and find tools
-        run: "set -euo pipefail\nwork=\"$(mktemp -d)\"\nfetch() { # url sha256 archive-dir binary\n  curl -fsSL --retry 3 -o \"$work/$3.tar.gz\" \"$1\"\n  echo \"$2  $work/$3.tar.gz\" | sha256sum -c -\n  tar -xzf \"$work/$3.tar.gz\" -C \"$work\"\n  sudo install -m 0755 \"$work/$3/$4\" \"/usr/local/bin/$4\"\n}\nfetch https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz \\\n  4cf9f2741e6c465ffdb7c26f38056a59e2a2544b51f7cc128ef28337eeae4d8e ripgrep-14.1.1-x86_64-unknown-linux-musl rg\nfetch https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-x86_64-unknown-linux-musl.tar.gz \\\n  d9bfa25ec28624545c222992e1b00673b7c9ca5eb15393c40369f10b28f9c932 fd-v10.2.0-x86_64-unknown-linux-musl fd\nrm -rf \"$work\"\nrg --version\nfd --version\n"
+        run: "set -euo pipefail\nwork=\"$(mktemp -d)\"\nfetch() { # url sha256 archive-dir binary\n  curl -fsSL --retry 3 -o \"$work/$3.tar.gz\" \"$1\"\n  echo \"$2  $work/$3.tar.gz\" | sha256sum -c -\n  tar -xzf \"$work/$3.tar.gz\" -C \"$work\"\n  sudo install -m 0755 \"$work/$3/$4\" \"/usr/local/bin/$4\"\n}\nfetch https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz \\\n  54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0 ripgrep-16.0.0-x86_64-unknown-linux-musl rg\nfetch https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz \\\n  7e2d07fa2b8807642aaec67b7e2972a9fbe4db26fcb340a7372392db42b26694 fd-v10.5.2-x86_64-unknown-linux-musl fd\nrm -rf \"$work\"\nrg --version\nfd --version\n"
       - name: Suspend workflow commands around untrusted agent output
         id: suspend_commands
         run: "set -euo pipefail\ntoken=\"porting-stop-$(openssl rand -hex 32)\"\necho \"token=$token\" >> \"$GITHUB_OUTPUT\"\nprintf '::stop-commands::%s\\n' \"$token\"\n"
@@ -668,7 +667,7 @@ jobs:
         run: bash scripts/jump_forwarder.sh start 347b1616-6284-463c-a350-d4525a71a792.pub.instances.scw.cloud 2022
 
       - name: Download container images
-        run: bash "${RUNNER_TEMP}/gh-aw/actions/download_docker_images.sh" ghcr.io/github/gh-aw-firewall/agent:0.30.2@sha256:0891f0cd50bd24b82581f5035870fe6c8b3762ed29a43de4640491c263bd4b9b ghcr.io/github/gh-aw-firewall/api-proxy:0.30.2@sha256:0e288afc7d6b8cf429bf5a880d5dda9c49d4b75350e4726874ec6942637e7ad9 ghcr.io/github/gh-aw-firewall/squid:0.30.2@sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630 ghcr.io/github/gh-aw-node@sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f ghcr.io/github/github-mcp-server:v2.1.0 mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+        run: bash "${RUNNER_TEMP}/gh-aw/actions/download_docker_images.sh" ghcr.io/github/gh-aw-firewall/agent:0.30.2@sha256:0891f0cd50bd24b82581f5035870fe6c8b3762ed29a43de4640491c263bd4b9b ghcr.io/github/gh-aw-firewall/api-proxy:0.30.2@sha256:0e288afc7d6b8cf429bf5a880d5dda9c49d4b75350e4726874ec6942637e7ad9 ghcr.io/github/gh-aw-firewall/squid:0.30.2@sha256:2a78e543c1cdce11e7970d87aab8c2c9320991308d22ff222f2c23cefdd0de1f ghcr.io/github/gh-aw-mcpg:v0.6.0@sha256:5eee4c6cbe6185ae729019e070470a82a915297bf8c8fb26702f79636185e630 ghcr.io/github/gh-aw-node@sha256:1ee08ba84b321ff231ca905b73e6e7da8f5fd177bcc6433a56631fce2b5a0f2f ghcr.io/github/github-mcp-server:v2.4.2 mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
       - name: Prepare Safe Outputs Directories
         run: |
           mkdir -p "${RUNNER_TEMP}/gh-aw/safeoutputs"
@@ -846,12 +845,12 @@ jobs:
 
           export GH_AW_PI_NATIVE_MCP=1
           GH_AW_NODE=$(which node 2>/dev/null || command -v node 2>/dev/null || echo node)
-          cat << GH_AW_MCP_CONFIG_a55d7538b2621ffb_EOF | "$GH_AW_NODE" "${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.cjs"
+          cat << GH_AW_MCP_CONFIG_a0b9a19fedc3fc57_EOF | "$GH_AW_NODE" "${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.cjs"
           {
             "mcpServers": {
               "github-authenticated": {
                 "type": "stdio",
-                "container": "ghcr.io/github/github-mcp-server:v2.1.0",
+                "container": "ghcr.io/github/github-mcp-server:v2.4.2",
                 "tools": [
                   "get_commit",
                   "get_file_contents",
@@ -881,7 +880,7 @@ jobs:
               },
               "pi-web-access": {
                 "type": "stdio",
-                "container": "mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f",
+                "container": "mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33",
                 "entrypoint": "npx",
                 "entrypointArgs": [
                   "-y",
@@ -961,7 +960,7 @@ jobs:
               }
             }
           }
-          GH_AW_MCP_CONFIG_a55d7538b2621ffb_EOF
+          GH_AW_MCP_CONFIG_a0b9a19fedc3fc57_EOF
       - name: Mount MCP servers as CLIs
         id: mount-mcp-clis
         continue-on-error: true
@@ -1748,7 +1747,7 @@ jobs:
           GH_HOST="${GH_HOST#http://}"
           echo "GH_HOST=${GH_HOST}" >> "$GITHUB_ENV"
       - id: control-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           owner: riseproject-dev
@@ -1785,7 +1784,7 @@ jobs:
         with:
           path: control
           persist-credentials: false
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
       - name: Download the agent log
@@ -1917,7 +1916,7 @@ jobs:
       - name: Mint a push token for exactly this fork
         id: push-token
         if: steps.result.outputs.push == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           owner: riseproject-upstreaming
@@ -1977,7 +1976,7 @@ jobs:
         id: response-token
         if: steps.check.outputs.respond == 'true' || steps.result.outputs.answer == 'true'
         continue-on-error: true
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           owner: riseproject-upstreaming
@@ -2010,7 +2009,7 @@ jobs:
       - name: Mint a CI rerun token for exactly this verified fork
         id: rerun-token
         if: steps.result.outputs.rerun == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           owner: riseproject-upstreaming
@@ -2031,7 +2030,7 @@ jobs:
           exit $(( rc == 1 || rc == 3 ? 0 : rc ))
         working-directory: control
       - if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           if-no-files-found: ignore
           name: porting-publication
