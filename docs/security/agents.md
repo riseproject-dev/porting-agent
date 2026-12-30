@@ -26,7 +26,7 @@ Agents have no model-provider key. AWF exchanges the job's GitHub OIDC identity 
 
 ## RISE RISC-V Runners
 
-The Planner and the Worker reach the [RISE RISC-V Runners](https://riscv-runners.riseproject.dev/docs/mcp) MCP server, which allocates short-lived riscv64 machines on physical boards. A trusted pre-agent step exchanges the OIDC token of the run for an access token of that service, valid for six hours, and fails the job when the service refuses it. The service accepts the run because its GitHub App is installed on this repository. The MCP gateway holds the token and sends it with each call: the agent container does not receive it. No secret is stored for it.
+The Planner and the Worker reach the [RISE RISC-V Runners](https://riscv-runners.riseproject.dev/docs/mcp) MCP server, which allocates short-lived riscv64 machines on physical boards. The MCP gateway requests the OIDC token of the run, with the server's URL as audience, and sends it with each call. The service accepts it because its GitHub App is installed on this repository. The agent container receives neither that token nor the means to request one. No secret is stored for it.
 
 The machines are reached over SSH through the service's jumpbox. The sandbox allows only HTTP and HTTPS egress, so an agent can allocate and release a machine but cannot yet open a session on it.
 

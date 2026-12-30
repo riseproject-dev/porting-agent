@@ -210,8 +210,6 @@ class TestWorkflowContract(unittest.TestCase):
         # It starts the agents' Docker and pulls the one fixed image of the
         # pipeline, whatever the contribution.
         "Start the isolated build daemon", "Stop the isolated build daemon",
-        # It reads the identity of the run, whatever the contribution.
-        "Get a RISE RISC-V Runners access token",
         # They read what the controller committed, at a pinned commit and digest.
         "Resolve the task and fetch the pinned plan and history",
         "Resolve the task and fetch the pinned history",

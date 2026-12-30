@@ -23,7 +23,7 @@ Use the fixture snapshot for deterministic local tests. `--live riseproject-dev/
 | Actions and branch protection | Pages through Actions with HTTPS, read-only default workflow permissions, squash-only merges, and the `protect-main-history` ruleset. |
 | Environments | `state`, `publish`, and `github-pages`, restricted to `main` as declared. |
 | Apps and secrets | Control and destination App private keys as selected organization secrets; App identifiers as organization variables; no repository secrets or variables. |
-| RISE RISC-V Runners | The `rise-risc-v-runners-mcp` GitHub App installed on this repository, which is what lets the Planner and the Worker get a token of that service. It requests no permission. |
+| RISE RISC-V Runners | The `rise-risc-v-runners-mcp` GitHub App installed on this repository, which is what makes that service accept the Planner and the Worker. It requests no permission. |
 | Google Cloud | Workload identity restricted to Planner and Worker workflows on `main`, with the service account permissions needed for Vertex AI. |
 | Fork organization | No Actions secrets, secret-valued variables, environments, or other credentials reachable by fork CI. Operators must maintain this separately. |
 

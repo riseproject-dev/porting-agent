@@ -178,18 +178,16 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         for name in ("planner", "worker"):
             authored = source(name)
             server = authored["mcp-servers"]["rise-riscv-runner"]
-            step = next(s for s in authored["pre-agent-steps"]
-                        if s.get("id") == "rise-riscv-runner-token")
-            self.assertEqual(server["url"], step["env"]["MCP_URL"] + "/mcp")
+            # The service checks that the audience is its own MCP endpoint.
             self.assertEqual(
-                server["headers"]["Authorization"],
-                "Bearer ${{ steps.rise-riscv-runner-token.outputs.token }}",
+                server["auth"], {"type": "github-oidc", "audience": server["url"]}
             )
+            self.assertTrue(server["url"].endswith("/mcp"))
+            self.assertNotIn("headers", server)
+            self.assertNotIn("env", server)
             self.assertEqual(authored["permissions"]["id-token"], "write")
-            self.assertIn("audience=$MCP_URL/mcp", step["run"])
-            self.assertIn("set -euo pipefail", step["run"])
-            self.assertNotIn("secrets.", step["run"])
-            self.assertNotIn("GITHUB_ENV", step["run"])
+            self.assertNotIn("rise-riscv-runner", (WORKFLOWS / f"{name}.md").read_text()
+                             .split("pre-agent-steps:", 1)[1].split("\nmcp-servers:", 1)[0])
 
     def test_completeness_gate_and_result_resolution_are_trusted(self):
         planner = source("planner")
