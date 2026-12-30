@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-30T15:57:02.737068+00:00",
+  "cause": {
+    "id": "reminder-5",
+    "type": "tick"
+  },
+  "contribution_id": "pyproj4--pyproj/706",
+  "details": {
+    "bound_to": {
+      "head": "8e23ad0af1431b869e75891591c9f3cc1ed8572b",
+      "revision": 5
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T15:52:36.568293+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52785767713
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {}
+}
