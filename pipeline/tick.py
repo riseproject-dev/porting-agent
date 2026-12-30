@@ -62,6 +62,7 @@ from pipeline import (
     lifecycle,
     migrate,
     observe_ci,
+    output_sync,
     pipeline_failure,
     provisioning,
     report,
@@ -2813,7 +2814,7 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
 
 def step(name: str):
     """One step of the tick, logged when it starts and when it ends
-    (``collect.step``)."""
+    and written in one piece (``collect.step``)."""
     return collect.step(name, LOG, thread=True)
 
 
@@ -2829,7 +2830,9 @@ def configure_logging(options: TickOptions) -> None:
     form = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]
     if options.log:
-        handlers.append(logging.FileHandler(options.log, encoding="utf-8"))
+        file = logging.FileHandler(options.log, encoding="utf-8")
+        file.setStream(output_sync.Synced(file.stream))
+        handlers.append(file)
     for handler in handlers:
         handler.setFormatter(form)
         handler._porting = True
@@ -3148,7 +3151,8 @@ def run(options: TickOptions) -> int:
     changed is committed, a contribution paused for its own error included,
     and 1 otherwise."""
     with tempfile.TemporaryDirectory(prefix="porting-publications-") as scratch:
-        return _run(options, Path(options.publications or scratch))
+        with output_sync.synchronized():
+            return _run(options, Path(options.publications or scratch))
 
 
 def _run(options: TickOptions, scratch: Path) -> int:
@@ -3169,15 +3173,16 @@ def _run(options: TickOptions, scratch: Path) -> int:
     failed: list[int] = []
 
     def one(number: int) -> dict:
-        try:
-            with step(f"tracking issue #{number}"):
-                return tick_issue(t, number)
-        except Exception as error:  # the other issues go on
-            failed.append(number)
-            LOG.exception("issue #%d failed", number)
-            print(f"::error title=Issue {number}::the tick of the issue failed and changed "
-                  f"nothing: {isolation.clean_text(error)}", file=sys.stderr)
-            return {"failed_issues": [number]}
+        with output_sync.grouped():  # the error of the issue is part of its output
+            try:
+                with step(f"tracking issue #{number}"):
+                    return tick_issue(t, number)
+            except Exception as error:  # the other issues go on
+                failed.append(number)
+                LOG.exception("issue #%d failed", number)
+                print(f"::error title=Issue {number}::the tick of the issue failed and changed "
+                      f"nothing: {isolation.clean_text(error)}", file=sys.stderr)
+                return {"failed_issues": [number]}
 
     content = new_report()
     content["controller"] = decide.new_report(t.policy, t.now.isoformat())

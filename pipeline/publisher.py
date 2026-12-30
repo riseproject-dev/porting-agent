@@ -24,6 +24,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from pipeline import output_sync
 from pipeline.branches import DEV_REF, UPSTREAM_REF, valid
 from pipeline.common import DEBUG_PREFIX
 
@@ -136,8 +137,8 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
 def fresh_workspace(path: Path) -> Path:
     """Initialize an empty bare repository the publisher controls."""
     path.mkdir(parents=True, exist_ok=False)
-    subprocess.run(["git", *SAFE_GIT_CONFIG, "init", "--bare", "-q", str(path)], check=True,
-                   env=safe_env())
+    output_sync.run(["git", *SAFE_GIT_CONFIG, "init", "--bare", "-q", str(path)], check=True,
+                    env=safe_env())
     # Alternates would let a hostile object store leak in.
     alt = path / "objects" / "info" / "alternates"
     if alt.exists():
@@ -202,8 +203,8 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
     rep = Report()
 
     def is_ancestor(a: str, b: str) -> bool:
-        return subprocess.run(["git", *SAFE_GIT_CONFIG, "-C", str(repo), "merge-base",
-                               "--is-ancestor", a, b], env=safe_env()).returncode == 0
+        return output_sync.run(["git", *SAFE_GIT_CONFIG, "-C", str(repo), "merge-base",
+                                "--is-ancestor", a, b], env=safe_env()).returncode == 0
 
     if scope.history == "append" and not is_ancestor(expected_head, candidate):
         rep.problems.append("append requested but candidate does not descend from the expected head")
