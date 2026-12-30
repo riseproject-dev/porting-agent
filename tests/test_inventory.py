@@ -10,13 +10,10 @@ import json
 import tempfile
 import unittest
 import zipfile
-from datetime import datetime, timezone
 from pathlib import Path
 
 from pipeline import collect, inventory
 from pipeline import tick as tick_module
-
-NOW = datetime(2026, 11, 23, 9, 0, tzinfo=timezone.utc)
 
 
 def bundle(files: dict[str, str]) -> bytes:
@@ -69,7 +66,7 @@ class CollectionCase(unittest.TestCase):
         self.dir = Path(self.tmp.name) / "publications"
 
     def collect(self, api, *runs, processed=()):
-        return inventory.collect_publications(api, self.dir, list(runs), set(processed), NOW)
+        return inventory.collect_publications(api, self.dir, list(runs), set(processed))
 
     def read(self, name):
         path = self.dir / name
@@ -83,8 +80,7 @@ class TestCollection(CollectionCase):
         api = Api(artifacts=[artifact(11, 99)],
                   zips={99: bundle(dict(WORKER, **{"worker-run-id": "4242",
                                                    "dir/../../escape.json": "{}"}))})
-        # Settled only once a record holds it.
-        self.assertEqual(self.collect(api, run(11)), set())
+        self.collect(api, run(11))
         self.assertTrue((self.dir / "11/outcome.json").exists())
         self.assertFalse((self.dir / "11/worker-run-id").exists())
         # No path of the archive leaves the directory.
@@ -98,9 +94,9 @@ class TestCollection(CollectionCase):
         self.assertEqual((outcome["worker_run_id"], outcome["publication_artifact_id"]),
                          ("11", 99))
 
-    def test_an_artifact_the_record_holds_is_not_downloaded_and_its_run_is_settled(self):
+    def test_an_artifact_the_record_holds_is_not_downloaded(self):
         api = Api(artifacts=[artifact(11, 99)])
-        self.assertEqual(self.collect(api, run(11), processed=[99]), {"11"})
+        self.collect(api, run(11), processed=[99])
         self.assertEqual(self.read(".processed"), ["11 99"])
         self.assertFalse(any("/zip" in call for call in api.calls))
         self.assertEqual(tick_module.processed_runs(str(self.dir)), frozenset({"11"}))
@@ -109,7 +105,7 @@ class TestCollection(CollectionCase):
         api = Api(artifacts=[artifact(11, 98), artifact(11, 99), artifact(12, 100),
                              artifact(13, 101)],
                   zips={101: bundle({"task.json": json.dumps({"task": "development_patch"})})})
-        self.assertEqual(self.collect(api, run(11), run(12), run(13)), {"11"})
+        self.collect(api, run(11), run(12), run(13))
         self.assertEqual(self.read(".uncollected"),
                          ["11 ambiguous", "12 download_failed", "13 rejected"])
         self.assertFalse((self.dir / "12").exists())
@@ -117,16 +113,13 @@ class TestCollection(CollectionCase):
         self.assertEqual(tick_module.uncollected_runs(str(self.dir)),
                          {"11": "ambiguous", "12": "download_failed", "13": "rejected"})
 
-    def test_a_run_without_an_artifact_is_settled_once_none_can_be_listed_late(self):
-        recent = NOW.isoformat()
-        api = Api(artifacts=[artifact(14, 99, expired=True)])
-        self.assertEqual(self.collect(api, run(11), run(12, ended=recent),
-                                      run(13, status="in_progress"), run(14)), {"11", "14"})
+    def test_a_run_without_an_artifact_is_not_reported(self):
+        self.collect(Api(artifacts=[artifact(14, 99, expired=True)]), run(11), run(14))
         self.assertIsNone(self.read(".uncollected"))
 
-    def test_a_failed_listing_settles_nothing(self):
+    def test_a_failed_listing_stops_no_other_run(self):
         api = Api(artifacts=[artifact(11, 99)], zips={99: bundle(WORKER)}, fail={12})
-        self.assertEqual(self.collect(api, run(12), run(11)), set())
+        self.collect(api, run(12), run(11))
         self.assertTrue((self.dir / "11").exists())
 
     def test_a_planning_artifact_without_its_outcome_is_recovered_or_rejected(self):

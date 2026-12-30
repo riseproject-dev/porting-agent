@@ -394,7 +394,7 @@ def run(reader, records, evidence: dict, policy: dict,
     """For every contribution of ``records``, the one effect that is due,
     made and read back. Returns the outcomes by contribution id.
 
-    ``status`` (``github_status.Status``) answers the reads that only find
+    ``status`` (``collect.ReadOnce``) answers the reads that only find
     out whether an effect is due (``FOUND_DUE_BY_A_READ``), which the tick
     made already; what decides a write is read from ``reader``.
 

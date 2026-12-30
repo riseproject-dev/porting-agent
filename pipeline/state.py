@@ -58,7 +58,6 @@ _ID_KEY = {
     "contributions": "contribution_id",
     "commands": "command_id",
     "evidence": "evidence_id",
-    "github": "status_id",
 }
 
 # State is rendered into the repository, whose text contract forbids this
@@ -361,18 +360,6 @@ class StateStore:
             out[rel] = json.loads(p.read_text(encoding="utf-8"))
         return out
 
-    def load(self, kind: str, rid: str) -> dict | None:
-        """The committed record ``rid`` of a kind, validated, or ``None``."""
-        path = self._dir(kind) / f"{safe_id(rid)}.json"
-        self._ensure_no_symlink(path)
-        if not path.is_file():
-            return None
-        rel = path.relative_to(self.root).as_posix()
-        problems = check_blob(rel, path.read_bytes(), self.policy)
-        if problems:
-            raise StateError("; ".join(problems))
-        return json.loads(path.read_text(encoding="utf-8"))
-
     def contributions(self) -> list[dict]:
         return list(self.load_all("contributions").values())
 
@@ -486,7 +473,7 @@ def _validate(root: Path, policy: dict) -> int:
     store = StateStore(root, policy)
     bad = 0
     loaded: dict[str, dict[str, dict]] = {}
-    for kind in STATE_KINDS:
+    for kind in ("contributions", "commands", "events", "evidence"):
         try:
             loaded[kind] = store.load_all(kind)
             print(f"{kind}: {len(loaded[kind])} valid")

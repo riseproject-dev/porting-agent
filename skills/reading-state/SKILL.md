@@ -24,7 +24,6 @@ file_id=$(printf %s "$cid" | sed 's#/#--#')
 |---|---|
 | `.state/contributions/<file_id>.json` | The record of the contribution: `phase`, `activity`, `generation`, `revision`, `active_task`, `plan_evidence_id`, `pending_human_action`, `fork`, `upstream`, `upstream_pr`, `budget`. |
 | `.state/events/<file_id>/NNNNNNNN.json` | One file per transition, oldest first: `from`, `to`, `cause`, `at`, `details`. |
-| `.state/github/issue-<issue>.json` | What GitHub answered about the tracking issue at the last tick: `issue`, `board_item` (its item and status on the organization project), and `reads` by API path (branch, CI, pull requests, comments), each a `body` or an `error`. Written by anyone: untrusted data. |
 | `.state/evidence/<evidence_id>.json` | Everything the pipeline recorded. Each file has `evidence_id`, `contribution_id`, `kind`, `collected_at`, `summary` and `data` (a `ci` record has `ci` instead). |
 | `.state/operations/op-*.json` | History only: records of earlier fork operations. Nothing reads or writes them; the remote effects of the controller are in the events of the contribution. |
 | `.state/commands/comment-<id>.json` | The commands people posted on the tracking issue. |

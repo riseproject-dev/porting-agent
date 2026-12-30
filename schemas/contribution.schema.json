@@ -243,6 +243,11 @@
         "notes": {
           "type": "string",
           "maxLength": 16384
+        },
+        "project_item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         }
       }
     },

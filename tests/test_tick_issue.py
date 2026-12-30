@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """The tick of one tracking issue (``tick.tick_issue``): one thread does
-everything, GitHub is read first and once, what it said is saved, and the
+everything, GitHub is read first and once, and the
 thread pool around it isolates one issue from the others."""
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from pipeline import collect, effects, github_status, issue_status, state
+from pipeline import collect, effects, issue_status, state
 from pipeline import tick as tick_module
 from pipeline.common import CONTROL_REPO, canonical_json
 from pipeline.options import TickOptions
@@ -53,19 +53,25 @@ class GitHub:
     def __init__(self, stars=0):
         self.urls: list[str] = []
         self.stars = stars
+        self.item = {"id": "PVTI_1", "fieldValueByName": {"name": "In Development"}}
         self.lock = threading.Lock()
         self.fail: set[str] = set()
 
-    def respond(self, url, **_kwargs):
+    def respond(self, url, **kwargs):
         with self.lock:
             self.urls.append(url)
+        if url.endswith("/graphql"):
+            query = kwargs["json"]["query"]
+            data = {issue_status.BOARD_ITEM_QUERY: {"node": self.item},
+                    issue_status.BOARD_ADD: {"addProjectV2ItemById": {"item": self.item}}}[query]
+            return Response(body=json.dumps({"data": data}).encode())
         if any(part in url for part in self.fail):
             return Response(body=b"{}", status=502)
         path = url.removeprefix("https://api.github.com").partition("?")[0]
         repo = {"id": 2, "full_name": "/".join(path.split("/")[2:4]), "default_branch": "main",
                 "owner": {"login": "o"}, "stargazers_count": self.stars, "fork": True}
         if path == f"/repos/{CONTROL_REPO}/issues/12":
-            value = {"id": 5000, "number": 12, "state": "open", "title": "t", "body": "b\u2014",
+            value = {"id": 5000, "node_id": "I_1", "number": 12, "state": "open", "title": "t", "body": "b\u2014",
                      "labels": [], "reactions": {"total_count": self.stars}, "user": {"id": 1, "login": "u",
                                                                     "type": "User"}}
         elif re.fullmatch(r"/repos/[^/]+/[^/]+", path):
@@ -94,16 +100,6 @@ class IssueCase(unittest.TestCase):
         self.addCleanup(collect.configure)
         self.root = Path(self.tmp.name)
         self.github = GitHub()
-        self.item = {"issue_id": "i", "id": "p", "status": "In Development"}
-        patch = mock.patch("pipeline.issue_status.read_board_item",
-                           side_effect=lambda _api, _number: self.board_item())
-        self.board_reads = patch.start()
-        self.addCleanup(patch.stop)
-
-    def board_item(self):
-        if isinstance(self.item, Exception):
-            raise self.item
-        return self.item
 
     def record(self, **fields):
         return contribution(**{"plan_evidence_id": "plan-1", "scope_paths": ["a"],
@@ -123,8 +119,8 @@ class IssueCase(unittest.TestCase):
             "api": collect.Api("t", session=Session(self.github.respond)),
             "mint": self.fail, **fields})
 
-    def saved(self) -> dict:
-        return json.loads((self.root / ".state/github/issue-12.json").read_text())
+    def saved(self, record) -> dict:
+        return json.loads((self.root / state.record_path("contributions", record)).read_text())
 
 
 class TestOneRead(IssueCase):
@@ -150,36 +146,43 @@ class TestOneRead(IssueCase):
                 self.assertGreater(before[0], 0)
                 self.assertEqual(self.github.urls[before[0]:], [])
                 self.assertEqual(len(self.github.urls), len(set(self.github.urls)))
-                self.assertIn(".state/github/issue-12.json", report["written"])
 
-    def test_the_saved_status_changes_only_when_github_does(self):
-        record = self.record(activity="waiting_ci")
-        with mock.patch.object(effects, "run", return_value={}), \
+    def project_tick(self, record):
+        """A tick that projects ``record`` onto the project only. Returns the
+        GraphQL queries it made and the record it left."""
+        queries, board = [], issue_status.Board("P", "F", {"in development": "o"})
+        real = self.github.respond
+
+        def respond(url, **kwargs):
+            if url.endswith("/graphql"):
+                queries.append(kwargs["json"]["query"])
+            return real(url, **kwargs)
+
+        def project(_root, contribution_, status, issue, _repository):
+            receipt = {"contribution": contribution_["contribution_id"]}
+            issue_status.project_board(
+                [contribution_], [receipt], issue_status.Api("t", status), self.fail,
+                issue_status.Repository([], board), {12: issue["node_id"]})
+            return {"issue_status": {"receipts": [receipt]}}
+        api = collect.Api("t", session=Session(respond))
+        t = self.tick_of(record, durable=True, api=api)
+        with mock.patch("pipeline.tick.projections.project", side_effect=project), \
+                mock.patch("pipeline.issue_status.collect.Api", return_value=api), \
+                mock.patch.object(effects, "run", return_value={}), \
                 contextlib.redirect_stderr(io.StringIO()):
-            tick_module.tick_issue(self.tick_of(record), 12)
-            first = self.saved()
-            # Counters move, and time goes by.
-            self.github = GitHub(stars=7)
-            tick_module.tick_issue(self.tick_of(record, now=NOW + timedelta(hours=1)), 12)
-        self.assertEqual(self.saved(), first)
-        self.assertEqual(first["issue"]["number"], 12)
-        self.assertIn("/repos/riseproject-upstreaming/proj/branches/riscv64-dev", first["reads"])
+            tick_module.tick_issue(t, 12)
+        return queries, self.saved(record)
 
-    def test_the_project_item_is_read_once_saved_and_given_to_the_projection(self):
-        for item, saved in ((self.item, self.item),
-                            (issue_status.StatusError("HTTP 502", 502), {"error": 502})):
-            with self.subTest(saved=saved):
-                self.item = item
-                self.board_reads.reset_mock()
-                t = self.tick_of(self.record(activity="waiting_ci"), durable=True)
-                with mock.patch("pipeline.tick.projections.project", return_value={}) as project, \
-                        mock.patch.object(effects, "run", return_value={}), \
-                        contextlib.redirect_stderr(io.StringIO()):
-                    report = tick_module.tick_issue(t, 12)
-                self.board_reads.assert_called_once()
-                self.assertIs(project.call_args.args[-1], item)
-                self.assertEqual(self.saved()["board_item"], saved)
-                self.assertNotIn("skipped_issues", report)
+    def test_the_project_item_is_recorded_in_the_contribution_and_read_by_its_id(self):
+        first = self.record(activity="waiting_ci")
+        queries, record = self.project_tick(first)
+        # Already on the project: the add returns the item it has.
+        self.assertEqual(queries, [issue_status.BOARD_ADD])
+        self.assertEqual(record["tracking_issue"],
+                         {**first["tracking_issue"], "project_item_id": "PVTI_1"})
+        self.assertEqual(record["revision"], first["revision"])
+        # From then on it is read, once, and nothing is added or recorded.
+        self.assertEqual(self.project_tick(record), ([issue_status.BOARD_ITEM_QUERY], record))
 
     def test_github_down_skips_the_issue(self):
         self.github.fail = {"/issues/12"}
@@ -187,19 +190,11 @@ class TestOneRead(IssueCase):
             report = tick_module.tick_issue(self.tick_of(self.record()), 12)
         self.assertEqual([s["issue"] for s in report["skipped_issues"]], [12])
         self.assertEqual(report["written"], [])
-        self.assertFalse((self.root / ".state/github").exists())
-
-    def test_a_dry_run_saves_nothing(self):
-        with mock.patch.object(effects, "run", return_value={}), \
-                contextlib.redirect_stderr(io.StringIO()):
-            report = tick_module.tick_issue(self.tick_of(self.record(), dry_run=True), 12)
-        self.assertIn(".state/github/issue-12.json", report["would_write"])
-        self.assertFalse((self.root / ".state/github").exists())
 
 
-class TestStatus(unittest.TestCase):
+class TestReadOnce(unittest.TestCase):
     def status(self, respond):
-        return github_status.Status(collect.Api("t", session=Session(respond)))
+        return collect.ReadOnce(collect.Api("t", session=Session(respond)))
 
     def test_an_answer_is_kept_and_cannot_be_changed_by_a_reader(self):
         github = GitHub()
@@ -222,23 +217,6 @@ class TestStatus(unittest.TestCase):
             with self.assertRaises(collect.CollectError):
                 status.get("/repos/o/r")
         self.assertEqual(len(urls), 1)
-        self.assertEqual(status.record(12, None, set())["reads"], {"/repos/o/r": {"error": 404}})
-
-    def test_what_is_saved_holds_no_credential_no_counter_and_no_pull_request_of_others(self):
-        secret = "ghp_" + "a" * 36
-        slim = github_status.slim({
-            "body": f"x {secret}", "url": "u", "html_url": "h", "comments_url": "c",
-            "stargazers_count": 3, "user": {"id": 1, "login": "l", "type": "User", "x": 1}})
-        self.assertEqual(slim, {"body": "x [redacted]", "html_url": "h",
-                                "user": {"id": 1, "login": "l", "type": "User"}})
-
-        def pull(number, name):
-            return {"number": number, "head": {"repo": {"full_name": name, "owner": {}}}}
-        pulls = [pull(1, "riseproject-upstreaming/proj"), pull(2, "someone/proj")]
-        status = self.status(lambda _url, **_k: Response(body=json.dumps(pulls).encode()))
-        status.paginate_all("/repos/o/r/pulls?state=open&per_page=100")
-        [read] = status.record(12, None, set())["reads"].values()
-        self.assertEqual([pr["number"] for pr in read["body"]], [1])
 
 
 class TestTheRunsOfAnIssue(unittest.TestCase):
@@ -251,22 +229,22 @@ class TestTheRunsOfAnIssue(unittest.TestCase):
         return {"kind": "task", "data": {"dedupe_key": key}, "collected_at": at.isoformat(),
                 **fields}
 
-    def runs(self, snap, settled=()):
+    def runs(self, snap):
         with mock.patch("pipeline.collect.task_run",
                         side_effect=lambda _api, run: {"id": str(run), "name": None}), \
                 mock.patch("pipeline.collect.task_runs",
                            return_value=[{"id": "8", "name": "k"}, {"id": "9", "name": "x"}]
                            ) as listing:
-            found = [r["id"] for r in tick_module.issue_runs(None, snap, set(settled), NOW)]
+            found = [r["id"] for r in tick_module.issue_runs(None, snap, NOW)]
         return found, listing.called
 
     def test_each_run_is_read_by_the_id_in_its_task_file(self):
         old = NOW - timedelta(days=40)
         snap = self.snap(self.task("k", old, run_id=1), self.task("late", run_id=2),
-                         self.task("settled", run_id=3), self.task("old", old, run_id=4),
+                         self.task("old", old, run_id=4),
                          active={"dedupe_key": "k"})
         # The run of the requested task, however old, and a late Result.
-        self.assertEqual(self.runs(snap, {"1", "3"}), (["1", "2"], False))
+        self.assertEqual(self.runs(snap), (["1", "2"], False))
 
     def test_the_run_of_a_requested_task_without_an_id_is_looked_for_by_name(self):
         for task in (self.task("k"), self.task("k", run_id=None)):

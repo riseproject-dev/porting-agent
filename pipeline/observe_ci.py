@@ -377,7 +377,7 @@ def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: d
 
 def read_ahead(api: collect.Api, rec: dict, policy: dict) -> None:
     """Make the reads the observation of ``rec`` needs, so that ``api``
-    (``github_status.Status``) holds them. It decides nothing: a read that
+    (``collect.ReadOnce``) holds them. It decides nothing: a read that
     fails, fails again where it is used, and one that is missing here is made
     there."""
     state, authority = engine.state_key(rec), policy["command_authority"]["actor_ids"]

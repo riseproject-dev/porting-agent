@@ -21,8 +21,6 @@ on:
       # a migration commit (the state and the removal of its migration) the
       # run that reads the migrated state.
       - '.state/**'
-      # What GitHub said at the last tick is not work for the next one.
-      - '!.state/github/**'
       - 'migrations/**'
       - 'policy.yaml'
       - 'pyproject.toml'
@@ -236,7 +234,8 @@ jobs:
       # through the HTTP cache. For each tracking issue it reads GitHub,
       # projects the committed state, folds what it read into the state,
       # makes the effects that are due and launches the runs of the committed
-      # tasks. It then makes one validated state-only commit. It pushes that commit as a fast-forward
+      # tasks. It then makes one validated state-only commit.
+      # It pushes that commit as a fast-forward
       # of main with the control App token (`--push`). When another commit
       # landed on main while the tick ran and left `.state` as the tick read
       # it, the commit is rebased on the new tip and pushed again; when the
@@ -244,7 +243,7 @@ jobs:
       # computes it again. The push starts the next run of this workflow
       # (`.state/**`), which projects the state onto the tracking issues and
       # launches the runs of its tasks; the chain stops at the first tick
-      # that commits nothing but what GitHub said (`.state/github/**`).
+      # that commits nothing.
       - name: Tick
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}

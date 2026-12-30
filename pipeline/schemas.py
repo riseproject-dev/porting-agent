@@ -15,7 +15,7 @@ from pipeline.common import SCHEMA_DIR
 
 KNOWN = ("contribution", "command", "event",
          "evidence", "proposal", "policy", "plan", "submission_rewrite", "worker_report",
-         "task", "work_history", "conversation_item", "github_status")
+         "task", "work_history", "conversation_item")
 
 
 class SchemaError(ValueError):

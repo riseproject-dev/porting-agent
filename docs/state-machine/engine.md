@@ -108,7 +108,7 @@ A tick has three steps (`tick._run`):
 
 One thread does everything for one tracking issue, in this order, and nothing passes from one issue to another. Intake and provisioning read the records of the other contributions as they were committed.
 
-1. **Read.** Everything the issue needs is read from GitHub: the issue and its comments, the runs and Results of its tasks, the branch, the CI, the pull requests, and its item on the organization project (`tick.read_issue`, `tick.read_board_item`). The answers are saved as `.state/github/issue-<number>.json`.
+1. **Read.** Everything the issue needs is read from GitHub: the issue and its comments, the runs and Results of its tasks, the branch, the CI, the pull requests, and its item on the organization project (`tick.read_issue`).
 2. **Project** the committed state onto the issue, when it is the state of `origin/main`.
 3. **Fold** the Results and the observations into the state.
 4. **Act.** Make the remote effects that are due in the state just folded.
@@ -116,17 +116,17 @@ One thread does everything for one tracking issue, in this order, and nothing pa
 6. **Launch** the runs of the tasks whose task file was on `origin/main` when the tick started. A task this tick requested is launched by a later tick.
 7. **Write** the changed records into the checkout.
 
-### The status of GitHub
+### One read of GitHub
 
-`github_status.Status` keeps every answer of the first step, so no later step asks GitHub for it again. Three things still reach GitHub after the first step:
+`collect.ReadOnce` keeps every answer of the first step, so no later step asks GitHub for it again. Three things still reach GitHub after the first step:
 
 - the writes, and the reads that decide and confirm them;
 - everything read after an effect was made, since the answers from before it are dropped;
 - a detail that only the decision shows is needed: the log of a failed job, the workflows of a head on which no CI ever started, or the release that contains a merge.
 
-The saved file leaves out counters, API links, diffs, file contents, credentials, and the pull requests of others in an upstream listing. It holds no time of its own, so it changes only when GitHub does. A commit that changes nothing else under `.state/` starts no tick. PyPI answers are kept for the tick and not saved.
+The answers last for the tick. What a later tick needs of them is folded into the record of the contribution under `.state/contributions/`.
 
-`settled_runs` in the file names the task runs that ended and have nothing left to collect. A tick reads the run of the requested task, and for three days the runs of earlier tasks that are not settled, each by the run id in its task file.
+A tick reads the run of the requested task, and for three days the runs of earlier tasks, whose Results are recorded as late. Each is read by the run id in its task file.
 
 ## Errors while a tick runs
 
@@ -166,7 +166,7 @@ The issue footer links the tracking issue, fork, pull requests, and status page.
 
 The organization project mirrors lifecycle progress, including human waits and submission readiness. It is informational; the state record remains authoritative.
 
-The ids of the project, of its `Status` field and of the options are read once per tick, for all issues (`issue_status.read_board`). The first step of each issue reads its own item and current status, which is saved as `board_item` in `.state/github/issue-<number>.json`. A status changed by hand is set back by the next tick.
+The ids of the project, of its `Status` field and of the options are read once per tick, for all issues (`issue_status.read_board`). The record of the contribution names the item of its issue (`tracking_issue.project_item_id`), and the first step reads the current status of that item. An issue whose record names no item, or one that is gone, is added to the project, which returns the item it already has if there is one, and the id is recorded. A status changed by hand is set back by the next tick.
 
 ### Closed tracking issues
 

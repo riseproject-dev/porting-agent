@@ -103,10 +103,9 @@ BOARD_STATE_NAMES = {
 
 
 class StatusError(Exception):
-    def __init__(self, message: str, code: int | None = None, not_found: bool = False):
+    def __init__(self, message: str, code: int | None = None):
         super().__init__(message)
         self.code = code
-        self.not_found = not_found
 
 
 # --------------------------------------------------------------------------
@@ -171,10 +170,14 @@ def matches(current: dict | None, status: str) -> bool:
 
 
 class Api:
-    def __init__(self, token: str):
+    """``reader`` answers the reads until the first write, as in
+    ``status_ledger.Api``."""
+
+    def __init__(self, token: str, reader: collect.Api | None = None):
         if not token:
             raise StatusError("App issue token required")
         self.token = token
+        self.reader = reader
 
     def request(self, method: str, path: str, body: dict | None = None):
         base = f"/repos/{CONTROL_REPO}/"
@@ -184,11 +187,13 @@ class Api:
         if method == "GET":
             # A read goes through the HTTP cache of the controller.
             try:
-                return collect.Api(self.token).get(path, api_version=API_VERSION)
+                return (self.reader or collect.Api(self.token)).get(
+                    path, api_version=API_VERSION)
             except collect.CollectError as exc:
                 if exc.status is None:
                     raise StatusError(f"unreachable: {exc}") from None
                 raise StatusError(f"HTTP {exc.status}", exc.status) from None
+        self.reader = None
         collect.write(method, path, body)
         req = urllib.request.Request(
             "https://api.github.com" + path, method=method,
@@ -207,31 +212,13 @@ class Api:
         return json.loads(raw) if raw else None
 
     def graphql(self, query: str, variables: dict) -> dict:
-        # A GraphQL query is a POST, which no HTTP cache stores; a mutation
-        # is a write.
         if query.lstrip().startswith("mutation"):
+            self.reader = None
             collect.write("GRAPHQL", "mutation", variables)
-        req = urllib.request.Request(
-            "https://api.github.com/graphql", method="POST",
-            data=json.dumps({"query": query, "variables": variables}).encode(),
-            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=30) as response:
-                raw = response.read(2 * 1024 * 1024 + 1)
-        except urllib.error.HTTPError as exc:
-            raise StatusError(f"HTTP {exc.code}", exc.code) from None
-        except (urllib.error.URLError, OSError) as exc:
-            raise StatusError(f"unreachable: {type(exc).__name__}") from None
-        if len(raw) > 2 * 1024 * 1024:
-            raise StatusError("oversized response")
-        result = json.loads(raw)
-        errors = result.get("errors") if isinstance(result, dict) else None
-        if errors or not isinstance(result, dict) or not isinstance(result.get("data"), dict):
-            errors = [e for e in errors or [] if isinstance(e, dict)]
-            messages = "; ".join(str(e.get("message")) for e in errors)
-            raise StatusError(f"GraphQL failed: {messages or 'malformed response'}",
-                              not_found=any(e.get("type") == "NOT_FOUND" for e in errors))
-        return result["data"]
+            return (self.reader or collect.Api(self.token)).graphql(query, variables)
+        except collect.CollectError as exc:
+            raise StatusError(str(exc), exc.status) from None
 
 
 def preview_statuses(api) -> list[str] | None:
@@ -281,27 +268,27 @@ query($owner: String!, $number: Int!) {
 """.replace("FIELD", BOARD_FIELD)
 
 BOARD_ITEM_QUERY = """
-query($owner: String!, $name: String!, $number: Int!) {
-  repository(owner: $owner, name: $name) {
-    issue(number: $number) {
+query($item: ID!) {
+  node(id: $item) {
+    ... on ProjectV2Item {
       id
-      projectItems(first: 50) {
-        nodes {
-          id
-          project { number owner { ... on Organization { login } } }
-          fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
-        }
-      }
+      fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
     }
   }
 }
 """.replace("FIELD", BOARD_FIELD)
 
+# An issue that is on the project already keeps its item, which is returned.
 BOARD_ADD = """
 mutation($project: ID!, $content: ID!) {
-  addProjectV2ItemById(input: {projectId: $project, contentId: $content}) { item { id } }
+  addProjectV2ItemById(input: {projectId: $project, contentId: $content}) {
+    item {
+      id
+      fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+    }
+  }
 }
-"""
+""".replace("FIELD", BOARD_FIELD)
 
 BOARD_SET = """
 mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
@@ -336,27 +323,19 @@ def read_board(api) -> Board:
         if isinstance(o, dict)})
 
 
-def read_board_item(api, number: int) -> dict | None:
-    """The tracking issue ``number`` on the project: ``{"issue_id", "id",
-    "status"}``, with ``id`` and ``status`` ``None`` when it is not an item
-    of it, or ``None`` when the issue was deleted."""
-    owner, name = CONTROL_REPO.split("/", 1)
-    try:
-        issue = (api.graphql(BOARD_ITEM_QUERY, {"owner": owner, "name": name, "number": number})
-                 .get("repository") or {}).get("issue")
-    except StatusError as error:
-        if not error.not_found:
-            raise
-        issue = None
-    if not isinstance(issue, dict) or not issue.get("id"):
+def read_board_item(api, record: dict) -> dict | None:
+    """The item of the tracking issue on the project, which ``record`` names
+    (`tracking_issue.project_item_id`), or ``None`` when it names none or the
+    item is gone."""
+    item = record["tracking_issue"].get("project_item_id")
+    if item is None:
         return None
-    for node in (issue.get("projectItems") or {}).get("nodes") or []:
-        project = (node or {}).get("project") or {}
-        if project.get("number") == BOARD_NUMBER and str(
-                (project.get("owner") or {}).get("login")).casefold() == BOARD_OWNER.casefold():
-            return {"issue_id": issue["id"], "id": node["id"],
-                    "status": (node.get("fieldValueByName") or {}).get("name")}
-    return {"issue_id": issue["id"], "id": None, "status": None}
+    try:
+        return api.graphql(BOARD_ITEM_QUERY, {"item": item}).get("node") or None
+    except StatusError as error:
+        if error.code != 404:
+            raise
+        return None
 
 
 def board_status(record: dict) -> str | None:
@@ -365,12 +344,12 @@ def board_status(record: dict) -> str | None:
 
 
 def project_board(records: list[dict], receipts: list[dict], api, warn,
-                  repository: Repository | None = None,
-                  items: dict[int, dict | StatusError | None] | None = None) -> None:
+                  repository: Repository | None, nodes: dict[int, str]) -> None:
     """Bring the project status of every tracking issue to the one its phase
-    maps to, adding the issue to the project when it is not an item yet.
-    ``items`` are the ones the caller read (``read_board_item``), by issue.
-    Each receipt gets `board_desired`, `board_current` and `board_result`."""
+    maps to. An issue whose record names no item is added to the project;
+    ``nodes`` are the node ids of the issues by number. Each receipt gets
+    `board_desired`, `board_current`, `board_result`, and the id of the item
+    as `project_item_id`, which the tick records."""
     try:
         board = read_board(api) if repository is None else _known(repository.board)
     except StatusError as error:
@@ -378,7 +357,6 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
         for receipt in receipts:
             receipt["board_result"] = "unread"
         return
-    items = items or {}
     for record, receipt in zip(records, receipts):
         number = record["tracking_issue"]["number"]
         status = board_status(record)
@@ -387,13 +365,21 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
             receipt["board_result"] = "kept"
             continue
         try:
-            item = _known(items[number]) if number in items else read_board_item(api, number)
+            item = read_board_item(api, record)
             if item is None:
-                # Deleted by its owner: nothing is added.
-                receipt["board_result"] = "issue_deleted"
-                continue
-            receipt["board_current"] = item["status"]
-            if str(item["status"] or "").casefold() == status.casefold():
+                if number not in nodes:
+                    # Deleted by its owner, or not read: nothing is added.
+                    receipt["board_result"] = "not_added"
+                    continue
+                item = (api.graphql(BOARD_ADD, {"project": board.project_id,
+                                                "content": nodes[number]})
+                        .get("addProjectV2ItemById") or {}).get("item") or {}
+                if not item.get("id"):
+                    raise StatusError("the added project item has no id")
+            receipt["project_item_id"] = item["id"]
+            current = (item.get("fieldValueByName") or {}).get("name")
+            receipt["board_current"] = current
+            if str(current or "").casefold() == status.casefold():
                 receipt["board_result"] = "unchanged"
                 continue
             option = board.options.get(status.casefold())
@@ -401,15 +387,7 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
                 warn(f"issue #{number}: the project has no status {status!r}")
                 receipt["board_result"] = "unknown_status"
                 continue
-            item_id = item["id"]
-            if item_id is None:
-                added = api.graphql(BOARD_ADD, {"project": board.project_id,
-                                                "content": item["issue_id"]})
-                item_id = ((added.get("addProjectV2ItemById") or {}).get("item") or {}).get("id")
-                if not item_id:
-                    raise StatusError("the added project item has no id")
-                receipt["board_added"] = True
-            api.graphql(BOARD_SET, {"project": board.project_id, "item": item_id,
+            api.graphql(BOARD_SET, {"project": board.project_id, "item": item["id"],
                                     "field": board.field_id, "option": option})
             receipt["board_result"] = "status_set"
         except StatusError as error:
@@ -489,13 +467,12 @@ def _known(value):
 
 def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
             repository: Repository | None = None,
-            listed: dict[int, dict] | None = None,
-            items: dict[int, dict | StatusError | None] | None = None) -> list[dict]:
+            listed: dict[int, dict] | None = None) -> list[dict]:
     """Bring the status, the labels and the links footer of every tracking
     issue, and its project status, to the ones its contribution maps to.
     Returns one receipt per issue. ``records`` limits it to these
-    contributions; ``repository``, ``listed`` (the issues by number) and
-    ``items`` (``project_board``) are what the caller read already."""
+    contributions; ``repository`` and ``listed`` (the issues by number) are
+    what the caller read already."""
     if records is None:
         records = tracking_records(root)
     receipts: list[dict] = []
@@ -521,9 +498,10 @@ def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
         warn(f"the tracking issues could not be listed ({error}); retried next tick")
         receipts = [{"issue": r["tracking_issue"]["number"], "contribution": r["contribution_id"],
                      "result": "unread"} for r in records]
-        project_board(records, receipts, api, warn, repository, items)
+        project_board(records, receipts, api, warn, repository, {})
         return receipts
     direct = 0
+    nodes: dict[int, str] = {}
     for record in records:
         number = record["tracking_issue"]["number"]
         cid = record["contribution_id"]
@@ -550,6 +528,8 @@ def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
                     continue
             if not isinstance(issue, dict):
                 raise StatusError("the issue is malformed")
+            if issue.get("node_id"):
+                nodes[number] = issue["node_id"]
             have = label_names(issue)
             add = sorted(labels - have)
             remove = sorted(({PARKED_LABEL, ABANDONED_LABEL} - labels) & have)
@@ -591,5 +571,5 @@ def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
         except StatusError as error:
             receipt["result"] = "failed"
             warn(f"issue #{number} ({cid}): {error}; retried next tick")
-    project_board(records, receipts, api, warn, repository, items)
+    project_board(records, receipts, api, warn, repository, nodes)
     return receipts

@@ -47,7 +47,8 @@ def issue_object(number, status="Backlog", labels=(INTAKE_LABEL,), state="open",
                  body="### Upstream repository\n\nhttps://github.com/example/proj\n"):
     category = {"Backlog": "backlog", "Todo": "planned", "In progress": "started",
                 "In review": "started", "Done": "completed", "Not planned": "not_planned"}[status]
-    return {"id": 1000 + number, "number": number, "state": state, "body": body,
+    return {"id": 1000 + number, "node_id": f"issue-{number}", "number": number,
+            "state": state, "body": body,
             "labels": [{"name": name} for name in labels],
             "status": {"id": 1, "name": status, "category": category}}
 
@@ -74,6 +75,10 @@ class FakeGitHub:
     def board_writes(self):
         return [c for c in self.board_calls if c[0] in ("add", "set")]
 
+    def item(self, number):
+        status = self.board[number]
+        return {"id": f"item-{number}", "fieldValueByName": {"name": status} if status else None}
+
     def graphql(self, query, variables):
         if query is issue_status.BOARD_QUERY:
             self.board_calls.append(("read", None))
@@ -83,27 +88,16 @@ class FakeGitHub:
             return {"organization": {"projectV2": {
                 "id": "project", "field": {"id": "field", "options": options}}}}
         if query is issue_status.BOARD_ITEM_QUERY:
-            number = variables["number"]
+            number = int(variables["item"].split("-")[1])
             self.board_calls.append(("item", number))
-            if number not in self.issues:
-                raise issue_status.StatusError("GraphQL failed: not found", not_found=True)
-
-            def node(ident, project, owner, status):
-                return {"id": ident, "project": {"number": project, "owner": {"login": owner}},
-                        "fieldValueByName": {"name": status} if status else None}
-            # The issue is on other projects too, one with the same number.
-            nodes = [node("item-other", 7, "riseproject-dev", "Done"),
-                     node("item-user", issue_status.BOARD_NUMBER, "someone", "Done")]
-            if number in self.board:
-                nodes.append(node(f"item-{number}", issue_status.BOARD_NUMBER,
-                                  issue_status.BOARD_OWNER, self.board[number]))
-            return {"repository": {"issue": {"id": f"issue-{number}",
-                                             "projectItems": {"nodes": nodes}}}}
+            if number not in self.board:
+                raise issue_status.StatusError("GraphQL failed: not found", 404)
+            return {"node": self.item(number)}
         if query is issue_status.BOARD_ADD:
             number = int(variables["content"].split("-")[1])
             self.board_calls.append(("add", number))
             self.board.setdefault(number, None)
-            return {"addProjectV2ItemById": {"item": {"id": f"item-{number}"}}}
+            return {"addProjectV2ItemById": {"item": self.item(number)}}
         if query is issue_status.BOARD_SET:
             number = int(variables["item"].split("-")[1])
             name = variables["option"].removeprefix("opt-")
@@ -182,6 +176,7 @@ def run(records, github, **kwargs):
 def rec(phase, activity, number=12, **over):
     record = contribution(phase=phase, activity=activity, **over)
     record["tracking_issue"] = dict(record["tracking_issue"], number=number)
+    record["tracking_issue"]["project_item_id"] = f"item-{number}"
     record["contribution_id"] = f"example--proj/{number}"
     return record
 
@@ -428,9 +423,18 @@ class TestProjectBoard(unittest.TestCase):
 
     def test_an_issue_not_on_the_project_is_added_with_its_status(self):
         github = FakeGitHub([issue_object(12)])
+        # The recorded item is gone: another is added, and its id returned.
         receipts, _ = run([rec("queued", "idle")], github)
-        self.assertEqual(github.board_writes(), [("add", 12), ("set", 12, "Todo")])
-        self.assertTrue(receipts[0]["board_added"])
+        self.assertEqual(github.board_calls[1:], [("item", 12), ("add", 12), ("set", 12, "Todo")])
+        self.assertEqual(receipts[0]["project_item_id"], "item-12")
+        # No item is recorded, and the project has one: it is kept.
+        record = rec("queued", "idle")
+        del record["tracking_issue"]["project_item_id"]
+        github.board_calls.clear()
+        receipts, _ = run([record], github)
+        self.assertEqual(github.board_calls[1:], [("add", 12)])
+        self.assertEqual((receipts[0]["project_item_id"], receipts[0]["board_result"]),
+                         ("item-12", "unchanged"))
 
     def test_released_is_done_parked_is_parked_and_closed_keeps_the_status(self):
         github = FakeGitHub([issue_object(12, "Done", state="closed")], board={12: "In Review"})
@@ -452,7 +456,7 @@ class TestProjectBoard(unittest.TestCase):
         github = FakeGitHub([])
         receipts, _ = run([rec("development", "waiting_ci")], github)
         self.assertEqual(github.board_writes(), [])
-        self.assertEqual(receipts[0]["board_result"], "issue_deleted")
+        self.assertEqual(receipts[0]["board_result"], "not_added")
 
     def test_an_unreadable_project_is_one_warning_and_the_issue_status_is_still_set(self):
         github = FakeGitHub([issue_object(12)])
@@ -464,26 +468,6 @@ class TestProjectBoard(unittest.TestCase):
         self.assertEqual((receipts[0]["result"], receipts[0]["board_result"]), ("status_set", "unread"))
         self.assertEqual(len(warnings), 1)
         self.assertIn("the project could not be read", warnings[0])
-
-    def test_what_the_caller_read_is_not_read_again(self):
-        github = FakeGitHub([issue_object(12, "Todo")], board={12: "Done"})
-        repository = issue_status.read_repository(github)
-        item = issue_status.read_board_item(github, 12)
-        self.assertEqual(item, {"issue_id": "issue-12", "id": "item-12", "status": "Done"})
-        github.board_calls.clear()
-        issue_status.project(Path("."), github, emit=self.fail, records=[rec("queued", "idle")],
-                             repository=repository, listed={12: github.issues[12]},
-                             items={12: item})
-        self.assertEqual(github.board_calls, [("set", 12, "Todo")])
-
-    def test_an_item_that_could_not_be_read_is_left_alone(self):
-        github = FakeGitHub([issue_object(12, "Todo")], board={12: "Done"})
-        warnings = []
-        [receipt] = issue_status.project(
-            Path("."), github, emit=warnings.append, records=[rec("queued", "idle")],
-            items={12: issue_status.StatusError("HTTP 502", 502)})
-        self.assertEqual((receipt["board_result"], github.board_writes()), ("failed", []))
-        self.assertEqual(len(warnings), 1)
 
 
 class TestClosedTrackingIssues(unittest.TestCase):

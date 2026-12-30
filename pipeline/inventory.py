@@ -26,7 +26,6 @@ import json
 import logging
 import shutil
 import zipfile
-from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
 
 from pipeline import collect, planning_recovery, worker_recovery
@@ -35,9 +34,6 @@ from pipeline.common import CONTROL_REPO
 LOG = logging.getLogger("porting.controller.inventory")
 
 ARTIFACT = "porting-publication"
-# GitHub can list the artifact of a run minutes after the run ended: a run
-# without one is asked again until this long after its end.
-LISTING_LAG = timedelta(hours=1)
 # The bound of one downloaded artifact.
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 
@@ -97,46 +93,30 @@ def _artifacts(api: collect.Api, run: str) -> list[dict]:
             if isinstance(a, dict) and a.get("name") == ARTIFACT and not a.get("expired")]
 
 
-def _ended_long_ago(run: dict, now: datetime) -> bool:
-    try:
-        ended = datetime.fromisoformat(str(run.get("updated_at")).replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    return now - ended >= LISTING_LAG
-
-
 def collect_publications(api: collect.Api, directory: Path, runs: list[dict],
-                         processed: set[int], now: datetime) -> set[str]:
+                         processed: set[int]) -> None:
     """Collect the Results of ``runs`` (``collect.task_run``) into
     ``directory`` (see the module). ``processed`` are the artifact ids the
-    record holds. Returns the ids of the runs that are settled: they ended,
-    and no later tick can find a Result in them that was not taken."""
+    record holds."""
     directory.mkdir(parents=True, exist_ok=True)
     uncollected: list[str] = []
     done: list[str] = []
-    settled: set[str] = set()
     for item in runs:
-        run, ended = item["id"], item.get("status") == "completed"
+        run = item["id"]
         try:
             mine = _artifacts(api, run)
         except (collect.CollectError, OSError) as error:
             LOG.warning("the artifacts of run %s could not be listed: %s", run, error)
             continue
         if not mine:
-            if ended and _ended_long_ago(item, now):
-                settled.add(run)
             continue
         if len(mine) > 1:
             LOG.warning("expected one publication artifact for %s", run)
             uncollected.append(f"{run} ambiguous")
-            if ended:
-                settled.add(run)
             continue
         artifact = int(mine[0]["id"])
         if artifact in processed:
             done.append(f"{run} {artifact}")
-            if ended:
-                settled.add(run)
             continue
         target = directory / run
         try:
@@ -159,4 +139,3 @@ def collect_publications(api: collect.Api, directory: Path, runs: list[dict],
     for name, lines in ((".uncollected", uncollected), (".processed", done)):
         if lines:
             (directory / name).write_text("".join(f"{line}\n" for line in lines))
-    return settled

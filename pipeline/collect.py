@@ -14,6 +14,7 @@ run whose token differs from the one that filled it (``_GitHubAdapter``).
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import http.client
 import io
@@ -655,6 +656,35 @@ class Api:
             raise CollectError(f"refusing unexpected API path {path!r}")
         return self._request(self.base + path, api_version)[0]
 
+    def graphql(self, query: str, variables: dict) -> dict:
+        """The ``data`` of a GraphQL query or mutation, never cached: it is a
+        POST. An answer that holds an error is a ``CollectError``, with the
+        status 404 when what was asked for does not exist."""
+        url = f"{self.base}/graphql"
+        _count("requests")
+        _heartbeat(url)
+        try:
+            with self._downloads.post(url, headers=self._headers("application/vnd.github+json"),
+                                      json={"query": query, "variables": variables},
+                                      timeout=30) as r:
+                if not 200 <= r.status_code < 300:
+                    raise CollectError(f"GraphQL: HTTP {r.status_code}", status=r.status_code)
+                result = json.loads(r.content)
+        except CollectError:
+            raise
+        except _TRANSPORT_ERRORS as e:
+            raise _transport_error(url, e) from e
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise CollectError("GraphQL: the response body is not JSON") from None
+        errors = result.get("errors") if isinstance(result, dict) else None
+        if errors or not isinstance(result, dict) or not isinstance(result.get("data"), dict):
+            errors = [e for e in errors or [] if isinstance(e, dict)]
+            messages = "; ".join(str(e.get("message")) for e in errors)
+            raise CollectError(
+                f"GraphQL failed: {messages or 'malformed response'}",
+                status=404 if any(e.get("type") == "NOT_FOUND" for e in errors) else None)
+        return result["data"]
+
     def get_bytes(self, path: str, *, max_bytes: int = 8 * 1024 * 1024) -> bytes:
         """GET a binary resource (e.g. an artifact zip), never cached. The API
         redirects to blob storage; the redirect is followed only to an
@@ -833,6 +863,49 @@ class Api:
             if not url:
                 break
         return [item for page in reversed(pages) for item in page]
+
+
+class ReadOnce(Api):
+    """The reads of one tracking issue in a tick: each is made once, through
+    ``live``, and every later step that asks for the same gets the answer
+    already read, a failed read included. What decides or confirms a write is
+    read through ``live`` instead, and ``forget`` drops the answers once
+    something was written. Used by one thread."""
+
+    def __init__(self, live: Api):
+        self.token, self.base = live.token, live.base
+        self.live = live
+        self._answers: dict[tuple, Any] = {}
+
+    def _once(self, key: tuple, read) -> Any:
+        if key not in self._answers:
+            try:
+                self._answers[key] = read()
+            except CollectError as error:
+                self._answers[key] = error
+        answer = self._answers[key]
+        if isinstance(answer, CollectError):
+            raise answer
+        return copy.deepcopy(answer)
+
+    def _request(self, url: str, api_version: str = "2022-11-28") -> tuple[Any, dict]:
+        return self._once((url, api_version), lambda: self.live._request(url, api_version))
+
+    def graphql(self, query: str, variables: dict) -> dict:
+        return self._once((query, json.dumps(variables, sort_keys=True)),
+                          lambda: self.live.graphql(query, variables))
+
+    def pypi(self, distribution: str) -> dict | None:
+        return self._once(("pypi", distribution), lambda: pypi_project(distribution))
+
+    def get_bytes(self, path: str, **kwargs: Any) -> bytes:
+        return self.live.get_bytes(path, **kwargs)
+
+    def get_tail(self, path: str, **kwargs: Any) -> tuple[bytes, int, bool]:
+        return self.live.get_tail(path, **kwargs)
+
+    def forget(self) -> None:
+        self._answers.clear()
 
 
 # How many pages a list read for its newest items is read forwards at most

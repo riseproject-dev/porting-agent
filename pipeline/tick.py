@@ -13,8 +13,7 @@ A tick has three steps (``_run``):
 
 One issue is ticked in this order:
 
-a. read GitHub, once, and save what it said (``read_issue``,
-   ``github_status``);
+a. read GitHub, once (``read_issue``, ``collect.ReadOnce``);
 b. project the committed state onto the issue (``steps.projections``);
 c. reconcile (``tick``, ``_tick_issue``): fold what was read into the state,
    make the remote effects that are due (``remote_effects``), then apply the
@@ -56,7 +55,6 @@ from pipeline import (
     conversation,
     effects,
     engine,
-    github_status,
     handoff,
     inventory,
     isolation,
@@ -2920,11 +2918,10 @@ def by_issue(snap: Snapshot) -> dict[int, Snapshot]:
     return parts
 
 
-def issue_runs(api: collect.Api, snap: Snapshot, settled: set[str], now: datetime) -> list[dict]:
+def issue_runs(api: collect.Api, snap: Snapshot, now: datetime) -> list[dict]:
     """The planner and worker runs of the tasks of ``snap``: the run of the
-    requested task, and the recent ones of other tasks that are not
-    ``settled``, whose Result is recorded as late. Each is read by the run id
-    in its task file; only the run of a requested task without one is looked
+    requested task, and the recent ones of other tasks, whose Result is
+    recorded as late. Each is read by the run id in its task file; only the run of a requested task without one is looked
     for in the listing of the newest runs."""
     requested = {c["active_task"]["dedupe_key"] for c in snap.contributions.values()
                  if c.get("active_task")}
@@ -2933,22 +2930,21 @@ def issue_runs(api: collect.Api, snap: Snapshot, settled: set[str], now: datetim
         key, run_id = task["data"]["dedupe_key"], task.get("run_id")
         if run_id is None:
             unnamed |= {key} & requested
-        elif key in requested or (str(run_id) not in settled and now - LATE_RESULTS
-                                  < datetime.fromisoformat(task["collected_at"])):
+        elif (key in requested
+              or now - LATE_RESULTS < datetime.fromisoformat(task["collected_at"])):
             runs.append(collect.task_run(api, run_id))
     if unnamed:
-        # Not through ``github_status``: the listing is of every task.
+        # Not through ``api``: the listing is of every task.
         live = getattr(api, "live", api)
         runs += [run for run in collect.task_runs(live) if run["name"] in unnamed]
     return [run for run in runs if run is not None]
 
 
-def read_issue(t: Tick, status: github_status.Status, number: int, snap: Snapshot,
-               others: list[dict], directory: Path, settled: set[str]) -> dict[str, Any]:
+def read_issue(t: Tick, status: collect.ReadOnce, number: int, snap: Snapshot,
+               others: list[dict], directory: Path) -> dict[str, Any]:
     """The first step: read from GitHub everything the tick of the tracking
     issue needs, through ``status``, which keeps it. Returns the inputs of
-    ``tick``. ``settled`` are the task runs an earlier tick was done with, and
-    is brought up to date."""
+    ``tick``."""
     records = list(snap.contributions.values())
     known = [t.labeled[number]] if number in t.labeled else []
     intake = [issue for issue in known if issue.get("state") == "open"]
@@ -2969,10 +2965,10 @@ def read_issue(t: Tick, status: github_status.Status, number: int, snap: Snapsho
     # The Results before the branches: a branch read first may miss the push
     # of the Result read after it.
     try:
-        runs = issue_runs(status, snap, settled, t.now)
-        settled |= inventory.collect_publications(
+        runs = issue_runs(status, snap, t.now)
+        inventory.collect_publications(
             status, directory, runs,
-            {pid for c in records for pid in c.get("processed_results") or []}, t.now)
+            {pid for c in records for pid in c.get("processed_results") or []})
         inputs.update(
             publications=_publication_outcomes(str(directory)), task_runs=runs,
             run_readings=task_run_readings(status, snap.contributions, runs,
@@ -2982,6 +2978,9 @@ def read_issue(t: Tick, status: github_status.Status, number: int, snap: Snapsho
         LOG.warning("issue #%d: its task runs could not be read, so no task is recovered or "
                     "launched in this tick: %s", number, error)
     for record in records:
+        if issue_status.board_status(record) is not None:
+            with contextlib.suppress(issue_status.StatusError):
+                issue_status.read_board_item(issue_status.Api(status.token, status), record)
         if record["phase"] in lifecycle.TERMINAL or number in deleted:
             continue
         observe_ci.read_ahead(status, record, t.policy)
@@ -2991,21 +2990,7 @@ def read_issue(t: Tick, status: github_status.Status, number: int, snap: Snapsho
     return inputs
 
 
-def read_board_item(t: Tick, number: int, snap: Snapshot
-                    ) -> dict | issue_status.StatusError | None:
-    """The tracking issue on the organization project, a part of the first
-    step, or the error of its read, which only keeps the project status from
-    being set. ``None`` when no contribution sets it."""
-    if all(issue_status.board_status(c) is None for c in snap.contributions.values()):
-        return None
-    try:
-        return issue_status.read_board_item(issue_status.Api(t.api.token), number)
-    except issue_status.StatusError as error:
-        LOG.warning("issue #%d: its project item could not be read: %s", number, error)
-        return error
-
-
-def remote_effects(t: Tick, status: github_status.Status, snap: Snapshot, others: list[dict],
+def remote_effects(t: Tick, status: collect.ReadOnce, snap: Snapshot, others: list[dict],
                    report: dict) -> Act:
     """The ``act`` of ``tick``: create the fork and the development branch of
     a request, or make the one other effect that is due (``provisioning.run``,
@@ -3043,6 +3028,21 @@ def launch_tasks(t: Tick, snap: Snapshot, output: TickOutput) -> None:
         LOG.error("%s", failure)
 
 
+def record_project_items(snap: Snapshot, projected: list[dict]) -> list[tuple[str, dict]]:
+    """Set in the contributions of ``snap`` the project item that the
+    projection of each found or added, so later ticks read it by its id. It
+    is no part of the lifecycle. Returns the records to save."""
+    changed = []
+    for (key, record), projection in zip(list(snap.contributions.items()), projected):
+        for receipt in (projection.get("issue_status") or {}).get("receipts") or []:
+            item, issue = receipt.get("project_item_id"), record["tracking_issue"]
+            if item and item != issue.get("project_item_id"):
+                record = {**record, "tracking_issue": {**issue, "project_item_id": item}}
+                snap.contributions[key] = record
+                changed.append(("contributions", record))
+    return changed
+
+
 def tick_issue(t: Tick, number: int) -> dict[str, Any]:
     """Everything a tick does for one tracking issue, in the thread that
     calls it. Returns its report. An issue that fails raises, or is reported
@@ -3052,6 +3052,7 @@ def tick_issue(t: Tick, number: int) -> dict[str, Any]:
     others = [c for n, part in t.snapshots.items() if n != number
               for c in part.contributions.values()]
     report: dict[str, Any] = {"written": [], "would_write": []}
+    recorded: list[tuple[str, dict]] = []
 
     def save(records: list[tuple[str, dict]]) -> None:
         store = state.StateStore(t.root, t.policy, run=state.run_from_env())
@@ -3067,25 +3068,21 @@ def tick_issue(t: Tick, number: int) -> dict[str, Any]:
                       observe=False, run_id=os.environ.get("GITHUB_RUN_ID"),
                       pipeline=t.pipeline, manual=t.options.manual)
     else:
-        status = github_status.Status(t.api)
+        status = collect.ReadOnce(t.api)
         directory = t.scratch / str(number)
-        saved = state.StateStore(t.root, t.policy).load(
-            github_status.KIND, github_status.status_id(number)) or {}
-        settled = set(saved.get("settled_runs") or [])
         try:
-            inputs = read_issue(t, status, number, snap, others, directory, settled)
+            inputs = read_issue(t, status, number, snap, others, directory)
         except isolation.COLLECTOR_ERRORS as error:
             LOG.warning("issue #%d is skipped for this tick: %s", number, error)
             report["skipped_issues"] = [{"issue": number, "message": isolation.clean_text(error)}]
             return report
         issue = inputs["tracking_issues"].get(number)
-        board_item = read_board_item(t, number, snap)
-        save([(github_status.KIND, status.record(number, issue, settled, board_item))])
         if t.durable:
             report["projections"] = [
                 {"issue": number, **projections.project(t.root, record, status, issue,
-                                                        t.repository, board_item)}
+                                                        t.repository)}
                 for record in snap.contributions.values()]
+            recorded = record_project_items(snap, report["projections"])
         output = tick(status, snap, policy=t.policy, now=t.now, others=others,
                       run_id=os.environ.get("GITHUB_RUN_ID"), pipeline=t.pipeline,
                       manual=t.options.manual, durable=t.durable, pypi=status.pypi,
@@ -3104,7 +3101,8 @@ def tick_issue(t: Tick, number: int) -> dict[str, Any]:
         # Only a task whose task file was committed when the tick started.
         launch_tasks(t, snap, output)
         report["plan_comments"] = projections.recovered_plan_comments(directory, t.api.token)
-    save(output.staged)
+    # A later record of the same contribution replaces the first.
+    save(recorded + output.staged)
     merge_report(report, output.report)
     return report
 

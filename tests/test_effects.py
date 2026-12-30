@@ -1331,7 +1331,7 @@ class TestNoOperationRecord(unittest.TestCase):
 
         self.assertNotIn("operations", common.STATE_KINDS)
         self.assertEqual(set(common.STATE_KINDS),
-                         {"contributions", "commands", "events", "evidence", "github"})
+                         {"contributions", "commands", "events", "evidence"})
         path = ".state/operations/op-020bafef652385afa2495733.json"
         self.assertEqual(state.check_blob(path, b"{}", OPEN),
                          [f"{path}: not under an allowed .state/<kind>/ directory"])

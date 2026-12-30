@@ -57,6 +57,9 @@ class Session:
         kwargs.pop("allow_redirects", None)
         return self.respond(url, **kwargs)
 
+    def post(self, url, **kwargs):
+        return self.respond(url, **kwargs)
+
 
 def opener(*, at_open=None, at_read=None, body=b"{}", status=200):
     def respond(_url, **_kwargs):
