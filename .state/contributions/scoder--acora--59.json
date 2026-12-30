@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -74,7 +74,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "the owner would rather archive the project than add wheels; the PR stays open until they answer",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -89,10 +89,10 @@
     "reminded_at": "2026-12-30T15:23:31.214392+00:00",
     "requested_at": "2026-12-22T15:09:50.194439+00:00"
   },
-  "phase": "upstream_review",
+  "phase": "parked",
   "plan_evidence_id": "plan-scoder--acora--59-r0",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "upstream_review",
   "processed_pr_conversation_comment_ids": [
     7938424628
   ],
@@ -135,7 +135,7 @@
     "number": 59,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/59"
   },
-  "updated_at": "2026-12-30T15:23:31.214392+00:00",
+  "updated_at": "2026-12-30T17:34:00.632970+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6260e123527bb82b39ac9738986bd311fe55e377",
