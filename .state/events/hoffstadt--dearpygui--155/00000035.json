@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-30T13:48:00.126374+00:00",
+  "cause": {
+    "id": "reminder-8",
+    "type": "tick"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "bound_to": {
+      "head": "d4ed4607b0612a81cce663f85e0ec8634d8e19bb",
+      "revision": 8
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "mismatch": null,
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/155#issuecomment-8094560667",
+    "pending_human_action": "open_upstream_pr",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T13:44:04.585870+00:00",
+    "submitter": "luhenry",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52762737618
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {}
+}

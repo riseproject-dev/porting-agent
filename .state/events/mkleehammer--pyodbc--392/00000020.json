@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-30T13:48:00.126374+00:00",
+  "cause": {
+    "id": "reminder-3",
+    "type": "tick"
+  },
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "details": {
+    "bound_to": {
+      "head": "a27ce49e53ab9f5db95b0f4714c21d5267aeef5e",
+      "revision": 3
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "mismatch": null,
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/392#issuecomment-8094561516",
+    "pending_human_action": "open_upstream_pr",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T13:44:04.585870+00:00",
+    "submitter": "luhenry",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52762737618
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}
