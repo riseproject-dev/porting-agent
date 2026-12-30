@@ -603,7 +603,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
         snapshot = tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {})
         out = tick_module.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments), observe=False,
-                             task_runs=[], provision=helpers.provisions(provision),
+                             task_runs=[], act=helpers.act(helpers.provisions(provision)),
                              upstream_snapshots={"example/proj": SOURCE})
         staged = [r for kind, r in out.staged if kind == "contributions"]
         return (staged[-1] if staged else record), out

@@ -34,8 +34,9 @@ before it wrote nothing and is not spent. A failed read of the development
 branch, before a development PR is known to be due, is no outcome, and
 neither is one of the fork's workflows before one is known to be startable.
 
-The pass works on the committed records, before the tick, like the
-provisioning pass. It makes at most one effect per contribution, and none
+The pass works on the records as the tick left them once it folded what it
+read, and before it decides the next work, like the provisioning pass. It
+makes at most one effect per contribution, and none
 for a paused contribution or under a read-only policy. The fork token of an
 effect is minted by the controller from the fork organization's App,
 restricted to the one fork, once, and only when the effect needs it: once a
@@ -88,6 +89,10 @@ CI_WORKFLOWS = "ci_workflows"
 CI_RERUN = "ci_rerun"
 UPSTREAM_BRANCH = "upstream_branch"
 SUBMISSION_PACKAGE = "submission_package"
+
+# The effects whose ``reader`` only finds out whether they are due: their
+# client (``dev_pr``) reads GitHub again before it writes.
+FOUND_DUE_BY_A_READ = (DEVELOPMENT_PR, CI_BOOTSTRAP, CI_WORKFLOWS)
 
 # What an outcome says: the effect exists and was read back; a call failed
 # or its read-back did not match; nothing applies any more; the reviewed
@@ -385,10 +390,13 @@ def run_one(record: dict, effect: str, *, reader, evidence: dict,
 
 def run(reader, records, evidence: dict, policy: dict,
         mint: Callable[[dict, list[str]], str], *, now: datetime, issue_api=None,
-        sleep: Callable[[float], None] | None = None) -> dict[str, dict]:
-    """The effects pass of a controller run: for every contribution, the one
-    effect that is due, made and read back. Returns the outcomes by
-    contribution id.
+        sleep: Callable[[float], None] | None = None, status=None) -> dict[str, dict]:
+    """For every contribution of ``records``, the one effect that is due,
+    made and read back. Returns the outcomes by contribution id.
+
+    ``status`` (``github_status.Status``) answers the reads that only find
+    out whether an effect is due (``FOUND_DUE_BY_A_READ``), which the tick
+    made already; what decides a write is read from ``reader``.
 
     ``mint(permissions, repositories)`` mints the fork token of an effect,
     once. ``issue_api`` posts the submission package (a
@@ -401,7 +409,8 @@ def run(reader, records, evidence: dict, policy: dict,
             effect = CI_WORKFLOWS
         if effect is None:
             continue
-        outcome = run_one(record, effect, reader=reader, evidence=evidence, mint=mint,
+        outcome = run_one(record, effect, reader=status if status is not None
+                          and effect in FOUND_DUE_BY_A_READ else reader, evidence=evidence, mint=mint,
                           issue_api=issue_api, sleep=sleep)
         if outcome is not None:
             outcomes[record["contribution_id"]] = outcome

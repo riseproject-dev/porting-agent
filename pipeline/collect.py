@@ -39,7 +39,7 @@ from requests.adapters import HTTPAdapter
 
 from pipeline import ci_evidence, commands, intake, issue_links, lifecycle
 from pipeline.branches import DEV_REF, UPSTREAM_REF
-from pipeline.common import CONTROL_REPO, INTAKE_LABEL
+from pipeline.common import CONTROL_REPO
 
 API = "https://api.github.com"
 _PATH_RE = re.compile(r"^/[A-Za-z0-9_./%?&=,:+-]*$")
@@ -862,12 +862,6 @@ def _link(link: str, rel: str) -> str | None:
 # Control-repository inputs
 
 
-def intake_issues(api: Api, max_pages: int = 3) -> list[dict]:
-    items = api.paginate(f"/repos/{CONTROL_REPO}/issues?labels={INTAKE_LABEL}&state=open&per_page=50",
-                         max_pages=max_pages)
-    return [i for i in items if "pull_request" not in i]
-
-
 def tracking_issue_context(issue: dict, expected: dict) -> dict:
     """Freeze the whole issue description into a task; never truncate it.
     The URL is constructed from the verified control-repository issue identity.
@@ -1260,8 +1254,8 @@ MAINTAINER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR")
 
 
 def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dict], policy: dict,
-                       comments: Iterable[dict] = (),
-                       consumed: Iterable[int] = ()) -> dict[str, dict]:
+                       comments: Iterable[dict] = (), consumed: Iterable[int] = (),
+                       owned: Iterable[str] = ()) -> dict[str, dict]:
     """Verify source IDs and initial immutable bases before task admission.
     Errors are data: urgent commands must still run when an upstream is absent.
 
@@ -1299,12 +1293,13 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
     decided by the controller. A parked upstream is read at the ``branch``
     of the refresh, else at the target branch the request asked for at
     intake, else at its default branch. An intake request for an upstream
-    that already has a contribution that is not terminal reads nothing: the
+    that already has a contribution that is not terminal, one of
+    ``contributions`` or of the upstreams in ``owned``, reads nothing: the
     controller refuses the duplicate without it."""
     contributions = list(contributions)
     posted = _commands_by_issue(comments, policy, consumed)
-    owned = {c["upstream"]["full_name"] for c in contributions
-             if c["phase"] not in lifecycle.TERMINAL}
+    owned = set(owned) | {c["upstream"]["full_name"] for c in contributions
+                          if c["phase"] not in lifecycle.TERMINAL}
     refs: dict[str, str | None] = {}
     active: dict[str, dict] = {}
     for c in contributions:
@@ -1402,9 +1397,32 @@ def label_acceptances(api: Api, issues: Iterable[dict], label: str, authority: I
     return out
 
 
-# The runs of each agent workflow the controller lists every tick: the
-# newest, which hold the runs of the tasks in flight.
+# The runs of each agent workflow the controller lists to find the run of a
+# task whose run id is not recorded: the newest.
 TASK_RUNS_PER_WORKFLOW = 100
+
+
+def _task_run(run: Any, workflow: str) -> dict | None:
+    if not isinstance(run, dict) or not re.fullmatch(r"[1-9][0-9]{0,19}", str(run.get("id"))):
+        return None
+    return {"id": str(run["id"]), "workflow": workflow,
+            "name": run.get("display_title") if isinstance(run.get("display_title"), str) else None,
+            **{key: run.get(key) if isinstance(run.get(key), str) else None
+               for key in ("status", "conclusion", "created_at", "updated_at",
+                           "event", "head_branch")}}
+
+
+def task_run(api: Api, run_id: str) -> dict | None:
+    """The run ``run_id`` of a planner or worker task, in the shape of
+    ``task_runs``, or ``None`` when GitHub no longer has it (HTTP 404)."""
+    try:
+        run = api.get(f"/repos/{CONTROL_REPO}/actions/runs/{int(run_id)}")
+    except CollectError as error:
+        if error.status == 404:
+            return None
+        raise
+    path = run.get("path") if isinstance(run, dict) else None
+    return _task_run(run, str(path or "").rsplit("/", 1)[-1])
 
 
 def task_runs(api: Api, workflows: tuple[str, ...] = ("planner.lock.yml", "worker.lock.yml")
@@ -1414,21 +1432,10 @@ def task_runs(api: Api, workflows: tuple[str, ...] = ("planner.lock.yml", "worke
     ``{"id", "workflow", "name", "status", "conclusion", "created_at",
     "updated_at", "event", "head_branch"}``. A failed read raises
     ``CollectError``: the caller then decides nothing about a launched task."""
-    runs: list[dict] = []
-    for workflow in workflows:
-        for run in api.paginate(
+    runs = [run for workflow in workflows for raw in api.paginate(
                 f"/repos/{CONTROL_REPO}/actions/workflows/{workflow}/runs"
-                f"?per_page={TASK_RUNS_PER_WORKFLOW}",
-                key="workflow_runs", max_pages=1):
-            if not isinstance(run, dict) or not re.fullmatch(r"[1-9][0-9]{0,19}",
-                                                            str(run.get("id"))):
-                continue
-            runs.append({"id": str(run["id"]), "workflow": workflow,
-                         "name": run.get("display_title") if isinstance(
-                             run.get("display_title"), str) else None,
-                         **{key: run.get(key) if isinstance(run.get(key), str) else None
-                            for key in ("status", "conclusion", "created_at", "updated_at",
-                                        "event", "head_branch")}})
+                f"?per_page={TASK_RUNS_PER_WORKFLOW}", key="workflow_runs", max_pages=1)
+            if (run := _task_run(raw, workflow)) is not None]
     return sorted(runs, key=lambda r: r.get("created_at") or "", reverse=True)
 
 

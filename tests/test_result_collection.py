@@ -13,7 +13,7 @@ import copy
 import io
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -187,7 +187,7 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
     def test_an_artifact_that_will_never_be_collected_is_not_waited_for(self):
         record = held(*STATES[1])
         ended = T - timedelta(minutes=1)
-        for never in ("rejected", "ambiguous", "outside the run inventory"):
+        for never in ("rejected", "ambiguous"):
             with self.subTest(never=never):
                 results = {graph(record): dict(reading(publication=True, ended=ended),
                                                never_collected=never)}
@@ -288,23 +288,13 @@ class TestTaskRunReadings(unittest.TestCase):
     def test_the_collector_marks_what_it_cannot_collect(self):
         record = held(*STATES[1])
         runs = listed(record)
-        listed_at = T
-        before, after = (T - timedelta(minutes=5)).isoformat(), (T + timedelta(minutes=1)).isoformat()
-        for uncollected, inventory, created, expected in (
-                ({"4242": "rejected"}, frozenset({"4242"}), before, "rejected"),
-                ({"4242": "ambiguous"}, frozenset({"4242"}), before, "ambiguous"),
-                ({}, frozenset({"1"}), before, "outside the run inventory"),
-                # A run created after the listing started is not out of reach.
-                ({}, frozenset({"1"}), after, None),
-                ({}, frozenset({"1"}), None, None),
-                ({"4242": "download_failed"}, frozenset({"4242"}), before, None),
-                ({}, frozenset({"4242"}), before, None),
-                ({}, None, before, None)):
-            with self.subTest(uncollected=uncollected, inventory=inventory, created=created):
+        for uncollected, expected in (
+                ({"4242": "rejected"}, "rejected"), ({"4242": "ambiguous"}, "ambiguous"),
+                ({"4242": "download_failed"}, None), ({}, None), (None, None)):
+            with self.subTest(uncollected=uncollected):
                 with mock.patch("pipeline.tick.collect.worker_run_result",
-                                return_value=dict(reading(publication=True), created_at=created)):
-                    got = tick_module.task_run_readings(
-                        None, {"a": record}, runs, (uncollected, inventory, listed_at))
+                                return_value=reading(publication=True)):
+                    got = tick_module.task_run_readings(None, {"a": record}, runs, uncollected)
                 self.assertEqual(got[graph(record)]["result"].get("never_collected"), expected)
 
     def test_a_run_whose_artifact_a_record_holds_is_a_collected_result(self):
@@ -316,7 +306,7 @@ class TestTaskRunReadings(unittest.TestCase):
         ended = dict(reading(publication=True), created_at=(T - timedelta(minutes=5)).isoformat())
         with mock.patch("pipeline.tick.collect.worker_run_result", return_value=ended):
             got = tick_module.task_run_readings(
-                None, {"a": record}, listed(record), ({}, frozenset({"1"}), T),
+                None, {"a": record}, listed(record), {},
                 frozenset({"4242"}))
         result = got[graph(record)]["result"]
         self.assertTrue(result["processed"])
@@ -333,18 +323,12 @@ class TestTaskRunReadings(unittest.TestCase):
 
     def test_the_collection_files_are_read(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertEqual(tick_module.publication_collection(root), ({}, None, None))
+            self.assertEqual(tick_module.uncollected_runs(root), {})
             (Path(root) / ".uncollected").write_text(
                 "11 rejected\n12 download_failed\n13 unknown\nx ambiguous\n14 ambiguous\n")
-            (Path(root) / ".inventory").write_text("11\n\n12\n")
-            (Path(root) / ".listed-at").write_text("2026-11-24T12:00:00Z\n")
-            self.assertEqual(tick_module.publication_collection(root),
-                             ({"11": "rejected", "12": "download_failed", "14": "ambiguous"},
-                              frozenset({"11", "12"}),
-                              datetime(2026, 11, 24, 12, 0, tzinfo=timezone.utc)))
-            (Path(root) / ".listed-at").write_text("not a time")
-            self.assertIsNone(tick_module.publication_collection(root)[2])
-        self.assertEqual(tick_module.publication_collection(None), ({}, None, None))
+            self.assertEqual(tick_module.uncollected_runs(root), {
+                "11": "rejected", "12": "download_failed", "14": "ambiguous"})
+        self.assertEqual(tick_module.uncollected_runs(None), {})
 
 
 if __name__ == "__main__":

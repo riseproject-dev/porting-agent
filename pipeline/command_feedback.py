@@ -3,14 +3,19 @@
 """Append actionable App-authored replies for rejected issue commands."""
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
-from pipeline import commands, engine
+from pipeline import collect, commands, engine
 from pipeline.comment_links import link, link_references
 from pipeline.common import CONTROL_REPO
-from pipeline.status_ledger import Api, LedgerError, issue_comments, issue_gone
+from pipeline.status_ledger import (
+    Api,
+    LedgerError,
+    command_receipts,
+    issue_comments,
+    issue_gone,
+)
 
 TEMPLATES = {
     "refresh-override": commands.OVERRIDE_FORM,
@@ -125,30 +130,33 @@ def render(receipt: dict, original: dict) -> str:
                  "Check the reason, then post a new command.")
 
 
-def publish(root: Path, token: str) -> list[dict]:
-    api = Api(token)
+def publish(root: Path, token: str, *, issue: int | None = None,
+            reader: collect.Api | None = None) -> list[dict]:
+    """Reply to every rejected command, or to those of the tracking issue
+    ``issue``. ``reader`` answers the reads (``status_ledger.Api``)."""
+    api = Api(token, reader)
     receipts = []
     cache: dict[int, list[dict] | None] = {}
-    paths = sorted((root / ".state/commands").glob("*.json"))
-    for path in paths[-512:]:
-        receipt = json.loads(path.read_text())
+    for receipt in command_receipts(root, issue):
         if receipt.get("result") != "rejected":
             continue
-        issue = receipt["issue_number"]
+        number = receipt["issue_number"]
         marker = f"<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
-        if issue not in cache:
+        if number not in cache:
             try:
-                cache[issue] = issue_comments(api, issue)
+                cache[number] = issue_comments(api, number)
             except LedgerError as error:
-                if not issue_gone(api, issue, error):
+                if not issue_gone(api, number, error):
                     raise
-                cache[issue] = None
-        comments = cache[issue]
+                cache[number] = None
+        comments = cache[number]
         if comments is None:
             receipts.append({"command_id": receipt["command_id"], "status": "issue_deleted"})
             continue
         existing = next((item for item in comments if marker in (item.get("body") or "")), None)
-        original = api.request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{receipt['comment_id']}")
+        original = next((item for item in comments if item.get("id") == receipt["comment_id"]),
+                        None) or api.request(
+            "GET", f"/repos/{CONTROL_REPO}/issues/comments/{receipt['comment_id']}")
         body = render(receipt, original)
         status = "created"
         if existing:
@@ -164,7 +172,7 @@ def publish(root: Path, token: str) -> list[dict]:
             )
             status = "updated"
         else:
-            comment = api.request("POST", f"/repos/{CONTROL_REPO}/issues/{issue}/comments", {"body": body})
+            comment = api.request("POST", f"/repos/{CONTROL_REPO}/issues/{number}/comments", {"body": body})
         observed = api.request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{comment['id']}")
         if observed.get("body") != body or (observed.get("user") or {}).get("login") != "riseproject-dev[bot]":
             raise LedgerError("command feedback readback or App author mismatch")

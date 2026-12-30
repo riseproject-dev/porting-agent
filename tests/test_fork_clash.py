@@ -151,7 +151,7 @@ def world(case: str, *, other: bool = True):
     records = {"a": rec} | ({"b": used} if other else {})
     snap = tick_module.Snapshot(records, {}, {})
     result = tick_module.tick(object(), snap, policy=policy(read_only=False),
-                            now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(out), observe=False)
+                            now=datetime.fromisoformat(NOW), publications=[], act=helpers.act(helpers.provisions(out)), observe=False)
     staged = {}
     for kind, item in result.staged:
         staged[kind] = item

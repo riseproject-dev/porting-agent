@@ -50,7 +50,7 @@ A cancellation caused by matrix fail-fast or concurrency is no verdict. Other ca
 
 ## CI reruns
 
-`rerun_interrupted_ci` records interrupted runs and the effects pass requests their rerun. `test_reruns` is per head; exhaustion waits for a human, and a successful resume observes the head again.
+`rerun_interrupted_ci` records interrupted runs and the controller requests their rerun as a remote effect. `test_reruns` is per head; exhaustion waits for a human, and a successful resume observes the head again.
 
 ## Upstream review and release
 
@@ -98,15 +98,43 @@ A verified plan admits development, parks, or closes a contribution. A rejected 
 
 ## When a tick runs
 
-A tick reads committed state, performs provisioning and at most one due remote effect per contribution, collects observations and Results, applies rows, and stages validated state. Commands and effects that race a moved or paused record are reported but not folded.
+A tick has three steps (`tick._run`):
+
+1. Load the policy and the committed state.
+2. Tick every tracking issue: the issues that carry the `upstreaming-request` label, and the issues that track a contribution. A thread pool runs `tick.tick_issue` for each, twelve at a time.
+3. Commit the files of `.state/` that changed, and push them. This step knows nothing of the issues.
 
 ## One tracking issue at a time
 
-The controller serializes lifecycle writes through the state commit. It reads commands and conversation history as data, and applies only commands that authorize and match the record revision.
+One thread does everything for one tracking issue, in this order, and nothing passes from one issue to another. Intake and provisioning read the records of the other contributions as they were committed.
+
+1. **Read.** Everything the issue needs is read from GitHub: the issue and its comments, the runs and Results of its tasks, the branch, the CI, and the pull requests (`tick.read_issue`). The answers are saved as `.state/github/issue-<number>.json`.
+2. **Project** the committed state onto the issue, when it is the state of `origin/main`.
+3. **Fold** the Results and the observations into the state.
+4. **Act.** Make the remote effects that are due in the state just folded.
+5. **Decide.** Fold the outcomes of the effects, apply the commands, and request the next task. Commands and effects that race a moved or paused record are reported but not folded. Commands and conversation history are data, and only a command that authorizes and matches the record revision is applied.
+6. **Launch** the runs of the tasks whose task file was on `origin/main` when the tick started. A task this tick requested is launched by a later tick.
+7. **Write** the changed records into the checkout.
+
+### The status of GitHub
+
+`github_status.Status` keeps every answer of the first step, so no later step asks GitHub for it again. Three things still reach GitHub after the first step:
+
+- the writes, and the reads that decide and confirm them;
+- everything read after an effect was made, since the answers from before it are dropped;
+- a detail that only the decision shows is needed: the log of a failed job, the workflows of a head on which no CI ever started, or the release that contains a merge.
+
+The saved file leaves out counters, API links, diffs, file contents, credentials, and the pull requests of others in an upstream listing. It holds no time of its own, so it changes only when GitHub does. A commit that changes nothing else under `.state/` starts no tick. PyPI answers are kept for the tick and not saved.
+
+`settled_runs` in the file names the task runs that ended and have nothing left to collect. A tick reads the run of the requested task, and for three days the runs of earlier tasks that are not settled, each by the run id in its task file.
 
 ## Errors while a tick runs
 
-An unexpected contribution-specific failure takes `pause_on_processing_error` for that contribution and continues with the others. Infrastructure read failures defer or retry as their rows specify; they do not silently mutate state.
+- A failed read of GitHub skips the issue or the contribution until the next tick, without a pause.
+- An unexpected error in one contribution takes `pause_on_processing_error` for it. A tick pauses one contribution this way: an error in a second one may be a bug of the pipeline, so nothing is written for it and the run fails.
+- Any other error fails its issue: none of its lifecycle changes are written, and the run fails.
+
+The other issues go on in every case, and what they changed is committed. The report names the issues under `skipped_issues` and `failed_issues`.
 
 ## Worker reports, history and conversation
 
@@ -188,7 +216,7 @@ The controller, not workers, provisions forks, opens development PRs, starts or 
 
 ### Fork provisioning
 
-Provisioning creates or verifies the dedicated fork and `riscv64-dev` at the bound base before planning begins. Temporary failures consume `github_failures`; definite clashes or exhausted retries enter the table's human wait.
+Provisioning creates or verifies the dedicated fork and `riscv64-dev` at the bound base before planning begins. When two due requests can take the same fork, the older one goes first and the other waits. Temporary failures consume `github_failures`; definite clashes or exhausted retries enter the table's human wait.
 
 ## Checks
 

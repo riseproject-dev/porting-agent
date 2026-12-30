@@ -111,7 +111,7 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
         return tick_module.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
                               policy=POLICY, now=now, publications=list(publications), observe=observe,
                               task_runs=task_runs, run_readings=readings,
-                              effect_outcomes=effect_outcomes, provision=helpers.provisions(provision))
+                              act=helpers.act(helpers.provisions(provision), effect_outcomes))
 
 
 def final(output, rec):

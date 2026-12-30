@@ -152,7 +152,7 @@ class TestNoWrites(unittest.TestCase):
             epath.write_text(json.dumps(event))
             api = WriteApi()
             real = status_ledger.Api
-            status_ledger.Api = lambda token: api
+            status_ledger.Api = lambda token, reader=None: api
             real_notifies = status_ledger.notifies
             status_ledger.notifies = lambda *a, **k: True
             try:

@@ -86,9 +86,9 @@ A main-writable cache can forge a validator-backed GitHub response that a 304 ac
 
 A listed run that has not started has no controller deadline. Decide a bounded queue wait and whether the controller cancels and reallocates it without charge.
 
-## A run beyond the newest hundred is not found
+## A run whose id is lost is looked for among the newest hundred
 
-A still-running task can fall out of the newest 100 workflow runs and be retried incorrectly. Read the dispatched `run_id` directly.
+The run of a requested task whose run id was not recorded is found by name in the newest 100 runs only, and a late Result of an earlier task without a run id is not found. Record the run id before the dispatch can be lost.
 
 ## A launch whose state commit is not pushed can be launched again
 

@@ -19,6 +19,7 @@ on:
     branches: [main]
     paths:
       - '.state/**'
+      - '!.state/github/**'
       - 'docs/**'
       - 'scripts/generate_doc.py'
       - '.github/workflows/website.yml'

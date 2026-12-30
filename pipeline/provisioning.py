@@ -1067,9 +1067,23 @@ FORK_PERMISSIONS = {"contents": "write", "workflows": "write", "actions": "write
                     "administration": "write"}
 
 
-def run(reader, records, policy: dict, mint, *, sleep=time.sleep) -> dict[str, dict]:
-    """The provisioning pass of a controller run, for every request that is
-    due, oldest first: create its fork when it is absent, set the fork up and
+def _due_order(record: dict) -> tuple[str, str]:
+    return record.get("created_at") or "", record["contribution_id"]
+
+
+def yields(record: dict, others, policy: dict) -> bool:
+    """Whether an older request in ``others`` that is due may take the fork
+    of ``record``: the tick provisions every tracking issue on its own, and
+    two requests never set up the same fork at once. The younger one is
+    provisioned once the older left `queued.provisioning`."""
+    names = {name.lower() for name in fork_names(record)}
+    return any(refusal(other, policy) is None and _due_order(other) < _due_order(record)
+               and names & {name.lower() for name in fork_names(other)} for other in others)
+
+
+def run(reader, records, policy: dict, mint, *, sleep=time.sleep,
+        others=()) -> dict[str, dict]:
+    """Provision every request of ``records`` that is due, oldest first: create its fork when it is absent, set the fork up and
     put the development branch at the base commit. The forks the pass
     creates are created first and waited for together, within one bound
     (``wait_for_forks``). Returns the outcome the controller folds for each
@@ -1083,10 +1097,15 @@ def run(reader, records, policy: dict, mint, *, sleep=time.sleep) -> dict[str, d
     ``mint(permissions, repositories)`` mints an App token, once: the
     creation token once for the pass, and the token of each fork once.
     A token that cannot be minted (``app_token.MintError``) is no outcome:
-    it leaves the pass and fails the controller run."""
-    records = list(records)
-    due = sorted((r for r in records if refusal(r, policy) is None),
-                 key=lambda r: (r.get("created_at") or "", r["contribution_id"]))
+    it leaves the pass and fails the controller run.
+
+    ``others`` are the committed records of the other tracking issues, which
+    this pass does not provision and never takes a fork from
+    (``branch_user``, ``yields``)."""
+    records, others = list(records), list(others)
+    due = sorted((r for r in records
+                  if refusal(r, policy) is None and not yields(r, others, policy)),
+                 key=_due_order)
     outcomes: dict[str, dict] = {}
     started: list[tuple[dict, bool]] = []
     claimed: set[str] = set()
@@ -1116,7 +1135,8 @@ def run(reader, records, policy: dict, mint, *, sleep=time.sleep) -> dict[str, d
                 if plan["create"] and creation is None:
                     creation = WriteApi(mint(CREATION_PERMISSIONS, None))
                 plan, created = start(reader, creation if plan["create"] else None, plan)
-                plan["used_by"] = branch_user(plan["fork"], plan["contribution_id"], records)
+                plan["used_by"] = branch_user(plan["fork"], plan["contribution_id"],
+                                              [*records, *others])
         except app_token.MintError:
             raise
         except Exception as error:  # every other failure is an outcome

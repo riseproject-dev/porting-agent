@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from pathlib import Path
 
 from pipeline import collect, intake, issue_links, lifecycle
@@ -346,12 +347,14 @@ def read_board(api) -> tuple[str, str, dict[str, str], dict[int, dict]]:
     return project_id, field_id, options, items
 
 
-def project_board(records: list[dict], receipts: list[dict], api, warn) -> None:
+def project_board(records: list[dict], receipts: list[dict], api, warn,
+                  repository: Repository | None = None) -> None:
     """Bring the project status of every tracking issue to the one its phase
     maps to, adding the issue to the project when it is not an item yet. Each
     receipt gets `board_desired`, `board_current` and `board_result`."""
     try:
-        project_id, field_id, options, items = read_board(api)
+        project_id, field_id, options, items = \
+            read_board(api) if repository is None else _known(repository.board)
     except StatusError as error:
         warn(f"the project could not be read ({error}); retried next tick")
         for receipt in receipts:
@@ -451,11 +454,42 @@ def _annotation(message: str) -> str:
     return f"::warning title=Issue status::{text}"
 
 
-def project(root: Path, api, *, emit=print) -> list[dict]:
+@dataclass(frozen=True)
+class Repository:
+    """What every tracking issue shares: the status names of the repository
+    (``None`` when it is not in the preview) and the project
+    (``read_board``), or the error that kept each from being read."""
+
+    statuses: list[str] | StatusError | None
+    board: tuple | StatusError
+
+
+def read_repository(api) -> Repository:
+    """Read once per tick what ``project`` needs beside the issue itself."""
+    def read(call):
+        try:
+            return call(api)
+        except StatusError as error:
+            return error
+    return Repository(read(preview_statuses), read(read_board))
+
+
+def _known(value):
+    if isinstance(value, StatusError):
+        raise value
+    return value
+
+
+def project(root: Path, api, *, emit=print, records: list[dict] | None = None,
+            repository: Repository | None = None,
+            listed: dict[int, dict] | None = None) -> list[dict]:
     """Bring the status, the labels and the links footer of every tracking
     issue, and its project status, to the ones its contribution maps to.
-    Returns one receipt per issue."""
-    records = tracking_records(root)
+    Returns one receipt per issue. ``records`` limits it to these
+    contributions; ``repository`` and ``listed`` (the issues by number) are
+    what the caller read already."""
+    if records is None:
+        records = tracking_records(root)
     receipts: list[dict] = []
 
     def warn(message: str) -> None:
@@ -465,7 +499,7 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
     names: list[str] | None = None
     preview = True
     try:
-        names = preview_statuses(api)
+        names = preview_statuses(api) if repository is None else _known(repository.statuses)
         if names is None:
             preview = False
             warn("the repository is not in the issue status preview: statuses are not set this tick")
@@ -473,12 +507,13 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
         preview = False
         warn(f"the issue statuses could not be listed ({error}): statuses are not set this tick")
     try:
-        listed = labeled_issues(api)
+        if listed is None:
+            listed = labeled_issues(api)
     except StatusError as error:
         warn(f"the tracking issues could not be listed ({error}); retried next tick")
         receipts = [{"issue": r["tracking_issue"]["number"], "contribution": r["contribution_id"],
                      "result": "unread"} for r in records]
-        project_board(records, receipts, api, warn)
+        project_board(records, receipts, api, warn, repository)
         return receipts
     direct = 0
     for record in records:
@@ -548,5 +583,5 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
         except StatusError as error:
             receipt["result"] = "failed"
             warn(f"issue #{number} ({cid}): {error}; retried next tick")
-    project_board(records, receipts, api, warn)
+    project_board(records, receipts, api, warn, repository)
     return receipts

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pipeline import canary, intake, state
 from pipeline import tick as tick_module
+from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_C, STRANGER, policy
 
 ROOT = Path(__file__).parents[1]
@@ -150,10 +151,10 @@ class TestCanonicalIssueBody(unittest.TestCase):
                     "base_sha": SHA_C,
                 }
             },
-            provision={record["contribution_id"]: {
+            act=helpers.act({record["contribution_id"]: {
                 "contribution_id": record["contribution_id"],
                 "revision": record["revision"], "base_sha": SHA_C,
-                "status": "provisioned", "failure": None}},
+                "status": "provisioned", "failure": None}}),
         )
         requested = [r for kind, r in later.staged if kind == "contributions"][-1]
         self.assertEqual(requested["fork"], {

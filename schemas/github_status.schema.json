@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/riseproject-dev/porting-agent/schemas/github_status.schema.json",
+  "title": "GitHub status of a tracking issue",
+  "description": "What GitHub answered about one tracking issue at the last tick that read it. Untrusted data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status_id", "issue_number", "issue", "reads", "settled_runs"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "status_id": {"type": "string", "pattern": "^issue-[1-9][0-9]*$"},
+    "issue_number": {"type": "integer", "minimum": 1},
+    "issue": {"type": ["object", "null"]},
+    "reads": {
+      "type": "object",
+      "description": "The answer to each read, by API path.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1,
+        "properties": {
+          "body": {},
+          "error": {"type": ["integer", "string"]}
+        }
+      }
+    },
+    "settled_runs": {
+      "type": "array",
+      "description": "The task runs that ended and whose Result no later tick has to read.",
+      "items": {"type": "string", "pattern": "^[1-9][0-9]{0,19}$"},
+      "uniqueItems": true
+    }
+  }
+}

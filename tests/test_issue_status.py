@@ -536,7 +536,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
         self.assertEqual(decisions, {99: "closed"})
         self.assertEqual([k for k, _ in result.staged], [])
 
-    def test_the_collector_lists_open_intake_issues_only_and_reads_every_tracking_issue(self):
+    def test_the_collector_reads_the_comments_of_every_tracking_issue(self):
         class Recording:
             def __init__(self):
                 self.paths = []
@@ -554,8 +554,6 @@ class TestClosedTrackingIssues(unittest.TestCase):
                 return []
 
         api = Recording()
-        collect.intake_issues(api)
-        self.assertIn("state=open", api.paths[0])
         found = collect.command_comments(api, [12], None)
         self.assertEqual([c["issue_number"] for c in found], [12])
 

@@ -22,6 +22,7 @@ from pipeline import effects, engine
 from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from scripts import review_loop, worker_gate
+from tests import helpers
 from tests.helpers import NOW, SHA_A, contribution, policy
 from tests.test_worker_report import CID, HISTORY, report
 
@@ -487,7 +488,7 @@ def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
     with mock.patch("pipeline.tick.collect.branch_head", return_value={"head": branch}):
         return tick_module.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                               publications=list(pubs),
-                              observe=False, effect_outcomes=effect_outcomes)
+                              observe=False, act=helpers.act(effects=effect_outcomes))
 
 
 def final(out):

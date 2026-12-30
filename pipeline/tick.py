@@ -2,27 +2,29 @@
 # SPDX-License-Identifier: MIT
 """``python -m pipeline tick``: move every contribution one tick forward.
 
-One process does everything a tick does: it reads GitHub (through the HTTP
-cache, ``--http-cache``), makes the remote effects that are due, folds what
-it read into the lifecycle state, and writes the state into the checkout.
+A tick has three steps (``_run``):
+
+1. load the policy and the committed ``.state/``;
+2. tick every tracking issue (``tick_issue``): the issues that carry the
+   intake label and the ones that track a contribution. One thread does
+   everything for one issue, and writes what it changed into the checkout.
+   A thread pool runs the issues, and nothing passes between them;
+3. commit the changed files of ``.state/`` and push them (``pipeline.commit``).
+
+One issue is ticked in this order:
+
+a. read GitHub, once, and save what it said (``read_issue``,
+   ``github_status``);
+b. project the committed state onto the issue (``steps.projections``);
+c. reconcile (``tick``, ``_tick_issue``): fold what was read into the state,
+   make the remote effects that are due (``remote_effects``), then apply the
+   commands and decide the next work;
+d. launch the task runs whose task file was on ``origin/main`` already, so a
+   task allocated by this tick is launched by a later one;
+e. write the changed records into the checkout.
+
 Every write to GitHub goes through ``collect.write``: with ``--dry-run`` it
 is logged and not sent, and no state is written.
-
-The reconciliation of the tick (plan section 9), producing state only.
-
-Inputs, all read-only:
-* committed ``.state/``;
-* GitHub: intake issues, command comments, verified PRs, fork branch heads,
-  live CI on the exact head;
-* worker result outcomes (``porting-publication`` artifacts of finished
-  worker runs), which carry the Result's artifact identity and the
-  head the run pushed.
-
-Output: the set of state records to commit (by ``pipeline.commit``) and
-a report. The reconciliation (``tick``) performs no remote effect: ``run``
-makes the provisioning and effects passes before it, and launches the runs
-the report names (``task_launches``) after it, and pushing a patch is the
-job of the worker run.
 
 A Result alone never advances the fork head or enters ``waiting_ci``; only a
 pushed head that the tick reads on the branch does.
@@ -30,6 +32,7 @@ pushed head that the tick reads on the branch does.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import json
 import logging
@@ -38,15 +41,14 @@ import re
 import subprocess
 import sys
 import tempfile
-import traceback
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from pipeline import (
-    app_token,
     branches,
     ci_logs,
     collect,
@@ -54,9 +56,11 @@ from pipeline import (
     conversation,
     effects,
     engine,
+    github_status,
     handoff,
     inventory,
     isolation,
+    issue_status,
     lifecycle,
     migrate,
     observe_ci,
@@ -112,8 +116,8 @@ class TickOutput:
 
 
 # A result artifact of an ended worker run that no tick collected by then (its
-# download failed, the trusted recovery rejected it, or the run is outside the
-# run inventory) is no usable Result: the task of the run is then retried.
+# download failed, or the trusted recovery rejected it) is no usable Result: the
+# task of the run is then retried.
 RESULT_COLLECTION_GRACE_MINUTES = 60
 # A wait for a read that failed this tick looks again after this long.
 READ_RETRY = timedelta(minutes=10)
@@ -489,39 +493,19 @@ def _result_missing(reading: dict | None, *, collected: bool, now: datetime
     return True, "", details | {"result": "uncollected"}
 
 
-def publication_collection(directory: str | None
-                           ) -> tuple[dict[str, str], frozenset[str] | None, datetime | None]:
-    """What the collector of ``directory`` (``--publications``) wrote about
-    the runs it could not collect: ``(uncollected, inventory)``.
-    ``uncollected`` maps a run id to ``rejected`` (the trusted recovery
-    rejected its artifact, or it is incomplete), ``ambiguous`` (more than one
-    publication artifact), or ``download_failed``, from the lines
-    ``<run> <reason>`` of ``.uncollected``. ``inventory`` is the run ids of
-    every run the collector listed (``.inventory``), ``None`` when it did not
-    list them all, and ``listed_at`` is when it started listing
-    (``.listed-at``): a run created after it is not in the inventory for want
-    of being listed."""
-    if not directory:
-        return {}, None, None
-    root = Path(directory)
-    uncollected: dict[str, str] = {}
-    path = root / ".uncollected"
-    for line in path.read_text().splitlines() if path.is_file() else []:
-        run, _, reason = line.partition(" ")
-        if re.fullmatch(r"[1-9][0-9]{0,19}", run) \
-                and reason in ("rejected", "ambiguous", "download_failed"):
-            uncollected[run] = reason
-    path = root / ".inventory"
-    inventory = frozenset(line.strip() for line in path.read_text().splitlines()
-                          if line.strip()) if path.is_file() else None
-    path = root / ".listed-at"
-    listed_at = None
-    if path.is_file():
-        try:
-            listed_at = datetime.fromisoformat(path.read_text().strip().replace("Z", "+00:00"))
-        except ValueError:
-            listed_at = None
-    return uncollected, inventory, listed_at
+def uncollected_runs(directory: str | None) -> dict[str, str]:
+    """The runs of ``directory`` whose Result the collector could not collect
+    (``inventory``, the lines ``<run> <reason>`` of ``.uncollected``):
+    ``rejected`` (the trusted recovery rejected its artifact, or it is
+    incomplete), ``ambiguous`` (more than one publication artifact), or
+    ``download_failed``."""
+    path = Path(directory) / ".uncollected" if directory else None
+    if path is None or not path.is_file():
+        return {}
+    found = (line.partition(" ") for line in path.read_text().splitlines())
+    return {run: reason for run, _, reason in found
+            if re.fullmatch(r"[1-9][0-9]{0,19}", run)
+            and reason in ("rejected", "ambiguous", "download_failed")}
 
 
 def processed_runs(directory: str | None) -> frozenset[str]:
@@ -537,16 +521,15 @@ def processed_runs(directory: str | None) -> frozenset[str]:
 
 
 def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: list[dict] | None,
-                      collection: tuple[dict[str, str], frozenset[str] | None,
-                                        datetime | None] | None = None,
+                      uncollected: dict[str, str] | None = None,
                       processed: frozenset[str] = frozenset(),
                       ) -> dict[str, dict]:
     """``task id -> {"result", "failure"}`` for the completed run of every
     launched task a record holds (``task_run_recovery`` decides from it).
-    ``result`` is ``collect.worker_run_result`` of the run; ``collection``
-    (``publication_collection``) marks the artifact of an ended run that no
-    tick can collect (``never_collected``: ``rejected``, ``ambiguous``, or
-    ``outside the run inventory``), and ``processed`` the runs whose artifact
+    ``result`` is ``collect.worker_run_result`` of the run; ``uncollected``
+    (``uncollected_runs``) marks the artifact of an ended run that no tick
+    can collect (``never_collected``: ``rejected`` or ``ambiguous``), and
+    ``processed`` the runs whose artifact
     an earlier tick folded. ``failure`` is the reading of
     ``collect.agent_run_failure`` when the run failed before its agent for a
     failure of the pipeline, failed with no request answered by the model
@@ -556,7 +539,6 @@ def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: li
     ``version`` is the pipeline code of the commit the run ran; ``None``
     otherwise. A failed read of one run is printed and leaves its task
     without a reading; the others are still read."""
-    uncollected, inventory, listed_at = collection or ({}, None, None)
     readings: dict[str, dict] = {}
     for c in contributions.values():
         aw = c.get("active_task")
@@ -570,7 +552,7 @@ def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: li
         try:
             result = collect.worker_run_result(api, run_id)
             if result.get("status") == "completed" and result.get("publication"):
-                reason = uncollected.get(str(run_id))
+                reason = (uncollected or {}).get(str(run_id))
                 if str(run_id) in processed:
                     # Its artifact was folded, or recorded as a late effect,
                     # by an earlier tick, and the task is still held: a
@@ -578,12 +560,6 @@ def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: li
                     result["processed"] = True
                 elif reason in ("rejected", "ambiguous"):
                     result["never_collected"] = reason
-                elif inventory is not None and listed_at is not None \
-                        and str(run_id) not in inventory \
-                        and _created_before(result.get("created_at"), listed_at):
-                    # A run created after the listing started is not "out of
-                    # reach": the next tick lists it.
-                    result["never_collected"] = "outside the run inventory"
             failure = None
             if run.get("conclusion") not in pipeline_failure.NOT_ENDED_BADLY:
                 found = collect.agent_run_failure(api, run_id)
@@ -597,14 +573,6 @@ def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: li
             print(f"run {run_id} of the task {aw['dedupe_key']} not read this tick: {error}",
                   file=sys.stderr)
     return readings
-
-
-def _created_before(created: Any, moment: datetime) -> bool:
-    """Whether the run time ``created`` is known and not after ``moment``."""
-    try:
-        return datetime.fromisoformat(str(created).replace("Z", "+00:00")) <= moment
-    except ValueError:
-        return False
 
 
 def _committed_history(aw: dict, evidence: dict[str, dict] | None) -> dict | bool | None:
@@ -1735,9 +1703,20 @@ def _touched(out: TickOutput, contribution_id: str) -> list[str]:
     return found
 
 
+def counted_errors(snap: Snapshot, failures) -> list[isolation.ContributionFailure]:
+    """The failures that may be a bug of the pipeline in every contribution:
+    not a failed read, not a pause trusted code asked for, and not an error
+    in a contribution that is already stopped, which changes nothing, or
+    only stops it again at the new version of the pipeline code."""
+    return [f for f in failures if isinstance(f, isolation.ProcessingError)
+            and not isinstance(f, isolation.ContributionPause)
+            and not _already_stopped(snap, f.contribution_id)]
+
+
 def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          run_id: str | None = None, **inputs: Any) -> TickOutput:
-    """One reconciliation tick, with each contribution isolated from the others.
+    """Reconcile the contributions of ``snap`` (those of one tracking issue),
+    each isolated from the others.
 
     ``inputs`` are the collected inputs of ``_tick``. Staging is all or
     nothing per contribution. When the processing of one contribution fails,
@@ -1784,14 +1763,7 @@ def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
             failures[failure.contribution_id] = failure
             LOG.warning("%s failed (%s: %s); the tick is computed again without it",
                         failure.contribution_id, type(failure).__name__, failure)
-            # A pause requested by trusted code (``ContributionPause``) is
-            # specific to its contribution and never stops the tick.
-            # A contribution that is already stopped does not count either:
-            # its failure changes nothing, or only re-stops it at the new
-            # version of the pipeline code.
-            errors = [f for f in failures.values() if isinstance(f, isolation.ProcessingError)
-                      and not isinstance(f, isolation.ContributionPause)
-                      and not _already_stopped(snap, f.contribution_id)]
+            errors = counted_errors(snap, failures.values())
             if len(errors) > 1:
                 raise isolation.TickFailure(
                     "processing failed for more than one contribution in one tick; the tick "
@@ -2129,20 +2101,10 @@ def newest_publications(publications: list[dict]) -> list[dict]:
         dict(pub, superseded=True) for pub in superseded]
 
 
-def issue_order(contributions: dict[str, dict], *, issues: list[dict],
-                comments: list[dict]) -> list[tuple[int, list[str]]]:
-    """The tracking issues of a tick in the order ``_tick`` processes them,
-    each with the keys of its contributions: first every issue that tracks a
-    contribution, by number, then every intake issue or issue with a command
-    comment that tracks none, by number. An issue that tracks no
-    contribution yet comes last, so that its intake reads every other
-    contribution as this tick left it."""
-    tracked: dict[int, list[str]] = {}
-    for key, c in sorted(contributions.items()):
-        tracked.setdefault(c["tracking_issue"]["number"], []).append(key)
-    untracked = ({i["number"] for i in issues} | {c["issue_number"] for c in comments}) \
-        - set(tracked)
-    return sorted(tracked.items()) + [(number, []) for number in sorted(untracked)]
+# The remote effects of one tracking issue: from its records and their
+# evidence to the outcomes of the provisioning and of the effects, by
+# contribution.
+Act = Callable[[list[dict], dict[str, dict]], tuple[dict[str, dict], dict[str, dict]]]
 
 
 def merge_report(into: dict, part: dict) -> None:
@@ -2160,132 +2122,76 @@ def merge_report(into: dict, part: dict) -> None:
             merge_report(into[key], value)
 
 
-# The tracking issues a tick computes at once (``_tick``).
-ISSUE_THREADS = 12
+def _committed_tasks(snap: Snapshot) -> list[dict]:
+    """The task files of ``snap``. One without ``run_id`` was not launched,
+    and one whose ``run_id`` is ``None`` by a run nobody knows."""
+    return [e for e in snap.evidence.values() if e.get("kind") == task_build.KIND]
+
+
+def new_report() -> dict[str, Any]:
+    """The report of a tick before any tracking issue: every list it always
+    holds."""
+    return {name: [] for name in (
+        "publications", "task_recovery", "observation", "requested_effects", "conversation",
+        "work_history", "work_task", "task_launches")}
 
 
 def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
-          publications: list[dict],
-          issues: list[dict] | None = None, comments: list[dict] | None = None,
+          publications: list[dict], comments: list[dict] | None = None,
           observe: bool = True, task_runs: list[dict] | None = None,
-          provision: dict | None = None, effect_outcomes: dict[str, dict] | None = None,
           **inputs: Any) -> TickOutput:
-    """One attempt at the tick, one tracking issue at a time
-    (``issue_order``): every step of the tick runs for the contributions of
-    one issue (``_tick_issue``), and ``ISSUE_THREADS`` issues are computed at
-    once, in threads. What one issue decides reads no other contribution,
-    but intake and the fork clash of a provisioning outcome (``decide.tick``,
-    ``others``), which read the records of the other issues as the wave of
-    the issue started from them. The staged records and the reports of the
-    issues are merged in the order of the issues, so the outcome is the same
-    as computing them one after another. ``inputs`` are passed to
-    ``_tick_issue``."""
-    iso = now.isoformat()
-    out = TickOutput(report={"publications": [], "task_recovery": [],
-                             **({"observation": []} if observe else {}),
-                             "controller": decide.new_report(policy, iso),
-                             "requested_effects": [],
-                             **({"conversation": [], "work_history": [], "work_task": []}
-                                if observe else {}),
-                             "task_launches": []})
+    """One attempt at the reconciliation (``tick``)."""
     publications = newest_publications(publications)
     known = {c["contribution_id"] for c in snap.contributions.values()}
-    out.report["publications"].extend(
-        {"ignored": "unknown contribution"} for pub in publications
-        if (pub.get("task") or {}).get("contribution_id") not in known)
     # A task whose Result a publication of this tick names, or that has a
     # run already, is never allocated again under the same id.
     collected = frozenset(key for key in (
         (pub.get("task") or {}).get("dedupe_key") for pub in publications)
         if isinstance(key, str))
-    spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
-                                               if isinstance(r.get("name"), str)])
-    latest = {c["contribution_id"]: c for c in snap.contributions.values()}
-    staged_evidence: dict[str, dict] = {}
-
-    def one_issue(number: int, keys: list[str], view: dict[str, dict],
-                  prior: dict[str, dict]) -> TickOutput:
-        group = {key: snap.contributions[key] for key in keys}
-        cids = {c["contribution_id"] for c in group.values()}
-        with collect.step(f"tracking issue #{number}", LOG, thread=True):
-            return _tick_issue(
-                api, replace(snap, contributions=group), policy=policy, now=now,
-                publications=[pub for pub in publications
-                              if (pub.get("task") or {}).get("contribution_id") in cids],
-                issues=[i for i in issues or [] if i.get("number") == number],
-                comments=[c for c in comments or [] if c.get("issue_number") == number],
-                others=[r for cid, r in view.items() if cid not in cids],
-                prior_evidence=prior, collected=collected,
-                spent_tasks=spent_tasks, observe=observe, task_runs=task_runs,
-                provision={cid: o for cid, o in (provision or {}).items() if cid in cids},
-                effect_outcomes={cid: o for cid, o in (effect_outcomes or {}).items()
-                                 if cid in cids},
-                **inputs)
-
-    # Two waves: the issues that track a contribution, then those that track
-    # none yet, whose intake reads the records the first wave left. Every
-    # issue of a wave reads the same records of the other issues, the ones
-    # the wave started from, so what it decides depends on no thread.
-    order = issue_order(snap.contributions, issues=issues or [], comments=comments or [])
-    waves = ([(n, keys) for n, keys in order if keys], [(n, keys) for n, keys in order if not keys])
-    with ThreadPoolExecutor(max_workers=ISSUE_THREADS, thread_name_prefix="issue") as pool:
-        for wave in waves:
-            view, prior = dict(latest), dict(staged_evidence)
-            futures = [pool.submit(one_issue, number, keys, view, prior)
-                       for number, keys in wave]
-            # Every issue of the wave ends before an error is raised: the
-            # first in the order of the issues, so the same as one thread.
-            parts, errors = [], []
-            for future in futures:
-                try:
-                    parts.append(future.result())
-                except Exception as error:
-                    errors.append(error)
-            if errors:
-                raise errors[0]
-            for part in parts:
-                for kind, r in part.staged:
-                    if kind == "contributions":
-                        latest[r["contribution_id"]] = r
-                    elif kind == "evidence":
-                        staged_evidence[r["evidence_id"]] = r
-                out.staged.extend(part.staged)
-                merge_report(out.report, part.report)
+    out = _tick_issue(
+        api, snap, policy=policy, now=now,
+        publications=[pub for pub in publications
+                      if (pub.get("task") or {}).get("contribution_id") in known],
+        comments=comments or [], observe=observe, task_runs=task_runs, collected=collected,
+        spent_tasks=collected | {r["name"] for r in task_runs or []
+                                 if isinstance(r.get("name"), str)}
+        | {task["data"]["dedupe_key"] for task in _committed_tasks(snap)
+           if "run_id" in task}, **inputs)
+    out.report["publications"][:0] = [
+        {"ignored": "unknown contribution"} for pub in publications
+        if (pub.get("task") or {}).get("contribution_id") not in known]
     out.report["provisioning"] = out.report["controller"]["provisioning"]
     out.report["effects"] = out.report["controller"]["effects"]
     # The run ids a tick launched and did not publish.
     out.staged.extend(listed_run_ids(snap.evidence, task_runs if observe else None))
     out.staged = observe_ci.dedupe(out.staged)
-    out.report["http_cache"] = collect.http_cache_report()
     return out
 
 
 def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
-                publications: list[dict], others: list[dict],
-                prior_evidence: dict[str, dict], collected: frozenset[str],
-                spent_tasks: frozenset[str],
-                issues: list[dict], comments: list[dict],
+                publications: list[dict], comments: list[dict],
+                collected: frozenset[str], spent_tasks: frozenset[str],
+                others: list[dict] | None = None, issues: list[dict] | None = None,
                 acceptances: dict[int, int] | None = None,
                 observe: bool = True, task_runs: list[dict] | None = None,
                 tracking_issues: dict | None = None,
                 deleted_issues: frozenset[int] = frozenset(),
                 run_readings: dict[str, dict] | None = None, manual: bool = False,
-                upstream_snapshots: dict | None = None, provision: dict | None = None,
-                effect_outcomes: dict[str, dict] | None = None,
+                upstream_snapshots: dict | None = None, act: Act | None = None,
                 tracked_pulls: dict[str, dict] | None = None,
                 skip: frozenset[str] = frozenset(), pypi=None,
                 pipeline: str | None = None, durable: bool = True) -> TickOutput:
-    """Every step of the tick for the contributions of one tracking issue
-    (``snap.contributions``), with the publications, intake issues and
-    comments of that issue. ``others`` are the records of every other
-    contribution as the tick has left them so far, ``prior_evidence`` the
-    evidence the issues processed before staged, ``collected`` the task ids
-    a publication of this tick names, and ``spent_tasks`` the task ids never
-    allocated again. ``skip`` names the contributions the tick does not
-    process. Every step that works on one contribution runs in an
-    ``isolation.contribution`` block; an exception that leaves such a block
-    reaches ``tick`` attributed to that contribution. ``pypi`` reads PyPI
-    for the confirmation of a decision close (``collect.pypi_project`` by
+    """Fold, act, decide, for the contributions of one tracking issue
+    (``snap.contributions``), with the publications, intake issue and
+    comments of that issue. ``others`` are the committed records of every
+    other contribution, which only intake and the fork clash of a
+    provisioning outcome read, ``collected`` the task ids a publication of
+    this tick names, and ``spent_tasks`` the task ids never allocated again.
+    ``act`` makes the remote effects that are due (``remote_effects``).
+    ``skip`` names the contributions the tick does not process. Every step
+    that works on one contribution runs in an ``isolation.contribution``
+    block; an exception that leaves such a block reaches ``tick`` attributed
+    to that contribution. ``pypi`` reads PyPI (``collect.pypi_project`` by
     default)."""
     out = TickOutput()
     iso = now.isoformat()
@@ -2350,16 +2256,6 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
         out.report["resumed_after_error"] = resumed
     if violations:
         out.report["invariant_violations"] = violations
-
-    # The outcomes of the provisioning pass of this run, by contribution,
-    # each read back before the controller folds it for the request it names.
-    provisions: dict[str, dict] = {}
-    for cid, made in sorted((provision or {}).items()):
-        if not isinstance(made, dict) or made.get("contribution_id") != cid \
-                or cid not in by_cid or cid in skip:
-            continue
-        with isolation.contribution(cid, "provisioning_readback"):
-            provisions[cid] = read_provision(api, made, contributions[by_cid[cid]])
 
     # 1. Publication outcomes from finished workers, the newest artifact of
     # each revision folded (``newest_publications``).
@@ -2464,18 +2360,30 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
         contracts = {e["evidence_id"]: e for e in snap.evidence.values() if e.get("kind") == "target_contract"}
         obs = observe_ci.observe(api, contributions=contributions,
                                  contracts=contracts, policy=policy, now=iso,
-                                 evidence=snap.evidence, skip=skip, audited=snap.audited)
+                                 evidence=snap.evidence, skip=skip, audited=snap.audited,
+                                 pypi=pypi)
         for kind, r in obs.staged:
             if kind == "contributions":
                 contributions[by_cid[r["contribution_id"]]] = r
         out.staged.extend(obs.staged)
         out.report["observation"] = obs.report
 
-    # 3. Commands, intake and work selection (controller). The failing CI job
+    # 3. The remote effects that are due in the state just folded, each read
+    # back before the controller folds its outcome below.
+    evidence = _tick_evidence(snap, out)
+    provisions, effect_outcomes = act(
+        [c for c in contributions.values() if c["contribution_id"] not in skip],
+        evidence) if act else ({}, {})
+    provisions = {cid: made for cid, made in provisions.items()
+                  if cid in by_cid and cid not in skip
+                  and isinstance(made, dict) and made.get("contribution_id") == cid}
+    for cid, made in provisions.items():
+        with isolation.contribution(cid, "provisioning_readback"):
+            provisions[cid] = read_provision(api, made, contributions[by_cid[cid]])
+
+    # 4. Commands, intake and work selection (controller). The failing CI job
     # of a head is decided from the evidence the record names, including the
     # evidence this tick recorded.
-    evidence = dict(snap.evidence) | prior_evidence
-    evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
     handoff_observations = {item["contribution"]: item["handoff"]
                             for item in out.report.get("observation") or []
                             if isinstance(item.get("handoff"), dict)}
@@ -2490,7 +2398,7 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
                           if item.get("development") is True
                           and isinstance(item.get("observed_head"), str)}
     res = decide.tick(contributions=contributions, consumed=snap.consumed, policy=policy,
-                      inputs=decide.Inputs(now=now, issues=issues, comments=comments,
+                      inputs=decide.Inputs(now=now, issues=issues or [], comments=comments,
                                            handoff_observations=handoff_observations,
                                            upstream_pr_observations=upstream_pr_observations,
                                            upstream_branch_pulls=upstream_branch_pulls,
@@ -2503,8 +2411,8 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
                                            acceptances=acceptances or {},
                                            spent_tasks=spent_tasks,
                                            provisions=provisions,
-                                           effects=effect_outcomes or {}),
-                      skip=skip, evidence=evidence, others=others)
+                                           effects=effect_outcomes),
+                      skip=skip, evidence=evidence, others=others or [])
     out.staged.extend(res.staged)
     # The steps below write beside the records as the controller left them,
     # never over what it staged.
@@ -2538,7 +2446,7 @@ def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime
         out.report["work_task"] = task_files(
             contributions, out, snap, policy=policy, now=iso, skip=skip)
     # 6. The runs of the tasks whose task file is committed with this tick,
-    # within the cap on runs in flight; launched after the state commit.
+    # within the cap on runs in flight; launched by ``launch_tasks``.
     out.report["task_launches"] = task_launches(
         contributions, out, snap.evidence, runs=task_runs if observe else None,
         policy=policy, now=iso, skip=skip, durable=durable) if observe else []
@@ -2905,33 +2813,10 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
     return publications
 
 
-def provisioning_pass(api: collect.Api, snapshot, policy: dict, mint) -> dict[str, dict]:
-    """The provisioning pass of this tick (``provisioning.run``): the
-    controller creates the fork and the development branch of every request
-    in `queued.provisioning`, with App tokens it mints itself from the fork
-    organization's App. Returns the outcomes by contribution."""
-    return provisioning.run(api, snapshot.contributions.values(), policy, mint)
-
-
-def effects_pass(api: collect.Api, snapshot, policy: dict, mint, issue_token: str,
-                 now: datetime) -> dict[str, dict]:
-    """The effects pass of this tick (``effects.run``): the controller opens
-    the development PR of a published head, starts or reruns CI on a head,
-    writes the upstream branch and posts the submission package, each read
-    first, written only when absent, and read back. The fork token of an
-    effect is minted just before its first write, for the one fork;
-    ``issue_token`` is the control App token of the tick, which posts the
-    package on the tracking issue; without it no package is posted."""
-    issue_api = status_ledger.Api(issue_token) if issue_token else None
-    return effects.run(api, list(snapshot.contributions.values()),
-                       snapshot.evidence, policy, mint, now=now, issue_api=issue_api)
-
-
-
 def step(name: str):
     """One step of the tick, logged when it starts and when it ends
     (``collect.step``)."""
-    return collect.step(name, LOG)
+    return collect.step(name, LOG, thread=True)
 
 
 def configure_logging(options: TickOptions) -> None:
@@ -2974,212 +2859,357 @@ def durable(api: collect.Api, root: Path) -> bool:
     return bool(local) and local == remote
 
 
-def run(options: TickOptions) -> int:
-    """One tick. Exits 0 when the tick ran, processing errors charged to one
-    contribution included, and 1 when it stopped and wrote nothing."""
-    with tempfile.TemporaryDirectory(prefix="porting-publications-") as scratch:
-        return _run(options, Path(scratch))
+# --------------------------------------------------------------------------
+# One tracking issue
+
+# The tracking issues ticked at once.
+ISSUE_THREADS = 12
+# The run of a task that is no longer requested is read for its late Result
+# this long after its task file was recorded.
+LATE_RESULTS = timedelta(days=3)
 
 
-def _run(options: TickOptions, scratch: Path) -> int:
-    configure_logging(options)
-    policy = load_policy()
+@dataclass(frozen=True)
+class Tick:
+    """What the thread of every tracking issue reads. Loaded once, never
+    changed, but for ``error``: held by the one contribution a tick may pause
+    for an unexpected error."""
+
+    options: TickOptions
+    policy: dict
+    root: Path
+    now: datetime
+    dry_run: bool
+    # The committed state of each tracking issue.
+    snapshots: dict[int, Snapshot]
+    # The issues that carry the intake label, open or closed.
+    labeled: dict[int, dict] = field(default_factory=dict)
+    api: collect.Api | None = None
+    mint: Callable[[dict, list[str] | None], str] | None = None
+    # Whether the committed state is the one of origin/main (``durable``),
+    # and then what the projections of every issue share.
+    durable: bool = False
+    repository: issue_status.Repository | None = None
+    pipeline: str | None = None
+    scratch: Path | None = None
+    error: threading.Lock = field(default_factory=threading.Lock)
+
+    def numbers(self) -> list[int]:
+        """The tracking issues to tick: the labeled ones and the tracked ones."""
+        return sorted({*self.labeled, *self.snapshots})
+
+
+def by_issue(snap: Snapshot) -> dict[int, Snapshot]:
+    """The committed state of each tracking issue that has any."""
+    parts: dict[int, Snapshot] = {}
+    issue_of = {}
+
+    def part(number: int) -> Snapshot:
+        return parts.setdefault(number, Snapshot({}, {}, {}, {}, snap.root))
+
+    for key, c in snap.contributions.items():
+        number = issue_of[c["contribution_id"]] = c["tracking_issue"]["number"]
+        part(number).contributions[key] = c
+    for key, receipt in snap.consumed.items():
+        part(receipt["issue_number"]).consumed[key] = receipt
+    for key, item in snap.evidence.items():
+        if item["contribution_id"] in issue_of:
+            part(issue_of[item["contribution_id"]]).evidence[key] = item
+    for cid, keys in snap.audited.items():
+        part(issue_of[cid]).audited[cid] = keys
+    return parts
+
+
+def issue_runs(api: collect.Api, snap: Snapshot, settled: set[str], now: datetime) -> list[dict]:
+    """The planner and worker runs of the tasks of ``snap``: the run of the
+    requested task, and the recent ones of other tasks that are not
+    ``settled``, whose Result is recorded as late. Each is read by the run id
+    in its task file; only the run of a requested task without one is looked
+    for in the listing of the newest runs."""
+    requested = {c["active_task"]["dedupe_key"] for c in snap.contributions.values()
+                 if c.get("active_task")}
+    runs, unnamed = [], set()
+    for task in _committed_tasks(snap):
+        key, run_id = task["data"]["dedupe_key"], task.get("run_id")
+        if run_id is None:
+            unnamed |= {key} & requested
+        elif key in requested or (str(run_id) not in settled and now - LATE_RESULTS
+                                  < datetime.fromisoformat(task["collected_at"])):
+            runs.append(collect.task_run(api, run_id))
+    if unnamed:
+        # Not through ``github_status``: the listing is of every task.
+        live = getattr(api, "live", api)
+        runs += [run for run in collect.task_runs(live) if run["name"] in unnamed]
+    return [run for run in runs if run is not None]
+
+
+def read_issue(t: Tick, status: github_status.Status, number: int, snap: Snapshot,
+               others: list[dict], directory: Path, settled: set[str]) -> dict[str, Any]:
+    """The first step: read from GitHub everything the tick of the tracking
+    issue needs, through ``status``, which keeps it. Returns the inputs of
+    ``tick``. ``settled`` are the task runs an earlier tick was done with, and
+    is brought up to date."""
+    records = list(snap.contributions.values())
+    known = [t.labeled[number]] if number in t.labeled else []
+    intake = [issue for issue in known if issue.get("state") == "open"]
+    deleted: set[int] = set()
+    tracking = collect.tracking_issues(status, records, known, deleted)
+    comments = collect.command_comments(status, [number], t.options.since, deleted)
+    owned = {c["upstream"]["full_name"] for c in others if c["phase"] not in lifecycle.TERMINAL}
+    inputs: dict[str, Any] = {
+        "tracking_issues": tracking, "deleted_issues": frozenset(deleted),
+        "issues": intake, "comments": comments,
+        "upstream_snapshots": collect.upstream_snapshots(
+            status, records, intake, t.policy, comments, snap.consumed, owned),
+        "tracked_pulls": collect.tracked_pulls(
+            status, records, t.policy, comments, snap.consumed),
+        "acceptances": collect.label_acceptances(
+            status, intake, INTAKE_LABEL, t.policy["command_authority"]["actor_ids"]),
+        "publications": [], "task_runs": None, "run_readings": None}
+    # The Results before the branches: a branch read first may miss the push
+    # of the Result read after it.
+    try:
+        runs = issue_runs(status, snap, settled, t.now)
+        settled |= inventory.collect_publications(
+            status, directory, runs,
+            {pid for c in records for pid in c.get("processed_results") or []}, t.now)
+        inputs.update(
+            publications=_publication_outcomes(str(directory)), task_runs=runs,
+            run_readings=task_run_readings(status, snap.contributions, runs,
+                                           uncollected_runs(str(directory)),
+                                           processed_runs(str(directory))))
+    except (collect.CollectError, OSError) as error:
+        LOG.warning("issue #%d: its task runs could not be read, so no task is recovered or "
+                    "launched in this tick: %s", number, error)
+    for record in records:
+        if record["phase"] in lifecycle.TERMINAL or number in deleted:
+            continue
+        observe_ci.read_ahead(status, record, t.policy)
+        with contextlib.suppress(collect.CollectError):
+            conversation.read(status, record, t.policy["command_authority"]["actor_ids"],
+                              now=t.now.isoformat(), issue=tracking.get(number))
+    return inputs
+
+
+def remote_effects(t: Tick, status: github_status.Status, snap: Snapshot, others: list[dict],
+                   report: dict) -> Act:
+    """The ``act`` of ``tick``: create the fork and the development branch of
+    a request, or make the one other effect that is due (``provisioning.run``,
+    ``effects.run``), with tokens of the fork organization's App minted just
+    before the write that needs each. A fork token that cannot be minted
+    fails the tick of the issue, and no other token takes its place. What a
+    dry run stopped is reported, never folded."""
+    def act(records: list[dict], evidence: dict[str, dict]
+            ) -> tuple[dict[str, dict], dict[str, dict]]:
+        # What this tick changed is used as it is written: an effect never
+        # uses text the state does not hold.
+        records = state.normalize_state_text(records)
+        evidence = {eid: item if eid in snap.evidence else state.normalize_state_text(item)
+                    for eid, item in evidence.items()}
+        made = (provisioning.run(t.api, records, t.policy, t.mint, others=others),
+                effects.run(t.api, records, evidence, t.policy, t.mint, now=t.now,
+                            issue_api=status_ledger.Api(t.api.token), status=status))
+        outcomes = [o for part in made for o in part.values()]
+        report["dry_run_effects"] = [o for o in outcomes if o.get("status") == "dry_run"]
+        if outcomes:
+            status.forget()
+        return tuple({cid: o for cid, o in part.items() if o.get("status") != "dry_run"}
+                     for part in made)
+    return act
+
+
+def launch_tasks(t: Tick, snap: Snapshot, output: TickOutput) -> None:
+    """Launch the runs the reconciliation selected (``task_launches``), and
+    record the run id of each in its task file."""
+    launched, failures = launch.launch_all(t.api.token, output.report["task_launches"])
+    recorded, output.report["launched"] = launch.record(snap.evidence, launched)
+    output.staged.extend(("evidence", task) for task in recorded)
+    output.report["launch_failures"] = failures
+    for failure in failures:
+        LOG.error("%s", failure)
+
+
+def tick_issue(t: Tick, number: int) -> dict[str, Any]:
+    """Everything a tick does for one tracking issue, in the thread that
+    calls it. Returns its report. An issue that fails raises, or is reported
+    as skipped when GitHub could not be read, and leaves no lifecycle change
+    in the checkout."""
+    snap = t.snapshots.get(number) or Snapshot({}, {}, {}, {}, t.root)
+    others = [c for n, part in t.snapshots.items() if n != number
+              for c in part.contributions.values()]
+    report: dict[str, Any] = {"written": [], "would_write": []}
+
+    def save(records: list[tuple[str, dict]]) -> None:
+        store = state.StateStore(t.root, t.policy, run=state.run_from_env())
+        for kind, record in records:
+            store.stage(kind, record)
+        if t.dry_run:
+            report["would_write"].extend(store.pending_writes())
+        else:
+            report["written"].extend(store.write_staged())
+
+    if t.options.offline:
+        output = tick(None, snap, policy=t.policy, now=t.now, others=others, publications=[],
+                      observe=False, run_id=os.environ.get("GITHUB_RUN_ID"),
+                      pipeline=t.pipeline, manual=t.options.manual)
+    else:
+        status = github_status.Status(t.api)
+        directory = t.scratch / str(number)
+        saved = state.StateStore(t.root, t.policy).load(
+            github_status.KIND, github_status.status_id(number)) or {}
+        settled = set(saved.get("settled_runs") or [])
+        try:
+            inputs = read_issue(t, status, number, snap, others, directory, settled)
+        except isolation.COLLECTOR_ERRORS as error:
+            LOG.warning("issue #%d is skipped for this tick: %s", number, error)
+            report["skipped_issues"] = [{"issue": number, "message": isolation.clean_text(error)}]
+            return report
+        issue = inputs["tracking_issues"].get(number)
+        save([(github_status.KIND, status.record(number, issue, settled))])
+        if t.durable:
+            report["projections"] = [
+                {"issue": number, **projections.project(t.root, record, status, issue,
+                                                        t.repository)}
+                for record in snap.contributions.values()]
+        output = tick(status, snap, policy=t.policy, now=t.now, others=others,
+                      run_id=os.environ.get("GITHUB_RUN_ID"), pipeline=t.pipeline,
+                      manual=t.options.manual, durable=t.durable, pypi=status.pypi,
+                      act=remote_effects(t, status, snap, others, report), **inputs)
+    # A bug of the pipeline may hit every contribution: a tick pauses one for
+    # an unexpected error, and the next issue that has one fails instead.
+    if counted_errors(snap, output.failures) and not t.error.acquire(blocking=False):
+        raise isolation.TickFailure(
+            f"issue #{number}: processing failed for more than one contribution in one tick; "
+            "this one is not paused and nothing is written for it", tuple(output.failures))
+    for failure in output.failures:
+        # The traceback stays in the workflow log; state and the tracking
+        # issue get the bounded description only.
+        LOG.error("contribution not processed in this tick: %s", failure, exc_info=failure)
+    if not t.options.offline:
+        # Only a task whose task file was committed when the tick started.
+        launch_tasks(t, snap, output)
+        report["plan_comments"] = projections.recovered_plan_comments(directory, t.api.token)
+    save(output.staged)
+    merge_report(report, output.report)
+    return report
+
+
+# --------------------------------------------------------------------------
+# The tick
+
+
+def load(options: TickOptions, policy: dict, scratch: Path) -> Tick:
+    """The first step of the tick: what every issue reads. Raises
+    ``state.StateError`` for a committed state that is not valid, and
+    ``StatusError`` when the labeled issues cannot be listed."""
     dry_run = options.dry_run or bool(policy.get("read_only", True))
     if dry_run and not options.dry_run:
         LOG.info("the policy is read-only: every write is logged and not sent")
     collect.WRITES.clear()
     collect.configure(http_cache=options.http_cache, dry_run=dry_run)
     root = Path(options.root) if options.root else repository_root()
-    now = datetime.now(timezone.utc)
     # The migration job of the controller (``migrate``) runs a one-shot
-    # migration of the state in a commit of its own, before this runs: the
-    # state is never read while one is pending. A committed file that is not
-    # valid state in the current shape stops the run before anything is
-    # read from GitHub: no code reads an earlier shape.
-    try:
-        if migrate.pending(root, policy):
-            print("state awaits a migration: run `python -m pipeline migrate --push` "
-                  "first", file=sys.stderr)
-            return 1
-        store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
-    except state.StateError as error:
-        print(f"state refused: {error}", file=sys.stderr)
-        return 1
-    token = os.environ.get("GH_TOKEN", "")
-    if not token and not options.offline:
+    # migration of the state in a commit of its own, before this runs: no
+    # code reads an earlier shape.
+    if migrate.pending(root, policy):
+        raise state.StateError("the state awaits a migration: run "
+                               "`python -m pipeline migrate --push` first")
+    t = Tick(options=options, policy=policy, root=root, now=datetime.now(timezone.utc),
+             dry_run=dry_run, snapshots=by_issue(reconcile_snapshot(root, policy)),
+             pipeline=pipeline_version(), scratch=scratch)
+    if options.offline:
+        return t
+    api = collect.Api(os.environ["GH_TOKEN"])
+    issues = issue_status.Api(api.token)
+    is_durable = durable(api, root)
+    return replace(
+        t, api=api, labeled=issue_status.labeled_issues(issues), durable=is_durable,
+        repository=issue_status.read_repository(issues) if is_durable else None,
+        # The credentials of the fork organization's App leave the
+        # environment before anything else runs.
+        mint=tokens.fork_minter())
+
+
+def run(options: TickOptions) -> int:
+    """One tick. Exits 0 when every tracking issue was ticked and what
+    changed is committed, a contribution paused for its own error included,
+    and 1 otherwise."""
+    with tempfile.TemporaryDirectory(prefix="porting-publications-") as scratch:
+        return _run(options, Path(options.publications or scratch))
+
+
+def _run(options: TickOptions, scratch: Path) -> int:
+    configure_logging(options)
+    if not options.offline and not os.environ.get("GH_TOKEN"):
         print("GH_TOKEN is required: the tick reads and writes GitHub with it "
               "(`export GH_TOKEN=$(gh auth token)` locally)", file=sys.stderr)
         return 1
-    api = collect.Api(token)
-    extra: dict = {}
-    # The projections of the committed state onto the tracking issues, once
-    # it is the state of origin/main: the state commit of the tick before
-    # was pushed.
-    with step("compare the state with origin/main"):
-        is_durable = not options.offline and durable(api, root)
-    extra["durable"] = is_durable
-    if is_durable:
-        with step("project the committed state onto the tracking issues"):
-            extra["projections"] = projections.project(root, token)
-    # The Results of the planner and worker runs, collected into
-    # ``--publications`` or a scratch directory.
-    directory = None
-    if not options.offline:
-        directory = options.publications or str(scratch / "publications")
-        with step("collect the planner and worker Results"):
-            inventory.collect_publications(api, Path(directory), snapshot.contributions.values())
-    publications = _publication_outcomes(directory)
-    # The credentials of the fork organization's App leave the environment
-    # before anything else runs.
-    mint = tokens.fork_minter()
+    # 1. Load the policy and the ledger.
     try:
-        with step("provision forks"):
-            provision_outcomes = {} if options.offline else provisioning_pass(
-                api, snapshot, policy, mint)
-        with step("make the remote effects"):
-            effect_outcomes = {} if options.offline else effects_pass(
-                api, snapshot, policy, mint, token, now)
-    except app_token.MintError as error:
-        # Only the provisioning pass raises it (a failed mint of an effect
-        # is an outcome of its contribution). Minted once, and never
-        # replaced by another token: the run fails, the record stays where
-        # it is, and the next run mints again.
-        print(f"::error title=App token::minting a token of the fork organization's App "
-              f"failed; the controller run fails, nothing is committed, and the workflow "
-              f"token is never used in its place: {error}", file=sys.stderr)
+        with step("load the policy and the state"):
+            t = load(options, load_policy(), scratch)
+    except (state.StateError, issue_status.StatusError) as error:
+        print(f"the tick did not start: {error}", file=sys.stderr)
         return 1
-    # What a dry run stopped at its first write is reported, never folded.
-    dry_effects = [o for o in [*provision_outcomes.values(), *effect_outcomes.values()]
-                   if o.get("status") == "dry_run"]
-    provision_outcomes = {cid: o for cid, o in provision_outcomes.items()
-                          if o.get("status") != "dry_run"}
-    effect_outcomes = {cid: o for cid, o in effect_outcomes.items()
-                       if o.get("status") != "dry_run"}
-    with step("read the intake issues"):
-        issues = [] if options.offline else collect.intake_issues(api)
-    tracking = sorted(
-        {record["tracking_issue"]["number"] for record in snapshot.contributions.values()}
-        | {issue["number"] for issue in issues}
-    )
-    # A tracking issue the owner deleted answers 404 or 410 on a direct read:
-    # it is read first, so no later list of the issue is asked for.
-    deleted_issues: set[int] = set()
-    with step(f"read {len(tracking)} tracking issues"):
-        issue_snapshots = {} if options.offline else collect.tracking_issues(
-            api, snapshot.contributions.values(), issues, deleted_issues)
-    with step("read the command comments"):
-        comments = [] if options.offline else collect.command_comments(
-            api, tracking, options.since, deleted_issues)
-    with step("read the upstream sources"):
-        source_snapshots = {} if options.offline else collect.upstream_snapshots(
-            api, snapshot.contributions.values(), issues, policy, comments, snapshot.consumed)
-    with step("read the tracked pull requests"):
-        tracked_pulls = {} if options.offline else collect.tracked_pulls(
-            api, snapshot.contributions.values(), policy, comments, snapshot.consumed)
-    with step("read the label acceptances"):
-        acceptances = {} if options.offline else collect.label_acceptances(
-            api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"])
-    runs = readings = None
-    if not options.offline:
+
+    # 2. Tick every tracking issue, each in one thread.
+    failed: list[int] = []
+
+    def one(number: int) -> dict:
         try:
-            with step("read the planner and worker runs"):
-                runs = collect.task_runs(api)
-                readings = task_run_readings(
-                    api, snapshot.contributions, runs,
-                    publication_collection(directory),
-                    processed_runs(directory))
-        except (collect.CollectError, OSError, ValueError) as error:
-            runs = readings = None
-            print(f"task run recovery and launches skipped this tick: {error}", file=sys.stderr)
-    try:
-        with step(f"reconcile {len(snapshot.contributions)} contributions"):
-            output = tick(
-                api, snapshot, policy=policy, now=now,
-                run_id=os.environ.get("GITHUB_RUN_ID"),
-                pipeline=pipeline_version(),
-                publications=publications, issues=issues, comments=comments,
-                observe=not options.offline, task_runs=runs, run_readings=readings,
-                manual=options.manual, acceptances=acceptances,
-                tracking_issues=issue_snapshots, deleted_issues=frozenset(deleted_issues),
-                upstream_snapshots=source_snapshots, provision=provision_outcomes,
-                effect_outcomes=effect_outcomes, tracked_pulls=tracked_pulls,
-                durable=is_durable,
-            )
-    except isolation.TickFailure as failure:
-        # A pipeline failure: nothing is written, so nothing is committed.
-        print(f"reconciliation stopped: {failure}", file=sys.stderr)
-        for cause in failure.failures or (failure,):
-            traceback.print_exception(cause, file=sys.stderr)
-        return 1
-    for failure in output.failures:
-        # The traceback stays in the workflow log; state and the tracking
-        # issue get the bounded description only.
-        print(f"contribution not processed in this tick: {failure}", file=sys.stderr)
-        traceback.print_exception(failure, file=sys.stderr)
-    output.report.update(extra)
-    # The runs of the tasks whose task file is on origin/main, each recorded
-    # in the task file it runs.
-    if output.report.get("task_launches"):
-        with step(f"launch {len(output.report['task_launches'])} tasks"):
-            launched, failures = launch.launch_all(token, output.report["task_launches"])
-        recorded, entries = launch.record(snapshot.evidence, launched)
-        output.staged.extend(("evidence", task) for task in recorded)
-        output.report["launched"] = entries
-        for failure in failures:
-            LOG.error("%s", failure)
-        if failures:
-            output.report["launch_failures"] = failures
-    for kind, record in output.staged:
-        store.stage(kind, record)
-    output.report["dry_run"] = dry_run
-    if dry_run:
-        # Nothing is written: the report names what the tick would write.
-        output.report["written"] = []
-        output.report["would_write"] = store.pending_writes()
-        for path in output.report["would_write"]:
-            LOG.warning("DRY-RUN write %s", path)
-    else:
-        with step("write the staged state"):
-            output.report["written"] = store.write_staged()
-    if dry_effects:
-        output.report["dry_run_effects"] = dry_effects
-    if not options.offline:
-        with step("post the recovered plan comments"):
-            output.report["plan_comments"] = projections.recovered_plan_comments(
-                Path(directory) if directory else None, token)
-    code = 0
-    if not dry_run and not options.offline:
+            with step(f"tracking issue #{number}"):
+                return tick_issue(t, number)
+        except Exception as error:  # the other issues go on
+            failed.append(number)
+            LOG.exception("issue #%d failed", number)
+            print(f"::error title=Issue {number}::the tick of the issue failed and changed "
+                  f"nothing: {isolation.clean_text(error)}", file=sys.stderr)
+            return {"failed_issues": [number]}
+
+    content = new_report()
+    content["controller"] = decide.new_report(t.policy, t.now.isoformat())
+    content.update(durable=t.durable, dry_run=t.dry_run, written=[], would_write=[])
+    with ThreadPoolExecutor(max_workers=ISSUE_THREADS, thread_name_prefix="issue") as pool:
+        for part in pool.map(one, t.numbers()):
+            merge_report(content, part)
+
+    # 3. Commit the changed files and push them.
+    code = 1 if failed else 0
+    if not t.dry_run and not options.offline:
         try:
-            sha = commit.commit(root, policy, f"porting-agent: reconcile state "
-                                f"({run_label()})", commit.identity(api))
-            output.report["state_commit"] = sha
+            sha = commit.commit(t.root, t.policy, f"porting-agent: reconcile state "
+                                f"({run_label()})", commit.identity(t.api))
+            content["state_commit"] = sha
             if sha and options.push:
                 # The commit that landed: the state commit, or the same
                 # change rebased on a main that moved.
-                output.report["state_commit"] = commit.push(root, policy)
-                output.report["pushed"] = True
+                content["state_commit"] = commit.push(t.root, t.policy)
+                content["pushed"] = True
         except (commit.CommitError, collect.CollectError, OSError,
                 commit.state_commit.subprocess.CalledProcessError) as error:
             # Nothing is pushed, and the next tick computes the state again:
             # from the checkout's own commit, or from main when the push
             # dropped it.
             print(f"::error::the state commit of the tick failed: {error}", file=sys.stderr)
-            output.report["state_commit_error"] = str(error)[:500]
+            content["state_commit_error"] = str(error)[:500]
             code = 1
-    output.report["writes"] = list(collect.WRITES)
-    output.report["http_cache"] = collect.http_cache_report()
+    publish_report(options, content)
+    return code
+
+
+def publish_report(options: TickOptions, content: dict) -> None:
+    content["writes"] = list(collect.WRITES)
+    content["http_cache"] = collect.http_cache_report()
     LOG.info("%s", collect.http_summary())
-    text = report.write(output.report, options.report)
+    text = report.write(content, options.report)
     if not options.report:
         print(text)
-    report.step_summary(output.report)
+    report.step_summary(content)
     # A processing error is charged to one contribution and the tick goes
     # on, so the run succeeds. The annotation keeps a pipeline bug visible
     # on the workflow run. It goes to stdout unless the report does.
-    for line in (report.processing_error_annotations(output.report)
-                 + report.held_annotations(output.report)):
+    for line in report.processing_error_annotations(content) + report.held_annotations(content):
         print(line, file=sys.stdout if options.report else sys.stderr)
-    return code
 
 
 def run_label(environ=os.environ) -> str:

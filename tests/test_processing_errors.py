@@ -973,33 +973,40 @@ class TestReconcileCommand(unittest.TestCase):
         self.assertEqual(len(self.stdout.getvalue().splitlines()), 1)
         self.assertIn("not paused again", self.stdout.getvalue())
 
-    def test_two_errors_exit_non_zero_and_write_nothing(self):
+    def test_one_error_is_paused_and_every_other_one_fails_its_issue(self):
+        """An error in more than one contribution may be a bug of the
+        pipeline: a tick pauses one for it and never the others."""
         before = self.files()
 
         def fail(_record):
             raise Boom("injected failure")
         result, report, stderr = self.run_reconcile([("pipeline.steps.decide._actionable", fail)])
         self.assertEqual(result, 1)
-        self.assertIsNone(report)
-        self.assertIn("reconciliation stopped: processing failed for more than one contribution",
-                      stderr)
-        self.assertEqual(self.files(), before)
+        self.assertEqual(len(report["failed_issues"]), 1)
+        self.assertIn("processing failed for more than one contribution", stderr)
+        changed = {path for path, text in self.files().items() if before.get(path) != text}
+        self.assertEqual(sorted(changed), sorted(report["written"]))
+        # One record, paused, with its event.
+        [path] = [p for p in changed if "/contributions/" in p]
+        self.assertTrue(json.loads(self.files()[path])["paused"])
+        self.assertEqual(len(changed), 2)
 
-    def test_store_validation_and_commit_errors_stop_the_tick(self):
+    def test_store_validation_errors_fail_the_issue_and_an_invalid_state_the_tick(self):
         before = self.files()
-        # The staging boundary refuses a record: nothing at all is written.
+        # The staging boundary refuses the records of an issue: nothing at
+        # all is written for it.
         result, report, _stderr = self.run_reconcile([
             ("pipeline.state.StateStore.stage", lambda *_a, **_k: (_ for _ in ()).throw(
                 state.StateError("refused")))])
-        self.assertIsInstance(result, state.StateError)
-        self.assertIsNone(report)
+        self.assertEqual((result, report["failed_issues"], report["written"]), (1, [12, 13], []))
         self.assertEqual(self.files(), before)
+        (self.root / "report.json").unlink()
         # A committed record that is not valid state: the load refuses it.
         path = self.root / state.record_path("contributions", self.b)
         path.write_text(canonical_json(dict(self.b, phase="nowhere")))
         result, report, stderr = self.run_reconcile()
         self.assertEqual((result, report), (1, None))
-        self.assertIn("refused", stderr)
+        self.assertIn("the tick did not start", stderr)
 
     def test_policy_error_stops_the_tick(self):
         before = self.files()

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from pipeline import inventory, tasks
+from pipeline import tasks
 from pipeline.common import load_policy
 from pipeline.steps import decide as controller
 from tests.helpers import task_node
@@ -283,7 +283,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertNotIn("collect_receipts", controller_text)
         self.assertNotIn("operation", controller_text.lower())
         # The tick collects the Results itself (``pipeline.inventory``).
-        self.assertEqual(inventory.WORKFLOWS, ("planner.lock.yml", "worker.lock.yml"))
+        self.assertIn("inventory.collect_publications(", (ROOT / "pipeline/tick.py").read_text())
         self.assertNotIn("gh api", controller_text[controller_text.index("  tick:\n"):])
         # The tick launches the runs of the committed tasks itself.
         self.assertIn("launch.launch_all(", (ROOT / "pipeline/tick.py").read_text())

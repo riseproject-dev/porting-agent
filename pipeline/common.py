@@ -46,6 +46,8 @@ STATE_KINDS = {
     "commands": "command",
     "events": "event",
     "evidence": "evidence",
+    # What GitHub said of each tracking issue at the last tick (``github_status``).
+    "github": "github_status",
 }
 # Directories under STATE_ROOT the state no longer has: only the commit of
 # the one-shot migration that retires one deletes its files
