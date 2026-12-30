@@ -383,6 +383,9 @@ class Reader:
         self.branch, self.runs, self.fail = branch, list(runs), fail
         self.calls: list[str] = []
 
+    def paginate_all(self, path, *, key=None, **_kwargs):
+        return self.get(path)[key]
+
     def get(self, path):
         self.calls.append(path)
         if self.fail:

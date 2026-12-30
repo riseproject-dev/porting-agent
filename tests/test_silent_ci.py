@@ -39,6 +39,11 @@ class ForkApi(helpers.NoReadApi):
         super().__init__()
         self.files, self.states = files, states
 
+    def paginate_all(self, path, **kwargs):
+        if path.endswith("/actions/workflows?per_page=100"):
+            return self.get(path)[kwargs["key"]]
+        return super().paginate_all(path, **kwargs)
+
     def get(self, path):
         if "/contents/.github/workflows?ref=" in path:
             return [{"type": "file", "name": n, "path": f".github/workflows/{n}"}

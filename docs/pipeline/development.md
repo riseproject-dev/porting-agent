@@ -12,7 +12,7 @@ Development turns a verified plan into a bounded patch that passes CI on the for
 
 ## Fork and task setup
 
-Before planning, the controller provisions the contribution's fork in `riseproject-upstreaming` and its `riscv64-dev` branch at the bound upstream base. It verifies the fork identity, settings, inherited workflows, and branch before recording them. It may reuse a matching recorded or legacy fork, but never an unrelated repository or fork network.
+Before planning, the controller provisions the contribution's fork in `riseproject-upstreaming` and its `riscv64-dev` branch at the bound upstream base. It verifies the fork identity, settings, inherited workflows (every one, whatever their number), and branch before recording them. It may reuse a matching recorded or legacy fork, but never an unrelated repository or fork network.
 
 Provisioning uses narrowly scoped App tokens, retries temporary GitHub failures within policy, and sends definite or exhausted failures to a human. A worker cannot create a fork or branch. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning) is authoritative for recovery and branch-conflict behavior.
 

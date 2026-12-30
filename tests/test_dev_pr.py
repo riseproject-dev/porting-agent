@@ -84,8 +84,9 @@ class FakeApi:
         pulls = [self.pr] if self.existing and self.pr["state"] == "open" else []
         return pulls + ([self.second] if self.second else [])
 
-    def paginate_all(self, path, **_kwargs):
-        return self.get(path)
+    def paginate_all(self, path, *, key=None, **_kwargs):
+        found = self.get(path)
+        return found[key] if key else found
 
     def get(self, path):
         self.calls.append(("GET", path))
@@ -751,6 +752,9 @@ class TestAWorkflowMadeSafeByALaterCommit(unittest.TestCase):
         class Reader:
             def get(self, path):
                 return api.get(path)
+
+            def paginate_all(self, path, **kwargs):
+                return api.paginate_all(path, **kwargs)
 
         self.minted = []
 

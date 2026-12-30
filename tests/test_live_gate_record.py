@@ -167,5 +167,6 @@ class TestTheLiveRecordAndItsHistory(unittest.TestCase):
         self.assertEqual(sorted(p.split("?")[0] for p in paths), sorted([
             "/repos/riseproject-dev/porting-agent/issues/1/comments",
             "/repos/riseproject-dev/porting-agent/issues/1/timeline",
+            f"/repos/{FORK}/actions/workflows",
             f"/repos/{FORK}/pulls/2/reviews", f"/repos/{FORK}/pulls/2/comments",
             f"/repos/{FORK}/issues/2/comments", f"/repos/{FORK}/issues/2/timeline"]))

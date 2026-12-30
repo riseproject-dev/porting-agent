@@ -352,8 +352,7 @@ PROVISIONING_FAILURE_GUIDANCE = {
                        "contribution, is gone, or does not read back at the expected commit.",
     "settings": "The fork's Actions settings could not be set to read-only CI, or its workflows "
                 "stay unregistered.",
-    "workflows": "The fork's inherited workflows could not be inventoried or read within the "
-                 "bounded setup scan.",
+    "workflows": "The fork's inherited workflows could not be listed or read.",
     "write_refused": "GitHub refused a write of the provisioning App to the fork.",
     "other": "The provisioning pass failed definitely for another reason.",
 }

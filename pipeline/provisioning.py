@@ -784,6 +784,12 @@ def pull_request_mismatch(workflow: dict, base_ref: str) -> str | None:
     return None
 
 
+def actions_workflows(api, fork: str) -> list[dict]:
+    """The Actions inventory of the fork: every workflow GitHub has
+    registered, from every page, however many there are."""
+    return api.paginate_all(f"/repos/{fork}/actions/workflows?per_page=100", key="workflows")
+
+
 def startable_workflows(api, fork: str, base_sha: str, head: str, base_ref: str) -> list[str]:
     """The workflows the series changes that are not active on the fork
     although they may run at ``head``: listed in the Actions inventory in
@@ -794,8 +800,7 @@ def startable_workflows(api, fork: str, base_sha: str, head: str, base_ref: str)
     commit made it safe. A workflow the series does not change is left as it
     is. Reads only; the inventory comes first, and a fork whose workflows
     are all active needs no other read."""
-    inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100") or {}
-    inactive = {w.get("path") for w in inventory.get("workflows") or []
+    inactive = {w.get("path") for w in actions_workflows(api, fork)
                 if isinstance(w, dict) and w.get("state") != "active"}
     if not inactive:
         return []
@@ -847,9 +852,9 @@ def _not_a_workflow(entry: dict) -> bool:
         and not name.endswith((".yml", ".yaml"))
 
 
-def _unregistered(entries: list, inventory: dict) -> list:
+def _unregistered(entries: list, inventory: list) -> list:
     """The scanned workflow paths the Actions inventory does not list."""
-    listed = {wf.get("path") for wf in inventory.get("workflows") or []}
+    listed = {wf.get("path") for wf in inventory}
     return [entry.get("path") for entry in entries if entry.get("path") not in listed]
 
 
@@ -880,32 +885,27 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
         if "HTTP 404" not in str(e) or collect.branch_head(api, fork, content_ref) is None:
             raise
         entries = []
-    if not isinstance(entries, list) or len(entries) > 100:
-        raise ProvisionError("workflow contents inventory is missing or exceeds bounded setup scan",
-                             failure="workflows")
+    if not isinstance(entries, list):
+        raise ProvisionError("workflow contents inventory is missing", failure="workflows")
     # GitHub runs only the .yml and .yaml files directly under
     # .github/workflows: a subdirectory (shared scripts, reusable action
     # code) or another file there is never a workflow, so it is not scanned.
     entries = [entry for entry in entries if not _not_a_workflow(entry)]
-    inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
-    if inventory.get("total_count", 0) > 100:
-        raise ProvisionError("Actions workflow inventory exceeds bounded setup scan",
-                             failure="workflows")
+    inventory = actions_workflows(api, fork)
     registered_now = False
-    if entries and (not inventory.get("workflows")
-                    or (complete and _unregistered(entries, inventory))):
+    if entries and (not inventory or (complete and _unregistered(entries, inventory))):
         # GitHub can leave inherited workflows unregistered on a fresh public
         # fork even when repository Actions is enabled. Reapply the repository
         # Actions switch with the one-fork Administration token, then read
         # the inventory again before opening/reopening a PR.
         api.write("PUT", f"/repos/{fork}/actions/permissions", {"enabled": False})
         api.write("PUT", f"/repos/{fork}/actions/permissions", {"enabled": True, "allowed_actions": "all"})
-        inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
-        if not inventory.get("workflows"):
+        inventory = actions_workflows(api, fork)
+        if not inventory:
             raise ProvisionError("fork workflows remain unregistered after Actions re-enable",
                                  failure="settings")
         registered_now = True
-    states = {wf.get("path"): wf.get("state") for wf in inventory.get("workflows", [])}
+    states = {wf.get("path"): wf.get("state") for wf in inventory}
     names = [entry.get("name") for entry in entries if entry.get("type") == "file"]
     if len(names) != len(set(names)):
         raise ProvisionError("workflow filenames must be unique", failure="workflows")

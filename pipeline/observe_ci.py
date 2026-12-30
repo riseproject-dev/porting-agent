@@ -1110,11 +1110,10 @@ def fork_workflows(api: collect.Api, record: dict, head: str) -> list[dict]:
     base = record["upstream"].get("base_ref") or ""
     try:
         listed = api.get(f"/repos/{fork}/contents/.github/workflows?ref={head}")
-        inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
+        inventory = provisioning.actions_workflows(api, fork)
     except collect.CollectError:
         return []
-    states = {w.get("path"): w.get("state") for w in (inventory or {}).get("workflows", [])
-              if isinstance(w, dict)}
+    states = {w.get("path"): w.get("state") for w in inventory}
     out = []
     for item_entry in (listed if isinstance(listed, list) else [])[:MAX_ALERT_WORKFLOWS]:
         path = item_entry.get("path") if isinstance(item_entry, dict) else None

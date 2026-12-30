@@ -311,6 +311,9 @@ class Fork:
         self.text, self.state, self.writes = text, "disabled_manually", []
         self.extra = extra or []
 
+    def paginate_all(self, path, *, key=None, **_kwargs):
+        return self.get(path)[key]
+
     def get(self, path):
         if "/contents/.github/workflows?ref=" in path:
             return [{"type": "file", "name": "CI.yaml", "path": ".github/workflows/CI.yaml"},
@@ -364,6 +367,51 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
 UNSAFE_PUBLISH = resvg("permissions:\n  contents: read\n", "permissions:\n  contents: write\n")
 
 
+class LargeFork(Fork):
+    """A fork with more workflows than one page of the Actions inventory
+    lists; the last one, on the second page, must be disabled."""
+
+    NAMES = [f"w{n:03}.yml" for n in range(166)]
+    LAST = f".github/workflows/{NAMES[-1]}"
+
+    def __init__(self):
+        super().__init__(resvg())
+        self.pages = 0
+
+    def _request(self, url, *_args):
+        self.pages += 1
+        first = "&page=2" not in url
+        names = self.NAMES[:100] if first else self.NAMES[100:]
+        return ({"total_count": len(self.NAMES),
+                 "workflows": [{"path": f".github/workflows/{n}", "state": "active"} for n in names]},
+                {"Link": f'<{url}&page=2>; rel="next"'} if first else {})
+
+    def paginate_all(self, path, *, key=None, **_kwargs):
+        api = collect.Api(token="t")
+        api._request = self._request
+        return api.paginate_all(path, key=key)
+
+    def get(self, path):
+        if "/contents/.github/workflows?ref=" in path:
+            return [{"type": "file", "name": n, "path": f".github/workflows/{n}"}
+                    for n in self.NAMES]
+        text = UNSAFE_PUBLISH if f"/{self.LAST}?" in path else self.text
+        return {"type": "file", "encoding": "base64",
+                "content": base64.b64encode(text.encode()).decode()}
+
+
+class TestAForkWithManyWorkflows(unittest.TestCase):
+    def test_every_workflow_is_read_whatever_their_number(self):
+        fork = LargeFork()
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/proj", "main", complete=True)
+        self.assertEqual(configured, {"enabled": [], "disabled": [fork.LAST], "unregistered": []})
+        # Both pages are read once: a complete inventory needs no re-enable.
+        self.assertEqual(fork.pages, 2)
+        self.assertEqual(fork.writes, [
+            ("PUT", f"/repos/riseproject-upstreaming/proj/actions/workflows/{fork.NAMES[-1]}/disable")])
+
+
 class PartialFork:
     """A fresh fork with two workflows, of which GitHub has registered only
     the first; ``register`` is how many the Actions re-enable registers, and
@@ -372,6 +420,9 @@ class PartialFork:
     def __init__(self, register: int, unsafe: bool = False):
         self.registered, self.register, self.writes = 1, register, []
         self.unsafe = unsafe
+
+    def paginate_all(self, path, *, key=None, **_kwargs):
+        return self.get(path)[key]
 
     def get(self, path):
         if "/contents/.github/workflows?ref=" in path:
@@ -434,6 +485,9 @@ class NoWorkflowsFork:
 
     def __init__(self, branch: bool = True):
         self.branch, self.writes = branch, []
+
+    def paginate_all(self, path, *, key=None, **_kwargs):
+        return self.get(path)[key]
 
     def get(self, path):
         if "/contents/.github/workflows?ref=" in path:

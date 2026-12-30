@@ -125,6 +125,8 @@ class Api:
     def paginate_all(self, path, **kwargs):
         if kwargs.get("report") is not None:
             kwargs["report"]["pages"] = 1
+        if path.endswith("/actions/workflows?per_page=100"):
+            return self.get(path)[kwargs["key"]]
         return self.paginate(path)
 
     def paginate(self, path, **_kwargs):
