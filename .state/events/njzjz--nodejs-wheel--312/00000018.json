@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-30T12:46:01.461979+00:00",
+  "cause": {
+    "id": "reminder-3",
+    "type": "tick"
+  },
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "details": {
+    "from_state": "development.waiting_human",
+    "pending_human_action": "repair_budget_exhausted",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-25T12:37:16.903662+00:00",
+    "to_state": "development.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52751996377
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}
