@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "provisioning",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -49,13 +49,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "provisioning_failed",
-    "reminded_at": null,
-    "requested_at": "2026-12-30T21:39:06.907577+00:00"
-  },
+  "pending_human_action": null,
   "phase": "queued",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
@@ -68,7 +62,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
   "scope_coverage_complete": false,
   "scope_paths": null,
@@ -84,7 +78,7 @@
     "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhWpgow",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/717"
   },
-  "updated_at": "2026-12-30T21:39:06.907577+00:00",
+  "updated_at": "2026-12-30T22:14:44.263050+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "5b1512b5378146cec4cf3e3918d0a0b1b0074ba7",
