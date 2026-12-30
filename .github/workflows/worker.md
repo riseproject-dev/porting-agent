@@ -1187,7 +1187,7 @@ each step returns (never the private key):
 
 1. Call `list_configs` and print every config with its `free` and `total`.
 2. Call `list_machines` and print the result.
-3. Call `allocate` with `scaleway/scaleway-em-rv1`, set SSH up as above, and
+3. Call `allocate` with `iscas/spacemit-k1`, set SSH up as above, and
    run `ssh -F /tmp/gh-aw/agent/ssh/config <machine_id> 'hostname; uname -m; nproc'`.
    Print its output.
 4. Call `release`.
