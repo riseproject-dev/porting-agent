@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-30T18:42:02.326234+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "data": {
+    "artifact": {
+      "artifact_id": 18267534591,
+      "run_id": "52811338133"
+    },
+    "changed_files": [
+      "pyproject.toml"
+    ],
+    "head_after": "d42cbd7db3f3b44e92bff66698e6538d3b321671",
+    "head_before": "8e23ad0af1431b869e75891591c9f3cc1ed8572b",
+    "patch": {
+      "base": "8e23ad0af1431b869e75891591c9f3cc1ed8572b",
+      "head": "d42cbd7db3f3b44e92bff66698e6538d3b321671",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyproj4--pyproj"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the second [[tool.cibuildwheel.overrides]] block in pyproject.toml so all 12 riscv64 targets inherit [tool.cibuildwheel] test-groups=['test'] (including shapely;python_version<'3.16') while keeping only the single select='*-*_riscv64' test-environment override.",
+          "evidence": "Verified shapely 2.2.0 cp311-cp315t manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels in riseproject-dev/python-wheels commit d4d3a4c9b08873e6495b58aa6d12289f0c921cef and https://pypi.riseproject.dev/simple/shapely/ (requires only numpy>=1.26); cibuildwheel 4.3.5 validation on linux/riscv64 exited 0 (log sha256 c99b908bac417c8d7d217024264f88d97090dc48d34b2101ab9cc3d0463b6d5d); 3-reviewer loop passed with 0 P0 findings.",
+          "lesson": "With shapely 2.2.0, numpy, and pandas all providing full cp312-cp315t manylinux and musllinux riscv64 wheels on the RISE index, no per-target test-requires override is needed.",
+          "outcome": "adopted",
+          "title": "Rewrite series to drop cp315*/musllinux_riscv64 override in pyproject.toml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited shapely 2.2.0 wheel coverage on https://pypi.riseproject.dev/simple/shapely/ and in riseproject-dev/python-wheels docs/packages/shapely.yaml, plus PyPI metadata for shapely 2.2.0",
+          "why": "Review comment 5101000846 noted that shapely v2.2.0 now has riscv64 wheels on pypi.riseproject.dev/simple/shapely."
+        },
+        {
+          "what": "Rewrote the riscv64-dev series from base_sha to remove the second [[tool.cibuildwheel.overrides]] block in pyproject.toml, folding the change into commit 1 and cherry-picking the {debug} macOS commit on top",
+          "why": "Fold review fixes into the feature commit without revert commits and keep {debug} commits after all non-debug commits."
+        },
+        {
+          "what": "Validated TOML/YAML syntax, PEP 508 markers, and cibuildwheel 4.3.5 identifier/override resolution on linux/riscv64 and ran a 3-reviewer loop",
+          "why": "Confirm all 12 riscv64 targets inherit default test-groups=['test'] with RISE index test-environment while non-riscv64 targets remain isolated."
+        }
+      ],
+      "contribution_id": "pyproj4--pyproj/706",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "425b20a5fb3334efa7e2e3a2e0975b29acfb0f6c1338405adf6dceaebeab69f2",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 2 noted /tmp/gh-aw/agent/repro.log reported 9 release.yaml matrix entries (Patch 1) instead of 7 (HEAD after Patch 2) and did not parse .github/workflows/tests.yaml.",
+            "resolution": "Re-ran linux/riscv64 container validation on HEAD e2cafb5034f9, parsing release.yaml (7 entries) and tests.yaml (exit 0, log sha256 c99b908bac417c8d7d217024264f88d97090dc48d34b2101ab9cc3d0463b6d5d); series unchanged.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Initial repro.log ran on Patch 1 before cherry-picking Patch 2"
+          }
+        ],
+        "round_digests": [
+          "93347f1e94ea85cf715f725f647a962af7deb38440ccf9d5ec9ff72fe57a30ed"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh reviewers (correctness/regressions, tests/validation, simplicity/scope/conventions) on series.mbox sha256 93347f1e94ea85cf715f725f647a962af7deb38440ccf9d5ec9ff72fe57a30ed. Reviewers 1 and 3 returned Verdict: OK with no findings; Reviewer 2 returned OK with notes (1 P1 noting repro.log ran on Patch 1 rather than HEAD), resolved without modifying the series by re-running container validation on HEAD."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5101000846 from @luhenry by rewriting the riscv64-dev series from base_sha to remove the obsolete cp315*/musllinux_riscv64 override in pyproject.toml now that shapely 2.2.0 publishes cp311-cp315t manylinux and musllinux riscv64 wheels on pypi.riseproject.dev/simple. Verified cibuildwheel 4.3.5 resolution on linux/riscv64 and completed a 1-round 3-reviewer loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "RISE index shapely 2.2.0 wheel and PyPI dependency audit",
+          "evidence": "https://pypi.riseproject.dev/simple/shapely/ and riseproject-dev/python-wheels commit d4d3a4c9b08873e6495b58aa6d12289f0c921cef list all 14 cp311-cp315t manylinux/musllinux riscv64 wheels; PyPI JSON confirms requires_dist=['numpy>=1.26'].",
+          "result": "passed"
+        },
+        {
+          "check": "TOML/YAML syntax, PEP 508 markers, and cibuildwheel 4.3.5 option resolution on final HEAD in linux/riscv64 container",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26 (uname -m = riscv64); log sha256 c99b908bac417c8d7d217024264f88d97090dc48d34b2101ab9cc3d0463b6d5d.",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify, patches.mbox digest, and net diff vs expected_head",
+          "evidence": "series.bundle verified (64ad8058a370..e2cafb5034f9); net changed_files vs 8e23ad0af143 is ['pyproject.toml']; patches.mbox sha256 93347f1e94ea85cf715f725f647a962af7deb38440ccf9d5ec9ff72fe57a30ed.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux/musllinux wheel build and pytest with live RISE index",
+          "evidence": "Docker-in-Docker is unsupported in this sandbox; deferred to fork PR CI on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyproj4--pyproj/706@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-30T17:56:31.995717+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "52811338133"
+    }
+  },
+  "digests": {
+    "report": "11681eee19ec8175b43d2f9f858d056aceee71b14ba956fcc96f68a38a24036d"
+  },
+  "evidence_id": "report-pyproj4--pyproj--706-r7-52811338133",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5101000846 from @luhenry by rewriting the riscv64-dev series from base_sha to remove the obsolete cp315*/musllinux_riscv64 override in pyproject.toml now that shapely 2.2.0 publishes cp311-cp315t manylinux and musllinux riscv64 wheels on pypi.riseproject.dev/simple. Verified cibuildwheel 4.3.5 resolution on linux/riscv64 and completed a 1-round 3-reviewer loop."
+}
