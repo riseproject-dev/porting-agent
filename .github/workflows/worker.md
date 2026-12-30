@@ -34,7 +34,7 @@ permissions:
   id-token: write
 engine:
   id: pi
-  version: "1.9.1"
+  version: "1.12.0"
   # The managed Gemini proxy forwards to Vertex AI: Pi sends `/models/...`
   # paths, which the proxy appends to this publisher path. Vertex accepts the
   # `cloud-platform` token the proxy mints; the Gemini API does not.
@@ -59,7 +59,7 @@ engine:
     service-account: rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com
     project: rise-porting-agent
   extensions:
-    - npm:pi-subagents@0.90.0
+    - npm:pi-subagents@0.91.0
   # Research children use gateway tools; reviewers remain read-only.
   config: '{"settings":{"subagents":{"agentOverrides":{"researcher":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated"]},"evidence-auditor":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated"]},"reviewer":{"tools":["read","grep","find","ls"]},"worker":{"tools":["read","grep","find","ls","bash","edit","write"]}}}}}'
 model: google/gemini-4-neon
@@ -102,7 +102,7 @@ mcp-servers:
     # share one hit it (HTTP 429 at auth.docker.io).
     container: "mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f"
     entrypoint: npx
-    entrypointArgs: ["-y", "pi-web-access@0.48.0"]
+    entrypointArgs: ["-y", "pi-web-access@0.49.0"]
     allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
     required: true
   github-authenticated:
@@ -197,7 +197,7 @@ pre-agent-steps:
       JSON
   # Pi's grep and find tools, which the reviewers use, run rg and fd, which it
   # looks for in $PI_CODING_AGENT_DIR/bin and then on PATH under the names rg,
-  # and fd or fdfind (Pi 1.9.1, dist/utils/tools-manager.js); with PI_OFFLINE,
+  # and fd or fdfind (Pi 1.12.0, dist/utils/tools-manager.js); with PI_OFFLINE,
   # which gh-aw sets, it never downloads them. They are the upstream static
   # release binaries, each archive checked against a pinned SHA-256, so the step
   # does not depend on the runner image's package archive or on its release.
@@ -994,6 +994,9 @@ one writer touches the `./fork` worktree at a time: you, or one `worker` child
 while you wait. Launch every child in the foreground (`async: false`), parallel
 reviewers in one call with `tasks`. Never start a background run or a workflow
 script: it would run without this run's provider and credential protection.
+Never continue a finished child with `subagent_resume`, although the reply of a
+launch suggests it: it runs in the background, and a resumed reviewer is not a
+fresh one. Every review and every fix pass is a new `subagent` call.
 
 **A round.** Before each round write the series for the reviewers,
 `mkdir -p /tmp/gh-aw/agent/review-loop && git -C fork format-patch --stdout

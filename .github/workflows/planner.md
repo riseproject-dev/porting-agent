@@ -34,7 +34,7 @@ permissions:
   id-token: write
 engine:
   id: pi
-  version: "1.9.1"
+  version: "1.12.0"
   # The managed Gemini proxy forwards to Vertex AI: Pi sends `/models/...`
   # paths, which the proxy appends to this publisher path. Vertex accepts the
   # `cloud-platform` token the proxy mints; the Gemini API does not.
@@ -54,7 +54,7 @@ engine:
     service-account: rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com
     project: rise-porting-agent
   extensions:
-    - npm:pi-subagents@0.90.0
+    - npm:pi-subagents@0.91.0
   # Research children use gateway tools, not an in-process web extension.
   config: '{"settings":{"subagents":{"agentOverrides":{"researcher":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated","mcp:project-graph"]},"evidence-auditor":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated","mcp:project-graph"]}}}}}'
 model: google/gemini-4-neon
@@ -97,7 +97,7 @@ mcp-servers:
     # share one hit it (HTTP 429 at auth.docker.io).
     container: "mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f"
     entrypoint: npx
-    entrypointArgs: ["-y", "pi-web-access@0.48.0"]
+    entrypointArgs: ["-y", "pi-web-access@0.49.0"]
     allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
     required: true
   github-authenticated:

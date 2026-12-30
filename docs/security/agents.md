@@ -40,7 +40,7 @@ The daemon is bounded in memory and processes, but rootless Docker needs relaxed
 
 ## The worker's review children
 
-The worker runs foreground `pi-subagents` only. Reviewers inherit the sandbox and model but have `read`, `grep`, `find`, and `ls`; worker children retain the parent tools without a supervisor. Setup pins the review tools and disables background and nested launches.
+The worker runs foreground `pi-subagents` only. Reviewers inherit the sandbox and model but have `read`, `grep`, `find`, and `ls`; worker children retain the parent tools without a supervisor. Setup pins the review tools, defaults every launch to the foreground and disables nested launches; the prompt forbids background launches and resuming a finished child.
 
 ## The push of a worker run
 
