@@ -104,6 +104,7 @@
     "id": 7193001201,
     "notes": "Rank 84 (cedarpy 4.12.3). The RISE index has riscv64 wheels up to 4.12.2.\n\n- The PyPI metadata of cedarpy has no GitHub URL; this repo is the source (package `cedarpy`, release tags up to `v4.12.3`).\n- Topology in `.github/workflows/CI.yml`: `PyO3/maturin-action` on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm`, each inside a digest-pinned `manylinux2014` container; the wheels are then tested on the runner with `actions/setup-python`. Manylinux only, no musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row with a pinned `manylinux_2_39_riscv64` container (riscv64 has no `manylinux2014` image).\n- The Linux job name is pinned because branch protection on `main` requires the checks by name; a new row must keep that working.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cedarpy.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
     "number": 699,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUAStA",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/699"
   },
   "updated_at": "2026-12-30T12:37:05.899561+00:00",

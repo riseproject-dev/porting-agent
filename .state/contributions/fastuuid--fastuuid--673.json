@@ -85,6 +85,7 @@
     "id": 7192962971,
     "notes": "Rank 42 (fastuuid 0.14.0). The RISE index has riscv64 wheels for 0.14.0.\n\n- Open `#70` by `@threexc` (RISE, 2026-08-21) enables free-threaded builds and cleans up `ci-cd.yml`, as a first step before a riscv64 PR. No maintainer has reviewed it; the last commit on the default branch is from 2025-10-19 (`@andersk`). Read it and decide whether to build on it or wait for a response.\n- Topology in `.github/workflows/ci-cd.yml`: every Linux target (x86_64, i686, aarch64, glibc and musl) is cross-compiled by `PyO3/maturin-action` on `ubuntu-latest`, and only x86_64 wheels are tested. riscv64 would be one more `riscv64gc-unknown-linux-gnu` row; testing it would need QEMU or `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastuuid.yml (no patches).",
     "number": 673,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_91w",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/673"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

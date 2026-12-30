@@ -119,6 +119,7 @@
     "id": 7192940057,
     "notes": "Rank 16 (tomli 2.5.0). The RISE index has riscv64 wheels for 2.5.0.\n\n- The binary wheels are mypyc-compiled (`TOMLI_USE_MYPYC: '1'`); a `py3-none-any` wheel is also published, so riscv64 users already get a working pure-Python install. The gain is speed only.\n- Topology in `.github/workflows/tests.yaml` (`binary-wheels` job): native runners only, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with default Linux archs. No QEMU row exists, so riscv64 would be the first emulated or the first third-party native row; riscv64 needs `manylinux_2_39` or `musllinux_1_2`.\n- Open PR `#284` by `@gounthar` (2026-03-18) adds a QEMU riscv64 row on `ubuntu-latest`. No maintainer review; the only human comment is a rebase request from `@threexc` (2026-11-10). Decide whether to revive it or replace it rather than open a duplicate.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-tomli.yml (no patches).",
     "number": 657,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qKk",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/657"
   },
   "updated_at": "2026-12-30T11:52:58.615069+00:00",

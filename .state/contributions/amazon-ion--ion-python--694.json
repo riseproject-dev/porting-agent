@@ -119,6 +119,7 @@
     "id": 7192993759,
     "notes": "Rank 78 (amazon.ion 0.16.1). The RISE index has riscv64 wheels up to 0.15.0.\n\n- The PyPI page links no source repository (only the docs), but the package is built from this repo, with ion-c as the `src/ion-c` submodule. Wheels come from `.github/workflows/release.yml`: one `ubuntu-24.04` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel v3.2.0 with `CIBW_ARCHS_LINUX: \"i686 x86_64 aarch64\"`, manylinux and musllinux, cp310 to cp314. riscv64 would join that list under QEMU.\n- Downstream patches (0.15.0): package the NOTICE and the vendored ion-c and decNumber licences, and require CMake 3.30 so free-threaded builds configure. Neither is riscv64-specific; the CMake one matters only if riscv64 ships free-threaded wheels, which upstream does not build today.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-amazon-ion.yml.\n- No riscv64 issue or PR found in this repo.",
     "number": 694,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASeI",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/694"
   },
   "updated_at": "2026-12-30T11:52:58.615069+00:00",

@@ -125,6 +125,7 @@
     "id": 7192937242,
     "notes": "Rank 13 (wcwidth 0.9.6). The RISE index has riscv64 wheels for 0.9.6.\n\n- Topology in `.github/workflows/wheels.yml`: one native runner per architecture by design (the comment says emulation \"would build them fine but skip or fake the tests\"), aarch64 on `ubuntu-24.04-arm`. riscv64 would join as a native `ubuntu-24.04-riscv` row; QEMU goes against the stated policy.\n- `pyproject.toml` pins `manylinux2014` images and lists Linux archs `x86_64 i686 aarch64`; riscv64 needs its arch added and `manylinux_2_39`. A `py3-none-any` wheel built with `WCWIDTH_NO_EXTENSION=1` already installs on riscv64 without compiling.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-wcwidth.yml (single patch raising the abi3 floor from cp310 to cp311, marked RISE-only).\n- No riscv64 issue or PR found in this repo.",
     "number": 655,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qGo",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/655"
   },
   "updated_at": "2026-12-29T12:48:40.452392+00:00",

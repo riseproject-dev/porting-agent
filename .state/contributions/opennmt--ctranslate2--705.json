@@ -150,6 +150,7 @@
     "id": 7193009691,
     "notes": "Rank 95 (ctranslate2 4.9.4). The RISE index has riscv64 wheels up to 4.8.2.\n\n- Topology in `.github/workflows/ci.yml` (`build-python-wheels`, published to PyPI by `publish-python-wheels-on-pypi` in the same workflow): cibuildwheel on native runners, `auto64` on `ubuntu-22.04` and `aarch64` on `ubuntu-22.04-arm`, `manylinux_2_28` images, musllinux skipped. riscv64 would be a native `ubuntu-24.04-riscv` row on `manylinux_2_39`.\n- `python/tools/prepare_build_environment_linux.sh` (`CIBW_BEFORE_ALL_LINUX`) has two branches: `aarch64` builds OpenBLAS and configures with `-DWITH_OPENBLAS=ON -DWITH_RUY=ON`; everything else is treated as x86_64 (CUDA from the rhel8 x86_64 repo, oneDNN, `-msse4.1`). riscv64 needs its own branch, likely modelled on aarch64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ctranslate2.yml. Its one patch defines `_GNU_SOURCE` in the pinned cpuinfo under `third_party/ruy/third_party/cpuinfo`, so `syscall()` is declared on riscv64; it backports pytorch/cpuinfo commit 4e5be9e1, which a submodule bump of Ruy's cpuinfo would also bring in.\n- Open PR `#1914` (contributor `@little-creator`, 2025-08-20) adds RVV kernels for CPU dispatch; no maintainer review. It is about performance, not wheels.",
     "number": 705,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUAS70",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
   },
   "updated_at": "2026-12-30T19:43:48.140984+00:00",

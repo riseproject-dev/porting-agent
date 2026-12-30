@@ -137,6 +137,7 @@
     "id": 7192989548,
     "notes": "Rank 75 (ml-dtypes 0.7.0). The RISE index has riscv64 wheels up to 0.6.0.\n\n- Topology in `.github/workflows/wheels.yml`: native runner per arch with `CIBW_ARCHS_LINUX: auto` (`ubuntu-22.04` and `ubuntu-22.04-arm`), manylinux only (`CIBW_SKIP` drops musllinux and i686), tests `pytest -n auto` on every wheel. riscv64 would be a native `ubuntu-24.04-riscv` row, manylinux only.\n- Open upstream issue `#404` (by `@orlitzky`, 2026-09-17, no replies): 12 failures in `custom_complex_test.py::test_unary_ufuncs` for the inverse trig functions on `complex32` and `bcomplex32` on RISC-V with musl (NaN and infinity handling differs from the expected values). Check whether they reproduce on glibc `manylinux_2_39` before planning, and diagnose them rather than skip them.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ml-dtypes.yml (no patches).",
     "number": 691,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASWM",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
   },
   "updated_at": "2026-12-30T13:16:45.600832+00:00",

@@ -95,6 +95,7 @@
     "id": 7192998153,
     "notes": "Rank 81 (scikit-image 0.26.0). The RISE index has riscv64 wheels for 0.26.0.\n\n- Open PR `#8374` \"Build manylinux RISC-V wheels\" by maintainer `@stefanv` (MEMBER, 2026-10-29), approved by `@matthew-brett` (2026-10-30), not merged. It adds a `build_wheel_linux_riscv64` job to `.github/workflows/wheels-recipe.yaml` on `ubuntu-24.04-riscv` (cp314 on PRs; cp313, cp314, cp314t on `main`), sets `PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/` because numpy, scipy and pillow have no riscv64 wheels on PyPI, and limits riscv64 tests to the `test` extra. Start from this PR, not a new one.\n- Topology: `wheels-recipe.yaml` builds Linux natively on `ubuntu-latest` and `ubuntu-22.04-arm` (manylinux and musllinux), called from `wheels-test-and-release.yaml` and `nightly-wheel-build.yaml`. The PR's riscv64 job is manylinux only.\n- Old open issue `#6468` (2022, Debian riscv64 build): a scipy LAPACK work-array error during test collection, not a scikit-image build problem.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-image.yml (one patch, dropping the removed `cpython-freethreading` enable group; not riscv64-specific).",
     "number": 697,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASnc",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/697"
   },
   "updated_at": "2026-12-30T19:12:15.950907+00:00",

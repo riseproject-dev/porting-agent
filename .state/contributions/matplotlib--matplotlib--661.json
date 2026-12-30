@@ -111,6 +111,7 @@
     "id": 7192945719,
     "notes": "Rank 21 (matplotlib 3.11.2). The RISE index has riscv64 wheels up to 3.11.1.\n\n- Topology in `.github/workflows/cibuildwheel.yml`: native runners per arch, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with `CIBW_ARCHS` from the matrix; no QEMU rows, and no publish job in the workflow (wheels are uploaded as artifacts). `pyproject.toml` pins `manylinux-x86_64-image = \"manylinux2014\"`; riscv64 would follow the aarch64 row on a native runner with `manylinux_2_39`.\n- riscv64 test fixes already merged: `#32446` by `@hrw` (longer CI timeouts in `test_determinism.py` and `test_sphinxext.py`, NaN handling in `ticker.py`), merged 2026-11-11, backported to v3.11.x in `#32618` by `@QuLogic`.\n- Open issue `#25123` (2023): bundled FreeType failed to build on riscv64. `@tacaswell` (MEMBER) suggested defaulting to system FreeType where the pinned one does not build; no fix recorded. Check whether the pinned FreeType now builds in `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-matplotlib.yml (patches raise the `test_fontcache_thread_safe` subprocess timeout from 10 to 20 s and, for 3.11.0, pin pytest; no test skips).",
     "number": 661,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qUQ",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/661"
   },
   "updated_at": "2026-12-28T11:27:49.929443+00:00",

@@ -85,6 +85,7 @@
     "id": 7192942929,
     "notes": "Rank 19 (orjson 3.13.0). The RISE index has riscv64 wheels for 3.13.0.\n\n- The GitHub repo has issues and pull requests disabled; the README says \"There is no open issue tracker or pull requests due to signal-to-noise ratio\" and names https://codeberg.org/ijl/orjson as the alternative repository. There is no upstream channel for a riscv64 PR here, which points to park unless another contact route exists.\n- Topology in `.github/workflows/artifact.yaml`: native runners per arch, x86_64 on `ubuntu-26.04` and aarch64 and armv7 on `ubuntu-26.04-arm`, in `fedora:rawhide` (manylinux) or `quay.io/pypa/musllinux_1_2_*` containers; i686 runs in a container on x86_64. No QEMU rows. riscv64 would follow the aarch64 rows on a native runner, with `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-orjson.yml (no patches).",
     "number": 659,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qPY",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/659"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

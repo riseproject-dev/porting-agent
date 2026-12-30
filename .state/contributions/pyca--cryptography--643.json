@@ -85,6 +85,7 @@
     "id": 7192920644,
     "notes": "Rank 1 (cryptography 51.0.1). The RISE index has riscv64 wheels up to 50.0.2.\n\n- Earlier request: `pyca/cryptography#14460` (closed). `@alex` and `@reaperhulk` set the bar for a new architecture (FAQ: https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture): free, ephemeral runners operated by someone else as a GitHub integration, at least 3 concurrent jobs, tests in under 10 minutes on every PR. Last word (2026-06-06): reopen \"if/when high performing RISCV is available\". Check whether the RISE `ubuntu-24.04-riscv` runners meet each criterion, with numbers.\n- Topology: native runners per architecture in `.github/workflows/wheel-builder.yml` (aarch64 and armv7l on `ubuntu-24.04-arm`, ppc64le on `ubuntu-24.04-ppc64le-p10`), each inside a `ghcr.io/pyca/cryptography-manylinux*` image. riscv64 follows the ppc64le rows: native runner, `manylinux_2_39`.\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptography.yml (patches under `patches/cryptography/`: abi3 floor and static engine fallbacks).",
     "number": 643,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_A8s",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/643"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

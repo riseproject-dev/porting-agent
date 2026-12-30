@@ -85,6 +85,7 @@
     "id": 7192979425,
     "notes": "Rank 59 (pendulum 3.3.0). The RISE index has riscv64 wheels for 3.3.0.\n\n- A riscv64 PR is already open: `#1129` by `@threexc` (2026-12-18, no review or comment yet). It bumps musllinux to `1_2`, `maturin-action` to v1.51.0 and `setup-python` to v7.1.0 with the RISE `python-versions` mirror, and adds a manylinux riscv64 job on the native `ubuntu-24.04-riscv` runner. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/release.yml`: every Linux row runs on `ubuntu-latest` (x86_64) and cross-compiles with `PyO3/maturin-action` (v1.49.4 pinned); ppc64le and s390x are plain `target:` rows there, manylinux only. A riscv64 row added the same way would cross-compile on x86_64, unlike `#1129`, which uses a native runner. musllinux rows still use `musllinux_1_1`, which has no riscv64 image.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pendulum.yml (no patches).",
     "number": 684,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_-MI",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/684"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

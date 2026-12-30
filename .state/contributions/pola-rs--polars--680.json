@@ -85,6 +85,7 @@
     "id": 7192973440,
     "notes": "Rank 55 (polars-runtime-32 2.2.0, `cp311-abi3` manylinux_2_17 and musllinux_1_2 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 2.1.0; riseproject-dev/python-wheels has no recipe.\n\n- Open `#27149` by `@threexc` (RISE, 2026-04-01) adds a glibc riscv64 row on `ubuntu-24.04-riscv` to `.github/workflows/release-python.yml`. `@orlp` (MEMBER) drafted it while it waited for `actions/setup-python#1288`; it is now undrafted, uses `actions/setup-python@v7.1.0` with the RISE `python-versions` mirror, and has been rebased repeatedly with no maintainer reply since 2026-11-20. `@coastalwhite` (COLLABORATOR) asked why not target RVA23 (B and V); the answer cited manylinux/PEP 600 compliance. Read it before proposing anything new.\n- Topology: `build-wheels` in `release-python.yml` uses `PyO3/maturin-action` on native runners per arch (aarch64 on the org's `linux-arm-large` runner), for three packages (`polars-runtime-32`, `-64`, `-compat`). riscv64 would follow the aarch64 rows.",
     "number": 680,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_-E4",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/680"
   },
   "updated_at": "2026-12-22T19:25:57.911738+00:00",

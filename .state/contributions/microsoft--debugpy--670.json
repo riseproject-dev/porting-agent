@@ -85,6 +85,7 @@
     "id": 7192958878,
     "notes": "Rank 38 (debugpy 1.8.23, Linux wheels for x86_64 only, plus a `py2.py3-none-any` wheel). The RISE index has riscv64 wheels up to 1.8.22.\n\n- riscv64 users already get the pure `py2.py3-none-any` wheel, without the compiled pydevd speedups and attach helpers. There is no aarch64 Linux wheel either, so riscv64 would be the first non-x86 Linux architecture.\n- Release wheels are not built by GitHub Actions: `.github/workflows/` only holds PR validation, CodeQL and housekeeping, and `azure-pipelines/` only coverage jobs. The release pipeline is not in the public repo, so find out how Microsoft builds the wheels before scoping anything.\n- `#1984` by `@Xeonacid` (merged 2026-01-05 by `@rchiodo`) stopped hard-coding amd64 in `build_attach_binaries.py` and made `compile_linux` warn instead of exit on other arches, \"so the package can be compiled ... on arches like aarch64 and riscv64\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-debugpy.yml (no patches).",
     "number": 670,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_9vw",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/670"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

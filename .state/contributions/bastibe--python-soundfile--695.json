@@ -119,6 +119,7 @@
     "id": 7192995235,
     "notes": "Rank 79 (soundfile 0.14.0, `py2.py3-none` platform wheels for x86_64 and aarch64 only). The RISE index has riscv64 wheels for 0.14.0.\n\n- Release wheels are not built by GitHub Actions: `python-package.yml` only runs tests, and the wheels are `bdist_wheel` runs that bundle a prebuilt `libsndfile_<arch>.so` from the `_soundfile_data` submodule (https://github.com/bastibe/libsndfile-binaries), selected through `PYSOUNDFILE_PLATFORM` and `PYSOUNDFILE_ARCHITECTURE` in `setup.py`. Find out how `@bastibe` produces and uploads them before scoping anything.\n- libsndfile-binaries already ships `libsndfile_riscv64.so` since its `#41` (merged by `@bastibe`, 2026-01-11), cross-compiled in a `debian:12` container on `ubuntu-22.04` (the `build-libs-linux-riscv64` job, like the arm64 one). This repo's submodule is still pinned at `a3e6f97` (2025-01-02), which has no riscv64 library, so a submodule bump is part of the port.\n- `setup.py` tags every Linux wheel `manylinux_2_28_<arch>`; riscv64 has no `manylinux_2_28`, only `manylinux_2_39`. The single downstream patch, `0001-setup.py-update-to-match-manylinux-2_39.patch`, changes that tag. Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-soundfile.yml.\n- No riscv64 issue or PR found in this repo.",
     "number": 695,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASh0",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/695"
   },
   "updated_at": "2026-12-25T17:15:56.073915+00:00",

@@ -85,6 +85,7 @@
     "id": 7192930201,
     "notes": "Rank 8 (frozenlist 1.8.0). The RISE index has riscv64 wheels for 1.8.0.\n\n- riscv64 is already in the release matrix: `#741` by `@justeph` was merged by `@webknjaz` (2026-05-06), adding riscv64 to the `qemu` list of the `build-wheels-for-odd-archs` job in `.github/workflows/ci-cd.yml`, and `#744` was closed with it. No release has been cut since 1.8.0 (2025-10-06), so PyPI has no riscv64 wheel yet. Check whether anything is left to do besides waiting for the next release.\n- Topology: ppc64le, s390x and riscv64 build under `docker/setup-qemu-action` on `ubuntu-latest`; aarch64 builds natively on `ubuntu-24.04-arm`, armv7l under QEMU on `ubuntu-24.04-arm`. riscv64 currently follows the ppc64le/s390x rows.\n- Open PR `#852` by `@threexc` (2026-09-17) moves riscv64 to native RISE runners; no maintainer has responded.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-frozenlist.yml (patches adjust an interface test for Python 3.15 and drop the free-threading cibuildwheel `enable` setting; neither is riscv64-specific).",
     "number": 650,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_p20",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/650"
   },
   "updated_at": "2026-12-22T19:25:57.911738+00:00",

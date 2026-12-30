@@ -85,6 +85,7 @@
     "id": 7192941504,
     "notes": "Rank 17 (hf-xet 1.8.2). The RISE index has riscv64 wheels for 1.8.2.\n\n- Upstream declined: `@rajatarya` (COLLABORATOR) closed issue `#700` and PR `#704` on 2026-03-23, \"not going to prioritize introducing another CI environment for packaging\", while offering to point users at artifacts built elsewhere. A new PR needs a reason to revisit that decision; otherwise likely park.\n- In `#704`, `@assafvayner` asked for riscv64 in the test matrix too. `@gounthar` reported cross-rs QEMU tests failing heavily (555 passed, 172 failed, timing and concurrency) versus native `ubuntu-24.04-riscv` (703+ passed, 1 failed: `test_active_window_protection` in `xet_runtime/tests/integration_tests.rs`).\n- Topology in `.github/workflows/release.yml`: `PyO3/maturin-action` on `ubuntu-22.04` x86_64 hosts for both x86_64 and aarch64 (aarch64 cross-compiled, `manylinux_2_28`, plus `musllinux_1_2`); wheels are `cp38-abi3` plus `cp314t`. riscv64 would follow the aarch64 cross rows with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hf-xet.yml (single patch: build against the CPython 3.11 limited API).",
     "number": 658,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qNE",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/658"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

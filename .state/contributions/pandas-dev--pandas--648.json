@@ -102,6 +102,7 @@
     "id": 7192927393,
     "notes": "Rank 6 (pandas 3.1.2). The RISE index has riscv64 wheels up to 3.1.0.\n\n- Topology in `.github/workflows/wheels.yml`: one `buildplat` row per platform, each on a native runner (`ubuntu-26.04-arm` for manylinux and musllinux aarch64, `ubuntu-26.04` for x86_64); there is no QEMU row. riscv64 would follow the aarch64 rows on a native riscv64 runner, with `manylinux_2_39` and `musllinux_1_2`.\n- Open riscv64 bug: `#71444` (NaN cast to int64 gives `INT64_MAX` on riscv64, breaking `to_datetime`/`to_timedelta` with units), fix PR `#71445` by `@hrw`, unreviewed and marked stale because the issue is assigned to `@avi-11-2002` under the project's `/take` policy. `@jbrockmendel` (MEMBER) closed the competing test PR `#71993` in favour of `#71445` (2026-11-10). Earlier riscv64 fixes were merged: `#58635` (test skip, 2024) and `#48705` for `#48610`.\n- No riscv64 wheel request issue or PR found in this repo.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pandas.yml. Patches: `0001-disable-nan-test-on-riscv64.patch` (a test skip, a finding to diagnose) and, for 3.1.0, `0002-make-nan-to-int64-casts-explicit.patch` (the same fix as `#71445`).",
     "number": 648,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_BHE",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/648"
   },
   "updated_at": "2026-12-28T22:53:11.640578+00:00",

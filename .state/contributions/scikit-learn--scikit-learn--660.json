@@ -85,6 +85,7 @@
     "id": 7192944360,
     "notes": "Rank 20 (scikit-learn 1.10.0). The RISE index has riscv64 wheels up to 1.9.1.\n\n- Wheels are no longer built in this repo: `.github/workflows/wheels.yml` only calls `scikit-learn/scikit-learn-release/.github/workflows/build-wheels.yml@main`. Plan against https://github.com/scikit-learn/scikit-learn-release, whose matrix uses native runners per arch (x86_64 on `ubuntu-latest`, aarch64 on `ubuntu-24.04-arm`), manylinux only. riscv64 would follow the aarch64 rows on a native runner with `manylinux_2_39`.\n- Open PR `#33580` by `@gounthar` (2026-03-19) edits this repo's `wheels.yml`, which is now a stub, so it targets the wrong file; no maintainer review.\n- Earlier issue `#30123` was closed by `@lesteve` (MEMBER, 2024-10-23). `@ogrisel` (MEMBER) set the bar: show the test suite running in under 30 minutes on a public CI service and official riscv64 wheels might be reconsidered. Measure that on `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-learn.yml (no patches).",
     "number": 660,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qRY",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/660"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

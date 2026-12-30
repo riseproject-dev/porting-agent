@@ -85,6 +85,7 @@
     "id": 7192976532,
     "notes": "Rank 57 (ormsgpack 1.13.1). The RISE index has riscv64 wheels up to 1.12.2.\n\n- Already refused: `#694` by `@threexc` (add a riscv64 glibc build to `release.yml`). `@exg` (COLLABORATOR) first asked for evidence of downstream demand, then (2026-12-10) \"I am not fine with adding ~30 minutes of CI\", citing the run on `ubuntu-24.04-riscv`; `@threexc` closed it, asking what duration ceiling would be acceptable (no answer). Likely park until riscv64 jobs are much faster.\n- Topology in `.github/workflows/release.yml`: `PyO3/maturin-action` on native runners per arch (`ubuntu-24.04-arm` for aarch64, glibc and musllinux_1_2 jobs); armv7 was dropped after GitHub retired arm32 runners. riscv64 would follow the aarch64 rows.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ormsgpack.yml (no patches).",
     "number": 682,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_-H0",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/682"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

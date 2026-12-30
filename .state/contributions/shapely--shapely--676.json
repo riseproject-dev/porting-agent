@@ -124,6 +124,7 @@
     "id": 7192967345,
     "notes": "Rank 48 (shapely 2.2.0). The RISE index has riscv64 wheels for 2.2.0.\n\n- Topology in `.github/workflows/release.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64). Each row first builds a GEOS base image with `docker/build-push-action` (`<baseimage>_geos:<GEOS_VERSION>` from `manylinux_2_28_<arch>` or `musllinux_1_2_<arch>`), then runs cibuildwheel with `CIBW_ARCHS` and per-arch `CIBW_MANYLINUX_*_IMAGE`. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, from `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n- `[tool.cibuildwheel] skip` in `pyproject.toml` explicitly excludes `*_ppc64le` and `*_s390x`; check the history of that line for the maintainers' stance on extra architectures.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-shapely.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
     "number": 676,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_97M",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/676"
   },
   "updated_at": "2026-12-30T18:32:21.266655+00:00",

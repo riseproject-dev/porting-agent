@@ -85,6 +85,7 @@
     "id": 7192968944,
     "notes": "Rank 51 (numba 0.68.1). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- Already decided: `@stuartarchibald` (2026-09-16, after a developers' meeting, in `numba/llvmlite#923`) said RISC-V stays a Tier 2 \"community support\" platform, with not enough ecosystem support \"to accommodate it the project's CI or distribution systems\", while code-level patches are welcome. `@esc` and `@gmarkall` (MEMBER) took part in the long thread `#6559` (open), where `@mr-c` and `@felixonmars` report the riscv64 test failures and fixes. Likely park.\n- numba needs llvmlite; its riscv64 wheel builder `numba/llvmlite#1485` (`@luhenry`) was closed by `@swap357` on 2026-09-22 for the same Tier 2 reason.\n- Topology: one workflow per platform (`numba_linux-aarch64_wheel_builder.yml` on `ubuntu-26.04-arm`), building in manylinux_2_28 against llvmlite from conda.\n- PyPI metadata has no GitHub URL (homepage https://numba.pydata.org only).",
     "number": 677,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_99s",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/677"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

@@ -85,6 +85,7 @@
     "id": 7192921991,
     "notes": "Rank 2 (PyYAML 6.0.5). The RISE index has riscv64 wheels up to 6.0.4.\n\n- Three riscv64 PRs are already open: `#877`, `#909` and `#926`, plus issue `#924`. `@nitzmahone` on `#877` (2025-09-29): \"looks OK\", but probably for 7.0, together with an abi3/abi3t switch. Read all of them before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`, s390x through `docker/setup-qemu-action` on the x86_64 host. riscv64 follows the s390x rows. riscv64 has no `manylinux2014` or `manylinux_2_28` image, only `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyyaml.yml (single patch: ships libyaml's licence).",
     "number": 644,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_A_U",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/644"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

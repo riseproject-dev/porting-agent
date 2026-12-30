@@ -125,6 +125,7 @@
     "id": 7192986777,
     "notes": "Rank 71 (grimp 3.21). The RISE index has riscv64 wheels up to 3.18.\n\n- Topology in `.github/workflows/release.yml` (`PyO3/maturin-action@v1`): aarch64 builds natively on `ubuntu-24.04-arm`; armv7, s390x and ppc64le cross-compile on `ubuntu-24.04` in `ghcr.io/rust-cross/manylinux2014-cross` images, limited to Python 3.11 to 3.14t because those images lack 3.15. The musllinux job cross-compiles every target (aarch64 too) on `ubuntu-latest` with `musllinux_1_2`. riscv64 would join the s390x and ppc64le cross rows plus a musllinux row; check which image `manylinux: auto` picks for riscv64, or use the native `ubuntu-24.04-riscv` runner like aarch64 to get 3.15.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grimp.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
     "number": 689,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_-Xk",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
   },
   "updated_at": "2026-12-30T14:23:15.385429+00:00",

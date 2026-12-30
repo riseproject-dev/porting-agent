@@ -119,6 +119,7 @@
     "id": 7193008406,
     "notes": "Rank 94 (gevent 26.9.0). The RISE index has riscv64 wheels for 26.9.0.\n\n- Topology in `.github/workflows/ci.yml`: the `manylinux` job runs on `ubuntu-latest` with `docker/setup-qemu-action` (`platforms: all`) over a list of images (`manylinux_2_28_aarch64`, `manylinux_2_28_ppc64le`, `manylinux_2_28_s390x`, `manylinux_2_28_x86_64`, `musllinux_1_2_x86_64`, `musllinux_1_2_aarch64`) and calls `scripts/releases/make-manylinux`, no cibuildwheel. riscv64 would follow the ppc64le and s390x rows: `manylinux_2_39_riscv64` (and `musllinux_1_2_riscv64`) under QEMU on the same host.\n- `make-manylinux` treats every non-x86_64 image as emulated: `-O1`, c-ares disabled, and `GEVENTTEST_SKIP_ALL=1`, which runs only `gevent.tests.test__core`. The workflow notes that image names are also coded in that script, so a new row must update both.\n- The `manylinux` job publishes to PyPI itself on tags (`pypa/gh-action-pypi-publish` with `TWINE_PASSWORD`), so adding a row there ships the wheel.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-gevent.yml (one patch, packaging the licences of the embedded libev, libuv and c-ares; not riscv64-specific).\n- No riscv64 issue or PR found in this repo.",
     "number": 704,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUAS44",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/704"
   },
   "updated_at": "2026-12-25T17:15:56.073915+00:00",

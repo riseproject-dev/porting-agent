@@ -125,6 +125,7 @@
     "id": 7192961586,
     "notes": "Rank 41 (isort 9.0.2, mypyc-compiled Linux wheels for x86_64 only, plus a `py3-none-any` wheel). The RISE index has riscv64 wheels for 9.0.2.\n\n- riscv64 users already get the pure `py3-none-any` wheel; the compiled wheels are a speed-up. There is no aarch64 Linux wheel either: `.github/workflows/build.yml` runs `pypa/cibuildwheel` on `ubuntu-latest` with default (native) archs, so riscv64 would be the first non-x86 Linux row, on `ubuntu-24.04-riscv` with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-isort.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
     "number": 672,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_9zw",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/672"
   },
   "updated_at": "2026-12-27T22:12:59.492312+00:00",

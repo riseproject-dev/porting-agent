@@ -124,6 +124,7 @@
     "id": 7193002615,
     "notes": "Rank 85 (fastavro 1.14.0). The RISE index has riscv64 wheels up to 1.13.1.\n\n- Topology in `.github/workflows/build_linux.yml`: one job on `ubuntu-latest` with `docker/setup-qemu-action`, matrix `qemu: [x86_64, aarch64]` x `libc: [manylinux, musllinux]` x Python, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`. aarch64 is emulated, so riscv64 would join the `qemu` list on the same x86_64 host, on `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastavro.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
     "number": 700,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASvc",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
   },
   "updated_at": "2026-12-29T01:41:52.422269+00:00",

@@ -108,6 +108,7 @@
     "id": 7192938631,
     "notes": "Rank 14 (uvloop 0.24.0). The RISE index has riscv64 wheels for 0.24.0.\n\n- Topology in `.github/workflows/release.yml`: a native runner per arch, aarch64 on `ubuntu-22.04-arm` with `CIBW_ARCHS: aarch64`, one job per Python version (cp39 to cp315t). riscv64 would follow the aarch64 row on a native runner, with `manylinux_2_39`.\n- Open issue `#732` (`@gounthar`, 2026-03-12) has no maintainer reply. Its PR `#733` was closed by the author in favour of `#711`, which only raises the `test_issue39_regression` alarm time for Debian riscv64 buildds (`@AdrianBunk`, open, no maintainer reply).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uvloop.yml. Patches: `license-files` including libuv's licence (see open `#684`), `setuptools>=77`, the fork start method in the issue39 regression test, and a skip of failing DNS, sockets and TCP tests; the skip is a finding to diagnose.",
     "number": 656,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_qIo",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
   },
   "updated_at": "2026-12-30T20:37:43.495020+00:00",

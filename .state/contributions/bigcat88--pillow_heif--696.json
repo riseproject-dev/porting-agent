@@ -130,6 +130,7 @@
     "id": 7192996707,
     "notes": "Rank 80 (pillow-heif 1.9.0). The RISE index has riscv64 wheels up to 1.8.1.\n\n- Topology in `.github/workflows/wheels.yml`: the Linux job is a `libc: [manylinux, musllinux]` x `arch: [x86_64, aarch64]` matrix, aarch64 on the native `ubuntu-24.04-arm` runner, x86_64 on `ubuntu-24.04`, no QEMU. riscv64 would be a native `ubuntu-24.04-riscv` row in that matrix, on `manylinux_2_39` and `musllinux_1_2`.\n- `CIBW_BEFORE_ALL_LINUX` builds the libheif stack from source with `libheif/build_libs.py` after `pip install cmake==3.31.6`. PyPI has riscv64 `cmake` wheels only from 4.1.0, so that pin would build cmake from source on riscv64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pillow-heif.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
     "number": 696,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASkY",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/696"
   },
   "updated_at": "2026-12-30T17:45:27.178626+00:00",

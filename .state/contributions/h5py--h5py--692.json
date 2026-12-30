@@ -85,6 +85,7 @@
     "id": 7192990941,
     "notes": "Rank 76 (h5py 3.16.0). The RISE index has riscv64 wheels for 3.16.0.\n\n- Topology in `.github/workflows/build_wheels.yml`: native runner per arch (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row.\n- The build images bundle a prebuilt HDF5: `[tool.cibuildwheel]` in `pyproject.toml` sets `ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`, built by https://github.com/h5py/hdf5-manylinux (`build-image.yml`, native runners for x86_64, aarch64 and ppc64le, the latter on `ubuntu-24.04-ppc64le`). riscv64 needs `manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5` images from that repo first, following the ppc64le rows; h5py itself publishes no ppc64le wheels yet.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-h5py.yml (single patch: packages the libaec SZIP licence with the wheels).\n- No riscv64 issue or PR found in this repo or in h5py/hdf5-manylinux.",
     "number": 692,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASYY",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/692"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

@@ -85,6 +85,7 @@
     "id": 7192992316,
     "notes": "Rank 77 (libcst 1.10.0). The RISE index has riscv64 wheels up to 1.9.0.\n\n- A riscv64 PR is already open: `#1453` by `@justeph` (2026-05-21), adding a native `ubuntu-24.04-riscv` row and skipping musllinux riscv64. The Meta CLA was signed on 2026-05-27 (`CLA Signed` label), but no maintainer has reviewed or commented in seven months. The PR reports 1h39 per native build against 3h under QEMU. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/build.yml`: one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, macOS, Windows) running cibuildwheel v4.2.0 with the default archs; Rust is installed in `before-all` of `[tool.cibuildwheel.linux]` in `pyproject.toml`, which also skips musllinux for ppc64le, s390x and armv7l. riscv64 would follow the `ubuntu-24.04-arm` row.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-libcst.yml (no patches).",
     "number": 693,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhUASa8",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/693"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",

@@ -85,6 +85,7 @@
     "id": 7192924705,
     "notes": "Rank 4 (numpy 2.5.5, no riscv64 wheel on PyPI). The RISE index has riscv64 wheels for 2.5.5.\n\n- Upstream already runs riscv64 CI: `.github/workflows/linux_riscv64.yml` builds a cp313 wheel natively on `ubuntu-24.04-riscv`, but it only uploads an artifact. `linux_qemu.yml` also has a riscv64 row.\n- Releases are not built here: they come from https://github.com/numpy/numpy-release. Plan against that repo and its tier policy.\n- Tracking issue `numpy/numpy#30216` (open). `@rgommers` (2026-11-17): riscv64 needs a Tier 3 to Tier 2 proposal, and numpy-release has no self-hosted runners, so release wheels would be cross-compiled. `@gounthar` reported 221 green native runs since 7 October.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-numpy.yml (patches are about free-threading and sctype ordering, not riscv64).",
     "number": 646,
+    "project_item_id": "PVTI_lADOCRlTBM4BwCxQzhT_BDU",
     "url": "https://github.com/riseproject-dev/porting-agent/issues/646"
   },
   "updated_at": "2026-12-22T19:10:08.792721+00:00",
