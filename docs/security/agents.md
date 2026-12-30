@@ -15,7 +15,7 @@ Planner and Worker run Pi in the AWF sandbox. Trusted jobs validate their untrus
 | Agent | Network and tools | Credentials |
 |:--|:--|:--|
 | Planner | Restricted direct egress; research, read-only GitHub MCP and the RISE RISC-V Runners MCP. | No provider key; workload-identity provider access, read-only GitHub MCP token and a RISE RISC-V Runners token held by the MCP gateway. |
-| Worker | Same boundary, plus isolated Docker build daemon. | No destination credential. |
+| Worker | Same boundary, plus isolated Docker build daemon and SSH to the RISE RISC-V Runners jumpbox. | No destination credential. The SSH key of each machine it allocates. |
 | Review children | Foreground sessions with read-only review tools. | Parent gateway model only. |
 
 The sandbox permits only configured package ecosystems and infrastructure. MCP research can send agent-readable information outward, so it is not a confidentiality boundary. Agents treat all input as untrusted and trusted gates validate every output.
@@ -28,7 +28,9 @@ Agents have no model-provider key. AWF exchanges the job's GitHub OIDC identity 
 
 The Planner and the Worker reach the [RISE RISC-V Runners](https://riscv-runners.riseproject.dev/docs/mcp) MCP server, which allocates short-lived riscv64 machines on physical boards. The MCP gateway requests the OIDC token of the run, with the server's URL as audience, and sends it with each call. The service accepts it because its GitHub App is installed on this repository. The agent container receives neither that token nor the means to request one. No secret is stored for it.
 
-The machines are reached over SSH through the service's jumpbox. The sandbox allows only HTTP and HTTPS egress, so an agent can allocate and release a machine but cannot yet open a session on it.
+The machines are reached over SSH through the service's jumpbox, and the sandbox allows only HTTP and HTTPS egress. For the Worker, a trusted pre-agent step starts a sidecar container that relays one TCP port to the jumpbox. It is confined twice: its process connects to the one address the step resolved, and rules in the runner's firewall drop every other packet it sends, to the internet or to the runner. It runs unprivileged, read-only and without a resolver. AWF attaches it to the sandbox under the jumpbox's own name, so the SSH settings the service returns work in the sandbox unchanged. The Planner has no such sidecar: it can allocate and release a machine but cannot open a session on it.
+
+A machine has unrestricted internet access. Through it, a Worker can send what it can read anywhere, and fetch from anywhere, outside the sandbox's allowed domains. This widens what is already true of MCP research, and the trusted gates still validate every output. The key of a machine opens that machine only, and stops working when the machine ends.
 
 ## The build daemon
 

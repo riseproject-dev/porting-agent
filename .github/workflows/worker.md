@@ -333,6 +333,12 @@ pre-agent-steps:
   # riscv64 under the QEMU binfmt above.
   - name: Start the isolated build daemon
     run: bash scripts/build_daemon.sh "$GITHUB_WORKSPACE/fork"
+  # The agent's SSH to the machines of RISE RISC-V Runners: AWF lets only
+  # HTTP and HTTPS out, so a sidecar relays one port to the jumpbox of that
+  # service, and the runner's firewall drops anything else it sends. AWF
+  # attaches it under the jumpbox's own name.
+  - name: Start the jump forwarder
+    run: bash scripts/jump_forwarder.sh start 347b1616-6284-463c-a350-d4525a71a792.pub.instances.scw.cloud 2022
 post-steps:
   - name: Resume workflow commands after untrusted agent output
     if: always()
@@ -348,6 +354,9 @@ post-steps:
     run: |
       docker rm -f porting-buildd porting-buildd-pull >/dev/null 2>&1 || true
       docker network rm porting-buildd-park >/dev/null 2>&1 || true
+  - name: Stop the jump forwarder
+    if: always()
+    run: bash scripts/jump_forwarder.sh stop 347b1616-6284-463c-a350-d4525a71a792.pub.instances.scw.cloud
 jobs:
   # GitHub-hosted runners stop a job at 360 minutes. The agent step stops at
   # `timeout-minutes` (330) below; the job bound leaves about 20 minutes for
@@ -676,7 +685,8 @@ sandbox:
   agent:
     id: awf
     # The CLI list replaces the generated `topologyAttach` (gh-aw's MCP
-    # gateway, awmg-mcpg), so it names the gateway and the build daemon.
+    # gateway, awmg-mcpg), so it names the gateway, the build daemon and the
+    # jump forwarder, which carries the name of the jumpbox it relays to.
     # `-e` sets the agent's Docker client to the build daemon in the agent
     # container only: AWF's own process and the other steps keep the
     # runner's daemon.
@@ -685,6 +695,8 @@ sandbox:
       - "awmg-mcpg"
       - "--topology-attach"
       - "porting-buildd"
+      - "--topology-attach"
+      - "347b1616-6284-463c-a350-d4525a71a792.pub.instances.scw.cloud"
       - "-e"
       - "DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock"
       - "-e"
@@ -1142,6 +1154,31 @@ the review loop on the rewrite before you write `porting-out/` (see "The review
 loop"); a `fail` verdict needs none. Write `porting-out/report.json` (see "The
 worker report"). Upload it. Trusted code rebuilds the
 series and checks it, with the review loop in your report.
+
+## Native riscv64 machines
+
+The `rise-riscv-runner` MCP server lends you a riscv64 machine on a physical
+board, with root through `sudo` and internet access. Using one is optional. It
+is the place to check what emulation cannot show: timing, a test that hangs or
+is too slow under QEMU, a kernel or hardware feature. It does not replace the
+mandatory reproduction below.
+
+Call `list_configs`, then `allocate`. `allocate` returns a `connection` only
+once: an SSH private key, `known_hosts` lines and an `ssh_config` block. Your
+home directory is read-only, so keep them in `/tmp/gh-aw/agent/ssh` (mode
+0700): write `private_key` to `/tmp/gh-aw/agent/ssh/<machine_id>` (mode 0600),
+`known_hosts` to `/tmp/gh-aw/agent/ssh/known_hosts`, and `ssh_config` to
+`/tmp/gh-aw/agent/ssh/config` with every `~/.ssh/<machine_id>` replaced by the
+key file and every `~/.ssh/rise-riscv-runner_known_hosts` by the known hosts
+file. Change nothing else in it, the jumpbox host and port included: they
+work from here as they are. Then run `ssh -F /tmp/gh-aw/agent/ssh/config
+<machine_id> <command>`, and `scp -F` the same way. Never print the private
+key, and never copy it into the fork, a report or any output.
+
+The machine does not share your checkout: clone the fork there, or send a
+patch with `scp`. It is reclaimed 15 minutes after the last `status` call or
+SSH traffic, and you hold one at a time. Call `release` as soon as you are
+done, before you write the Result.
 
 ## Mandatory riscv64 reproduction
 
