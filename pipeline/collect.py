@@ -38,7 +38,7 @@ import requests
 import requests_cache
 from requests.adapters import HTTPAdapter
 
-from pipeline import ci_evidence, commands, intake, issue_links, lifecycle
+from pipeline import ci_evidence, commands, intake, issue_links, lifecycle, output_sync
 from pipeline.branches import DEV_REF, UPSTREAM_REF
 from pipeline.common import CONTROL_REPO
 
@@ -408,7 +408,8 @@ def _count(name: str) -> None:
     _thread_stats()[name] += 1
 # A read is logged at INFO when this many seconds passed since the last line
 # of the progress of the reads (``_heartbeat``), so a long run of reads, which
-# log at DEBUG, never leaves the log of a tick silent for longer.
+# log at DEBUG, shows in the log how far it was at what time. Inside a step the
+# line is written with the rest of the step, when it ends.
 HEARTBEAT_SECONDS = 30.0
 _LAST_PROGRESS = [time.monotonic()]
 
@@ -427,8 +428,14 @@ def _heartbeat(url: str) -> None:
 def step(name: str, log: logging.Logger | None = None, *, thread: bool = False):
     """Log the start of one step of a run at INFO, and its end with its
     duration and the reads it made, also when it raises: the reads of the
-    process, or with ``thread`` only those of the thread that runs it."""
-    log = log or LOG
+    process, or with ``thread`` only those of the thread that runs it. What
+    the thread writes in the step comes out in one piece when it ends
+    (``output_sync.grouped``)."""
+    with output_sync.grouped():
+        yield from _step(name, log or LOG, thread)
+
+
+def _step(name: str, log: logging.Logger, thread: bool):
     stats = _thread_stats() if thread else HTTP_STATS
     start, before = time.monotonic(), dict(stats)
     _LAST_PROGRESS[0] = start
