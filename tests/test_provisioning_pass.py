@@ -195,6 +195,22 @@ class TestRun(unittest.TestCase):
         final = [r for k, r in result.staged if k == "contributions"][-1]
         self.assertEqual((final["phase"], final["fork"]["head_sha"]), ("planning", SHA_C))
 
+    def test_the_workflows_still_to_disable_are_recorded_with_the_fork(self):
+        rec, path = request(), ".github/workflows/upload.yml"
+        api = Api()
+        with mock.patch.object(provisioning, "configure_inherited_workflows", return_value={
+                "enabled": [], "disabled": [], "unregistered": [path], "to_disable": [path]}):
+            done = Pass(api, rec)
+        self.assertEqual(done.outcome["unregistered_unsafe"], [path])
+        result = tick_module.tick(api, tick_module.Snapshot({"c": rec}, {}, {}), policy=OPEN,
+                                now=datetime.fromisoformat(NOW), publications=[],
+                                act=helpers.act(helpers.provisions(done.outcome)), observe=False)
+        event = [r for k, r in result.staged if k == "events"][0]
+        self.assertEqual((event["kind"], event["details"]["workflows_to_disable"]),
+                         ("provision_fork", [path]))
+        final = [r for k, r in result.staged if k == "contributions"][-1]
+        self.assertEqual((final["phase"], final["workflows_to_disable"]), ("planning", [path]))
+
     def test_the_branch_another_contribution_develops_on_is_never_moved(self):
         other = contribution(contribution_id="other--proj/9", activity="fix_needed")
         other["fork"] = dict(other["fork"], name=FORK)

@@ -46,7 +46,7 @@ The controller opens one marked PR from `riscv64-dev` to the matching fork base 
 
 Cancelled jobs are classified. Matrix fail-fast and concurrency cancellations do not count; unavailable runners, upstream-broken jobs, and other cancellations become repair input when appropriate. Workers may disable fork-only unavailable or upstream-inapplicable jobs in `{debug}` commits. Debug commits never go upstream and may change only the workflow files needed to make fork CI usable. A riscv64 job or a job changed by the series is never disabled as an upstream failure.
 
-Fork workflows run only after provisioning verifies they are safe for events the pipeline can cause. Workflows using `pull_request_target`, `workflow_run`, or an unsafe write-capable job are disabled; safe read-only CI remains enabled. The detailed policy is `provisioning.workflow_problem`.
+Fork workflows run only after provisioning verifies they are safe for events the pipeline can cause. Workflows using `pull_request_target`, `workflow_run`, or an unsafe write-capable job are disabled; safe read-only CI remains enabled. GitHub registers the workflows of a new fork in the background and cannot disable one it has not registered. Such a workflow does not hold provisioning: it is recorded in `workflows_to_disable`, and a later tick disables it once GitHub lists it. The detailed policy is `provisioning.workflow_problem`.
 
 ## Limits and recovery
 

@@ -28,7 +28,7 @@ Projects using other release channels cannot be verified, and fallback artifact 
 
 ## A workflow decision holds until the controller configures the workflows again
 
-A pushed workflow can run before the next controller workflow scan disables it. Recheck fork workflows after every push, or explicitly accept the throwaway-fork risk.
+A pushed workflow, or an inherited one GitHub registers only after provisioning (`workflows_to_disable`), can run before the next controller workflow scan disables it. Recheck fork workflows after every push, or explicitly accept the throwaway-fork risk.
 
 ## Shared runner tool directories still need hardening
 

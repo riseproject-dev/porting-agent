@@ -35,6 +35,7 @@ LONG_AGO = (datetime.fromisoformat(NOW) - timedelta(days=40)).isoformat()
 
 # A value for every field a row sets without stating its value.
 SAMPLE = {
+    "workflows_to_disable": None,
     "fork": {"repository_id": 2, "name": "riseproject-upstreaming/proj", "head_ref": "riscv64-dev",
              "head_sha": SHA_A, "pr_number": None},
     "fork.head_sha": SHA_B,

@@ -852,29 +852,20 @@ def _not_a_workflow(entry: dict) -> bool:
         and not name.endswith((".yml", ".yaml"))
 
 
-def _unregistered(entries: list, inventory: list) -> list:
-    """The scanned workflow paths the Actions inventory does not list."""
-    listed = {wf.get("path") for wf in inventory}
-    return [entry.get("path") for entry in entries if entry.get("path") not in listed]
-
-
-def configure_inherited_workflows(api, fork: str, content_ref: str, *,
-                                  complete: bool = False) -> dict[str, list[str]]:
+def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str, list[str]]:
     """Enable safe CI and disable privileged/publication workflows.
     Contents are the authoritative inventory because a fresh public fork can
     report zero Actions workflows until one is explicitly enabled.
 
-    ``complete`` (provisioning, where every file is on the fork's default
-    branch) requires every scanned workflow in the Actions inventory: GitHub
-    registers the workflows of a fork asynchronously after Actions is
-    enabled, and a workflow it has not registered yet can be neither enabled
-    nor disabled by the API (404). A partial inventory reapplies the Actions
-    switch like an empty one, and a workflow still unlisted after it is a
-    temporary failure when it must be disabled, so the next pass reads the
-    inventory again. An unregistered workflow that passes the safety scan
-    needs no write: GitHub registers it active on its first trigger, so it is
-    listed under ``unregistered`` and left alone. GitHub may never register
-    every workflow of a fork with many of them. A branch with no
+    GitHub registers the workflows of a fork asynchronously after Actions is
+    enabled, may never register every workflow of a fork with many of them,
+    and a workflow it has not registered can be neither enabled nor disabled
+    by the API (404). Such a workflow is listed under ``unregistered`` and
+    never fails the pass: one that passes the safety scan needs no write,
+    since GitHub registers it active on its first trigger, and one that must
+    be disabled is listed under ``to_disable`` too, for the controller to
+    disable once it is registered (``registered_to_disable``). Only an empty
+    inventory reapplies the Actions switch. A branch with no
     `.github/workflows` directory has no inherited workflow to configure."""
     try:
         entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(content_ref)}")
@@ -893,8 +884,8 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
     entries = [entry for entry in entries if not _not_a_workflow(entry)]
     inventory = actions_workflows(api, fork)
     registered_now = False
-    if entries and (not inventory or (complete and _unregistered(entries, inventory))):
-        # GitHub can leave inherited workflows unregistered on a fresh public
+    if entries and not inventory:
+        # GitHub can leave every inherited workflow unregistered on a fresh public
         # fork even when repository Actions is enabled. Reapply the repository
         # Actions switch with the one-fork Administration token, then read
         # the inventory again before opening/reopening a PR.
@@ -909,7 +900,7 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
     names = [entry.get("name") for entry in entries if entry.get("type") == "file"]
     if len(names) != len(set(names)):
         raise ProvisionError("workflow filenames must be unique", failure="workflows")
-    changed = {"enabled": [], "disabled": [], "unregistered": []}
+    changed = {"enabled": [], "disabled": [], "unregistered": [], "to_disable": []}
     scanned = []
     for entry in entries:
         path = entry.get("path")
@@ -928,18 +919,15 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
         if not isinstance(workflow, dict):
             raise ProvisionError("invalid inherited workflow", failure="workflows")
         scanned.append((entry, path, _workflow_unsafe(workflow, text)))
-    missing = [path for _, path, unsafe in scanned if unsafe and path not in states]
-    if complete and missing:
-        raise ProvisionUnconfirmed(
-            f"{len(missing)} fork workflows to disable not registered yet after Actions re-enable, "
-            f"such as {missing[0]}")
     for entry, path, unsafe in scanned:
         state = states.get(path)
         identifier = urllib.parse.quote(entry["name"], safe="")
-        if state is None and not unsafe:
-            # Not in the inventory: nothing to enable, GitHub registers it
-            # active when an event first triggers it.
+        if state is None:
+            # Not in the inventory: nothing to enable or disable yet, GitHub
+            # registers it active when an event first triggers it.
             changed["unregistered"].append(path)
+            if unsafe:
+                changed["to_disable"].append(path)
         elif unsafe:
             if state == "active":
                 api.write("PUT", f"/repos/{fork}/actions/workflows/{identifier}/disable", {})
@@ -953,6 +941,44 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
             # emit one normal PR event for the already-open development PR.
             changed["enabled"].append(path)
     return changed
+
+
+def registered_to_disable(api, fork: str, paths: list[str]) -> tuple[list[str], list[str]]:
+    """Of ``paths``, the workflows a pass found unsafe before GitHub had
+    registered them, those to disable now (registered, active, and still
+    unsafe on the development branch or absent from it) and those already
+    inactive. The others stay to be disabled. Reads only."""
+    states = {wf.get("path"): wf.get("state") for wf in actions_workflows(api, fork)}
+    active = [path for path in paths if states.get(path) == "active"]
+    unsafe = []
+    for path in active:
+        try:
+            data = api.get(f"/repos/{fork}/contents/{urllib.parse.quote(path, safe='/')}"
+                           f"?ref={urllib.parse.quote(DEV_REF)}")
+        except collect.CollectError as e:
+            if "HTTP 404" not in str(e):
+                raise
+            unsafe.append(path)
+            continue
+        try:
+            text = base64.b64decode(data["content"]).decode()
+            workflow = yaml.safe_load(text)
+        except (KeyError, TypeError, ValueError, yaml.YAMLError):
+            unsafe.append(path)
+            continue
+        if not isinstance(workflow, dict) or _workflow_unsafe(workflow, text):
+            unsafe.append(path)
+    return unsafe, [path for path in paths if path in states and path not in active]
+
+
+def disable_workflows(api, fork: str, paths: list[str]) -> list[str]:
+    """Disable the registered workflows ``paths`` and return those that read
+    back inactive."""
+    for path in paths:
+        identifier = urllib.parse.quote(path.rsplit("/", 1)[1], safe="")
+        api.write("PUT", f"/repos/{fork}/actions/workflows/{identifier}/disable", {})
+    active = {wf.get("path") for wf in actions_workflows(api, fork) if wf.get("state") == "active"}
+    return [path for path in paths if path not in active]
 
 
 def initialize(api, plan: dict) -> dict:
@@ -996,8 +1022,7 @@ def initialize(api, plan: dict) -> dict:
             or permissions.get("can_approve_pull_request_reviews") \
             or actions.get("enabled") is not True or actions.get("allowed_actions") != "all":
         raise ProvisionError("fork Actions settings readback failed", failure="settings")
-    configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"],
-                                              complete=True)
+    configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"])
     if head is None:
         api.write("POST", f"/repos/{plan['fork']}/git/refs", {"ref": f"refs/heads/{DEV_REF}", "sha": plan["base_sha"]})
     elif replaced:
@@ -1015,7 +1040,8 @@ def initialize(api, plan: dict) -> dict:
         raise ProvisionError("fork provisioning branch readback failed", failure="branch_conflict")
     return dict(plan, status="provisioned", fork_id=fork["id"], head_sha=observed["head"],
                 replaced_head=replaced, actions_read_only=True,
-                enabled_workflows=configured["enabled"], disabled_workflows=configured["disabled"])
+                enabled_workflows=configured["enabled"], disabled_workflows=configured["disabled"],
+                unregistered_unsafe=configured["to_disable"])
 
 
 # What a pass reports for the one request it worked on.
@@ -1038,6 +1064,10 @@ def outcome(plan: dict, status: str, *, failure: str | None = None,
     replaced = plan.get("replaced_head")
     if status == "provisioned" and isinstance(replaced, str) and _SHA.fullmatch(replaced):
         out["replaced_head"] = replaced
+    if status == "provisioned" and plan.get("unregistered_unsafe"):
+        # Unsafe workflows GitHub has not registered yet: recorded, and
+        # disabled by a later pass (``effects.DISABLE_WORKFLOWS``).
+        out["unregistered_unsafe"] = list(plan["unregistered_unsafe"])
     if error is not None:
         out["reason"] = isolation.clean_text(str(error), 300)
         clash = clean_clash(getattr(error, "clash", None))

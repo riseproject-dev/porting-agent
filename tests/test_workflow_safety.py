@@ -338,7 +338,7 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
         configured = provisioning.configure_inherited_workflows(
             fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
         self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": [],
-                                      "unregistered": []})
+                                      "unregistered": [], "to_disable": []})
         self.assertEqual(fork.writes, [
             ("PUT", "/repos/riseproject-upstreaming/resvg-py/actions/workflows/CI.yaml/enable")])
         # An unsafe copy is disabled again.
@@ -355,7 +355,7 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
         configured = provisioning.configure_inherited_workflows(
             fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
         self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": [],
-                                      "unregistered": []})
+                                      "unregistered": [], "to_disable": []})
         # Any other entry is still refused.
         fork = Fork(resvg(), extra=[
             {"type": "symlink", "name": "x.yml", "path": ".github/workflows/x.yml"}])
@@ -404,8 +404,8 @@ class TestAForkWithManyWorkflows(unittest.TestCase):
     def test_every_workflow_is_read_whatever_their_number(self):
         fork = LargeFork()
         configured = provisioning.configure_inherited_workflows(
-            fork, "riseproject-upstreaming/proj", "main", complete=True)
-        self.assertEqual(configured, {"enabled": [], "disabled": [fork.LAST], "unregistered": []})
+            fork, "riseproject-upstreaming/proj", "main")
+        self.assertEqual(configured, {"enabled": [], "disabled": [fork.LAST], "unregistered": [], "to_disable": []})
         # Both pages are read once: a complete inventory needs no re-enable.
         self.assertEqual(fork.pages, 2)
         self.assertEqual(fork.writes, [
@@ -449,19 +449,15 @@ class PartialFork:
 
 
 class TestAPartiallyRegisteredFork(unittest.TestCase):
-    def test_provisioning_reapplies_the_actions_switch(self):
+    def test_a_partial_inventory_does_not_touch_the_actions_switch(self):
         fork = PartialFork(register=2)
-        configured = provisioning.configure_inherited_workflows(
-            fork, "riseproject-upstreaming/proj", "main", complete=True)
-        self.assertEqual(configured["enabled"],
-                         [".github/workflows/a.yml", ".github/workflows/b.yml"])
-        self.assertEqual([w[2] for w in fork.writes],
-                         [{"enabled": False}, {"enabled": True, "allowed_actions": "all"}])
+        provisioning.configure_inherited_workflows(fork, "riseproject-upstreaming/proj", "main")
+        self.assertEqual(fork.writes, [])
 
     def test_a_safe_workflow_still_unregistered_is_left_to_github(self):
         fork = PartialFork(register=1)
         configured = provisioning.configure_inherited_workflows(
-            fork, "riseproject-upstreaming/proj", "main", complete=True)
+            fork, "riseproject-upstreaming/proj", "main")
         self.assertEqual(configured["unregistered"], [".github/workflows/b.yml"])
         self.assertFalse([w for w in fork.writes if w[1].endswith(("/enable", "/disable"))])
         # The development PR pass reads the same inventory and writes nothing either.
@@ -469,15 +465,27 @@ class TestAPartiallyRegisteredFork(unittest.TestCase):
             fork, "riseproject-upstreaming/proj", "riscv64-dev")
         self.assertEqual(configured["unregistered"], [".github/workflows/b.yml"])
 
-    def test_an_unsafe_workflow_still_unregistered_is_a_temporary_failure(self):
+    def test_an_unsafe_workflow_still_unregistered_is_left_to_disable(self):
         fork = PartialFork(register=1, unsafe=True)
-        with self.assertRaises(provisioning.ProvisionUnconfirmed) as caught:
-            provisioning.configure_inherited_workflows(
-                fork, "riseproject-upstreaming/proj", "main", complete=True)
-        self.assertIn(".github/workflows/b.yml", str(caught.exception))
-        outcome = provisioning.failure_outcome(
-            {"contribution_id": "o--r/1", "revision": 0}, caught.exception)
-        self.assertEqual((outcome["status"], outcome["failure"]), ("temporary", "unconfirmed"))
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/proj", "main")
+        path = ".github/workflows/b.yml"
+        self.assertEqual((configured["unregistered"], configured["to_disable"],
+                          configured["disabled"], fork.writes), ([path], [path], [], []))
+
+    def test_it_is_disabled_once_registered(self):
+        fork, name = PartialFork(register=1, unsafe=True), "riseproject-upstreaming/proj"
+        path = ".github/workflows/b.yml"
+        self.assertEqual(provisioning.registered_to_disable(fork, name, [path]), ([], []))
+        fork.registered = 2
+        self.assertEqual(provisioning.registered_to_disable(fork, name, [path]), ([path], []))
+        # One that a later commit made safe is not disabled.
+        fork.unsafe = False
+        self.assertEqual(provisioning.registered_to_disable(fork, name, [path]), ([], []))
+        # A workflow that still reads active is not reported as disabled.
+        self.assertEqual(provisioning.disable_workflows(fork, name, [path]), [])
+        self.assertEqual([w[1] for w in fork.writes],
+                         [f"/repos/{name}/actions/workflows/b.yml/disable"])
 
 
 class NoWorkflowsFork:
@@ -511,15 +519,14 @@ class TestAProjectWithoutWorkflows(unittest.TestCase):
     def test_a_readable_branch_without_the_directory_has_nothing_to_configure(self):
         fork = NoWorkflowsFork()
         configured = provisioning.configure_inherited_workflows(
-            fork, "riseproject-upstreaming/proj", "main", complete=True)
-        self.assertEqual(configured, {"enabled": [], "disabled": [], "unregistered": []})
+            fork, "riseproject-upstreaming/proj", "main")
+        self.assertEqual(configured, {"enabled": [], "disabled": [], "unregistered": [], "to_disable": []})
         self.assertEqual(fork.writes, [])
 
     def test_a_404_on_an_unreadable_branch_stays_a_failed_read(self):
         with self.assertRaises(collect.CollectError):
             provisioning.configure_inherited_workflows(
-                NoWorkflowsFork(branch=False), "riseproject-upstreaming/proj", "main",
-                complete=True)
+                NoWorkflowsFork(branch=False), "riseproject-upstreaming/proj", "main")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 """The remote effects the controller makes itself, in its own pass.
 
 Beside the fork and the development branch (``provisioning``), a
-contribution needs six remote effects, and the controller makes each with a
+contribution needs seven remote effects, and the controller makes each with a
 direct GitHub call in the pass in which it is due:
 
 * the development PR of a published head that has none
@@ -13,6 +13,9 @@ direct GitHub call in the pass in which it is due:
 * a workflow the series changes, disabled at an earlier head and safe at the
   recorded one, enabled and started on the development PR (the same call,
   recorded the same way);
+* a workflow that must not run on the fork and that GitHub had not registered
+  when the fork was set up, disabled once GitHub has registered it
+  (``provisioning.disable_workflows``, recorded beside the table);
 * the rerun of interrupted CI jobs that ``rerun_interrupted_ci`` asked for
   (``ci_rerun.rerun_interrupted``, recorded beside the table);
 * the upstream branch, rebuilt from the reviewed series and pushed under an
@@ -86,13 +89,14 @@ CI_BOOTSTRAP_MINUTES = 20
 DEVELOPMENT_PR = "development_pr"
 CI_BOOTSTRAP = "ci_bootstrap"
 CI_WORKFLOWS = "ci_workflows"
+DISABLE_WORKFLOWS = "disable_workflows"
 CI_RERUN = "ci_rerun"
 UPSTREAM_BRANCH = "upstream_branch"
 SUBMISSION_PACKAGE = "submission_package"
 
 # The effects whose ``reader`` only finds out whether they are due: their
 # client (``dev_pr``) reads GitHub again before it writes.
-FOUND_DUE_BY_A_READ = (DEVELOPMENT_PR, CI_BOOTSTRAP, CI_WORKFLOWS)
+FOUND_DUE_BY_A_READ = (DEVELOPMENT_PR, CI_BOOTSTRAP, CI_WORKFLOWS, DISABLE_WORKFLOWS)
 
 # What an outcome says: the effect exists and was read back; a call failed
 # or its read-back did not match; nothing applies any more; the reviewed
@@ -195,6 +199,17 @@ def workflows_due(record: dict, policy: dict) -> bool:
         and bool(record["upstream"].get("base_sha")) \
         and record.get("ci_bootstrap_head") != fork["head_sha"] \
         and ci_rerun.pending(record) is None
+
+
+def disable_due(record: dict, policy: dict) -> bool:
+    """Whether the pass, for a record with no effect ``due``, reads the fork
+    for the workflows still to be disabled (`workflows_to_disable`)."""
+    if policy.get("read_only", True) or record.get("paused") \
+            or record["phase"] in lifecycle.TERMINAL:
+        return False
+    fork = record.get("fork") or {}
+    return bool(fork.get("name") and fork.get("repository_id")
+                and record.get("workflows_to_disable"))
 
 
 def due(record: dict, policy: dict, now: datetime, *, evidence: dict | None = None,
@@ -320,6 +335,23 @@ def _ci_workflows(record: dict, reader, token: Callable[[], str]) -> dict | None
                     reopened=done["reopened"], enabled_workflows=done["enabled_workflows"])
 
 
+def _disable_workflows(record: dict, reader, token: Callable[[], str]) -> dict | None:
+    fork, waiting = record["fork"]["name"], record["workflows_to_disable"]
+    try:
+        unsafe, inactive = provisioning.registered_to_disable(reader, fork, waiting)
+    except collect.CollectError:
+        # Nothing was attempted, and the next pass reads again.
+        return None
+    if not unsafe and not inactive:
+        return None
+    disabled = provisioning.disable_workflows(
+        provisioning.WriteApi(token=token()), fork, unsafe) if unsafe else []
+    # One that does not read back inactive yet stays to be disabled.
+    done = {*inactive, *disabled}
+    return _outcome(record, DISABLE_WORKFLOWS, CONFIRMED, disabled_workflows=disabled,
+                    workflows_to_disable=[path for path in waiting if path not in done])
+
+
 def _ci_rerun(record: dict, reader, token: Callable[[], str], evidence: dict,
               sleep: Callable[[float], None] | None) -> dict:
     kwargs = {} if sleep is None else {"sleep": sleep}
@@ -373,6 +405,8 @@ def run_one(record: dict, effect: str, *, reader, evidence: dict,
             return _ci_bootstrap(record, reader, token)
         if effect == CI_WORKFLOWS:
             return _ci_workflows(record, reader, token)
+        if effect == DISABLE_WORKFLOWS:
+            return _disable_workflows(record, reader, token)
         if effect == CI_RERUN:
             return _ci_rerun(record, reader, token, evidence, sleep)
         if effect == UPSTREAM_BRANCH:
@@ -405,13 +439,14 @@ def run(reader, records, evidence: dict, policy: dict,
     outcomes: dict[str, dict] = {}
     for record in records:
         effect = due(record, policy, now, evidence=evidence, package=issue_api is not None)
-        if effect is None and workflows_due(record, policy):
-            effect = CI_WORKFLOWS
-        if effect is None:
-            continue
-        outcome = run_one(record, effect, reader=status if status is not None
-                          and effect in FOUND_DUE_BY_A_READ else reader, evidence=evidence, mint=mint,
-                          issue_api=issue_api, sleep=sleep)
-        if outcome is not None:
-            outcomes[record["contribution_id"]] = outcome
+        # Without one, the first of these whose read finds something to do.
+        for effect in [effect] if effect is not None else [
+                *([DISABLE_WORKFLOWS] if disable_due(record, policy) else []),
+                *([CI_WORKFLOWS] if workflows_due(record, policy) else [])]:
+            outcome = run_one(record, effect, reader=status if status is not None
+                              and effect in FOUND_DUE_BY_A_READ else reader, evidence=evidence,
+                              mint=mint, issue_api=issue_api, sleep=sleep)
+            if outcome is not None:
+                outcomes[record["contribution_id"]] = outcome
+                break
     return outcomes

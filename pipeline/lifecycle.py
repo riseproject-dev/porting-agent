@@ -200,6 +200,7 @@ def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upst
         "clean_head_ci_evidence_id": None,
         "ci_rerun": None,
         "ci_bootstrap_head": None,
+        "workflows_to_disable": None,
         "submission_rewrite_id": None,
         "handoff_request": None,
         "handoff_approval": None,
@@ -1335,7 +1336,7 @@ LIFECYCLE: dict[str, State] = {
             ("provision_fork", "planning.idle"): Transition(
                 _K, None,
                 (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED),
-                _E(sets=("fork",), clears=(GITHUB_FAILURES,)),
+                _E(sets=("fork", "workflows_to_disable"), clears=(GITHUB_FAILURES,)),
                 description="In one pass, the controller creates the fork of the bound upstream "
                             "in the fork organization (`POST /repos/{upstream}/forks`, with its "
                             "tags), waits "
@@ -1354,7 +1355,8 @@ LIFECYCLE: dict[str, State] = {
                             "refresh, the fork and the branch its record names are kept, "
                             "whatever the branch head, with the recorded head and development "
                             "PR. The "
-                            "row records the fork and starts `github_failures` again. Every "
+                            "row records the fork, and the workflows that must not run and that "
+                            "GitHub has not registered yet (`workflows_to_disable`), and starts `github_failures` again. Every "
                             "accepted request gets a fork, also one its plan later parks or "
                             "closes."),
             ("record_provisioning_failure", SELF): Transition(
@@ -3011,7 +3013,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to "
                      "`github_failures`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion "
                      "of `github_failures`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved "
-                     "to the bound base commit; the branch of a record that names its fork is kept."),
+                     "to the bound base commit; the branch of a record that names its fork is kept. A workflow "
+                     "that must not run on the fork and that GitHub has not registered yet does not hold the request: it is recorded in "
+                     "`workflows_to_disable`, and a later pass disables it once GitHub lists it (`workflows_to_disable_recorded`, beside the table)."),
         ),
     ),
     DiagramSection(

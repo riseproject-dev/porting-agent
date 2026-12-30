@@ -1359,6 +1359,17 @@
       ],
       "pattern": "^[0-9a-f]{40}$"
     },
+    "workflows_to_disable": {
+      "description": "The workflows of the fork that must not run and that GitHub had not registered when the fork was set up, so they could not be disabled: the controller disables each once GitHub lists it.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$"
+      }
+    },
     "clean_head_ci_evidence_id": {
       "description": "The CI evidence that passed on the clean head of the upstream branch: recorded once the tests of the clean head passed, which makes the submission package due.",
       "anyOf": [

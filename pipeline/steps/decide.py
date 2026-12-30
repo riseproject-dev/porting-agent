@@ -1288,6 +1288,13 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
         return
     taken: str | None = None
     common = {"by_id": by_id, "res": res, "now": now, "policy": policy}
+    if effect == effects.DISABLE_WORKFLOWS and status != effects.CONFIRMED:
+        # The workflows stay recorded, and the next pass tries again.
+        report["folded"] = False
+        res.report["alerts"].append(
+            {"contribution": cid, "alert": "a fork workflow that must not run could not be "
+                                           f"disabled: {outcome.get('reason')}"})
+        return
     if status == effects.FAILED and effect not in COUNTED_EFFECTS \
             and not outcome.get("wrote", True):
         # The CI start or the rerun failed before its fork token: nothing
@@ -1332,6 +1339,11 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
     elif effect in CI_STARTS and status == effects.CONFIRMED:
         _beside(c, "ci_bootstrap_recorded", by_id, res, now, ci_bootstrap_head=outcome["head"])
         taken = "ci_bootstrap_recorded"
+    elif effect == effects.DISABLE_WORKFLOWS and status == effects.CONFIRMED:
+        report["disabled_workflows"] = outcome["disabled_workflows"]
+        _beside(c, "workflows_to_disable_recorded", by_id, res, now,
+                workflows_to_disable=outcome["workflows_to_disable"] or None)
+        taken = "workflows_to_disable_recorded"
     elif effect == effects.CI_RERUN and status == effects.CONFIRMED:
         asked = c.get("ci_rerun") or {}
         _beside(c, "ci_rerun_recorded", by_id, res, now, ci_rerun=ci_rerun.recorded(
@@ -1491,13 +1503,16 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
         report |= {"status": status, "failure": failure}
     values: dict[str, Any] | None = None
     if status == "provisioned":
-        verb, facts, values = "provision_fork", {"fork_and_ref_read_back"}, {"fork": fork}
+        verb, facts, values = "provision_fork", {"fork_and_ref_read_back"}, {
+            "fork": fork, "workflows_to_disable": outcome.get("unregistered_unsafe") or None}
         details: dict[str, Any] = {"fork": fork["name"], "head": fork["head_sha"],
                                    "reused": bool(c.get("fork"))}
         if outcome.get("replaced_head"):
             # The head an earlier generation or request left on the branch,
             # which the pass moved to the base commit.
             details["replaced_head"] = outcome["replaced_head"]
+        if outcome.get("unregistered_unsafe"):
+            details["workflows_to_disable"] = outcome["unregistered_unsafe"]
     elif status == "temporary":
         failure = failure if failure in provisioning.TEMPORARY else "error"
         verb, facts = "record_provisioning_failure", {"provisioning_failed_temporarily"}

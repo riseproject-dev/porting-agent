@@ -1553,7 +1553,7 @@ def reset_generation(record: dict) -> dict:
         "scope_paths": None, "debug_commits": [], "clean_head_sha": None,
         "clean_head_ci_since": None, "clean_head_ci_dispatch": None,
         "clean_head_ci_evidence_id": None,
-        "ci_rerun": None, "ci_bootstrap_head": None,
+        "ci_rerun": None, "ci_bootstrap_head": None, "workflows_to_disable": None,
         "submission_rewrite_id": None,
         "handoff_request": None, "handoff_approval": None,
         "last_ci_evidence_id": None, "merge": None, "retirement": None,
@@ -1934,8 +1934,11 @@ def record_late_effect(record: dict, *, policy: dict, now: str, cause_id: str | 
 # is the CI evidence that passed on the clean head: an absent one reads as
 # tests that have not passed. `scope_grant` is what a resume of the command
 # authority granted the write tasks: an absent one reads as no grant.
+# `workflows_to_disable` names the fork workflows that must not run and that
+# GitHub had not registered yet: an absent one reads as none.
 OPTIONAL_RECORD_FIELDS = ("paused_at_commit", "ci_rerun", "ci_bootstrap_head",
-                          "clean_head_ci_dispatch", "clean_head_ci_evidence_id", "scope_grant")
+                          "clean_head_ci_dispatch", "clean_head_ci_evidence_id", "scope_grant",
+                          "workflows_to_disable")
 
 
 # --------------------------------------------------------------------------
@@ -1975,6 +1978,10 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     # CI started on a recorded development PR whose head got no workflow
     # run, by closing and reopening the PR: once per head.
     "ci_bootstrap_recorded": ("ci_bootstrap_head",),
+    # The fork workflows that must not run and that GitHub had not
+    # registered when the fork was set up (`provision_fork` records them):
+    # each is taken off the list once it is disabled.
+    "workflows_to_disable_recorded": ("workflows_to_disable",),
     # The run of the requested task is launched, once its task file is
     # committed and a run slot is free: its launch time.
     "task_launched": ("active_task.launched_at",),

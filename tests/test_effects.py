@@ -1539,5 +1539,54 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
                              ({}, {}))
 
 
+class TestWorkflowsToDisable(PassCase):
+    """A fork workflow that must not run and that GitHub registers late is
+    disabled by the pass that first reads it as registered."""
+
+    PATHS = [".github/workflows/a.yml", ".github/workflows/b.yml"]
+
+    def waiting(self, **over):
+        return contribution("planning", activity="idle", workflows_to_disable=self.PATHS, **over)
+
+    def test_it_is_disabled_and_taken_off_the_list_once_registered(self):
+        rec = self.waiting()
+        with mock.patch.object(provisioning, "registered_to_disable",
+                               return_value=([self.PATHS[0]], [])), \
+                mock.patch.object(provisioning, "disable_workflows",
+                                  return_value=[self.PATHS[0]]) as disable:
+            outcomes = self.run_pass(rec)
+        self.assertEqual(disable.call_args.args[1:], (FORK, [self.PATHS[0]]))
+        self.assert_one_mint_for_the_fork()
+        result = tick(rec, outcomes[rec["contribution_id"]])
+        self.assertEqual({tuple(r["workflows_to_disable"])
+                          for r in staged(result, "contributions")}, {(self.PATHS[1],)})
+        self.assertEqual(result.report["effects"][0]["verb"], "workflows_to_disable_recorded")
+
+    def test_an_already_inactive_one_needs_no_token(self):
+        rec = self.waiting()
+        with mock.patch.object(provisioning, "registered_to_disable",
+                               return_value=([], list(self.PATHS))):
+            outcomes = self.run_pass(rec)
+        self.assertEqual(self.mint.calls, [])
+        result = tick(rec, outcomes[rec["contribution_id"]])
+        self.assertIsNone(staged(result, "contributions")[-1]["workflows_to_disable"])
+
+    def test_nothing_is_done_while_unregistered_paused_or_closed(self):
+        self.assertEqual((self.run_pass(self.waiting()), self.mint.calls), ({}, []))
+        self.assertFalse(effects.disable_due(self.waiting(paused=True), OPEN))
+        self.assertFalse(effects.disable_due(dict(self.waiting(), phase="closed"), OPEN))
+        self.assertFalse(effects.disable_due(self.waiting(), policy(read_only=True)))
+        self.assertFalse(effects.disable_due(contribution(), OPEN))
+
+    def test_a_failure_keeps_the_list_and_alerts(self):
+        rec = self.waiting()
+        result = tick(rec, failed(rec, effects.DISABLE_WORKFLOWS))
+        self.assertFalse(result.report["effects"][0]["folded"])
+        self.assertTrue(any("could not be disabled" in a["alert"]
+                            for a in result.report["alerts"]))
+        self.assertTrue(all(r["workflows_to_disable"] == self.PATHS
+                            for r in staged(result, "contributions")))
+
+
 if __name__ == "__main__":
     unittest.main()

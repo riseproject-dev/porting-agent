@@ -386,6 +386,11 @@ def _observed(event: dict, record: dict | None = None) -> str:
     if kind == "provision_fork" and details.get("replaced_head"):
         parts.append("The development branch was moved to the base commit; an earlier generation "
                      f"left it at {_head(details['replaced_head'])}.")
+    if kind == "provision_fork" and details.get("workflows_to_disable"):
+        parts.append("Fork workflows that must not run and that GitHub has not registered yet, "
+                     "disabled once it has: "
+                     + ", ".join(f"`{path}`" for path in details["workflows_to_disable"][:10])
+                     + ".")
     if kind == "accept_clean_head_ci":
         clean = details.get("clean_head") or details.get("head")
         parts.append(f"Clean head: {_head(clean)}; CI of {_head(details.get('head'))}.")
