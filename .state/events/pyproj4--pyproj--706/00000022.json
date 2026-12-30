@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-30T17:56:31.995717+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "pyproj4--pyproj/706",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "development.agent_running",
+    "result": "missing",
+    "run_conclusion": "cancelled",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "pyproj4--pyproj/706@g0.r6:development_repair",
+    "worker_run": "52805294949"
+  },
+  "from": {
+    "revision": 6
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52807282516
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "revision": 7
+  }
+}

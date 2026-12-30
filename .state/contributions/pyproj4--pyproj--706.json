@@ -1,20 +1,20 @@
 {
   "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-31T11:21:37.132622+00:00",
-    "dedupe_key": "pyproj4--pyproj/706@g0.r6:development_repair",
+    "attempt": 2,
+    "deadline_at": "2026-12-31T11:56:31.995717+00:00",
+    "dedupe_key": "pyproj4--pyproj/706@g0.r7:development_repair",
     "feedback_evidence_ids": [
       "review-1507560658-1-5101000846"
     ],
     "generation": 0,
-    "launched_at": "2026-12-30T17:34:00.632970+00:00",
+    "launched_at": null,
     "reason_ids": [
       "review-1507560658-1-5101000846",
       "ci-1507560658-51952728736-1",
       "plan-pyproj4--pyproj--706-r0"
     ],
-    "requested_at": "2026-12-30T17:21:37.132622+00:00",
-    "revision": 6,
+    "requested_at": "2026-12-30T17:56:31.995717+00:00",
+    "revision": 7,
     "task": "development_repair",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/pyproj4/pyproj\n\n### Packages\n\npyproj\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 97 (pyproj 3.8.0). The RISE index has riscv64 wheels for 3.8.0.\n\n- Topology in `.github/workflows/release.yaml`: cibuildwheel on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm` (`CIBW_ARCHS: ${{ matrix.arch }}`), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row, on `manylinux_2_39` and `musllinux_1_2`.\n- Linux `before-all` (`ci/proj-compile-wheels.sh`) builds PROJ 9.8.1 and its stack (sqlite, libtiff, curl, nghttp2, OpenSSL 3.2.1) from source, and the test command runs the full `pytest` suite, so a riscv64 row is a long native job.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyproj.yml (one patch, packaging the licences of the libraries bundled into the wheel; not riscv64-specific).\n- No riscv64 issue or PR found in this repo.\n",
@@ -28,8 +28,8 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 5,
-    "failed_tasks": 0,
+    "attempts_used": 6,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -104,7 +104,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 6,
+  "revision": 7,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -123,7 +123,7 @@
     "number": 706,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/706"
   },
-  "updated_at": "2026-12-30T17:34:00.632970+00:00",
+  "updated_at": "2026-12-30T17:56:31.995717+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",
