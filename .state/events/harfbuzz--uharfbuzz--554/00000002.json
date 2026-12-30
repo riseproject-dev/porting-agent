@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-30T19:34:05.821404+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "harfbuzz--uharfbuzz/554",
+  "details": {
+    "fork": "riseproject-upstreaming/harfbuzz--uharfbuzz",
+    "from_state": "queued.provisioning",
+    "head": "e08a4a74813d9b737989942b99f2097a887bab93",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52823361095
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
