@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-30T21:08:33.649227+00:00",
+  "cause": {
+    "id": "reminder-7",
+    "type": "tick"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "bound_to": {
+      "head": "8262259f352c6e39691a0255e6fb8796a4ec29ac",
+      "revision": 7
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "mismatch": null,
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/636#issuecomment-8103331073",
+    "pending_human_action": "open_upstream_pr",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T21:04:23.889827+00:00",
+    "submitter": "luhenry",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52839207221
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {}
+}
