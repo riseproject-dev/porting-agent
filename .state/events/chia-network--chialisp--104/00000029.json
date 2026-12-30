@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-30T12:25:47.319484+00:00",
+  "cause": {
+    "id": "reminder-8",
+    "type": "tick"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "bound_to": {
+      "head": "638017362caa68854a54843695fbfd3b3790f2f4",
+      "revision": 8
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-26T12:20:36.014407+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52747968976
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}
