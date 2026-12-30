@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-30T18:19:43.711904+00:00",
+  "cause": {
+    "id": "52809273908",
+    "type": "result"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Acting on the owner's explicit decision on riseproject-dev/porting-agent#133 (2026-12-30, Option 1: leave Bluetooth-Devices/convertertools#93 unchanged and wait for maintainers to review/merge it, or merge Bluetooth-Devices/convertertools#89 first and rerun CI). No change is made to the upstream-facing riscv64 branch (head 8016d62daafc4cdd0efe79ada4364fcff2df029a).\n\nChecklist of constraints and verification:\n1. ci-820894439-51594679589-1 (https://github.com/Bluetooth-Devices/convertertools/actio",
+    "report_evidence_id": "report-bluetooth-devices--convertertools--133-r5-52809273908",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52811386944
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

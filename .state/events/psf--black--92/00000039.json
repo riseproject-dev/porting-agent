@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-30T18:19:43.711904+00:00",
+  "cause": {
+    "id": "52807266618",
+    "type": "result"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "branch_head": "2ec82e9f96e2d1be6018db5902ab5ef952f37163",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "upstream_review.agent_running",
+    "head": "2ec82e9f96e2d1be6018db5902ab5ef952f37163",
+    "previous_head": "ae83bd921cc73f6d1e94447f6fe6c388d7709163",
+    "report_evidence_id": "report-psf--black--92-r8-52807266618",
+    "result_status": "pushed",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "record_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 8
+  },
+  "kind": "record_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52811386944
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 9
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-30T18:19:43.711904+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "artifact": {
+      "artifact_id": 18265970951,
+      "run_id": "52807266618"
+    },
+    "changed_files": [
+      "CHANGES.md"
+    ],
+    "head_after": "2ec82e9f96e2d1be6018db5902ab5ef952f37163",
+    "head_before": "ae83bd921cc73f6d1e94447f6fe6c388d7709163",
+    "patch": {
+      "base": "ae83bd921cc73f6d1e94447f6fe6c388d7709163",
+      "head": "2ec82e9f96e2d1be6018db5902ab5ef952f37163",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/psf--black"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Changed line 51 of CHANGES.md under ### Packaging from (#1) to (#6003) in commit a2145efd48b8d1bc4b9563435ebaac9a0d50c9f0 on top of ae83bd921cc73f6d1e94447f6fe6c388d7709163 (append-only, no {debug} commits). Left .github/workflows/pypi_upload.yml untouched because the 24h cancellation of mypyc wheels cp311-manylinux_riscv64 (2026-12-29T17:31:57Z to 2026-12-30T17:31:57Z in run 52029562436) is expected until psf/black installs the RISC-V GitHub Runners App.",
+          "evidence": "Pre-fix grep -P failed (exit 1, sha256 518ed72f954187f795c621d31c39d286fbb8c989c855dafa41c83e9d93e31c87); post-fix grep -P passed (exit 0, sha256 e1037af7535c4312ea89f6e429f145bf70c26a3cf6616c62532e10cee2a0da80); wheel build + pytest passed on linux/riscv64 (exit 0, sha256 4189493345dc8d087ac849b4a5482cc923463acb7943761f2771e7d45680a277); 3-reviewer loop passed with 0 P0 findings.",
+          "lesson": "Fork PR numbers in CHANGES.md must be updated to the upstream PR number once opened so changelog.yml passes.",
+          "outcome": "adopted",
+          "title": "Append single commit updating CHANGES.md to (#6003)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Update CHANGES.md packaging entry reference from (#1) to (#6003) in an appended commit on branch riscv64",
+          "why": "Upstream CI runs 52029562383 and 52575637003 of .github/workflows/changelog.yml failed because CHANGES.md still carried the fork PR number (#1) instead of upstream PR #6003."
+        },
+        {
+          "what": "Investigated the cancelled mypyc wheels cp311-manylinux_riscv64 job on upstream PR psf/black#6003",
+          "why": "ci-125266328-52575637003-2 listed job 'mypyc wheels cp311-manylinux_riscv64' did not execute (cancelled); needed to verify whether it was a workflow defect or runner availability."
+        }
+      ],
+      "contribution_id": "psf--black/92",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "47d0990fe53160308f13a0b55ec4a144fbd4453df3fadd0c855babe2f1e5e6cf",
+      "open_items": [
+        "psf/black has not installed the ubuntu-24.04-riscv runner app yet, so cp311-manylinux_riscv64 timed out after 24h in run 52029562436. With 'ci: build all wheels' set on psf/black#6003, cp311-cp315 riscv64 jobs will queue until the app is installed or maintainers ask for QEMU."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "repro-before.log only captured uname -m and python3 --version because grep -P exited 1 silently without the || (echo ... && exit 1) fallback.",
+            "resolution": "Re-ran the exact changelog.yml command with the fallback echo against ae83bd92:CHANGES.md in the linux/riscv64 image (exit 1, sha256 518ed72f954187f795c621d31c39d286fbb8c989c855dafa41c83e9d93e31c87); no patch change needed.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Pre-fix reproduction log lacked explicit changelog.yml error output"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "None of the local logs ran prettier --check CHANGES.md; by inspection line 51 is 77 chars (within 88 printWidth) with no trailing whitespace.",
+            "resolution": "Deferred to upstream lint.yml on push; documented in validation_not_performed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Prettier check from lint.yml was not logged locally for CHANGES.md"
+          },
+          {
+            "closed_in_round": 1,
+            "detail": "ci-125266328-52575637003-2 also recorded cp311-manylinux_riscv64 as cancelled after 24h because psf/black has not installed the ubuntu-24.04-riscv runner app.",
+            "resolution": "Documented the 24h queue timeout and the effect of the 'ci: build all wheels' label in proposal diagnosis and report open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Account for cancelled mypyc wheels cp311-manylinux_riscv64 job in report"
+          }
+        ],
+        "round_digests": [
+          "250459395413f9c080ca2eb922e0866186b414a1aa67b8caf2ea74900f946255"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh reviewers (correctness/regressions: OK; tests/validation: OK with notes; simplicity/conventions: OK) on series.mbox (sha256 250459395413f9c080ca2eb922e0866186b414a1aa67b8caf2ea74900f946255). Zero P0 findings; re-captured the pre-fix reproduction log with exact changelog.yml error text and documented the expected 24h riscv64 runner queue timeout."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Updated CHANGES.md on upstream PR psf/black#6003 from (#1) to (#6003) to fix the failing .github/workflows/changelog.yml check, and documented that the cancelled mypyc wheels cp311-manylinux_riscv64 job hit the 24h queue timeout because psf/black has not yet installed the ubuntu-24.04-riscv runner app.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Pre-fix changelog.yml PCRE check on ae83bd92:CHANGES.md in linux/riscv64 image",
+          "evidence": "exit 1, log sha256 518ed72f954187f795c621d31c39d286fbb8c989c855dafa41c83e9d93e31c87 (reproduced CI failure)",
+          "result": "failed"
+        },
+        {
+          "check": "Post-fix changelog.yml PCRE check on CHANGES.md in linux/riscv64 image",
+          "evidence": "exit 0, matched (#6003), log sha256 e1037af7535c4312ea89f6e429f145bf70c26a3cf6616c62532e10cee2a0da80",
+          "result": "passed"
+        },
+        {
+          "check": "Wheel build and pytest smoke test (tests/test_black.py) in linux/riscv64 image",
+          "evidence": "exit 0, 2 passed in 9.57s, log sha256 4189493345dc8d087ac849b4a5482cc923463acb7943761f2771e7d45680a277",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier formatting check on CHANGES.md",
+          "evidence": "Verified by inspection: CHANGES.md:51 is 77 chars (<= 88 printWidth in .prettierrc.yaml) with no trailing whitespace",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "psf--black/92@g0.r8:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-30T17:34:00.632970+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "52807266618"
+    }
+  },
+  "digests": {
+    "report": "048d71a444658c075e75b9981f004515b4979e8d49c0ea57a53b32439998ddf6"
+  },
+  "evidence_id": "report-psf--black--92-r8-52807266618",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Updated CHANGES.md on upstream PR psf/black#6003 from (#1) to (#6003) to fix the failing .github/workflows/changelog.yml check, and documented that the cancelled mypyc wheels cp311-manylinux_riscv64 job hit the 24h queue timeout because psf/black has not yet installed the ubuntu-24.04-riscv runner app."
+}
