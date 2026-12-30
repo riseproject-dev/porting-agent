@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-30T19:23:33.971129+00:00",
+  "cause": {
+    "id": "upstream-branch-b1879e4ebd5c92dc62215f588747dfec10eb987a",
+    "type": "tick"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "b1879e4ebd5c92dc62215f588747dfec10eb987a",
+    "series_head": "0938c8a1647ded0f5be6c987b901f5b5f5102d9f",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52821732271
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {}
+}
