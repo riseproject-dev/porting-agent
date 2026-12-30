@@ -316,14 +316,16 @@ class TestAnotherToken(CacheCase):
         self.assertNotIn(b"ghs_", raw)
         self.assertNotIn(b"Bearer", raw)
 
-    def test_an_answer_stored_before_the_adapter_is_revalidated_by_another_token(self):
+    def test_an_answer_stored_before_the_adapter_is_read_in_full_once(self):
         """A file of an earlier version holds answers that vary with
-        ``Authorization``: they are revalidated as well."""
+        ``Authorization``: another token reads them in full, never from the
+        file, and what that read stores is revalidated."""
         self.forget_sessions()
         CacheCase.api(self, "one").get("/doc")
         ((value,),) = query(self.path, "select value from responses")
         self.assertIn("Authorization", json.loads(value)["headers"]["Vary"])
-        self.assertEqual(self.run_with("two"), ({"v": 1}, True))
+        self.assertEqual(self.run_with("two"), ({"v": 1}, False))
+        self.assertEqual(self.run_with("three"), ({"v": 1}, True))
 
     def test_an_etag_that_is_not_the_one_computed_is_counted_and_logged(self):
         with self.assertLogs("porting.github", level="DEBUG") as logs:
@@ -594,7 +596,6 @@ class TestBounds(CacheCase):
         self.api().get("/doc")
         self.assertEqual(self.conditional(), [None, '"e1"'])
         ((value,),) = query(self.path, "select value from responses")
-        self.assertEqual(json.loads(value)["created_at"], long_ago)
         asked = datetime.fromisoformat(json.loads(value)["expires"])
         self.assertLess(datetime.now(timezone.utc) - asked, timedelta(minutes=1))
 

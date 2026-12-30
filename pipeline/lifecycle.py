@@ -4256,10 +4256,10 @@ def _check_no_automatic_planning(problems: list[str]) -> None:
 def _check_flags(problems: list[str]) -> None:
     for e in table_edges():
         if e.target in TERMINAL_STATES and e.source not in TERMINAL_STATES:
-            for field in _FLAG_FIELDS:
-                if field not in e.transition.effects.clears:
+            for name in _FLAG_FIELDS:
+                if name not in e.transition.effects.clears:
                     problems.append(f"{e.source} --{e.verb}--> {e.target}: ends the contribution "
-                                    f"without clearing {field}")
+                                    f"without clearing {name}")
     # A state that requests its task and keeps the state (`handoff.preparing`)
     # is kept by the stop too: its cleared task is due again there.
     allocated = {e.target for e in table_edges()
