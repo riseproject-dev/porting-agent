@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-30T20:06:28.586735+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "artifact": {
+      "artifact_id": 18273957111,
+      "run_id": "52826000095"
+    },
+    "changed_files": [
+      "packages/google-crc32c/scripts/manylinux/build_on_centos.sh"
+    ],
+    "head_after": "eed84250fdc57c715c05d39c250fad02d55cb443",
+    "head_before": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "patch": {
+      "base": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+      "head": "eed84250fdc57c715c05d39c250fad02d55cb443",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/googleapis--google-cloud-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Deleted the unnecessary ldconfig line after make all install in packages/google-crc32c/scripts/manylinux/build_on_centos.sh, amended the single commit on base_sha (460cb7f1eb60917472c97ea826b26b8ebf6a020d -> 0bdaa363823beb50b20a60d5999beab80299f170), and removed the ldconfig mention from the commit message.",
+          "evidence": "Commit 0bdaa363823beb50b20a60d5999beab80299f170; syntax/YAML check exit 0 (sha256 b9a4c2c9ce4030b84924887096aceb745bc3b2952f1479e360238edb7e925edb); linux/riscv64 Docker build + auditwheel repair without ldconfig + pytest 184 passed, 4 skipped exit 0 (sha256 3f5c32e950e030d0b16cee08501723db91b92d9fdf7c9f414bfd350703c99038); 3-reviewer loop OK.",
+          "lesson": "auditwheel (lddtree) parses /etc/ld.so.conf directly rather than /etc/ld.so.cache, so ldconfig is not needed after make all install.",
+          "outcome": "adopted",
+          "title": "Remove ldconfig from build_on_centos.sh and fold fix into series commit via rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Removed ldconfig from packages/google-crc32c/scripts/manylinux/build_on_centos.sh and rewrote the single commit on base_sha (460cb7f1eb60917472c97ea826b26b8ebf6a020d)",
+          "why": "Address command-authority review feedback review-1506166533-1-5102165459 (comment 5102165459) and keep fixups folded into the feature commit"
+        },
+        {
+          "what": "Reproduced libcrc32c build, wheel build (CRC32C_PURE_PYTHON=0), auditwheel repair without ldconfig, check_crc32c_extension.py, and pytest in linux/riscv64 Docker",
+          "why": "Verify ldconfig is unnecessary for linking and auditwheel repair on linux/riscv64 and satisfy mandatory riscv64 reproduction"
+        }
+      ],
+      "contribution_id": "googleapis--google-cloud-python/11",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "exit 1 (log sha256 29040cfb942d9db1f932b1e7d0beafac77bc283362cbb8985e11472429932228): pip 24.0 does not recognize manylinux_2_31_riscv64; upgrading pip in test-venv to 26.3.1 resolved it immediately.",
+          "what": "First local riscv64 test-venv installation rejected the repaired manylinux_2_31_riscv64 wheel under Ubuntu 24.04 system pip 24.0"
+        }
+      ],
+      "history_digest": "5ce3b67594adb9b7bea6340f338de7b0b0d390b3db12cb487bce336422108e57",
+      "open_items": [
+        "Verify fork PR CI (.github/workflows/google-crc32c-riscv64-wheels.yml) passes on the rewritten head 0bdaa363823beb50b20a60d5999beab80299f170 across CPython 3.11-3.15."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "65c5791ade34696e2208c8bc8479b2a2963b376d7090b468cbf623d898a00ec8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (sha256 65c5791ade34696e2208c8bc8479b2a2963b376d7090b468cbf623d898a00ec8). All 3 reviewers returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review comment 5102165459 by removing the unnecessary ldconfig call from packages/google-crc32c/scripts/manylinux/build_on_centos.sh and folding the fix into the single series commit on base_sha (operation: rewrite). Verified C++ library build, CRC32C_PURE_PYTHON=0 wheel build, auditwheel repair without ldconfig, check_crc32c_extension.py, and pytest (184 passed, 4 skipped) directly in linux/riscv64 Docker, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Shell syntax (bash -n) and workflow YAML validation in linux/riscv64 Docker",
+          "evidence": "exit 0, log sha256 b9a4c2c9ce4030b84924887096aceb745bc3b2952f1479e360238edb7e925edb",
+          "result": "passed"
+        },
+        {
+          "check": "CMake build of google/crc32c without ldconfig, CRC32C_PURE_PYTHON=0 wheel build, auditwheel repair without ldconfig, check_crc32c_extension.py, and pytest in linux/riscv64 Docker",
+          "evidence": "exit 0, 184 passed, 4 skipped, log sha256 3f5c32e950e030d0b16cee08501723db91b92d9fdf7c9f414bfd350703c99038",
+          "result": "passed"
+        },
+        {
+          "check": "Full quay.io/pypa/manylinux_2_39_riscv64 multi-CPython (3.11-3.15) workflow run",
+          "evidence": "Deferred to fork PR CI (.github/workflows/google-crc32c-riscv64-wheels.yml)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "googleapis--google-cloud-python/11@g0.r5.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-30T19:23:33.971129+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "52826000095"
+    }
+  },
+  "digests": {
+    "report": "ecb17d60c0d9c2816bff9c9f47f92be31fc63e7d29fd6fa6b4af3bf87cec08a8"
+  },
+  "evidence_id": "report-googleapis--google-cloud-python--11-r5-52826000095",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review comment 5102165459 by removing the unnecessary ldconfig call from packages/google-crc32c/scripts/manylinux/build_on_centos.sh and folding the fix into the single series commit on base_sha (operation: rewrite). Verified C++ library build, CRC32C_PURE_PYTHON=0 wheel build, auditwheel repair without ldconfig, check_crc32c_extension.py, and pytest (184 passed, 4 skipped) directly in linux/riscv64 Docker, and passed a 3-reviewer independent review loop cleanly."
+}

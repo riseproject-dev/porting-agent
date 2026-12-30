@@ -1,0 +1,737 @@
+{
+  "collected_at": "2026-12-30T20:06:28.586735+00:00",
+  "contribution_id": "harfbuzz--uharfbuzz/554",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-2025]",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -17,7 +17,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-2025]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, macos-latest, windows-2025]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[cibuildwheel] Enable building aarch64 on Linux",
+          "Publish Pyodide wheels to PyPI (PEP 783)",
+          "Strip debug symbols from Linux wheels",
+          "run abi3audit on the wheel to scan for abi3 violations",
+          "ci: fix release notes quoting and recover 0.57.0 [skip ci]"
+        ],
+        "observations": "Over the last 120 non-merge commits, titles are short, direct, and mostly capitalized imperative sentences (94 capitalized, 15 lowercase, 0 ending with a period, max 73 chars). Prefixes (`ci:`, `cibuildwheel:`, `[ci]`, `[cibuildwheel]`) are occasional and optional. 50 of 120 commits include a body explaining rationale; `Signed-off-by:` appears only on 10 dependabot commits, so DCO sign-off is not required. Issue references (`Fixes #N`, `Closes #N`) go in the PR description or commit body. PRs are typically 1 to 3 clean commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "cibuildwheel:",
+            "[ci]",
+            "[cibuildwheel]"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "72a4e9054c91..e08a4a74813d"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits (`72a4e9054c91..e08a4a74813d`): concise imperative titles (median 35, p90 59, max 73 chars), 0 trailing periods, mostly capitalized, no required prefix or DCO sign-off.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/commits/e08a4a74813d9b737989942b99f2097a887bab93"
+          }
+        ],
+        "title_lengths": {
+          "max": 73,
+          "median": 35,
+          "p90": 59
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "harfbuzz/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root, `.github/`, and `docs/` contain no contributing or development guide, and `harfbuzz/.github` returns HTTP 404.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/tree/e08a4a74813d9b737989942b99f2097a887bab93"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "harfbuzz/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `workflows/ci.yml`; no PR template exists at root, `.github/`, or `docs/`, and `harfbuzz/.github` returns HTTP 404.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/tree/e08a4a74813d9b737989942b99f2097a887bab93/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the diff minimal and parallel to `ubuntu-24.04-arm` (`#242`).",
+          "Preserve `cp311-abi3` wheel auditing (`abi3audit`) and keep wheel sizes small (`-g0` already applies).",
+          "Verify all CI jobs pass on the fork before submitting upstream.",
+          "Explain the `ubuntu-24.04-riscv` runner app requirement up front and offer QEMU on `ubuntu-latest` as an alternative."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, clean CI diffs that pass all jobs without breaking existing platforms or adding unnecessary complexity.",
+                "login": "khaledhosny",
+                "review_urls": [
+                  "https://github.com/harfbuzz/uharfbuzz/pull/242",
+                  "https://github.com/harfbuzz/uharfbuzz/pull/305#pullrequestreview-4493102655"
+                ],
+                "role": "Maintainer and collaborator"
+              },
+              {
+                "expectations": "Cares about PyPI artifact count/size, Trusted Publishing compatibility, and clean `cibuildwheel` integration.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/harfbuzz/uharfbuzz/pull/256#issuecomment-3393404945",
+                  "https://github.com/harfbuzz/uharfbuzz/pull/305"
+                ],
+                "role": "Maintainer and PyPI release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects `cp311-abi3` wheel conformance (`abi3audit`) to be preserved and `cibuildwheel` overrides to be cleanly scoped and commented when platform-specific.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/harfbuzz/uharfbuzz/pull/264",
+                  "https://github.com/harfbuzz/uharfbuzz/pull/319"
+                ],
+                "role": "Maintainer and PyPI release owner"
+              },
+              {
+                "expectations": "Reviews packaging metadata and `pyproject.toml` constraints for maintainability and up-to-date Python support.",
+                "login": "madig",
+                "review_urls": [
+                  "https://github.com/harfbuzz/uharfbuzz/pull/264#pullrequestreview-3349310165"
+                ],
+                "role": "Collaborator and reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow -- .github/workflows/ci.yml",
+          "git log --follow -- pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@khaledhosny` authored and merged the Linux aarch64 CI change in `.github/workflows/ci.yml` and `pyproject.toml`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/242"
+          },
+          {
+            "finding": "`@anthrotype` authored and `@khaledhosny` and `@madig` reviewed the `pyproject.toml` `abi3` and `abi3audit` configuration.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/264"
+          },
+          {
+            "finding": "`@anthrotype` authored and `@khaledhosny` approved the `.github/workflows/ci.yml` Pyodide wheel publishing change.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/305"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "harfbuzz--uharfbuzz/554",
+    "dependency_graph": {
+      "assessment": "`uharfbuzz` has zero runtime dependencies and 12 PyPI reverse dependents in the project graph, making it a clean Level-0 upstreaming leaf. The SPARQL queries against `https://packagegraph.github.io/d/pkg/pypi/index/any/uharfbuzz` confirm 0 `core:hasDependency` edges on `0.57.0` (matching PyPI `requires_dist: null` and `setup.py` having no `install_requires`) and 19 published wheels for `0.57.0` (none `riscv64`). The graph does not model PEP 517 `[build-system].requires` or `cibuildwheel` test requirements; comparing with `pyproject.toml`, those are `setuptools>=36.4`, `wheel`, `setuptools_scm>=2.1`, `cython>=3.1`, `pkgconfig`, and `pytest`, all of which ship pure-Python `py3-none-any` wheels on public PyPI. The 12 reverse dependents (`collidoscope`, `fontbakery`, `fonttools`, `fpdf2`, `gflanguages`, `khatt`, `ocrmypdf`, `pictex`, `pygfx`, `pyhanko`, `reportlab`, `vharfbuzz`) will benefit directly from official `riscv64` wheels on PyPI. Note: the graph records `core:homepage` as `https://github.com/trufont/uharfbuzz` (from `setup.py`), which redirects to `https://github.com/harfbuzz/uharfbuzz`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/uharfbuzz",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?ver ?depTarget ?depLabel ?kind ?constraint WHERE {\n  ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/uharfbuzz> .\n  ?pkgVer core:hasVersion/core:versionString ?ver .\n  ?pkgVer core:hasDependency ?dep .\n  OPTIONAL { ?dep core:dependsOn ?depTarget . OPTIONAL { ?depTarget rdfs:label ?depLabel } }\n  OPTIONAL { ?dep core:dependencyKind ?kind }\n  OPTIONAL { ?dep core:versionConstraint ?constraint }\n} ORDER BY DESC(?ver) LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?srcPkg ?srcLabel WHERE {\n  ?dep ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/uharfbuzz> .\n  ?srcVer core:hasDependency ?dep .\n  ?srcVer core:isVersionOf ?srcPkg .\n  OPTIONAL { ?srcPkg rdfs:label ?srcLabel }\n} ORDER BY ?srcPkg LIMIT 100",
+        "version_0_57_0_predicates": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?p (COUNT(?o) AS ?cnt) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/uharfbuzz/0.57.0> ?p ?o .\n} GROUP BY ?p"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "reverse_dependencies": [
+          "collidoscope",
+          "fontbakery",
+          "fonttools",
+          "fpdf2",
+          "gflanguages",
+          "khatt",
+          "ocrmypdf",
+          "pictex",
+          "pygfx",
+          "pyhanko",
+          "reportlab",
+          "vharfbuzz"
+        ],
+        "version_0_57_0_binary_count": 19,
+        "version_0_57_0_requires_python": ">=3.11"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`uharfbuzz` provides Cython bindings for the HarfBuzz C++ shaping engine, publishing `cp311-abi3` wheels on PyPI.",
+      "PyPI 0.57.0 ships Linux x86_64 and aarch64 wheels (manylinux and musllinux) but no `riscv64` wheels; RISE builds them downstream.",
+      "Decision: `develop` (`configuration_integration`) by adding `ubuntu-24.04-riscv` to `.github/workflows/ci.yml` following `ubuntu-24.04-arm`.",
+      "All build, test, and CI dependencies are pure-Python wheels on public PyPI; `pyproject.toml` may need a riscv64 `abi3audit` repair override.",
+      "Next: build and test `cp311-abi3` manylinux and musllinux `riscv64` wheels on the fork, then prepare an upstream PR noting the RISE runner app."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Khaled Hosny (`@khaledhosny`)",
+        "role": "Active collaborator and maintainer; reviews and merges PRs, updates HarfBuzz submodule, authors CI changes (`#242`), and tags releases.",
+        "sources": [
+          "https://github.com/harfbuzz/uharfbuzz/pull/242",
+          "https://github.com/harfbuzz/uharfbuzz/pull/264#pullrequestreview-3349595019",
+          "https://github.com/harfbuzz/uharfbuzz/issues/240#issuecomment-2866599168"
+        ]
+      },
+      {
+        "name": "Cosimo Lupo (`@anthrotype`)",
+        "role": "Active collaborator and PyPI release owner; configured PyPI Trusted Publishing (`#256`), `abi3` wheels (`#264`), `-g0` stripping (`#261`), Pyodide wheels (`#305`), and Python 3.11 bump (`#319`).",
+        "sources": [
+          "https://github.com/harfbuzz/uharfbuzz/pull/256#issuecomment-3382121816",
+          "https://github.com/harfbuzz/uharfbuzz/pull/264",
+          "https://github.com/harfbuzz/uharfbuzz/pull/305"
+        ]
+      },
+      {
+        "name": "Nikolaus Waxweiler (`@madig`)",
+        "role": "Collaborator and reviewer on CI and packaging PRs (`#256`, `#264`, `#145`, `#146`).",
+        "sources": [
+          "https://github.com/harfbuzz/uharfbuzz/pull/256",
+          "https://github.com/harfbuzz/uharfbuzz/pull/264#pullrequestreview-3349310165"
+        ]
+      },
+      {
+        "name": "Just van Rossum (`@justvanrossum`)",
+        "role": "Collaborator; contributed Windows CI setup (`#87`) and release checks (`#86`).",
+        "sources": [
+          "https://github.com/harfbuzz/uharfbuzz/pull/87",
+          "https://github.com/harfbuzz/uharfbuzz/issues/86"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local builds use `setuptools.build_meta` (`pyproject.toml` and `setup.py`) with `cython>=3.1`, `pkgconfig`, `setuptools>=36.4`, `setuptools_scm>=2.1`, and `wheel`, compiling `harfbuzz/src/harfbuzz-world.cc`, `src/uharfbuzz/_harfbuzz.pyx`, `src/uharfbuzz/_draw_test_funcs.cc`, and `src/uharfbuzz/_harfbuzz_test.pyx` with `-std=c++11 -g0` and `Py_LIMITED_API=0x030B0000` (or linking system `harfbuzz-subset` and `harfbuzz-raster` via `pkg-config` when `USE_SYSTEM_LIBS=1`). CI runs `.github/workflows/ci.yml` (`build` matrix job across `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-2025`, plus `build-pyodide` on `ubuntu-latest`): each native job installs `cibuildwheel` and runs `python -m cibuildwheel --output-dir wheelhouse`, which builds wheels and executes `pytest {project}/tests` (`test-requires = \"pytest\"`) inside each container/environment. On `main` commit `e08a4a74813d` (run `44955481874`), `build (ubuntu-latest)` passed in 863s and `build (ubuntu-24.04-arm)` passed in 893s.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.57.0 on https://pypi.org/pypi/uharfbuzz/json publishes 19 wheels (cp311-abi3 for manylinux/musllinux x86_64 and aarch64, macOS universal2, win32/win_amd64, pyemscripten wasm32; pp311/pp312 for Linux x86_64/aarch64, macOS, win_amd64) and 1 sdist; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "uharfbuzz",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/uharfbuzz/"
+        },
+        {
+          "evidence": "GitHub Releases are created by the deploy job in .github/workflows/ci.yml from annotated git tags (latest v0.57.0) with release notes only; binary wheels are published to PyPI.",
+          "kind": "github_release",
+          "name": "harfbuzz/uharfbuzz Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/harfbuzz/uharfbuzz/releases"
+        },
+        {
+          "evidence": "Debian and Ubuntu 26.04 package python3-uharfbuzz for riscv64 (e.g. python3-uharfbuzz 0.57.0 in Debian pool and Ubuntu resolute/stonking), linking system libharfbuzz.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu python3-uharfbuzz",
+          "riscv64": "published",
+          "url": "https://ftp.debian.org/debian/pool/main/u/uharfbuzz/"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 14 riscv64 wheels including uharfbuzz-0.57.0-cp311-abi3-manylinux_2_39_riscv64.whl and uharfbuzz-0.57.0-cp311-abi3-musllinux_1_2_riscv64.whl built by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/uharfbuzz/"
+        }
+      ],
+      "riscv64_toolchain": "On `linux/riscv64`, `cibuildwheel` >= 3.1 (currently `4.4.0` on PyPI) natively selects `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` when `[tool.cibuildwheel.linux] archs = [\"native\"]` runs on `ubuntu-24.04-riscv`. Both images provide C++11-capable GCC toolchains and CPython 3.11-3.15 (no PyPy on riscv64, so `enable = [\"pypy\"]` produces only CPython `cp311-abi3` wheels). `ubuntu-24.04-riscv` provides CPython 3.11-3.15 in `/opt/hostedtoolcache`, so `actions/setup-python@v5` with `python-version: \"3.x\"` resolves locally. All build/test/CI Python packages (`cython`, `pkgconfig`, `setuptools`, `setuptools-scm`, `wheel`, `pytest`, `cibuildwheel`) are pure-Python `py3-none-any` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Push the minimal `ubuntu-24.04-riscv` change to the fork and run `Build + Deploy` CI to verify both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` `cp311-abi3` wheels build, pass `abi3` auditing, and pass `pytest`.",
+        "Confirm the `uharfbuzz-ubuntu-24.04-riscv` artifact contains the expected two `cp311-abi3` wheels and measure job runtime.",
+        "Prepare an upstream PR explaining the RISE RISC-V Runners App requirement for `harfbuzz`, citing `https://ci.riseproject.dev/`, and offering QEMU on `ubuntu-latest` as an alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci.yml` defines the `build` matrix where `ubuntu-24.04-riscv` will be added next to `ubuntu-24.04-arm` (and verifies `pip`/`cibuildwheel` setup on the runner). `pyproject.toml` holds `[tool.cibuildwheel]` (`archs = [\"native\"]` already selects `riscv64`, while `repair-wheel-command` uses `pipx run abi3audit`, which may need a scoped `riscv64` override if `pipx` is absent in the riscv64 containers).",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Tests run inside `cibuildwheel` during the `build` job via `test-requires = \"pytest\"` and `test-command = \"pytest {project}/tests\"` in `pyproject.toml`. `tests/test_uharfbuzz.py` and `tests/test_raster.py` contain only `win32`/`darwin` platform skips and no architecture-specific code.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `deploy` job in `.github/workflows/ci.yml` depends on `[build, build-pyodide]`, downloads all artifacts, moves `wheelhouse/uharfbuzz*/*.whl` into `dist/`, and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Using `name: uharfbuzz-${{ matrix.os }}` (`uharfbuzz-ubuntu-24.04-riscv`) automatically feeds `riscv64` wheels into `deploy`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` configures `cibuildwheel` wheel selection, repair, and testing. `setup.py` and `setup.cfg` have no architecture-specific logic (`-std=c++11 -g0` and `Py_LIMITED_API=0x030B0000` apply cleanly on `linux/riscv64`).",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.md` nor `docs/source/index.rst` lists supported architectures or wheel matrices, and prior platform PRs (`#242`, `#305`) did not modify documentation.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/uharfbuzz/` contains portable Cython/C++ bindings with zero architecture-specific `#if` or assembly, and the vendored HarfBuzz 15.2.0 submodule compiles and passes tests unmodified on `linux/riscv64` (confirmed by `riseproject-dev/python-wheels` and Debian/Ubuntu `python3-uharfbuzz`).",
+          "paths": []
+        }
+      ],
+      "rationale": "`harfbuzz/uharfbuzz` is an ideal `configuration_integration` port. PyPI release `0.57.0` publishes `cp311-abi3` wheels for Linux x86_64 and aarch64 (both `manylinux` and `musllinux`), macOS, Windows, and Pyodide, but no `riscv64` wheels.\n\n- **Topology and precedent:** `.github/workflows/ci.yml` uses a one-native-runner-per-architecture matrix (`os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-2025]`) with `[tool.cibuildwheel.linux] archs = [\"native\"]` in `pyproject.toml`, established in `#242` (`7498819`). Adding `ubuntu-24.04-riscv` to `strategy.matrix.os` gives `riscv64` the exact same build, test (`pytest {project}/tests`), artifact upload (`uharfbuzz-${{ matrix.os }}`), and PyPI release path (`deploy` collects `wheelhouse/uharfbuzz*/*.whl`) as `aarch64`.\n- **Dependencies and buildability:** `uharfbuzz` has zero runtime dependencies (`requires_dist: null`), and every build/test/CI dependency (`cython>=3.1`, `pkgconfig`, `setuptools>=36.4`, `setuptools_scm>=2.1`, `wheel`, `pytest`, `cibuildwheel`, `abi3audit`) is a pure-Python `py3-none-any` wheel on public PyPI. No RISE extra index is required. Downstream `riseproject-dev/python-wheels` already builds and tests `uharfbuzz 0.57.0` `cp311-abi3` wheels on both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` with zero `riscv64` source patches.\n- **Known riscv64 configuration detail:** `pyproject.toml` currently appends `pipx run abi3audit --strict --report {wheel}` to `repair-wheel-command` for `cp*-{linux,macosx}*`. Because `pipx` is absent from the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` container images (as documented in `riseproject-dev/python-wheels`'s `build-uharfbuzz.yml`), development should test whether that step fails on `ubuntu-24.04-riscv` and, if so, add a scoped `[[tool.cibuildwheel.overrides]]` for `*-{manylinux,musllinux}_riscv64` (keeping `auditwheel repair -w {dest_dir} {wheel}`, since `cibuildwheel` >= 4.0 already audits `abi3` wheels natively) or avoid redundant `pipx` invocation.\n- **Third-party runner disclosure:** `ubuntu-24.04-riscv` is provided by RISC-V GitHub Runners (`https://ci.riseproject.dev/`), which requires the `harfbuzz` GitHub organization to install the RISE RISC-V Runners App (`Self-hosted runners: read and write`). The upstream PR description must state this clearly and offer QEMU on `ubuntu-latest` as an alternative if maintainers prefer a GitHub-hosted runner.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `strategy.matrix.os` in `.github/workflows/ci.yml` right after `ubuntu-24.04-arm`.",
+        "Verify `pip install cibuildwheel` and `cibuildwheel` execution on `ubuntu-24.04-riscv` (upgrade `pip` only if the runner's toolcache pip rejects `cibuildwheel` or wheel tags).",
+        "If `pipx run abi3audit` fails inside `manylinux_2_39_riscv64` or `musllinux_1_2_riscv64` due to missing `pipx`, add a scoped `[[tool.cibuildwheel.overrides]]` in `pyproject.toml` for `*-{manylinux,musllinux}_riscv64` setting `repair-wheel-command = \"auditwheel repair -w {dest_dir} {wheel}\"` (noting that `cibuildwheel` already runs `abi3audit` natively)."
+      ],
+      "why": [
+        "`uharfbuzz 0.57.0` on PyPI ships Linux x86_64/aarch64 wheels but zero `riscv64` wheels.",
+        "`.github/workflows/ci.yml` already uses one native runner per architecture (`ubuntu-24.04-arm` in `#242`) with `archs = [\"native\"]`.",
+        "All build, test, and CI dependencies are pure-Python wheels on public PyPI, and `riseproject-dev/python-wheels` already builds `0.57.0` `riscv64` wheels with zero source patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for `uharfbuzz` blog posts, announcements, and `riscv64` packaging mentions; verified release announcements are published only as GitHub Releases."
+        },
+        "findings": "`harfbuzz/uharfbuzz` does not operate a project blog or external announcement channel; release notes are published via annotated git tags on GitHub Releases. Web searches for `uharfbuzz` and `riscv64` found only Debian/Ubuntu `python3-uharfbuzz` packages and PyPI/GitHub release listings.",
+        "justification": "`harfbuzz/uharfbuzz` has no blog; release announcements are posted exclusively on GitHub Releases from annotated git tags.",
+        "queries": [
+          "pi-web-access web_search('\"uharfbuzz\" blog OR announcement wheel OR riscv64')",
+          "pi-web-access web_search('\"uharfbuzz\" riscv64 OR \"risc-v\"')"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes (including `v0.57.0` noting Python 3.11 stable ABI) are published directly on GitHub Releases rather than a separate blog.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/releases"
+          },
+          {
+            "finding": "Web search for `uharfbuzz` + `riscv64` surfaced Debian and Ubuntu `python3-uharfbuzz` riscv64 distribution packages, and no project blog.",
+            "url": "https://ftp.debian.org/debian/pool/main/u/uharfbuzz/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full git history of `.github/workflows/ci.yml` and `pyproject.toml`, exact diffs of architecture and `abi3audit` commits, and the 10 most recent CI runs including per-job durations on `main` head `e08a4a74813d`."
+        },
+        "findings": "`.github/workflows/ci.yml` is hand-written and clean: `build` runs `actions/checkout@v4` (with `submodules: recursive`), `actions/setup-python@v5` (`python-version: \"3.x\"`), `pip install cibuildwheel`, `python -m cibuildwheel --output-dir wheelhouse`, and `actions/upload-artifact@v4` (`name: uharfbuzz-${{ matrix.os }}`). There are no fork guards on `build` or `build-pyodide`; `deploy` runs only on `refs/tags/` and moves `wheelhouse/uharfbuzz*/*.whl` into `dist/` before publishing to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Recent upstream CI on `main` is completely green.",
+        "queries": [
+          "git log --follow --oneline -n 25 -- .github/workflows/ci.yml",
+          "git log --follow --oneline -n 25 -- pyproject.toml",
+          "git show 7498819 && git show dd7c242",
+          "github-authenticated actions_list(harfbuzz/uharfbuzz, list_workflow_runs, ci.yml, perPage=10)",
+          "github-authenticated actions_list(harfbuzz/uharfbuzz, list_workflow_jobs, 44955481874)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `Build + Deploy` with `build` matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-2025`), `build-pyodide`, and tag-only `deploy`. No fork guards on `build` or `build-pyodide`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/blob/e08a4a74813d9b737989942b99f2097a887bab93/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Added `ubuntu-24.04-arm` to `strategy.matrix.os` in `.github/workflows/ci.yml` alongside a `pyproject.toml` override; ccache was later removed completely in `174a6a0`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/commit/749881929c0556adbfa635a305c481a5a46eb8dd"
+          },
+          {
+            "finding": "Added `[[tool.cibuildwheel.overrides]]` appending `pipx run abi3audit --strict --report {wheel}` to `repair-wheel-command` (later scoped to `cp*-{linux,macosx}*` in `2607f28`).",
+            "url": "https://github.com/harfbuzz/uharfbuzz/commit/dd7c24290c04f4dcc49f54372b99f2097a887bab93"
+          },
+          {
+            "finding": "Latest `main` push run (`e08a4a74813d`): all 5 build jobs passed (`ubuntu-latest` 863s, `ubuntu-24.04-arm` 893s, `windows-2025` 798s, `macos-latest` 1435s, `build-pyodide` 245s).",
+            "url": "https://github.com/harfbuzz/uharfbuzz/actions/runs/44955481874"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation (`README.md`, `docs/source/index.rst`, `tox.ini`) and the published Read the Docs site."
+        },
+        "findings": "Neither `README.md` nor the Sphinx documentation (`docs/source/index.rst`, published at `https://uharfbuzz.readthedocs.io/`) lists supported platforms or architectures. No `CONTRIBUTING.md`, `DEVELOPMENT.md`, or governance document exists in the repository. Consequently, adding `riscv64` wheel builds requires no documentation edits.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, PR template, or `CODEOWNERS` exists in `harfbuzz/uharfbuzz` or org `.github`.",
+          "Neither `README.md` nor Read the Docs lists a supported-architecture matrix, so no docs changes are needed.",
+          "Releases are triggered automatically by pushing annotated `vMAJOR.MINOR.PATCH` tags to `main`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/docs/source/index.rst, fork/tox.ini, fork/pyproject.toml, fork/setup.py",
+          "pi-web-access fetch_content(https://uharfbuzz.readthedocs.io/)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents usage example, vendored vs `USE_SYSTEM_LIBS=1` installation, and annotated git tag release process; contains no supported-architecture table or wheel platform list.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/blob/e08a4a74813d9b737989942b99f2097a887bab93/README.md"
+          },
+          {
+            "finding": "Sphinx documentation includes `README.md` verbatim plus API reference (`reference.rst`); contains no platform or architecture support matrix.",
+            "url": "https://uharfbuzz.readthedocs.io/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all entries in `riseproject-dev/sw-ecosystem` `projects.yml` and all 584 files in `project-reports/` at commit `c2c63427e1c1afc509a83508b833aca023ce8282`, and searched `project-reports/harfbuzz.md` for `uharfbuzz` mentions."
+        },
+        "findings": "No `sw-ecosystem` project report exists for `harfbuzz/uharfbuzz` (`projects.yml` and all 584 files in `project-reports/` at `c2c63427e1c1` list only `project-reports/harfbuzz.md` for the C++ library `harfbuzz/harfbuzz`). The C++ HarfBuzz report briefly notes `python3-uharfbuzz` on Ubuntu 26.04 `riscv64` and RISE's downstream `python-wheels` builds (`0.56.1`/`0.56.2`, now superseded by `0.57.0` on `pypi.riseproject.dev`), which corroborates our direct upstream findings.",
+        "justification": "Verified against `projects.yml` and the complete 584-file `project-reports/` listing in `riseproject-dev/sw-ecosystem` at commit `c2c63427e1c1afc509a83508b833aca023ce8282` that no report exists for `harfbuzz/uharfbuzz` (only `harfbuzz/harfbuzz`).",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports/harfbuzz.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains an entry for `HarfBuzz` (`https://github.com/harfbuzz/harfbuzz`), and no entry for `uharfbuzz` (`https://github.com/harfbuzz/uharfbuzz`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/c2c63427e1c1afc509a83508b833aca023ce8282/projects.yml"
+          },
+          {
+            "finding": "Covers the C++ `harfbuzz/harfbuzz` library; briefly notes that `uharfbuzz` is packaged in Ubuntu 26.04 as `python3-uharfbuzz` for `riscv64` and has downstream wheels in `riseproject-dev/python-wheels` (`riseproject-dev/python-wheels#1930`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/c2c63427e1c1afc509a83508b833aca023ce8282/project-reports/harfbuzz.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md` and `setup.py` for mailing list links and searched web archives of `harfbuzz@lists.freedesktop.org` for `uharfbuzz` and `riscv`."
+        },
+        "findings": "`uharfbuzz` does not maintain a mailing list, and web search of the parent HarfBuzz freedesktop mailing list archive returned no `uharfbuzz` or `riscv64` discussions. Direct fetch of `lists.freedesktop.org/mailman/listinfo/harfbuzz` returned HTTP 403, while all `uharfbuzz` development and release decisions take place on GitHub.",
+        "justification": "`harfbuzz/uharfbuzz` has no project mailing list; `README.md`, `setup.py`, and Read the Docs list no mailing list, and web search of the parent HarfBuzz list archives found no `uharfbuzz` discussions.",
+        "queries": [
+          "pi-web-access web_search('\"harfbuzz@lists.freedesktop.org\" uharfbuzz OR riscv')",
+          "pi-web-access web_search('site:lists.freedesktop.org/archives/harfbuzz uharfbuzz OR riscv')",
+          "pi-web-access fetch_content(https://lists.freedesktop.org/mailman/listinfo/harfbuzz)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or chat channel; all uharfbuzz discussion occurs on GitHub issues and PRs.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/blob/e08a4a74813d9b737989942b99f2097a887bab93/README.md"
+          },
+          {
+            "finding": "Points development resources to GitHub (`github.com/harfbuzz/harfbuzz`); web search of `lists.freedesktop.org/archives/harfbuzz` returned no uharfbuzz or riscv64 threads.",
+            "url": "https://harfbuzz.github.io/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full reviews, conversation comments, and inline review threads across all recent CI, wheel, abi3, trusted-publishing, and platform-enablement PRs (`#241`, `#242`, `#256`, `#261`, `#264`, `#305`, `#319`) and issue `#240`."
+        },
+        "findings": "The two primary active maintainers are Khaled Hosny (`@khaledhosny`, HarfBuzz maintainer, merges PRs and tags releases) and Cosimo Lupo (`@anthrotype`, PyPI project owner, owns `cibuildwheel`, `abi3`, and Trusted Publishing). Nikolaus Waxweiler (`@madig`) also contributes and reviews CI/packaging PRs. Maintainers strongly value minimal diffs, keeping PyPI wheel count and size small (already solved by `cp311-abi3` + `-g0`, so `riscv64` adds only two ~2 MB wheels), and clean green CI. No maintainer has stated any objection to `riscv64`, though `ubuntu-24.04-riscv` requires installing the RISE RISC-V Runners GitHub App on the `harfbuzz` org, so the PR should disclose that up front and offer QEMU on `ubuntu-latest` as an alternative.",
+        "highlights": [
+          "`@khaledhosny` and `@anthrotype` are the active maintainers and release/PyPI owners; `@madig` also reviews packaging PRs.",
+          "Maintainers care about PyPI project size (`#256`), which `cp311-abi3` + `-g0` solved; `riscv64` adds only two ~2 MB wheels.",
+          "Using `ubuntu-24.04-riscv` requires installing the RISE RISC-V Runners App on `harfbuzz`, so the PR should offer QEMU as an alternative."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(harfbuzz/uharfbuzz, PRs 241, 242, 256, 261, 264, 305, 319: get, get_reviews, get_comments, get_review_comments)",
+          "github-authenticated issue_read(harfbuzz/uharfbuzz#240, get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@khaledhosny` authored and merged the Linux aarch64 wheel enablement by adding `ubuntu-24.04-arm` to `.github/workflows/ci.yml`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/242"
+          },
+          {
+            "finding": "`@anthrotype` (PyPI owner) flagged PyPI's 10 GB project size limit when per-Python aarch64 wheels jumped release size to 422 MB, motivating `-g0` (`#261`) and `abi3` (`#264`).",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/256#issuecomment-3393404945"
+          },
+          {
+            "finding": "`@khaledhosny` benchmarked shaping performance before approving `abi3`, and noted in `#264` that PyPy is low priority compared to CPython wheels.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/264#pullrequestreview-3349595019"
+          },
+          {
+            "finding": "`@khaledhosny` approved `@anthrotype`'s Pyodide wheel publishing PR cleanly when CI was green and the diff stayed minimal.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/305#pullrequestreview-4493102655"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited the complete release path in `.github/workflows/ci.yml`, all 20 files of `uharfbuzz 0.57.0` on PyPI, all 8 build/test/CI dependencies on public PyPI, and `uharfbuzz` + `cython` on `https://pypi.riseproject.dev/simple/`."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/ci.yml` builds all wheels and publishes them directly to PyPI (`https://pypi.org/project/uharfbuzz/`) via Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1`) and creates a GitHub Release on `refs/tags/v*.*.*`. PyPI `uharfbuzz 0.57.0` has 0 `riscv64` wheels and `requires_dist: null`. Every build, test, and CI dependency (`cython 3.3.2`, `pkgconfig 1.6.0`, `setuptools 84.2.1`, `setuptools-scm 10.3.4`, `wheel 0.48.0`, `pytest 9.2.0`, `cibuildwheel 4.4.0`, `abi3audit 0.0.27`) is available as a pure-Python `py3-none-any` wheel on public PyPI, so no `PIP_EXTRA_INDEX_URL` or RISE wheel index is needed.",
+        "queries": [
+          "Read fork/.github/workflows/ci.yml deploy job and fork/README.md",
+          "Fetch https://pypi.org/pypi/uharfbuzz/json and PyPI JSON for cython, pkgconfig, setuptools, setuptools-scm, wheel, pytest, cibuildwheel, abi3audit",
+          "Fetch https://pypi.riseproject.dev/simple/uharfbuzz/ and https://pypi.riseproject.dev/simple/cython/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.57.0` (uploaded 2026-10-23) has 19 wheels + 1 sdist, `requires_dist: null`, and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/uharfbuzz/json"
+          },
+          {
+            "finding": "`cython 3.3.2` ships `cython-3.3.2-py3-none-any.whl` on public PyPI; `pkgconfig 1.6.0`, `setuptools 84.2.1`, `setuptools-scm 10.3.4`, `wheel 0.48.0`, `pytest 9.2.0`, `cibuildwheel 4.4.0`, and `abi3audit 0.0.27` all ship `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/cython/json"
+          },
+          {
+            "finding": "RISE index publishes 14 downstream `riscv64` wheels including `uharfbuzz-0.57.0-cp311-abi3-manylinux_2_39_riscv64.whl` and `uharfbuzz-0.57.0-cp311-abi3-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/uharfbuzz/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), all tracking issue comments (0 comments), and linked downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#554` (generation 0, revision 0, no prior plans or worker attempts) requests upstreaming `riscv64` support to `harfbuzz/uharfbuzz`. `@luhenry` notes that `uharfbuzz` is a Level-0 candidate whose build and test dependencies are all on public PyPI, requiring no `pypi.riseproject.dev` index. The linked downstream workflow in `riseproject-dev/python-wheels` confirms that `uharfbuzz 0.57.0` builds and passes tests cleanly on both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` with `cibuildwheel`, with no riscv64-specific source patches; the only riscv64-specific workflow adjustment is bypassing upstream's `pipx run abi3audit` append in `repair-wheel-command` because `pipx` is absent from the riscv64 container images.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#554, get_comments)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-uharfbuzz.yml and patches/uharfbuzz/0.57.0)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) requesting riscv64 upstreaming for `harfbuzz/uharfbuzz` (`uharfbuzz`); identifies it as a Level-0 candidate with all build/test dependencies on public PyPI and zero runtime dependencies; 0 follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/554"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `cp311-abi3` wheels for both `manylinux` and `musllinux` `riscv64`, overriding `repair-wheel-command` to `auditwheel repair -w {dest_dir} {wheel}` because `pipx` is absent from the riscv64 container images while cibuildwheel runs `abi3audit` natively.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uharfbuzz.yml"
+          },
+          {
+            "finding": "The only downstream patch in `patches/uharfbuzz/0.57.0/` is a license-packaging patch adding HarfBuzz's Old MIT license to `setup.cfg`; it is architecture-independent and marked as needing a separate maintainer discussion, not a riscv64 fix.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/944f8a70d43468654c660f5e9e29b87fc7f3f515/patches/uharfbuzz/0.57.0/0001-ship-harfbuzz-s-licence-alongside-uharfbuzz-s-own.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the full issue corpus (8 open issues, 77 closed issues) across RISC-V, alternative Linux architectures, and platform wheel requests; read all 8 open issues and full comment threads of `#240`."
+        },
+        "findings": "Zero issues in `harfbuzz/uharfbuzz` mention RISC-V, `riscv64`, `rv64`, `rvv`, `s390x`, `ppc64le`, or `loong64`. The direct Linux architecture precedent is `#240` (`Add pre-built wheels for linux aarch64`), where maintainers were receptive and added native `ubuntu-24.04-arm` wheel builds the same day (`#242`). None of the 8 open issues affect `riscv64` wheel builds (`#306` and `#307` are macOS-specific).",
+        "queries": [
+          "github-authenticated search_issues(harfbuzz/uharfbuzz, 'riscv riscv64 rv64 rvv')",
+          "github-authenticated search_issues(harfbuzz/uharfbuzz, 'riscv OR s390x OR ppc64le OR loong64 OR musllinux')",
+          "github-authenticated search_issues(harfbuzz/uharfbuzz, 'aarch64 arm64 architecture platform wheel linux')",
+          "github-authenticated list_issues(harfbuzz/uharfbuzz, state=OPEN, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "User `@daggaz` requested Linux aarch64 wheels on 2025-05-08; `@khaledhosny` closed it the same day via `#242` adding `ubuntu-24.04-arm` and released `0.50.2` on PyPI two days later.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/issues/240"
+          },
+          {
+            "finding": "`@anthrotype` opened the Apple Silicon arm64 wheel request, resolved via `#100`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/issues/85"
+          },
+          {
+            "finding": "Open issue by `@anthrotype` requesting a CI job to test `USE_SYSTEM_LIBS=1`; currently addressed by open PR `#325`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/issues/203"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed/merged PRs for RISC-V and architecture/CI/wheel changes, and inspected the 50 most recently updated PRs plus detailed diffs/reviews of `#241`, `#242`, `#256`, `#261`, `#264`, `#305`, `#319`, `#324`, `#325`."
+        },
+        "findings": "No prior `riscv64` PRs exist in `harfbuzz/uharfbuzz`. The merged PR history establishes clear precedents: Linux architectures are built on native runners in `build` (`#242`), wheel count and PyPI size are kept small via `cp311-abi3` (`#264`, `#319`) and `-g0` (`#261`), and `deploy` automatically collects all `uharfbuzz-*` wheel artifacts and publishes via PyPI Trusted Publishing (`#256`, `#305`). Adding `riscv64` adds only two ~2 MB wheels (`manylinux` and `musllinux` `cp311-abi3`), avoiding the PyPI project-size pressure maintainers raised in `#256`.",
+        "queries": [
+          "github-authenticated search_pull_requests(harfbuzz/uharfbuzz, 'riscv OR riscv64 OR rv64 OR rvv')",
+          "github-authenticated search_pull_requests(harfbuzz/uharfbuzz, 'aarch64 OR arm64 OR linux OR runner')",
+          "github-authenticated search_pull_requests(harfbuzz/uharfbuzz, 'cibuildwheel OR abi3 OR wheel')",
+          "github-authenticated list_pull_requests(harfbuzz/uharfbuzz, state=all, sort=updated, perPage=50)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@khaledhosny` adding `ubuntu-24.04-arm` to `strategy.matrix.os` in `.github/workflows/ci.yml` (replacing closed PR `#241` by `@HinTak` which hit a ccache failure on aarch64).",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/242"
+          },
+          {
+            "finding": "Merged PR by `@anthrotype` (approved by `@khaledhosny`, reviewed by `@madig`) enabling `Py_LIMITED_API` (`abi3`) so each platform builds one CPython wheel instead of one per Python version, plus `pipx run abi3audit`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/264"
+          },
+          {
+            "finding": "Merged PR by `@anthrotype` adding `-g0` in `setup.py` to shrink Linux wheels from ~15 MB to ~2 MB each after PyPI size limit concerns in `#256`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/261"
+          },
+          {
+            "finding": "Merged PR by `@anthrotype` (approved by `@khaledhosny`) publishing Pyodide wheels to PyPI via `cibuildwheel>=4.0`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/305"
+          },
+          {
+            "finding": "Merged PR by `@anthrotype` bumping `python_requires` and `Py_LIMITED_API` to Python 3.11 (`cp311-abi3`), matching `fonttools`.",
+            "url": "https://github.com/harfbuzz/uharfbuzz/pull/319"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched both the uharfbuzz documentation site (`uharfbuzz.readthedocs.io`) and the parent HarfBuzz manual (`harfbuzz.github.io`) and searched `harfbuzz.github.io` for `uharfbuzz` and `riscv`."
+        },
+        "findings": "`uharfbuzz` has no separate marketing website beyond its GitHub repository and Read the Docs site (`https://uharfbuzz.readthedocs.io/`). Neither `uharfbuzz.readthedocs.io` nor the parent `harfbuzz.github.io` site documents any platform exclusions or architecture policies affecting `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(https://uharfbuzz.readthedocs.io/)",
+          "pi-web-access fetch_content(https://harfbuzz.github.io/)",
+          "pi-web-access web_search('site:harfbuzz.github.io uharfbuzz OR riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Official uharfbuzz docs site renders `README.md` and Sphinx API reference; no riscv64 or platform-matrix content.",
+            "url": "https://uharfbuzz.readthedocs.io/"
+          },
+          {
+            "finding": "Parent HarfBuzz 15.2.0 manual covers the C/C++ library and tools; no uharfbuzz packaging policy or riscv64 constraints.",
+            "url": "https://harfbuzz.github.io/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`harfbuzz/uharfbuzz` is the official Cython binding for the HarfBuzz C++ text shaping, subsetting, and rasterization library, statically compiling the vendored `harfbuzz` git submodule (HarfBuzz 15.2.0 at `main` commit `e08a4a74813d`) into a single Python 3.11+ Limited API (`cp311-abi3`) extension per platform. Release `0.57.0` on PyPI publishes 19 wheels across Linux x86_64/aarch64 (manylinux and musllinux), macOS, Windows, and Pyodide, but zero `riscv64` wheels.\n\nThe repository has no prior `riscv64` issues or pull requests. Its single CI and release workflow (`.github/workflows/ci.yml`) uses a one-native-runner-per-architecture topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-2025`) with `[tool.cibuildwheel.linux] archs = [\"native\"]` in `pyproject.toml`, established when Linux aarch64 wheels were added in `#242` (`7498819`). Every build, test, and CI dependency (`cython>=3.1`, `pkgconfig`, `setuptools>=36.4`, `setuptools_scm>=2.1`, `wheel`, `pytest`, `cibuildwheel`, `abi3audit`) is available as a pure-Python `py3-none-any` wheel on public PyPI, and `uharfbuzz` has no runtime dependencies. Downstream `riseproject-dev/python-wheels` already builds and tests `uharfbuzz` `0.57.0` `cp311-abi3` wheels for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` with zero `riscv64` source patches, overriding only `repair-wheel-command` because `pipx` is absent from the riscv64 manylinux/musllinux container images while `cibuildwheel` already runs `abi3audit` natively.\n\nThe recommended decision is `develop` under `configuration_integration`, scoped to `.github/workflows/ci.yml` and `pyproject.toml`.",
+    "tracking_issue_description_digest": "0a028ace2b36eea9a8f487a794a2dbc8c24a5837772aec67f988528822769de0"
+  },
+  "digests": {
+    "artifact": "sha256:76ccd126607bcbfe26ecb922015cd99ffa6154aaa391bb990916007159b6d214"
+  },
+  "evidence_id": "plan-harfbuzz--uharfbuzz--554-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for harfbuzz/uharfbuzz (decision: develop, admission_class: configuration_integration). PyPI 0.57.0 lacks riscv64 wheels; upstream CI uses native runners per architecture (ubuntu-24.04-arm precedent in #242) with cibuildwheel archs=['native']; all build/test/CI deps are pure-Python wheels on public PyPI; allowed_paths scoped to .github/workflows/ci.yml and pyproject.toml."
+}

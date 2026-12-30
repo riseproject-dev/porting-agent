@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-30T20:06:28.586735+00:00",
+  "contribution_id": "harfbuzz--uharfbuzz/554",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "e08a4a74813d9b737989942b99f2097a887bab93",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "cibuildwheel:",
+          "[ci]",
+          "[cibuildwheel]"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-43d88f1d2c0670201c9220a68b15098b",
+        "path": ".state/evidence/history-43d88f1d2c0670201c9220a68b15098b.json",
+        "sha256": "e6c6b7132dcf036d4be6c04b6894744aef041cec38d50de56fcdaa81dd2eb610"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`uharfbuzz` has zero runtime dependencies and 12 PyPI reverse dependents in the project graph, making it a clean Level-0 upstreaming leaf. The SPARQL queries against `https://packagegraph.github.io/d/pkg/pypi/index/any/uharfbuzz` confirm 0 `core:hasDependency` edges on `0.57.0` (matching PyPI `requires_dist: null` and `setup.py` having no `install_requires`) and 19 published wheels for `0.57.0` (none `riscv64`). The graph does not model PEP 517 `[build-system].requires` or `cibuildwheel` test requirements; comparing with `pyproject.toml`, those are `setuptools>=36.4`, `wheel`, `setuptools_scm>=2.1`, `cython>=3.1`, `pkgconfig`, and `pytest`, all of which ship pure-Python `py3-none-any` wheels on public PyPI. The 12 reverse dependents (`collidoscope`, `fontbakery`, `fonttools`, `fpdf2`, `gflanguages`, `khatt`, `ocrmypdf`, `pictex`, `pygfx`, `pyhanko`, `reportlab`, `vharfbuzz`) will benefit directly from official `riscv64` wheels on PyPI. Note: the graph records `core:homepage` as `https://github.com/trufont/uharfbuzz` (from `setup.py`), which redirects to `https://github.com/harfbuzz/uharfbuzz`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/ci.yml` defines the `build` matrix where `ubuntu-24.04-riscv` will be added next to `ubuntu-24.04-arm` (and verifies `pip`/`cibuildwheel` setup on the runner). `pyproject.toml` holds `[tool.cibuildwheel]` (`archs = [\"native\"]` already selects `riscv64`, while `repair-wheel-command` uses `pipx run abi3audit`, which may need a scoped `riscv64` override if `pipx` is absent in the riscv64 containers).",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Tests run inside `cibuildwheel` during the `build` job via `test-requires = \"pytest\"` and `test-command = \"pytest {project}/tests\"` in `pyproject.toml`. `tests/test_uharfbuzz.py` and `tests/test_raster.py` contain only `win32`/`darwin` platform skips and no architecture-specific code.",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `deploy` job in `.github/workflows/ci.yml` depends on `[build, build-pyodide]`, downloads all artifacts, moves `wheelhouse/uharfbuzz*/*.whl` into `dist/`, and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Using `name: uharfbuzz-${{ matrix.os }}` (`uharfbuzz-ubuntu-24.04-riscv`) automatically feeds `riscv64` wheels into `deploy`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` configures `cibuildwheel` wheel selection, repair, and testing. `setup.py` and `setup.cfg` have no architecture-specific logic (`-std=c++11 -g0` and `Py_LIMITED_API=0x030B0000` apply cleanly on `linux/riscv64`).",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Neither `README.md` nor `docs/source/index.rst` lists supported architectures or wheel matrices, and prior platform PRs (`#242`, `#305`) did not modify documentation.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/uharfbuzz/` contains portable Cython/C++ bindings with zero architecture-specific `#if` or assembly, and the vendored HarfBuzz 15.2.0 submodule compiles and passes tests unmodified on `linux/riscv64` (confirmed by `riseproject-dev/python-wheels` and Debian/Ubuntu `python3-uharfbuzz`).",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-harfbuzz--uharfbuzz--554-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-harfbuzz--uharfbuzz--554-r0.json",
+            "sha256": "7767fb5a39ef3c009a3c76fc67f3e15320fac26d01393f2f00214fb8dc1383e1"
+          },
+          "summary": "Planned riscv64 wheel support for harfbuzz/uharfbuzz (decision: develop, admission_class: configuration_integration). PyPI 0.57.0 lacks riscv64 wheels; upstream CI uses native runners per architecture (ubuntu-24.04-arm precedent in #242) with cibuildwheel archs=['native']; all build/test/CI deps are pure-Python wheels on public PyPI; allowed_paths scoped to .github/workflows/ci.yml and pyproject.toml."
+        }
+      ],
+      "requested_at": "2026-12-30T20:06:28.586735+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/harfbuzz/uharfbuzz\n\n### Packages\n\nuharfbuzz\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uharfbuzz.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/uharfbuzz\n- version analysed: 0.57.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cython>=3.1`, `pkgconfig`, `setuptools>=36.4`, `setuptools_scm>=2.1`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n- Ubuntu 26.04 riscv64 package: `python3-uharfbuzz`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "0a028ace2b36eea9a8f487a794a2dbc8c24a5837772aec67f988528822769de0",
+        "id": 6704963169,
+        "number": 554,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/554"
+      }
+    },
+    "contribution_id": "harfbuzz--uharfbuzz/554",
+    "dedupe_key": "harfbuzz--uharfbuzz/554@g0.r1:development_patch",
+    "distributions": [
+      "uharfbuzz"
+    ],
+    "expected_head": "e08a4a74813d9b737989942b99f2097a887bab93",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/harfbuzz--uharfbuzz",
+    "fork_name": "harfbuzz--uharfbuzz",
+    "fork_repository_id": 1518565444,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-harfbuzz--uharfbuzz--554-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 554,
+    "upstream": "harfbuzz/uharfbuzz",
+    "upstream_facing": false,
+    "upstream_repository_id": 124788291
+  },
+  "digests": {
+    "task_id": "43d88f1d2c0670201c9220a68b15098bd5e14f766331c347822f9f53ee8edbd3"
+  },
+  "evidence_id": "task-43d88f1d2c0670201c9220a68b15098b",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task harfbuzz--uharfbuzz/554@g0.r1:development_patch"
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-30T20:06:28.586735+00:00",
+  "cause": {
+    "id": "52826000095",
+    "type": "result"
+  },
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "details": {
+    "branch_head": "eed84250fdc57c715c05d39c250fad02d55cb443",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "eed84250fdc57c715c05d39c250fad02d55cb443",
+    "previous_head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "report_evidence_id": "report-googleapis--google-cloud-python--11-r5-52826000095",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52828141694
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
