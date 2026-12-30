@@ -621,7 +621,7 @@ class TestWorkerRunBound(unittest.TestCase):
     def test_the_mcp_gateway_session_default_outlasts_the_agent_job(self):
         # gh-aw renders `engine.mcp.session-timeout` as a `sessionTimeout` key
         # the gateway's schema rejects, so the worker states none and relies
-        # on the gateway's default (6h in gh-aw-mcpg v0.5.6).
+        # on the gateway's default (6h in gh-aw-mcpg v0.6.0).
         self.assertNotIn("mcp", source("worker")["engine"])
         job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
         self.assertGreater(6 * 60, job)
@@ -629,7 +629,7 @@ class TestWorkerRunBound(unittest.TestCase):
     def test_every_lock_renders_only_gateway_config_keys_the_schema_allows(self):
         raw = (ROOT / "tests/fixtures/mcp-gateway-config.schema.json").read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
-                         "448918b857f27064f884639beb929abfd4bac0dac44ed5fd602c5bcb4e64c7c4")
+                         "b45483b96cdbc1f75435a4174348eb9b012c529989f52c066e5e90ad2f3834d4")
         validator = jsonschema.Draft202012Validator(json.loads(raw))
         locks = sorted(WORKFLOWS.glob("*.lock.yml"))
         self.assertTrue(locks)

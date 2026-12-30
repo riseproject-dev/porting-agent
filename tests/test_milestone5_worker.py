@@ -241,8 +241,8 @@ class TestWorkerContract(unittest.TestCase):
         self.assertIn("Stop the isolated build daemon", [s["name"] for s in worker["post-steps"]])
         # The pinned gh act install is best effort: it never fails the run.
         act = steps[names.index("Install pinned gh-act when available")]["run"]
-        self.assertIn("gh release download v0.2.98", act)
-        self.assertIn("34849b32013cb8ac63a1e74015e63602a3374ba3b43df952525739ad15abed7f", act)
+        self.assertIn("gh release download v0.2.99", act)
+        self.assertIn("f6ba47f4ec80aa616fccbb7067733ae49c0f710987d2603ab95bd8a0afe0f27d", act)
         self.assertNotIn("unset", act)
         self.assertIn("gh act --version", act)
         self.assertIn("gh-act-status", act)

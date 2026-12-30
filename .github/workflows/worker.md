@@ -34,7 +34,7 @@ permissions:
   id-token: write
 engine:
   id: pi
-  version: "1.9.1"
+  version: "1.12.0"
   # The managed Gemini proxy forwards to Vertex AI: Pi sends `/models/...`
   # paths, which the proxy appends to this publisher path. Vertex accepts the
   # `cloud-platform` token the proxy mints; the Gemini API does not.
@@ -59,7 +59,7 @@ engine:
     service-account: rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com
     project: rise-porting-agent
   extensions:
-    - npm:pi-subagents@0.90.0
+    - npm:pi-subagents@0.91.0
   # Research children use gateway tools; reviewers remain read-only.
   config: '{"settings":{"subagents":{"agentOverrides":{"researcher":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated"]},"evidence-auditor":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated"]},"reviewer":{"tools":["read","grep","find","ls"]},"worker":{"tools":["read","grep","find","ls","bash","edit","write"]}}}}}'
 model: google/gemini-4-neon
@@ -100,15 +100,15 @@ mcp-servers:
     # Docker Hub's node image, by digest, through Google's pull-through
     # mirror: Docker Hub limits anonymous pulls per address, and runners that
     # share one hit it (HTTP 429 at auth.docker.io).
-    container: "mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f"
+    container: "mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33"
     entrypoint: npx
-    entrypointArgs: ["-y", "pi-web-access@0.48.0"]
+    entrypointArgs: ["-y", "pi-web-access@0.49.0"]
     allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
     required: true
   github-authenticated:
     # Read-only, job-token authenticated history research without the pinned
     # gateway's incompatible cross-server source-integrity labels.
-    container: "ghcr.io/github/github-mcp-server:v2.1.0"
+    container: "ghcr.io/github/github-mcp-server:v2.4.2"
     env:
       GITHUB_PERSONAL_ACCESS_TOKEN: "${{ github.token }}"
       GITHUB_READ_ONLY: "1"
@@ -167,12 +167,12 @@ pre-agent-steps:
         mkdir -p "$extension" "$download" || return 1
         fetched=false
         for attempt in 1 2 3; do
-          if gh release download v0.2.98 --repo nektos/gh-act --pattern linux-amd64 \
+          if gh release download v0.2.99 --repo nektos/gh-act --pattern linux-amd64 \
               --dir "$download" --clobber; then fetched=true; break; fi
           sleep $((attempt * 10))
         done
         [ "$fetched" = true ] || return 1
-        echo '34849b32013cb8ac63a1e74015e63602a3374ba3b43df952525739ad15abed7f  '"$download"'/linux-amd64' \
+        echo 'f6ba47f4ec80aa616fccbb7067733ae49c0f710987d2603ab95bd8a0afe0f27d  '"$download"'/linux-amd64' \
           | sha256sum -c - || return 1
         install -m 0755 "$download/linux-amd64" "$extension/gh-act" || return 1
         gh act --version
@@ -197,7 +197,7 @@ pre-agent-steps:
       JSON
   # Pi's grep and find tools, which the reviewers use, run rg and fd, which it
   # looks for in $PI_CODING_AGENT_DIR/bin and then on PATH under the names rg,
-  # and fd or fdfind (Pi 1.9.1, dist/utils/tools-manager.js); with PI_OFFLINE,
+  # and fd or fdfind (Pi 1.12.0, dist/utils/tools-manager.js); with PI_OFFLINE,
   # which gh-aw sets, it never downloads them. They are the upstream static
   # release binaries, each archive checked against a pinned SHA-256, so the step
   # does not depend on the runner image's package archive or on its release.
@@ -211,10 +211,10 @@ pre-agent-steps:
         tar -xzf "$work/$3.tar.gz" -C "$work"
         sudo install -m 0755 "$work/$3/$4" "/usr/local/bin/$4"
       }
-      fetch https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz \
-        4cf9f2741e6c465ffdb7c26f38056a59e2a2544b51f7cc128ef28337eeae4d8e ripgrep-14.1.1-x86_64-unknown-linux-musl rg
-      fetch https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-x86_64-unknown-linux-musl.tar.gz \
-        d9bfa25ec28624545c222992e1b00673b7c9ca5eb15393c40369f10b28f9c932 fd-v10.2.0-x86_64-unknown-linux-musl fd
+      fetch https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz \
+        54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0 ripgrep-16.0.0-x86_64-unknown-linux-musl rg
+      fetch https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz \
+        7e2d07fa2b8807642aaec67b7e2972a9fbe4db26fcb340a7372392db42b26694 fd-v10.5.2-x86_64-unknown-linux-musl fd
       rm -rf "$work"
       rg --version
       fd --version
@@ -384,7 +384,7 @@ jobs:
         with:
           persist-credentials: false
           path: control
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false
       - name: Download the agent log
@@ -522,7 +522,7 @@ jobs:
         if: steps.result.outputs.push == 'true'
         # `contents: write` only; `workflows: write` only when the pushed
         # commits create, change or delete a workflow file.
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
@@ -583,7 +583,7 @@ jobs:
         if: steps.check.outputs.respond == 'true' || steps.result.outputs.answer == 'true'
         # Best effort: a token that cannot be minted never fails the push.
         continue-on-error: true
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
@@ -616,7 +616,7 @@ jobs:
       - name: Mint a CI rerun token for exactly this verified fork
         id: rerun-token
         if: steps.result.outputs.rerun == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
@@ -636,7 +636,7 @@ jobs:
             --record ../in/record.json --task ../in/task.json --out ../in/outcome.json || rc=$?
           jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
           exit $(( rc == 1 || rc == 3 ? 0 : rc ))
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: porting-publication
@@ -663,7 +663,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         id: control-token
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
@@ -994,6 +994,9 @@ one writer touches the `./fork` worktree at a time: you, or one `worker` child
 while you wait. Launch every child in the foreground (`async: false`), parallel
 reviewers in one call with `tasks`. Never start a background run or a workflow
 script: it would run without this run's provider and credential protection.
+Never continue a finished child with `subagent_resume`, although the reply of a
+launch suggests it: it runs in the background, and a resumed reviewer is not a
+fresh one. Every review and every fix pass is a new `subagent` call.
 
 **A round.** Before each round write the series for the reviewers,
 `mkdir -p /tmp/gh-aw/agent/review-loop && git -C fork format-patch --stdout

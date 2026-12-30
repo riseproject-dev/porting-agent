@@ -27,7 +27,7 @@ checkout=$(realpath "$checkout")
 # Docker Hub's official image through Google's pull-through mirror: Docker
 # Hub limits anonymous pulls per address, and runners that share one hit it
 # (HTTP 429 at auth.docker.io). The digest pins the same content either way.
-daemon_image=mirror.gcr.io/library/docker:29.10.2-dind-rootless@sha256:050be9f76fef6484506bdafa3ff56fe4632d37dbc0c6ae961cf85be06a89da1a
+daemon_image=mirror.gcr.io/library/docker:29.10.2-dind-rootless@sha256:e56c5ebc87cf108b571f65b11955793eeeda593c7ef40565e368a222c28f9ad9
 reproduction=ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
 name=porting-buildd
 park=porting-buildd-park

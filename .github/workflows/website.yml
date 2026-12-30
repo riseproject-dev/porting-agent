@@ -70,12 +70,12 @@ jobs:
           # are fetched only when a command reads them.
           fetch-depth: 0
           filter: blob:none
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
       - name: Generate status from committed lifecycle state
         run: uv run --locked python scripts/generate_doc.py --output docs/status/index.md
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
           source: ./docs
@@ -163,7 +163,7 @@ jobs:
             fi
           done < "$PREVIEW_ROOT/heads.txt"
           echo "previews=$built" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         id: pages-upload
         with:
           path: ./_site
@@ -192,7 +192,7 @@ jobs:
       - name: Deploy to GitHub Pages (attempt 1 of 4)
         id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Back off and recheck the Pages artifact before attempt 2
         id: pages-artifact-2
         if: steps.deployment.outcome == 'failure'
@@ -213,7 +213,7 @@ jobs:
         id: deployment-2
         if: steps.deployment.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Back off and recheck the Pages artifact before attempt 3
         id: pages-artifact-3
         if: steps.deployment-2.outcome == 'failure'
@@ -234,7 +234,7 @@ jobs:
         id: deployment-3
         if: steps.deployment-2.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Back off and recheck the Pages artifact before attempt 4
         id: pages-artifact-4
         if: steps.deployment-3.outcome == 'failure'
@@ -255,7 +255,7 @@ jobs:
         id: deployment-4
         if: steps.deployment-3.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Fail after every deployment attempt failed
         if: steps.deployment-4.outcome == 'failure'
         run: |

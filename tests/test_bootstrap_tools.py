@@ -114,8 +114,8 @@ class TestDependencySynchronization(unittest.TestCase):
             workflow.parent.mkdir(parents=True)
             workflow.write_text(
                 "engine:\n  id: pi\n  version: 0.57.2\n"
-                "  extensions:\n    - npm:pi-subagents@0.90.0\n"
-                'mcp-servers:\n  pi-web-access:\n    args: ["-y", "pi-web-access@0.48.0"]\n')
+                "  extensions:\n    - npm:pi-subagents@0.91.0\n"
+                'mcp-servers:\n  pi-web-access:\n    args: ["-y", "pi-web-access@0.49.0"]\n')
             self.assertIn(
                 "worker: authored workflow and generated lock must move together",
                 sync.synchronize(root),
@@ -152,7 +152,7 @@ class TestDependencySynchronization(unittest.TestCase):
             shutil.copy(ROOT / "scripts/install_gh_aw.sh", root / "scripts/install_gh_aw.sh")
             package = root / "scripts/dependencies/package.json"
             data = json.loads(package.read_text())
-            data["dependencies"]["pi-web-access"] = "0.48.1-beta.1"
+            data["dependencies"]["pi-web-access"] = "0.49.1-beta.1"
             package.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
                 sync.synchronize(root)

@@ -11,11 +11,11 @@ comma-separated ``"tools"`` string of an agent file was refused, and every
 reviewer launch returned the settings error).
 
 ``validate_override`` mirrors, rule for rule, ``parseBuiltinOverrideEntry`` of
-pi-subagents 0.90.0 (``src/agents/agents.js`` of the package, which is
-``bundle/chunk-F4NSLXB2.js`` lines 4900 to 5076 in the published bundle:
+pi-subagents 0.91.0 (``src/agents/agents.js`` of the package, which is
+``bundle/chunk-DSAIDTY3.js`` lines 4365 to 4540 in the published bundle:
 ``parseOverrideStringArrayOrFalse``, ``parseToolsOverride``,
 ``validateOptionalMachine``, ``parseBuiltinOverrideEntry``, with the field list
-``BUILTIN_OVERRIDE_FIELDS`` at line 4312 and ``THINKING_LEVELS`` at line 801).
+``BUILTIN_OVERRIDE_FIELDS`` at line 3745 and ``THINKING_LEVELS`` at line 804).
 The package is not vendored and the tests run offline, so its code is not run;
 a bump of the pin in ``scripts/dependencies/package.json`` means rereading
 those functions."""
@@ -29,10 +29,10 @@ import yaml
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
-PINNED = "pi-subagents@0.90.0"
+PINNED = "pi-subagents@0.91.0"
 
 FIELDS = {
-    "description", "advertise", "machine", "output", "outputMode", "defaultReads", "model",
+    "description", "machine", "output", "outputMode", "defaultReads", "model",
     "defaultProvider", "fast", "thinking", "systemPromptMode", "inheritProjectContext",
     "inheritGlobalContext", "inheritSkills", "defaultContext", "acceptanceRole", "disabled",
     "systemPrompt", "skills", "tools", "excludeTools", "allowNestedSubagents", "allowedAgents",
@@ -66,7 +66,7 @@ def validate_override(name: str, value) -> None:
     """Raise ``Invalid`` where ``parseBuiltinOverrideEntry`` throws."""
     if not isinstance(value, dict):
         raise Invalid(f"override {name!r} must be an object")
-    for removed in ("fallbackModels", "launcher"):
+    for removed in ("fallbackModels", "launcher", "advertise"):
         if removed in value:
             raise Invalid(f"override {name!r} sets {removed!r}, which is not supported")
     for key in value:
@@ -74,7 +74,6 @@ def validate_override(name: str, value) -> None:
             raise Invalid(f"override {name!r} has unknown field {key!r}")
     checks = {
         "description": _non_empty_string,
-        "advertise": _is_bool,
         "output": lambda v: _non_empty_string(v) or v is False,
         "outputMode": lambda v: v in ("inline", "file-only"),
         "model": lambda v: isinstance(v, str) or v is False,
@@ -148,7 +147,7 @@ class TestMirror(unittest.TestCase):
     def test_what_the_package_refuses(self):
         for value in ({"tools": "read"}, {"tools": ["read", 1]}, {"tools": True},
                       {"tool": ["read"]}, {"thinking": "extreme"}, {"disabled": "yes"},
-                      {"skills": "a, b"}, {"launcher": "x"}, ["read"]):
+                      {"skills": "a, b"}, {"launcher": "x"}, {"advertise": True}, ["read"]):
             with self.subTest(value=value), self.assertRaises(Invalid):
                 validate_override("reviewer", value)
 

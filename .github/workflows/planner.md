@@ -34,7 +34,7 @@ permissions:
   id-token: write
 engine:
   id: pi
-  version: "1.9.1"
+  version: "1.12.0"
   # The managed Gemini proxy forwards to Vertex AI: Pi sends `/models/...`
   # paths, which the proxy appends to this publisher path. Vertex accepts the
   # `cloud-platform` token the proxy mints; the Gemini API does not.
@@ -54,7 +54,7 @@ engine:
     service-account: rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com
     project: rise-porting-agent
   extensions:
-    - npm:pi-subagents@0.90.0
+    - npm:pi-subagents@0.91.0
   # Research children use gateway tools, not an in-process web extension.
   config: '{"settings":{"subagents":{"agentOverrides":{"researcher":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated","mcp:project-graph"]},"evidence-auditor":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated","mcp:project-graph"]}}}}}'
 model: google/gemini-4-neon
@@ -95,14 +95,14 @@ mcp-servers:
     # Docker Hub's node image, by digest, through Google's pull-through
     # mirror: Docker Hub limits anonymous pulls per address, and runners that
     # share one hit it (HTTP 429 at auth.docker.io).
-    container: "mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f"
+    container: "mirror.gcr.io/library/node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33"
     entrypoint: npx
-    entrypointArgs: ["-y", "pi-web-access@0.48.0"]
+    entrypointArgs: ["-y", "pi-web-access@0.49.0"]
     allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
     required: true
   github-authenticated:
     # Custom read-only server. Authentication uses this job's scoped token.
-    container: "ghcr.io/github/github-mcp-server:v2.1.0"
+    container: "ghcr.io/github/github-mcp-server:v2.4.2"
     env:
       GITHUB_PERSONAL_ACCESS_TOKEN: "${{ github.token }}"
       GITHUB_READ_ONLY: "1"
@@ -161,7 +161,7 @@ pre-agent-steps:
     uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
     with:
       platforms: riscv64
-  - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+  - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
     with:
       enable-cache: false
   - name: Resolve the task and fetch the pinned history
@@ -258,7 +258,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: control
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false
       - name: Download planning staging for the completeness gate
@@ -312,7 +312,7 @@ jobs:
         with:
           persist-credentials: false
           path: control
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false
       - name: Resolve this run's Result and download exactly its artifact
@@ -340,7 +340,7 @@ jobs:
             jq -n '{status:"planning", failure_class:null, reason:null, stage:"result"}' > ../in/outcome.json
           fi
           jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: porting-publication
@@ -371,14 +371,14 @@ jobs:
         with:
           persist-credentials: false
           path: control
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: porting-publication
           path: publication
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         id: comment-token
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
@@ -403,7 +403,7 @@ jobs:
               --plan "$(input plan.json)" --proposal "$(input proposal.json)" \
               --task "$(input task.json)" --result "$(input result.json)" \
               --out ../notification/outcome.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: porting-notification
@@ -418,7 +418,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         id: control-token
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}

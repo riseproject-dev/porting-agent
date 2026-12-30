@@ -334,9 +334,7 @@ def _usable_row(response, now: datetime) -> bool:
 def _last_asked(response) -> datetime:
     """When the server last answered for a stored response, in full or with
     a 304. Every response expires as it is stored (``expire_after=0``) and a
-    304 stores it again, so this is its expiry; its creation date is the
-    day of its last full answer, which a response that never changes keeps
-    for ever."""
+    304 stores it again, so this is its expiry."""
     return response.expires
 
 
