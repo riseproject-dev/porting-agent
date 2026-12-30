@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-30T18:32:21.266655+00:00",
+  "cause": {
+    "id": "review-1507561135-1-5101684026",
+    "type": "observation"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "evidence_id": "review-1507561135-1-5101684026",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 5
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52813613618
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 6
+  }
+}

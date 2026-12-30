@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-30T18:32:21.266655+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "from_state": "handoff.preparing",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "52805291673",
+      "step": "Start MCP Gateway",
+      "version": "8cac5ccdaca7064e84220cf19650b19e1b29687041684d75715fdcf6aacecace"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "handoff.preparing",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "opennmt--ctranslate2/705@g0.r10:submission_rewrite",
+    "worker_run": "52805291673"
+  },
+  "from": {
+    "revision": 10
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52813613618
+  },
+  "schema_version": 1,
+  "sequence": 41,
+  "to": {
+    "revision": 11
+  }
+}

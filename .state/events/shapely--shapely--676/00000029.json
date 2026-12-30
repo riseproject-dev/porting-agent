@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-30T18:32:21.266655+00:00",
+  "cause": {
+    "id": "comment-8230747553",
+    "type": "command"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "parked.idle",
+    "verb": "park_contribution"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "parked_reason": null,
+    "phase": "upstream_review"
+  },
+  "kind": "park_contribution",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52813613618
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "parked by command, no reason given",
+    "phase": "parked"
+  }
+}
