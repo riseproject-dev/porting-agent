@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-30T00:30:03.656592+00:00",
+  "cause": {
+    "id": "reminder-10",
+    "type": "tick"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "bound_to": {
+      "head": "a95cfb751ee73d74653da36fae97200d38c6d67b",
+      "revision": 10
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-27T00:02:50.779758+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52646113043
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {}
+}
