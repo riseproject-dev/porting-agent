@@ -14,7 +14,7 @@ Planner and Worker run Pi in the AWF sandbox. Trusted jobs validate their untrus
 
 | Agent | Network and tools | Credentials |
 |:--|:--|:--|
-| Planner | Restricted direct egress; research and read-only GitHub MCP. | No provider key; workload-identity provider access and read-only GitHub MCP token. |
+| Planner | Restricted direct egress; research, read-only GitHub MCP and the RISE RISC-V Runners MCP. | No provider key; workload-identity provider access, read-only GitHub MCP token and a RISE RISC-V Runners token held by the MCP gateway. |
 | Worker | Same boundary, plus isolated Docker build daemon. | No destination credential. |
 | Review children | Foreground sessions with read-only review tools. | Parent gateway model only. |
 
@@ -23,6 +23,12 @@ The sandbox permits only configured package ecosystems and infrastructure. MCP r
 ## Provider credentials
 
 Agents have no model-provider key. AWF exchanges the job's GitHub OIDC identity through the restricted Google workload-identity provider for a short-lived Vertex AI token. The agent container cannot access the OIDC request token or Google token. Provider conditions restrict the repository and the Planner and Worker workflows on `main`; tests guard this configuration and forbid Gemini secrets.
+
+## RISE RISC-V Runners
+
+The Planner and the Worker reach the [RISE RISC-V Runners](https://riscv-runners.riseproject.dev/docs/mcp) MCP server, which allocates short-lived riscv64 machines on physical boards. The MCP gateway requests the OIDC token of the run, with the server's URL as audience, and sends it with each call. The service accepts it because its GitHub App is installed on this repository. The agent container receives neither that token nor the means to request one. No secret is stored for it.
+
+The machines are reached over SSH through the service's jumpbox. The sandbox allows only HTTP and HTTPS egress, so an agent can allocate and release a machine but cannot yet open a session on it.
 
 ## The build daemon
 

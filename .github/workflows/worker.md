@@ -86,6 +86,16 @@ tools:
     - "*"
   edit:
 mcp-servers:
+  rise-riscv-runner:
+    # Short-lived riscv64 machines on physical boards, reached over SSH. The
+    # service accepts the OIDC token of a run whose repository has its GitHub
+    # App installed: the gateway requests it, and no secret is stored here.
+    url: "https://riseriscvrunnerappqdvknz9s-mcp.functions.fnc.fr-par.scw.cloud/mcp"
+    auth:
+      type: github-oidc
+      audience: "https://riseriscvrunnerappqdvknz9s-mcp.functions.fnc.fr-par.scw.cloud/mcp"
+    allowed: ["list_configs", "allocate", "status", "keepalive", "release", "list_machines"]
+    required: true
   pi-web-access:
     # Docker Hub's node image, by digest, through Google's pull-through
     # mirror: Docker Hub limits anonymous pulls per address, and runners that

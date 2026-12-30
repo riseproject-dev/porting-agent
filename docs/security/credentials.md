@@ -17,7 +17,7 @@ No workflow can write an upstream repository, and no model receives a destinatio
 | Control, `riseproject-dev` | State publication, issue and project projection, commands, comments, and workflow dispatches in this repository. |
 | Destination, `riseproject-upstreaming` | Creates and writes contribution forks, their PRs, branches, and CI. |
 
-Private keys are selected organization secrets and identifiers are organization variables. Agents use OIDC-mediated Vertex AI access rather than a model secret. Repository secrets and `GH_AW_*` secrets are forbidden; the [repository audit]({{ '/operations/setup/' | relative_url }}) checks this boundary.
+Private keys are selected organization secrets and identifiers are organization variables. Agents use OIDC-mediated Vertex AI access rather than a model secret, and the OIDC identity of the run for RISE RISC-V Runners rather than a stored token. Repository secrets and `GH_AW_*` secrets are forbidden; the [repository audit]({{ '/operations/setup/' | relative_url }}) checks this boundary.
 
 ## Token rules
 
