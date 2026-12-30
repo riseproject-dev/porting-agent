@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,9 +61,10 @@
     "revision": 10
   },
   "handoff_request": {
-    "command_id": "observation-ci-1507559998-52009545981-1",
-    "head": "a95cfb751ee73d74653da36fae97200d38c6d67b",
-    "revision": 10
+    "command_id": "package-comment-8232691375",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/705#issuecomment-8232691375",
+    "head": "b1879e4ebd5c92dc62215f588747dfec10eb987a",
+    "revision": 11
   },
   "last_ci_evidence_id": "ci-1507559998-52009545981-1",
   "merge": null,
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-30T19:43:48.140984+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-opennmt--ctranslate2--705-r0",
   "prerequisite_ids": [],
@@ -145,7 +152,7 @@
     "number": 705,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
   },
-  "updated_at": "2026-12-30T19:34:05.821404+00:00",
+  "updated_at": "2026-12-30T19:43:48.140984+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
