@@ -101,7 +101,7 @@ A verified plan admits development, parks, or closes a contribution. A rejected 
 A tick has three steps (`tick._run`):
 
 1. Load the policy and the committed state.
-2. Tick every tracking issue: the issues that carry the `upstreaming-request` label, and the issues that track a contribution. A thread pool runs `tick.tick_issue` for each, twelve at a time.
+2. Tick every tracking issue: the issues that carry the `upstreaming-request` label, and the issues that track a contribution. A thread pool runs `tick.tick_issue` for each, sixteen at a time.
 3. Commit the files of `.state/` that changed, and push them. This step knows nothing of the issues.
 
 ## One tracking issue at a time

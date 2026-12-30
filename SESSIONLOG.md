@@ -493,3 +493,5 @@ One bullet per commit, oldest first: what changed and how.
 - `.state/github/` is gone: what a tick reads of GitHub is kept in memory for the tick (`collect.ReadOnce`), and the id of the project item of a tracking issue is recorded in its contribution (`tracking_issue.project_item_id`), by which its project status is read.
 - Provisioning no longer refuses a fork with more than 100 workflows: the two checks are removed, and every read of a fork's Actions inventory (`provisioning.actions_workflows`) follows all its pages, so a workflow past the first page is scanned, disabled or enabled like the others, with tests.
 - What a step of the tick writes to stdout, stderr and the `--log` file is kept and written in one block when the step ends (`pipeline/output_sync.py`, used by `collect.step`), so the output of issues ticked in parallel no longer mixes.
+
+- A tick handles 16 tracking issues at once instead of 12 (`tick.ISSUE_THREADS`).
