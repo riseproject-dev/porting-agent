@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-30T23:32:02.736848+00:00",
+  "cause": {
+    "id": "ci-1506166533-52830191379-1",
+    "type": "observation"
+  },
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "eed84250fdc57c715c05d39c250fad02d55cb443",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52862525403
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-30T23:32:02.736848+00:00",
+  "cause": {
+    "id": "52860911659",
+    "type": "result"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: SSH from the worker sandbox to the `rise-riscv-runner` jumpbox on port 2022 fails with `Network is unreachable`, so this run cannot tune or benchmark kernels on `iscas/spacemit-k1` as required by hard requirements #3 and #4 of riseproject-dev/porting-agent#717. How should we proceed?\n\nMachine check results:\n- `list_configs`: `iscas/spacemit-k1` (32/32 free), `scaleway/scaleway-em-rv1` (0/55 free).\n- `list_machines`: `[]`.\n- `allocate` (`iscas/spacemit-k1`): succeeded (`riscv-runner-mcp-8qgzd35qs`, `status: ready`).\n- `ssh -F /tmp/gh-aw/agent/ssh/config riscv-runner-mcp-8qgzd35qs 'hostname; uname -m; nproc'`: exit 255 (`ssh: connect to host 347b1616-6284-463c-a350-d4525a71a792.pub.instances.scw.cloud port 2022: Network is unreachable`).\n- `release`: succeeded.\n- The local `linux/riscv64` Docker container (`ubuntu-24.04-riscv`, `g++-14`) works for correctness checks.\n\nHard requirements #3 and #4 of riseproject-dev/porting-agent#717 (part of pytorch/pytorch#180975) forbid delivering any kernel without `iscas/spacemit-k1` measurements, and even the minimum cut scope (item 0 with 1a) includes a new FP16 GEMM/GEMV kernel.\n\nOptions:\n1. Enable outbound SSH (TCP port 2022) from the worker sandbox to the `rise-riscv-runner` jumpbox, then resume this task to implement, tune, and benchmark the full series on `iscas/spacemit-k1`.\n2. Narrow this first patch to non-kernel prerequisites that do not require K1 tuning: Item 0 (runtime `RVV`/`Zvfh` `DispatchStub` and CMake infrastructure) and Item 2a/2b (fixing pytorch/pytorch#211712 in `DepthwiseConvKernel.cpp` and making `use_cpu_depthwise3x3_winograd` runtime-dispatched), validated under QEMU, deferring new kernels until K1 SSH works.\n\nRecommendation: Option 1, so we can satisfy hard requirements #3 and #4 and deliver K1-measured kernels; choose Option 2 if fixing sandbox SSH egress will take time and you want Item 0 and pytorch/pytorch#211712 landed first.",
+    "question_evidence_id": "question-pytorch--pytorch--717-r3-52860911659",
+    "reason": "QUESTION FOR A HUMAN: SSH from the worker sandbox to the `rise-riscv-runner` jumpbox on port 2022 fails with `Network is unreachable`, so this run cannot tune or benchmark kernels on `iscas/spacemit-k1` as required by hard requirements #3 and #4 of riseproject-dev/porting-agent#717. How should we proceed?\n\nMachine check results:\n- `list_configs`: `iscas/spacemit-k1` (32/32 free), `scaleway/scaleway-em-rv1` (0/55 free).\n- `list_machines`: `[]`.\n- `allocate` (`iscas/spacemit-k1`): succeeded (`risc",
+    "report_evidence_id": "report-pytorch--pytorch--717-r3-52860911659",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52862525403
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
