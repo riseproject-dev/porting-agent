@@ -3,12 +3,12 @@
 """Project durable command results to idempotent terminal reactions."""
 from __future__ import annotations
 
-import json
 import time
 from pathlib import Path
 
+from pipeline import collect
 from pipeline.common import CONTROL_REPO
-from pipeline.status_ledger import Api, LedgerError
+from pipeline.status_ledger import Api, LedgerError, command_receipts
 
 
 def _retry(call, attempts: int = 4):
@@ -23,14 +23,16 @@ def _retry(call, attempts: int = 4):
             delay *= 2
 
 
-def publish(root: Path, token: str) -> list[dict]:
-    api = Api(token)
+def publish(root: Path, token: str, *, issue: int | None = None,
+            reader: collect.Api | None = None) -> list[dict]:
+    """React to every answered command, or to those of the tracking issue
+    ``issue``. ``reader`` answers the reads (``status_ledger.Api``)."""
+    api = Api(token, reader)
     results = []
-    paths = sorted((root / ".state/commands").glob("*.json"))[-512:]
+    receipts = command_receipts(root, issue)
     terminal = {"accepted": "+1", "rejected": "-1"}
     bot = "riseproject-dev[bot]"
-    for path in paths:
-        receipt = json.loads(path.read_text())
+    for receipt in receipts:
         target = terminal.get(receipt.get("result"))
         if target is None:
             continue

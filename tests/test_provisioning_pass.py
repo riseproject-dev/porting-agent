@@ -16,7 +16,7 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from pipeline import app_token, effects, provisioning, status_ledger, tokens
+from pipeline import app_token, provisioning, tokens
 from pipeline import tick as tick_module
 from pipeline.common import CONTROL_REPO, FORK_ORG
 from tests import helpers
@@ -37,7 +37,7 @@ class Pass:
     """One pass over ``records`` against ``api``, with the mints it asked for
     and the token each write API was built with."""
 
-    def __init__(self, api, *records, policy_=OPEN, mint=None):
+    def __init__(self, api, *records, policy_=OPEN, mint=None, others=()):
         self.mints, self.tokens = [], []
 
         def default_mint(permissions, repositories):
@@ -51,7 +51,7 @@ class Pass:
         with mock.patch.object(provisioning, "WriteApi", writer), \
                 mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "77"}):
             self.outcomes = provisioning.run(api, records, policy_, mint or default_mint,
-                                             sleep=lambda _s: None)
+                                             sleep=lambda _s: None, others=others)
         # The outcome of the one request of a pass over one request.
         self.outcome = next(iter(self.outcomes.values()), None)
 
@@ -188,7 +188,7 @@ class TestRun(unittest.TestCase):
         snap = tick_module.Snapshot({"c": rec}, {}, {})
         result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=helpers.provisions(done.outcome), observe=False)
+                                act=helpers.act(helpers.provisions(done.outcome)), observe=False)
         event = [r for k, r in result.staged if k == "events"][0]
         self.assertEqual((event["kind"], event["details"]["replaced_head"],
                           event["details"]["head"]), ("provision_fork", SHA_B, SHA_C))
@@ -250,7 +250,7 @@ class TestRun(unittest.TestCase):
         snap = tick_module.Snapshot({"c": rec}, {}, {})
         result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=helpers.provisions(outcome), observe=False)
+                                act=helpers.act(helpers.provisions(outcome)), observe=False)
         self.assertEqual([r["kind"] for k, r in result.staged if k == "events"][0], "provision_fork")
         final = [r for k, r in result.staged if k == "contributions"][-1]
         self.assertEqual((final["phase"], final["fork"]["name"], final["fork"]["head_sha"]),
@@ -258,13 +258,12 @@ class TestRun(unittest.TestCase):
 
 
 class TestReconcilerPass(unittest.TestCase):
-    """``tick.provisioning_pass``: with what the pass runs."""
+    """``tick.remote_effects``: with what the provisioning runs."""
 
-    def run_pass(self, env, api, records=None, **patches):
-        snap = tick_module.Snapshot({"c": request()} if records is None else records, {}, {})
+    def run_pass(self, env, api, **patches):
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.multiple(provisioning, **patches) if patches else mock.patch.dict({}):
-            out = tick_module.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
+            out, _effects = helpers.remote_effects(api, [request()], OPEN, tokens.fork_minter())
             return next(iter(out.values()), None), dict(os.environ)
 
     def test_the_tokens_are_minted_from_the_fork_organization_app_only(self):
@@ -292,41 +291,33 @@ class TestReconcilerPass(unittest.TestCase):
             self.run_pass(dict(TRUSTED, **OTHER_TOKENS), api, WriteApi=self.fail)
         self.assertEqual(api.writes, [])
 
-    def test_the_effects_pass_gets_the_minter_and_the_issue_token_it_is_given(self):
-        snap = tick_module.Snapshot({"c": request()}, {}, {"e": {"evidence_id": "e"}})
-        now = datetime.fromisoformat(NOW)
-        calls = []
+    def test_the_request_of_another_issue_keeps_its_fork(self):
+        """Each issue is provisioned on its own: the records of the others
+        say which fork is taken."""
+        other = contribution(contribution_id="other--proj/9", activity="fix_needed")
+        other["fork"] = dict(other["fork"], name=FORK)
+        api = Api(head=SHA_B)
+        out = Pass(api, request(), others=[other]).outcome
+        self.assertEqual((out["status"], out["failure"]), ("failed", "branch_conflict"))
+        self.assertEqual(api.writes, [])
 
-        def run(reader, records, evidence, policy_, mint, *, now, issue_api):
-            calls.append((reader, records, evidence, policy_, mint, now, issue_api))
-            return {"c": {"effect": "none"}}
-
-        def mint(permissions, repositories):
-            self.fail("the pass itself mints nothing")
-
-        for issue_token in ("issue", ""):
-            with self.subTest(issue_token=issue_token), \
-                    mock.patch.dict(os.environ, dict(TRUSTED, **OTHER_TOKENS), clear=True), \
-                    mock.patch.object(status_ledger, "Api", lambda token: ("issues", token)), \
-                    mock.patch.object(effects, "run", run):
-                out = tick_module.effects_pass("reader", snap, OPEN, mint, issue_token, now)
-            self.assertEqual(out, {"c": {"effect": "none"}})
-            reader, records, evidence, policy_, minter, at, issue_api = calls.pop()
-            self.assertEqual((reader, records, evidence, policy_, at),
-                             ("reader", list(snap.contributions.values()), snap.evidence, OPEN, now))
-            self.assertIs(minter, mint)
-            # Without the issue token there is no client for the package
-            # comment, and no other token takes its place.
-            self.assertEqual(issue_api, ("issues", "issue") if issue_token else None)
+    def test_of_two_requests_for_one_fork_the_older_goes_first(self):
+        old = request()
+        young = dict(request(), contribution_id="other--proj/9",
+                     created_at="2099-01-01T00:00:00+00:00")
+        api = Api()
+        self.assertEqual(provisioning.run(api, [young], OPEN, self.fail, others=[old]), {})
+        self.assertEqual(api.writes, [])
+        self.assertFalse(provisioning.yields(old, [young], OPEN))
 
     def test_the_tick_takes_its_credentials_out_of_the_environment(self):
         source = (ROOT / "pipeline/tick.py").read_text()
-        command = source[source.index("def run("):]
+        command = source[source.index("def load("):]
         self.assertEqual(command.count("fork_minter()"), 1)
-        self.assertEqual(command.count('os.environ.get("GH_TOKEN", "")'), 1)
+        self.assertEqual(command.count('collect.Api(os.environ["GH_TOKEN"])'), 1)
         self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", source)
-        self.assertLess(command.index("fork_minter()"), command.index("provisioning_pass("))
-        self.assertLess(command.index("provisioning_pass("), command.index("effects_pass("))
+        # Before any tracking issue is ticked.
+        self.assertLess(command.index("fork_minter()"), command.index("ThreadPoolExecutor("))
         self.assertNotIn("GITHUB_TOKEN", source)
 
     def test_the_pass_reads_no_other_token(self):

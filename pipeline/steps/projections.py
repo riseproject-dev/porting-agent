@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The projections of the committed state onto the tracking issues.
+"""The projections of the committed state onto one tracking issue.
 
-They run at the start of a tick, on the state that is already on
+They run once the issue was read, on the state that is already on
 ``origin/main`` (``durable``): the completion reactions of the command
 receipts (``command_reactions``), the lifecycle entries of the events
 (``status_ledger``), the status, labels, links footer and project status of
-every tracking issue (``issue_status``), and the replies to rejected
+the tracking issue (``issue_status``), and the replies to rejected
 commands (``command_feedback``). Each scans the committed state and is
 idempotent by its hidden markers, so a projection that fails is made again
 by the next tick; a failure never stops the tick.
@@ -24,7 +24,13 @@ import logging
 import os
 from pathlib import Path
 
-from pipeline import collect, command_feedback, command_reactions, issue_status, status_ledger
+from pipeline import (
+    collect,
+    command_feedback,
+    command_reactions,
+    issue_status,
+    status_ledger,
+)
 from pipeline.common import CONTROL_REPO
 from scripts import plan_comment
 
@@ -53,19 +59,23 @@ def _guarded(name: str, call) -> dict:
         return {"failed": f"{type(error).__name__}: {error}"[:500]}
 
 
-def project(root: Path, token: str) -> dict[str, dict]:
-    """Every projection of the committed state in ``root``, in order."""
-    url = run_url()
+def project(root: Path, record: dict, status: collect.ReadOnce, issue: dict | None,
+            repository: issue_status.Repository) -> dict[str, dict]:
+    """Every projection of the committed state of ``record`` onto its
+    tracking issue ``issue``, in order. What the tick read already
+    (``status``) is not read again."""
+    url, token, number = run_url(), status.token, record["tracking_issue"]["number"]
     return {
-        "command_reactions": _guarded(
-            "command_reactions", lambda: command_reactions.publish(root, token)),
-        "status_ledger": _guarded(
-            "status_ledger", lambda: status_ledger.publish(root, {"written": []}, token, url)),
-        "issue_status": _guarded(
-            "issue_status", lambda: issue_status.project(
-                root, issue_status.Api(token), emit=lambda text: LOG.warning("%s", text))),
-        "command_feedback": _guarded(
-            "command_feedback", lambda: command_feedback.publish(root, token)),
+        "command_reactions": _guarded("command_reactions", lambda: command_reactions.publish(
+            root, token, issue=number, reader=status)),
+        "status_ledger": _guarded("status_ledger", lambda: status_ledger.publish(
+            root, {"written": []}, token, url, contribution=record["contribution_id"],
+            reader=status)),
+        "issue_status": _guarded("issue_status", lambda: issue_status.project(
+            root, issue_status.Api(token, status), emit=lambda text: LOG.warning("%s", text),
+            records=[record], repository=repository, listed={number: dict(issue)} if issue else {})),
+        "command_feedback": _guarded("command_feedback", lambda: command_feedback.publish(
+            root, token, issue=number, reader=status)),
     }
 
 

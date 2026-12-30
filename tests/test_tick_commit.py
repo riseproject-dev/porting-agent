@@ -217,6 +217,7 @@ class TestTheTickCommits(CommitCase):
         from types import SimpleNamespace
 
         from pipeline.options import TickOptions
+        self.addCleanup(collect.configure)
         self.write_state()
         git(self.repo, "add", ".")
         git(self.repo, "commit", "-q", "-m", "state")
@@ -233,9 +234,10 @@ class TestTheTickCommits(CommitCase):
                 mock.patch("pipeline.tick.projections.project",
                            return_value={"issue_status": {"receipts": []}}) as project, \
                 mock.patch("pipeline.tick.inventory.collect_publications"), \
-                mock.patch("pipeline.tick.provisioning_pass", return_value={}), \
-                mock.patch("pipeline.tick.effects_pass", return_value={}), \
-                mock.patch("pipeline.collect.intake_issues", return_value=[]), \
+                mock.patch("pipeline.issue_status.labeled_issues", return_value={}), \
+                mock.patch("pipeline.issue_status.read_repository", return_value=None), \
+                mock.patch("pipeline.observe_ci.read_ahead"), \
+                mock.patch("pipeline.conversation.read"), \
                 mock.patch("pipeline.collect.tracking_issues", return_value={}), \
                 mock.patch("pipeline.collect.command_comments", return_value=[]), \
                 mock.patch("pipeline.collect.upstream_snapshots", return_value={}), \
@@ -269,7 +271,7 @@ class TestTheTickCommits(CommitCase):
         code, report = self.run_tick(False, push=True)
         self.assertEqual(code, 0)
         self.project.assert_not_called()
-        self.launch.assert_not_called()
+        self.assertEqual(self.launch.call_args.args[1], [])
         self.assertFalse(self.reconcile.call_args.kwargs["durable"])
         self.assertTrue(report["pushed"])
         self.assertEqual(git(self.origin, "rev-parse", "main"), report["state_commit"])
@@ -287,7 +289,8 @@ class TestProjections(unittest.TestCase):
                 mock.patch("pipeline.status_ledger.publish", return_value=[{"status": "created"}]), \
                 mock.patch("pipeline.issue_status.project", side_effect=collect.DryRun("POST x")), \
                 mock.patch("pipeline.command_feedback.publish", return_value=[]):
-            out = projections.project(Path("."), "t")
+            out = projections.project(
+                Path("."), contribution(), mock.Mock(token="t"), None, None)
         self.assertEqual(list(out), ["command_reactions", "status_ledger", "issue_status",
                                      "command_feedback"])
         self.assertEqual(out["command_reactions"], {"failed": "RuntimeError: down"})

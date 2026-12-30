@@ -419,7 +419,7 @@ class TestProvisioningReadback(unittest.TestCase):
             collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}
             if not isinstance(provision, dict) or "contribution_id" in provision:
                 provision = helpers.provisions(provision)
-            return tick_module.tick(api, snap, policy=POLICY, now=T, publications=[], provision=provision,
+            return tick_module.tick(api, snap, policy=POLICY, now=T, publications=[], act=helpers.act(provision),
                                   observe=False)
         finally:
             collect.repository = original
@@ -445,7 +445,7 @@ class TestProvisioningReadback(unittest.TestCase):
     def test_no_outcome_or_one_of_an_unknown_request_folds_nothing(self):
         rec = provisioning_record()
         cid = rec["contribution_id"]
-        for provision in (None, {cid: "text"}, {cid: self.reported(rec, contribution_id="other--proj/1")},
+        for provision in ({}, {cid: "text"}, {cid: self.reported(rec, contribution_id="other--proj/1")},
                           {"other--proj/1": self.reported(rec, contribution_id="other--proj/1")}):
             result = self.reconcile_tick(rec, self.Api(), provision)
             self.assertEqual((result.report["provisioning"], staged(result, "events")), ([], []))

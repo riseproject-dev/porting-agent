@@ -22,7 +22,7 @@ from pipeline import (
     release,
     schemas,
 )
-from pipeline.common import CONTROL_REPO
+from pipeline.common import CONTROL_REPO, contribution_file_id
 
 # The pending action of a provisioning pass that failed definitely (`controller`).
 PROVISIONING_FAILED = lifecycle.PROVISIONING_FAILED
@@ -1738,10 +1738,14 @@ def notifies(event: dict, source: str | None, target: str | None) -> bool:
 
 
 class Api:
-    def __init__(self, token: str):
+    """``reader`` answers the reads until the first write; from then on, and
+    without one, they ask GitHub."""
+
+    def __init__(self, token: str, reader: collect.Api | None = None):
         if not token:
             raise LedgerError("App issue token required")
         self.token = token
+        self.reader = reader
 
     def request(self, method: str, path: str, body: dict | None = None):
         if method not in ("GET", "POST", "PATCH", "DELETE") or not path.startswith(f"/repos/{CONTROL_REPO}/issues/") or ".." in path:
@@ -1749,9 +1753,10 @@ class Api:
         if method == "GET":
             # A read goes through the HTTP cache of the controller.
             try:
-                return collect.Api(self.token).get(path)
+                return (self.reader or collect.Api(self.token)).get(path)
             except collect.CollectError as exc:
                 raise LedgerError(f"ledger API HTTP {exc.status}", exc.status) from None
+        self.reader = None
         collect.write(method, path, body)
         req = urllib.request.Request("https://api.github.com" + path,
             data=None if body is None else json.dumps(body).encode(), method=method,
@@ -1765,6 +1770,15 @@ class Api:
         if len(raw) > 2 * 1024 * 1024:
             raise LedgerError("oversized ledger response")
         return json.loads(raw) if raw else None
+
+
+def command_receipts(root: Path, issue: int | None = None) -> list[dict]:
+    """The newest 512 receipts of the command ledger, or those of the
+    tracking issue ``issue`` among all of them."""
+    receipts = [json.loads(path.read_text())
+                for path in sorted((root / ".state/commands").glob("*.json"))]
+    return ([r for r in receipts if r["issue_number"] == issue] if issue is not None
+            else receipts)[-512:]
 
 
 def issue_comments(api: Api, number: int, max_pages: int = 20) -> list[dict]:
@@ -1814,8 +1828,13 @@ def ledger_evidence(root: Path) -> frozenset[str]:
                      if path.is_file() and not path.is_symlink())
 
 
-def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
-    api = Api(token)
+def publish(root: Path, report: dict, token: str, run_url: str, *,
+            contribution: str | None = None, reader: collect.Api | None = None) -> list[dict]:
+    """Post the entry of every committed event that has none yet: of
+    ``contribution``, or of every contribution. ``reader`` answers the reads
+    (``Api``)."""
+    api = Api(token, reader)
+    folder = contribution_file_id(contribution) if contribution else "*"
     reported = {
         Path(path)
         for path in report.get("written", [])
@@ -1825,7 +1844,7 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
     # every tick revisits durable events and hidden markers prevent duplicates.
     durable = {
         path.relative_to(root)
-        for path in (root / ".state/events").glob("*/*.json")
+        for path in (root / ".state/events").glob(f"{folder}/*.json")
         if path.is_file() and not path.is_symlink()
     }
     paths = sorted(reported | durable)
@@ -1839,7 +1858,7 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
         for path, (source, target) in zip(own, event_states([events[p] for p in own])):
             posted[path] = notifies(events[path], source, target)
     receipts = []
-    evidence = ledger_evidence(root)
+    evidence: frozenset[str] | None = None
     comment_cache: dict[int, list[dict] | None] = {}
     for path in paths:
         if not posted[path]:
@@ -1873,6 +1892,8 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
             receipts.append({"event": str(path), "comment_id": existing["id"], "status": "existing"})
             continue
         own = [events[p] for p in paths if p.parent.name == cid_file]
+        if evidence is None:
+            evidence = ledger_evidence(root)
         body = render(event, record, run_url, ci=_ci(root, event, own), evidence=evidence)
         comment = api.request("POST", f"/repos/{CONTROL_REPO}/issues/{number}/comments", {"body": body})
         observed = api.request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{comment['id']}")

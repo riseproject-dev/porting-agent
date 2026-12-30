@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The remote effects the controller makes itself (``effects``), the fold of
 their outcomes (``controller._fold_effect``, ``controller._effect_waits``),
-and where the pass runs (``tick.effects_pass``).
+and what the tick makes them with (``tick.remote_effects``).
 
 Every effect is "read, then write if absent, then read back"; the row is
 taken only on a matching read-back, a failed or unclear call takes no row
@@ -33,9 +33,6 @@ from pipeline import (
     status_ledger,
     tokens,
 )
-from pipeline import (
-    tick as tick_module,
-)
 from pipeline.common import CONTROL_REPO
 from pipeline.steps import decide as controller
 from scripts import ci_rerun
@@ -50,6 +47,7 @@ from tests.helpers import (
     contribution,
     holding_task,
     policy,
+    remote_effects,
 )
 
 OPEN = policy(read_only=False)
@@ -1423,32 +1421,38 @@ APP = {"RISEPROJECT_UPSTREAMING_APP_CLIENT_ID": "client",
 OTHER_TOKENS = {"GITHUB_TOKEN": "workflow", "GH_TOKEN": "read"}
 
 
-def snapshot(*records, evidence=None):
-    return tick_module.Snapshot({r["contribution_id"]: r for r in records}, {},
-                              dict(evidence or {}))
-
-
 class TestEffectsPass(unittest.TestCase):
-    def test_the_pass_works_on_the_committed_records(self):
-        rec = unpublished()
-        snap = snapshot(rec, evidence=rewrite())
-        mint, reader, made = Mint(), object(), {rec["contribution_id"]: {"status": "confirmed"}}
-        with mock.patch.dict(os.environ, TRUSTED, clear=True), \
+    def test_the_effects_are_made_with_the_minter_and_the_issue_token_of_the_tick(self):
+        rec, made = unpublished(), {unpublished()["contribution_id"]: {"status": "confirmed"}}
+        mint, reader = Mint(), Reader()
+        with mock.patch.dict(os.environ, dict(TRUSTED, **OTHER_TOKENS), clear=True), \
                 mock.patch.object(effects, "run", return_value=made) as run:
-            # The pass reads with the reader of the tick, through its cache.
-            self.assertEqual(tick_module.effects_pass(reader, snap, OPEN, mint, "issue-token", T),
-                             made)
-            args, kwargs = run.call_args
-            self.assertEqual(args, (reader, [rec], rewrite(), OPEN, mint))
-            self.assertEqual(kwargs["now"], T)
-            # The package is posted with the issue token the workflow minted.
-            self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
-            self.assertEqual(kwargs["issue_api"].token, "issue-token")
-            # Without it no package is posted, and no other token stands in.
-            with mock.patch.dict(os.environ, OTHER_TOKENS):
-                tick_module.effects_pass(reader, snap, OPEN, mint, "", T)
-            self.assertIsNone(run.call_args.kwargs["issue_api"])
+            self.assertEqual(remote_effects(reader, [rec], OPEN, mint, now=T,
+                                            evidence=rewrite()), ({}, made))
+        args, kwargs = run.call_args
+        self.assertEqual(args, (reader, [rec], rewrite(), OPEN, mint))
+        self.assertEqual(kwargs["now"], T)
+        # The package is posted with the issue token the workflow minted.
+        self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
+        self.assertEqual(kwargs["issue_api"].token, "issue-token")
         self.assertEqual(mint.calls, [])
+
+    def test_what_a_dry_run_stopped_is_not_folded(self):
+        rec = unpublished()
+        made = {rec["contribution_id"]: {"status": effects.DRY_RUN}}
+        with mock.patch.object(effects, "run", return_value=made):
+            self.assertEqual(remote_effects(Reader(), [rec], OPEN, Mint()), ({}, {}))
+
+    def test_a_read_that_finds_an_effect_due_is_answered_by_the_status(self):
+        """Only such a read: what decides a write is read again."""
+        rec, live, status = unpublished(), object(), object()
+        for effect, reader in ((effects.DEVELOPMENT_PR, status), (effects.CI_RERUN, live),
+                               (effects.UPSTREAM_BRANCH, live)):
+            with self.subTest(effect=effect), \
+                    mock.patch.object(effects, "due", return_value=effect), \
+                    mock.patch.object(effects, "run_one", return_value={"status": "x"}) as one:
+                effects.run(live, [rec], {}, OPEN, Mint(), now=T, status=status)
+                self.assertIs(one.call_args.kwargs["reader"], reader)
 
     def test_the_minter_mints_from_the_fork_organization_app_and_clears_its_key(self):
         minted = []
@@ -1481,21 +1485,21 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
     contribution: the mint is tried once, the workflow token is never used
     instead, and the run goes on."""
 
-    def effects_pass(self, env, snap):
+    def effects_pass(self, env, *records):
         stderr = io.StringIO()
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.object(dev_pr, "Api", side_effect=self.fail), \
                 contextlib.redirect_stderr(stderr):
             mint = tokens.fork_minter()
             left = dict(os.environ)
-            return (tick_module.effects_pass(Reader(), snap, OPEN, mint, "", T), stderr.getvalue(),
+            return (remote_effects(Reader(), records, OPEN, mint, now=T)[1], stderr.getvalue(),
                     left)
 
     def test_missing_credentials_fail_the_effect_and_no_other_token_is_taken(self):
         # No App credentials: the development PR that is due cannot get its
         # fork token, and neither workflow token is taken in its place.
         rec = unpublished()
-        out, stderr, left = self.effects_pass(dict(TRUSTED, **OTHER_TOKENS), snapshot(rec))
+        out, stderr, left = self.effects_pass(dict(TRUSTED, **OTHER_TOKENS), rec)
         outcome = out[rec["contribution_id"]]
         self.assertEqual((outcome["effect"], outcome["status"]),
                          (effects.DEVELOPMENT_PR, effects.FAILED))
@@ -1516,7 +1520,7 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
         other = dict(unpublished(), contribution_id="example--other/2")
         with mock.patch.object(app_token, "mint", refuse):
             out, stderr, _left = self.effects_pass(dict(TRUSTED, **APP),
-                                                   snapshot(unpublished(), other))
+                                                   unpublished(), other)
         self.assertEqual({o["status"] for o in out.values()}, {effects.FAILED})
         self.assertEqual(len(out), 2)
         self.assertIn("no installation", stderr)
@@ -1525,12 +1529,11 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
     def test_nothing_due_needs_no_token_and_no_credentials(self):
         """The run of a state with no effect due mints nothing, so missing
         App credentials do not fail it."""
-        snap = snapshot(contribution())
         with mock.patch.dict(os.environ, TRUSTED, clear=True), \
                 mock.patch.object(app_token, "mint", side_effect=self.fail):
             mint = tokens.fork_minter()
-            self.assertEqual(tick_module.effects_pass(Reader(), snap, OPEN, mint, "", T), {})
-            self.assertEqual(tick_module.provisioning_pass(Reader(), snap, OPEN, mint), {})
+            self.assertEqual(remote_effects(Reader(), [contribution()], OPEN, mint, now=T),
+                             ({}, {}))
 
 
 if __name__ == "__main__":

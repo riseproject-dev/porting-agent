@@ -34,7 +34,7 @@ See [Remote effects]({{ '/state-machine/engine/' | relative_url }}#remote-effect
 
 The controller dispatches one Planner or Worker run only after its immutable task file and history are committed on `origin/main`. Dispatch inputs identify the contribution, task, revision, and task-file evidence. Trusted workflow steps resolve that file before an agent or publication job uses it.
 
-The controller identifies runs by task id and collects only their `porting-publication` artifacts. Artifact indexing supplements delayed run listings. Trusted recovery validates every collected Result against its task before folding it. See [Development]({{ '/state-machine/engine/' | relative_url }}#development).
+The controller reads each run by the run id in its task file, looks for the run of a requested task without one by task id, and collects only their `porting-publication` artifacts. Trusted recovery validates every collected Result against its task before folding it. See [Development]({{ '/state-machine/engine/' | relative_url }}#development).
 
 ## Names, ownership, and locks
 

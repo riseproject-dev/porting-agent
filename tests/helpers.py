@@ -140,6 +140,30 @@ def provisions(outcome: dict | None) -> dict[str, dict]:
     return {} if outcome is None else {outcome["contribution_id"]: outcome}
 
 
+def act(provision: dict | None = None, effects: dict | None = None):
+    """The ``act`` of a tick whose remote effects had these outcomes, by
+    contribution."""
+    return lambda _records, _evidence: (dict(provision or {}), dict(effects or {}))
+
+
+def remote_effects(api, records, policy, mint, *, now=None, evidence=None, others=()):
+    """What ``tick.remote_effects`` makes for ``records``: the outcomes of
+    the provisioning and of the effects. ``api`` answers every read, those
+    of the status of the issue included."""
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    from pipeline import tick
+    from pipeline.options import TickOptions
+
+    snap = tick.Snapshot({}, {}, dict(evidence or {}), {}, Path("."))
+    t = tick.Tick(options=TickOptions(), policy=policy, root=Path("."),
+                  now=now or datetime(2026, 11, 23, 9, 0, tzinfo=timezone.utc), dry_run=False,
+                  snapshots={}, api=api, mint=mint)
+    api.token, api.forget = "issue-token", lambda: None
+    return tick.remote_effects(t, api, snap, list(others), {})(list(records), snap.evidence)
+
+
 def no_allocation():
     """While it is entered, a tick allocates no task: everything else it
     decides is unchanged."""

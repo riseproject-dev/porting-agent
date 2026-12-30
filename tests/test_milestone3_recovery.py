@@ -61,14 +61,10 @@ class TestCanonicalTrackingRepository(unittest.TestCase):
                 return []
 
         api = Api()
-        self.assertEqual(collect.intake_issues(api), [])
-        self.assertEqual(
-            api.paths,
-            [
-                "/repos/riseproject-dev/porting-agent/issues?labels="
-                "upstreaming-request&state=open&per_page=50"
-            ],
-        )
+        self.assertEqual(collect.command_comments(api, [1], None), [])
+        self.assertTrue(api.paths)
+        for path in api.paths:
+            self.assertTrue(path.startswith("/repos/riseproject-dev/porting-agent/issues/1/"))
         context = collect.tracking_issue_context(
             {"id": 1, "number": 1, "body": "request"},
             {"id": 1, "number": 1},
@@ -152,9 +148,9 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         """The tick projects only the state that is on origin/main, and a
         projection that fails never stops it (``projections._guarded``)."""
         tick = (ROOT / "pipeline/tick.py").read_text()
-        self.assertIn("is_durable = not options.offline and durable(api, root)", tick)
-        self.assertRegex(tick, r"if is_durable:\n(        with step\(.*\n    )?        "
-                               r"extra\[\"projections\"\] = projections\.project\(")
+        self.assertIn("is_durable = durable(api, root)", tick)
+        self.assertRegex(tick, r"if t\.durable:\n            report\[\"projections\"\] = \[\n"
+                               r".*projections\.project\(")
         steps = self.controller["jobs"]["tick"]["steps"]
         self.assertFalse([s for s in steps if s.get("continue-on-error")])
 

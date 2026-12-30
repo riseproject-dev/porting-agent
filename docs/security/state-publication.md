@@ -14,7 +14,7 @@ Committed, schema-valid lifecycle state under `.state/` on `main` is authoritati
 
 ## The controller sequence
 
-Only Controller migration and tick jobs use the `state` environment. A one-shot migration publishes its validated migration commit first. Otherwise a tick reads state and GitHub, performs permitted remote effects, stages deterministic records, dispatches durable tasks, builds one validated state commit, and pushes it. In `read_only` mode it logs intended writes but sends none.
+Only Controller migration and tick jobs use the `state` environment. A one-shot migration publishes its validated migration commit first. Otherwise a tick reads the state, then for each tracking issue reads GitHub, performs permitted remote effects, dispatches durable tasks, and writes deterministic records into the checkout. It then builds one validated state commit from the changed files and pushes it. In `read_only` mode it logs intended writes but sends none.
 
 A tick projects and launches only state that matches `origin/main`. Its state push starts the next controller run; the chain stops when no state changes. Projection failures are retried independently.
 

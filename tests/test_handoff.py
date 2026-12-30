@@ -345,7 +345,7 @@ class World:
         with self.patched():
             out = tick_module.tick(self.gh, snap, policy=self.policy, now=now,
                                  publications=list(publications), comments=list(comments),
-                                 effect_outcomes=outcomes, task_runs=[])
+                                 act=helpers.act(effects=outcomes), task_runs=[])
         self.assertion_free(out)
         for kind, rec in out.staged:
             if kind == "contributions":
@@ -3353,22 +3353,21 @@ class TestEffectRows(unittest.TestCase):
         with self.assertRaises(commands.CommandError):
             commands.parse(f'/upstreaming retract-pr revision=6 head={CLEAN} reason="x"')
 
-    def test_the_effects_pass_makes_the_handoff_effects(self):
+    def test_the_tick_makes_the_handoff_effects(self):
         world = reviewed()
-        snap = tick_module.Snapshot({"c": world.record}, {}, dict(world.evidence))
-        with mock.patch("pipeline.effects.run",
-                        return_value={CID: {"status": "confirmed"}}) as run:
-            mint, reader = object(), object()
-            self.assertEqual(tick_module.effects_pass(reader, snap, world.policy, mint,
-                                                    "issue-token", at(2)),
-                             {CID: {"status": "confirmed"}})
-            args, kwargs = run.call_args
-            self.assertEqual((args[0], args[1], args[2], args[3], args[4], kwargs["now"]),
-                             (reader, [world.record], snap.evidence, world.policy, mint, at(2)))
-            self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
-            # Without the issue token of the run, the pass posts no package.
-            tick_module.effects_pass(reader, snap, world.policy, mint, "", at(2))
-            self.assertIsNone(run.call_args.kwargs["issue_api"])
+        made = {CID: {"status": "confirmed"}}
+        with mock.patch("pipeline.effects.run", return_value=made) as run:
+            self.assertEqual(helpers.remote_effects(
+                FakeReader(), [world.record], world.policy, object(), now=at(2),
+                evidence=world.evidence), ({}, made))
+        args, kwargs = run.call_args
+        self.assertEqual((args[1], args[2], args[3], kwargs["now"]),
+                         ([world.record], world.evidence, world.policy, at(2)))
+        self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
+
+
+class FakeReader:
+    """A client nothing is read with."""
 
 
 class TestUpstreamBranchWithGit(unittest.TestCase):

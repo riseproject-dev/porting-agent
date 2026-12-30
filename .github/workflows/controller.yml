@@ -231,11 +231,11 @@ jobs:
           restore-keys: porting-http-cache-
       # The tick (docs/state-machine/engine.md, "When a tick runs") makes
       # every read of GitHub and every remote effect of the pipeline itself,
-      # through the HTTP cache: it collects the planner and worker Results,
-      # provisions forks and makes the effects that are due, folds what it
-      # read into the state, projects the committed state onto the tracking
-      # issues and launches the runs of the committed tasks, and makes one
-      # validated state-only commit. It pushes that commit as a fast-forward
+      # through the HTTP cache. For each tracking issue it reads GitHub,
+      # projects the committed state, folds what it read into the state,
+      # makes the effects that are due and launches the runs of the committed
+      # tasks. It then makes one validated state-only commit.
+      # It pushes that commit as a fast-forward
       # of main with the control App token (`--push`). When another commit
       # landed on main while the tick ran and left `.state` as the tick read
       # it, the commit is rebased on the new tip and pushed again; when the

@@ -375,6 +375,58 @@ def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: d
     entry["audit_observation"] = key
 
 
+def read_ahead(api: collect.Api, rec: dict, policy: dict) -> None:
+    """Make the reads the observation of ``rec`` needs, so that ``api``
+    (``collect.ReadOnce``) holds them. It decides nothing: a read that
+    fails, fails again where it is used, and one that is missing here is made
+    there."""
+    state, authority = engine.state_key(rec), policy["command_authority"]["actor_ids"]
+
+    def ahead(call, *args, **kwargs):
+        try:
+            return call(api, *args, **kwargs)
+        except collect.CollectError:
+            return None
+
+    def checks(repository: str, head: str, **kwargs) -> None:
+        snap = ahead(collect.ci_snapshot, repository, head, **kwargs)
+        if snap is not None:
+            ahead(collect.classify_interruptions, repository, snap)
+
+    if state == "release_wait.idle":
+        if not rec.get("target_contract_id") and not rec.get("distributions"):
+            ahead(collect.github_releases, rec["upstream"]["full_name"])
+        return
+    if tracks_pull(rec) or reads_upstream_pr_state(rec):
+        ahead(collect.upstream_pull, rec)
+        return
+    if rec["phase"] not in WATCH_PHASES or not rec.get("fork"):
+        return
+    fork = rec["fork"]
+    found = ahead(collect.branch_head, fork["name"], watched_ref(rec))
+    head = found and found["head"]
+    if state in ("upstream_review.waiting_human", "upstream_review.waiting_ci_or_review"):
+        pull = ahead(collect.upstream_pull, rec)
+        if pull and pull["state"] == "open" and state.endswith("waiting_ci_or_review"):
+            ahead(collect.upstream_review_feedback, rec, authority)
+            checks(rec["upstream"]["full_name"], pull["head_sha"])
+    elif state in ("handoff.waiting_upstream_pr", "handoff.waiting_human"):
+        opened = ahead(collect.upstream_pull_requests, rec)
+        if state == "handoff.waiting_human":
+            ahead(collect.fork_pull_requests, fork, UPSTREAM_REF)
+        elif opened == []:
+            ahead(collect.merged_upstream_pull_requests, rec,
+                  rec["pending_human_action"]["requested_at"])
+    elif head and watches_clean_head(rec):
+        checks(fork["name"], head, dispatch_ref=handoff.UPSTREAM_REF)
+    elif head and state in ("development.waiting_ci", "development.waiting_human",
+                            "development.fix_needed", "handoff.awaiting_submission"):
+        ahead(collect.development_review_feedback, rec, authority, check_pull=True)
+        if state != "development.waiting_human" \
+                and (state != "development.fix_needed" or head != fork.get("head_sha")):
+            checks(fork["name"], head)
+
+
 def observe(api: collect.Api, *, contributions: dict[str, dict],
             contracts: dict[str, dict], policy: dict, now: str,
             evidence: dict[str, dict] | None = None,

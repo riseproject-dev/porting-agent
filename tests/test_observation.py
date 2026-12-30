@@ -2776,13 +2776,13 @@ class TestEntryPointsPassCommandsToTheCollector(unittest.TestCase):
             raise _Stop()
 
         with mock.patch(load_policy, return_value=policy()), \
-                mock.patch("pipeline.collect.Api"), \
-                mock.patch("pipeline.collect.intake_issues", return_value=[]), \
+                mock.patch("pipeline.tick.durable", return_value=False), \
+                mock.patch("pipeline.issue_status.labeled_issues", return_value={}), \
                 mock.patch("pipeline.collect.command_comments", return_value=list(self.COMMENTS)), \
                 mock.patch("pipeline.collect.tracking_issues", return_value={}), \
                 mock.patch("pipeline.collect.upstream_snapshots", side_effect=snapshots):
-            with self.assertRaises(_Stop):
-                entry(args)
+            # What the collector raises fails the issue, and the run.
+            self.assertEqual(entry(args), 1)
         self.assertEqual(len(calls), 1)
         a, k = calls[0]
         self.assertEqual(a[4], self.COMMENTS)
@@ -2791,6 +2791,7 @@ class TestEntryPointsPassCommandsToTheCollector(unittest.TestCase):
     def test_reconcile(self):
         from pipeline import tick
         from pipeline.options import TickOptions
+        self.addCleanup(collect.configure)
         with mock.patch.dict("os.environ", {"GH_TOKEN": "t"}):
             self.run_entry(tick.run, TickOptions(root=str(self.root), dry_run=True),
                            "pipeline.tick.load_policy")

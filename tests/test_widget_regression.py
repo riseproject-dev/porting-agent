@@ -70,7 +70,7 @@ def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, effect
         return tick_module.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
                               now=now, publications=[],
                               observe=observe, pipeline=pipeline,
-                              effect_outcomes=effect_outcomes)
+                              act=helpers.act(effects=effect_outcomes))
 
 
 def opened(rec: dict, number: int = 3, head: str | None = None) -> dict:

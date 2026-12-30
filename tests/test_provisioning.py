@@ -578,7 +578,7 @@ class TestProvisioning(unittest.TestCase):
         done = provisioning.initialize(api, plan)
         outcome = provisioning.outcome(done, "provisioned")
         snap = tick_module.Snapshot({"c": rec}, {}, {})
-        result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(outcome))
+        result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], act=helpers.act(helpers.provisions(outcome)))
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "provisioned",
                            "failure": None, "folded": True}])
@@ -711,7 +711,7 @@ class TestOutcomes(unittest.TestCase):
         snap = tick_module.Snapshot({"c": rec}, {}, {})
         result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=helpers.provisions(outcome), observe=False)
+                                act=helpers.act(helpers.provisions(outcome)), observe=False)
         [event] = [r for k, r in result.staged if k == "events"]
         self.assertEqual((event["kind"], event["details"]["failure"]),
                          ("require_provisioning_intervention", "branch_conflict"))
