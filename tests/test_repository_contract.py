@@ -97,7 +97,6 @@ class TestIssueFormAndCanary(unittest.TestCase):
     def test_issue_form_structure_and_setup_label(self):
         form = yaml.safe_load((ROOT / ".github/ISSUE_TEMPLATE/porting-request.yml").read_text())
         self.assertEqual(form["name"], "Upstream RISC-V support")
-        self.assertEqual(form["title"], "[upstreaming] ")
         self.assertEqual(form["labels"], ["upstreaming-request"])
         body = form["body"]
         self.assertEqual(

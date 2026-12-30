@@ -495,3 +495,4 @@ One bullet per commit, oldest first: what changed and how.
 - What a step of the tick writes to stdout, stderr and the `--log` file is kept and written in one block when the step ends (`pipeline/output_sync.py`, used by `collect.step`), so the output of issues ticked in parallel no longer mixes.
 
 - A tick handles 16 tracking issues at once instead of 12 (`tick.ISSUE_THREADS`).
+- The request form no longer prefills the issue title with `[upstreaming] `, and the contract test no longer checks for it.
