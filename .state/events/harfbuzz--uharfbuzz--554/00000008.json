@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-30T21:49:13.763814+00:00",
+  "cause": {
+    "id": "branch:35973fdddc80",
+    "type": "observation"
+  },
+  "contribution_id": "harfbuzz--uharfbuzz/554",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "35973fdddc806717ac17858274dbda381e710926",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52846347060
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

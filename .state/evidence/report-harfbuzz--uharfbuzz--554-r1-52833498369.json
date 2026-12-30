@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-30T21:49:13.763814+00:00",
+  "contribution_id": "harfbuzz--uharfbuzz/554",
+  "data": {
+    "artifact": {
+      "artifact_id": 18280620041,
+      "run_id": "52833498369"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "35973fdddc806717ac17858274dbda381e710926",
+    "head_before": "e08a4a74813d9b737989942b99f2097a887bab93",
+    "patch": {
+      "base": "e08a4a74813d9b737989942b99f2097a887bab93",
+      "head": "35973fdddc806717ac17858274dbda381e710926",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/harfbuzz--uharfbuzz"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv directly after ubuntu-24.04-arm in jobs.build.strategy.matrix.os. Left pyproject.toml unchanged after verifying pipx run abi3audit works in quay.io/pypa/manylinux_2_39_riscv64 and quay.io/pypa/musllinux_1_2_riscv64.",
+          "evidence": "Commit fe87c3af36d3a4bd3dddd64596959b99b9b25f96; local riscv64 reproduction exit 0 (log sha256 b55af89b3558be4a9d90c7ee0deab3c830e161f05771785c45c2db46f8ad1e21): cp311-abi3 wheel built, abi3audit --strict passed, pytest 226 passed / 4 skipped; 3/3 reviewers OK.",
+          "lesson": "Verify current quay.io/pypa/{manylinux_2_39,musllinux_1_2}_riscv64 images before adding pyproject.toml overrides: both now ship /usr/local/bin/pipx and abi3audit 0.0.27.",
+          "outcome": "adopted",
+          "title": "Single-line matrix addition in .github/workflows/ci.yml"
+        },
+        {
+          "description": "Attempted python -m build --wheel at default -O3 inside QEMU user-mode ubuntu-24.04-riscv container.",
+          "evidence": "Timed out at 900s while compiling the unity-build harfbuzz/src/harfbuzz-world.cc at -O3 under QEMU.",
+          "lesson": "Pass CFLAGS=-O0 CXXFLAGS=-O0 with an 1800s timeout for local QEMU reproduction of large C++ unity builds.",
+          "outcome": "abandoned",
+          "title": "Local QEMU reproduction at default -O3 optimization"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.build.strategy.matrix.os in .github/workflows/ci.yml without modifying pyproject.toml.",
+          "why": "Follow the native-runner-per-architecture precedent from PR #242 (ubuntu-24.04-arm); [tool.cibuildwheel.linux] already sets archs = [\"native\"], toolcache Python 3.14/3.15 has pip 26.2.2, and both PyPA riscv64 containers carry pipx and abi3audit."
+        }
+      ],
+      "contribution_id": "harfbuzz--uharfbuzz/554",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Resolved by increasing the local QEMU reproduction timeout to 1800s with CFLAGS=-O0 CXXFLAGS=-O0; full build + abi3audit + pytest then exited 0 (log sha256 b55af89b3558be4a9d90c7ee0deab3c830e161f05771785c45c2db46f8ad1e21).",
+          "what": "Local QEMU reproduction timed out at 900s at default -O3 and again at 900s with -O0 (finishing harfbuzz-world.cc and partway through _harfbuzz.cpp)."
+        }
+      ],
+      "history_digest": "e6c6b7132dcf036d4be6c04b6894744aef041cec38d50de56fcdaa81dd2eb610",
+      "open_items": [
+        "Verify fork GitHub Actions CI run for build (ubuntu-24.04-riscv) produces and tests both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 cp311-abi3 wheels end-to-end."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "pyproject.toml appends pipx run abi3audit to repair-wheel-command for cp*-{linux,macosx}*; plan.json noted pipx was historically absent in riscv64 PyPA containers, and local reproduction did not run cibuildwheel end-to-end.",
+            "resolution": "Verified pipx run abi3audit --version (0.0.27) works in both quay.io/pypa/manylinux_2_39_riscv64 and musllinux_1_2_riscv64; deferred end-to-end cibuildwheel check to fork CI per plan.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Unverified pipx run abi3audit repair hook inside PyPA riscv64 containers on fork CI"
+          }
+        ],
+        "round_digests": [
+          "0eb38a1d32752fdd7a33deadfd1817e440721c846c4c650b56a26719dd982d77"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel reviewers (correctness/regressions: OK; tests/CI coverage: OK; simplicity/scope/conventions/security: OK with 1 P2 note). No P0 or P1 findings; series delivered unchanged."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to jobs.build.strategy.matrix.os in .github/workflows/ci.yml following the ubuntu-24.04-arm precedent (#242), validated cp311-abi3 wheel build, abi3audit, and pytest (226 passed, 4 skipped) in the ubuntu-24.04-riscv container, and passed 1 round of independent review.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local riscv64 wheel build, abi3audit --strict, and pytest in ubuntu-24.04-riscv image",
+          "evidence": "exit 0, log sha256 b55af89b3558be4a9d90c7ee0deab3c830e161f05771785c45c2db46f8ad1e21; 226 passed, 4 skipped; abi3audit baseline 3.11 clean.",
+          "result": "passed"
+        },
+        {
+          "check": "pipx run abi3audit --version in quay.io/pypa/manylinux_2_39_riscv64 and musllinux_1_2_riscv64",
+          "evidence": "exit 0 in both containers, outputting abi3audit 0.0.27.",
+          "result": "passed"
+        },
+        {
+          "check": "Hosted toolcache Python pip versions on ubuntu-24.04-riscv",
+          "evidence": "Python 3.13.18, 3.14.10, and 3.15.2 all ship pip 26.2.2.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel run inside manylinux/musllinux riscv64 containers",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "harfbuzz--uharfbuzz/554@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-30T20:06:28.586735+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "52833498369"
+    }
+  },
+  "digests": {
+    "report": "2aa31db78e7d7622fa9515b60c252c239584eae4fcc33dcf87c076304c7e3287"
+  },
+  "evidence_id": "report-harfbuzz--uharfbuzz--554-r1-52833498369",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to jobs.build.strategy.matrix.os in .github/workflows/ci.yml following the ubuntu-24.04-arm precedent (#242), validated cp311-abi3 wheel build, abi3audit, and pytest (226 passed, 4 skipped) in the ubuntu-24.04-riscv container, and passed 1 round of independent review."
+}
