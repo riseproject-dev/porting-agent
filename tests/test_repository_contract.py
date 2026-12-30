@@ -214,6 +214,7 @@ class TestRepositoryHygiene(unittest.TestCase):
             {
                 "image/run.sh",
                 "scripts/build_daemon.sh",
+                "scripts/jump_forwarder.sh",
                 "scripts/check_gh_aw.sh",
                 "scripts/compile_gh_aw.sh",
                 "scripts/install_gh_aw.sh",

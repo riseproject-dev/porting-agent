@@ -668,7 +668,11 @@ class TestIsolatedBuildDaemon(unittest.TestCase):
             with self.subTest(workflow=name):
                 args = source(name)["sandbox"]["agent"]["args"]
                 attached = {args[i + 1] for i, a in enumerate(args[:-1]) if a == "--topology-attach"}
-                self.assertEqual(attached, {"awmg-mcpg", "porting-buildd"})
+                # The Worker also attaches its jump forwarder, named after
+                # the jumpbox it relays to.
+                forwarder = {a for a in attached if a.endswith(".pub.instances.scw.cloud")}
+                self.assertEqual(len(forwarder), 1 if name == "worker" else 0)
+                self.assertEqual(attached - forwarder, {"awmg-mcpg", "porting-buildd"})
                 self.assertIn("DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock", args)
                 # The client is the agent container's only: no step sets it.
                 self.assertNotIn("DOCKER_HOST", str(source(name)["engine"]))

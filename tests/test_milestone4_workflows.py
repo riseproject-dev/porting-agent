@@ -187,7 +187,43 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             self.assertNotIn("env", server)
             self.assertEqual(authored["permissions"]["id-token"], "write")
             self.assertNotIn("rise-riscv-runner", (WORKFLOWS / f"{name}.md").read_text()
-                             .split("pre-agent-steps:", 1)[1].split("\nmcp-servers:", 1)[0])
+                             .split("pre-agent-steps:", 1)[1].split("\npost-steps:", 1)[0])
+
+    def test_worker_ssh_leaves_the_sandbox_only_towards_the_jumpbox(self):
+        worker = source("worker")
+        steps = {step.get("name"): step for step in worker["pre-agent-steps"] + worker["post-steps"]}
+        start = steps["Start the jump forwarder"]["run"].split()
+        self.assertEqual(start[:3], ["bash", "scripts/jump_forwarder.sh", "start"])
+        jumpbox, port = start[3:]
+        self.assertEqual(port, "2022")
+        self.assertTrue(jumpbox.endswith(".pub.instances.scw.cloud"))
+        stop = steps["Stop the jump forwarder"]
+        self.assertEqual(stop["run"], f"bash scripts/jump_forwarder.sh stop {jumpbox}")
+        self.assertEqual(stop["if"], "always()")
+        # AWF gives the agent a hosts entry per attached container: the
+        # sidecar answers to the jumpbox's name only when it carries it.
+        args = worker["sandbox"]["agent"]["args"]
+        attached = [args[i + 1] for i, arg in enumerate(args) if arg == "--topology-attach"]
+        self.assertEqual(attached, ["awmg-mcpg", "porting-buildd", jumpbox])
+        self.assertNotIn("jump_forwarder", (WORKFLOWS / "planner.md").read_text())
+
+        script = (ROOT / "scripts/jump_forwarder.sh").read_text()
+        self.assertIn("set -euo pipefail", script)
+        for confinement in (
+            'DOCKER-USER -s "$subnet" -j DROP',
+            'DOCKER-USER -s "$subnet" -d "$address" -p tcp --dport "$port" -j RETURN',
+            'INPUT -s "$subnet" -m conntrack --ctstate NEW -j DROP',
+            "--cap-drop ALL", "--read-only", "--user 65534:65534",
+            "--security-opt no-new-privileges", "--dns 127.0.0.1",
+        ):
+            self.assertIn(confinement, script)
+        # The rules are in place before the container that they confine.
+        self.assertLess(script.index('rules -I "$address" "$port"'), script.index("docker run -d"))
+        # One pin for both uses of the image, so an update moves them together.
+        self.assertIn(f'image={worker["mcp-servers"]["pi-web-access"]["container"]}\n', script)
+        relay = (ROOT / "scripts/jump_forwarder.js").read_text()
+        self.assertIn("net.connect({ host: target, port })", relay)
+        self.assertIn("net.isIPv4(target)", relay)
 
     def test_completeness_gate_and_result_resolution_are_trusted(self):
         planner = source("planner")

@@ -210,6 +210,8 @@ class TestWorkflowContract(unittest.TestCase):
         # It starts the agents' Docker and pulls the one fixed image of the
         # pipeline, whatever the contribution.
         "Start the isolated build daemon", "Stop the isolated build daemon",
+        # It relays the agent's SSH to one fixed address, whatever the contribution.
+        "Start the jump forwarder", "Stop the jump forwarder",
         # They read what the controller committed, at a pinned commit and digest.
         "Resolve the task and fetch the pinned plan and history",
         "Resolve the task and fetch the pinned history",
