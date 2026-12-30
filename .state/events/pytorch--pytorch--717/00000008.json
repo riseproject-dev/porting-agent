@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-30T22:29:48.548149+00:00",
+  "cause": {
+    "id": "provision-r1-4",
+    "type": "tick"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "attempts": 3,
+    "failure": "unconfirmed",
+    "from_state": "queued.provisioning",
+    "pending_human_action": "provisioning_exhausted",
+    "to_state": "queued.waiting_human",
+    "verb": "exhaust_github_failures"
+  },
+  "from": {
+    "activity": "provisioning"
+  },
+  "kind": "exhaust_github_failures",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52852651692
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
