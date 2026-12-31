@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline import migrate, state, state_commit, tick
+from pipeline import collect, migrate, state, state_commit, tick
 from pipeline.common import canonical_json, load_policy
 from pipeline.options import TickOptions
 from tests.helpers import commit_files, contribution, git, init_repo, policy
@@ -43,6 +43,8 @@ class TestOneShotMigrations(unittest.TestCase):
         git(self.repo, "config", "user.name", "T")
         git(self.repo, "config", "user.email", "t@example.com")
         self.p = policy(read_only=False)
+        # A read-only policy leaves the process in a dry run.
+        self.addCleanup(collect.configure)
         self.rec = contribution()
         self.path = state.record_path("contributions", self.rec)
         self.now = self.rec["created_at"]
