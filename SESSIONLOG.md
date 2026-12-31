@@ -501,3 +501,4 @@ One bullet per commit, oldest first: what changed and how.
 - The sessions that read GitHub keep 16 connections to a host instead of 10 (`collect.READ_THREADS`, which is also the number of issue threads), so no thread of a tick has to open a connection for each read.
 - The canonical title of issue #1 in `pipeline/canary.py`, its fixture and the test issues no longer carry the `[upstreaming] ` prefix.
 - A tracking issue whose item is archived on the organization project is suspended: a tick reads only whether it still is (`tick.record_archived`), records it as `tracking_issue.archived`, and resumes the contribution once it is unarchived.
+- The Worker prompt makes the SSH hop to the jumpbox use IPv4 (`ProxyCommand ssh -4`): the sandbox hosts file lists the public IPv6 address of the jumpbox, which the sandbox cannot reach, before the jump forwarder.
