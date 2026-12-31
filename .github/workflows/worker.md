@@ -1173,8 +1173,9 @@ home directory is read-only, so keep them in `/tmp/gh-aw/agent/ssh` (mode
 `known_hosts` to `/tmp/gh-aw/agent/ssh/known_hosts`, and `ssh_config` to
 `/tmp/gh-aw/agent/ssh/config` with every `~/.ssh/<machine_id>` replaced by the
 key file and every `~/.ssh/rise-riscv-runner_known_hosts` by the known hosts
-file. Change nothing else in it, the jumpbox host and port included: they
-work from here as they are. Then run `ssh -F /tmp/gh-aw/agent/ssh/config
+file, and `ProxyCommand ssh ` by `ProxyCommand ssh -4 `: here the jumpbox
+answers over IPv4 only. Change nothing else in it, the jumpbox host and port
+included: they work from here as they are. Then run `ssh -F /tmp/gh-aw/agent/ssh/config
 <machine_id> <command>`, and `scp -F` the same way. Never print the private
 key, and never copy it into the fork, a report or any output.
 
