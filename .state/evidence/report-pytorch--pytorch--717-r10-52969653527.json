@@ -1,0 +1,270 @@
+{
+  "collected_at": "2026-12-31T14:40:54.903992+00:00",
+  "contribution_id": "pytorch--pytorch/717",
+  "data": {
+    "artifact": {
+      "artifact_id": 18337900755,
+      "run_id": "52969653527"
+    },
+    "changed_files": [
+      "aten/src/ATen/native/Convolution.cpp",
+      "aten/src/ATen/native/cpu/Activation.cpp",
+      "aten/src/ATen/native/cpu/BinaryOpsKernel.cpp",
+      "aten/src/ATen/native/cpu/BlasKernel.cpp",
+      "aten/src/ATen/native/cpu/CopyKernel.cpp",
+      "aten/src/ATen/native/cpu/DepthwiseConvKernel.cpp",
+      "aten/src/ATen/native/cpu/DepthwiseConvKernel.h",
+      "aten/src/ATen/native/cpu/RvvConvKernels.h",
+      "aten/src/ATen/native/cpu/RvvElementwiseKernels.h",
+      "aten/src/ATen/native/cpu/RvvGemmKernels.h",
+      "aten/src/ATen/native/cpu/RvvMathKernels.h",
+      "aten/src/ATen/native/cpu/RvvQuantGemmKernels.h",
+      "aten/src/ATen/native/cpu/SoftMaxKernel.cpp",
+      "aten/src/ATen/native/cpu/TensorCompareKernel.cpp",
+      "aten/src/ATen/native/cpu/UnaryOpsKernel.cpp",
+      "aten/src/ATen/native/cpu/Unfold2d.cpp",
+      "aten/src/ATen/native/cpu/int4mm_kernel.cpp",
+      "aten/src/ATen/native/cpu/int8mm_kernel.cpp",
+      "caffe2/CMakeLists.txt",
+      "cmake/Codegen.cmake",
+      "test/nn/test_convolution.py",
+      "test/test_binary_ufuncs.py",
+      "test/test_linalg.py",
+      "test/test_nn.py",
+      "test/test_unary_ufuncs.py"
+    ],
+    "head_after": "efffeed9990a68517685fd9dfbe73045d4931663",
+    "head_before": "cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+    "patch": {
+      "base": "cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+      "head": "efffeed9990a68517685fd9dfbe73045d4931663",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pytorch--pytorch"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Packed INT4 weights as low nibbles [0..half-1] and high nibbles [half..nb_size-1] per K row so RVV unpacks with unit-stride vle8 + vand/vsrl + vzext_vf4 and zero vrgather; tiled INT8 2x4 in e32m2.",
+          "evidence": "iscas-k1-007 (g++-14 14.2.0, 11 reps median): INT4 256x256x256 1T 6.12 GFLOP/s (28.37x vs generic), 8T 46.06 GFLOP/s (27.59x); INT8 256x256x256 1T 5.24 GFLOP/s (8.13x vs generic, 1.69x vs simple RVV), 8T 33.55 GFLOP/s (6.64x). Passed QEMU VLEN 128/256/512 and non-Zvfh.",
+          "lesson": "Unit-stride split-nibble packing avoids K1's expensive vrgather and strided loads while staying 100% VLEN-agnostic.",
+          "outcome": "adopted",
+          "title": "Split-nibble RVV INT4 weight packing and 2x4-tiled e32m2 INT8 matmul"
+        },
+        {
+          "description": "Added FP32 panel and 4-row dot kernels to RvvGemmKernels.h and wired gemm_stub in cpu/BlasKernel.cpp without modifying CPUBlas.cpp BLAS dispatch.",
+          "evidence": "iscas-k1-007: 64x64x64 1T 6.69 GFLOP/s (12.72x vs generic, 4.56x vs Ubuntu 24.04 OpenBLAS 0.3.26), 8T 31.15 GFLOP/s; 256x256x256 1T 6.69 GFLOP/s (30.33x), 8T 25.36 GFLOP/s (61.13x); 512x1x512 GEMV-TN 8T 3.56 GFLOP/s vs OpenBLAS 4.07 GFLOP/s.",
+          "lesson": "Keep OpenBLAS dispatch intact in CPUBlas.cpp (GEMV-TN and RVV-built OpenBLAS can match/beat it) while giving non-BLAS builds a 12x-61x speedup.",
+          "outcome": "adopted",
+          "title": "Packed cache-blocked e32m2 x 8 FP32 GEMM + 4-row GEMV behind gemm_stub"
+        },
+        {
+          "description": "Vectorized cadd in Unfold2d.cpp and added RVV-only direct general depthwise and 3x3 stride-1 pad-1 Conv2d stubs in DepthwiseConvKernel.{h,cpp} and Convolution.cpp; 1x1 stride-1 pad-0 and Conv1d reuse zero-copy GEMM / 2D path.",
+          "evidence": "iscas-k1-007: Depthwise 5x5 C=64 56x56 1T 1.83 GFLOP/s (11.51x vs generic), 8T 14.37 GFLOP/s (11.75x); Direct 3x3 Cin=3 Cout=64 56x56 8T 17.79 GFLOP/s (2.73x vs im2col+RVV GEMM), Cin=32 Cout=32 28x28 1T 2.81x / 8T 1.25x vs im2col+RVV GEMM.",
+          "lesson": "Measure direct conv against tuned im2col+RVV GEMM on K1: both general depthwise and 3x3 (Cin<=64) clearly win.",
+          "outcome": "adopted",
+          "title": "Vectorized Unfold2d cadd + K1-justified direct general depthwise and 3x3 Conv2d"
+        },
+        {
+          "description": "Excluded UfuncCPUKernel_add.cpp from RVV codegen so BinaryOpsKernel.cpp registers add_stub cleanly; implemented in-tree Cody-Waite exp, piecewise tanh, and Maclaurin+Cody(1969) erf in RvvMathKernels.h.",
+          "evidence": "iscas-k1-007 ULP checks: exp <= 3 ULP on [-87.3,88.7], tanh <= 4 ULP on [-10,10], erf <= 6 ULP on [-5,5]. K1 speedups vs -march=rv64gc generic: L1 add 8.00x, relu 12.09x, f32_to_bf16 12.90x; N=262144 1T/8T exp 9.63x/5.53x, tanh 6.88x/6.95x, sigmoid 7.73x/6.56x, hardswish 13.34x/3.92x, softmax 7.04x/2.78x.",
+          "lesson": "Verify ULP errors directly on hardware (caught a missing e-1 exponent in erf and tightened tanh small-x cutoff from 0.625 to 0.35).",
+          "outcome": "adopted",
+          "title": "Codegen.cmake UfuncCPUKernel_add.cpp RVV exclusion + in-tree RVV math approximations"
+        },
+        {
+          "description": "Manually transcribed OpenSSH private key for riscv-runner-mcp-p8tw1gsdh, which failed libcrypto validation; released immediately and re-allocated riscv-runner-mcp-gznbu9l6l via codemode verbatim file write.",
+          "evidence": "ssh exit 255 on p8tw1gsdh; gznbu9l6l succeeded cleanly and ran all benchmarks before release.",
+          "lesson": "Always write rise-riscv-runner SSH keys verbatim through codemode.",
+          "outcome": "abandoned",
+          "title": "Initial SSH key transcription for first K1 allocation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Item 0 completion: sink *RVV.cpp to end of Caffe2_CPU_SRCS in caffe2/CMakeLists.txt",
+          "why": "Closes the residual COMDAT SIGILL window with post-ATen TORCH_SRCS on non-V riscv64 CPUs, mirroring *AVX2.cpp and *AVX512.cpp."
+        },
+        {
+          "what": "Item 1c: RVV INT8 (int8pack_mm, int_mm_fallback) and INT4 (weight_to_int4pack, int4pack_mm) kernels",
+          "why": "Accelerate quantized weight-only matmul across FP32, BF16, and Zvfh FP16 with matching split-nibble RVV pack/unpack layouts."
+        },
+        {
+          "what": "Item 1d: RVV packed cache-blocked FP32 GEMM and 4-row-unrolled GEMV behind gemm_stub",
+          "why": "Accelerate FP32 GEMM/GEMV for builds without BLAS while comparing against OpenBLAS on iscas/spacemit-k1 and preserving the BLAS path."
+        },
+        {
+          "what": "Items 2c-2e: Vectorize Unfold2d cadd, benchmark and add direct general depthwise & 3x3 Conv2d, verify 1x1 & Conv1d",
+          "why": "Accelerate im2col+GEMM Conv2d/Conv1d and add direct RVV conv kernels where iscas/spacemit-k1 measurements beat im2col+GEMM."
+        },
+        {
+          "what": "Items 3a-3d: Contiguous RVV arithmetic, type conversions, ReLU-family, in-tree exp/tanh/erf, Sigmoid, SiLU, GELU, and Softmax/LogSoftmax",
+          "why": "Deliver complete Phase 2 section 2.4 element-wise and activation coverage across FP32, BF16, and Zvfh FP16 with verified ULP bounds and edge-case parity."
+        }
+      ],
+      "contribution_id": "pytorch--pytorch/717",
+      "expected_revision": 10,
+      "failures": [],
+      "history_digest": "98043ddd4799b3fb1f23c8bfc205612f861f6471fca2e463774cdc0395929260",
+      "open_items": [
+        "Full libtorch_cpu.so cross-build, pytest execution of the 5 modified Python test files, and benchmarks/operator_benchmark require populated third_party/ submodules (run in upstream riscv64.yml CI).",
+        "Optional P2 notes from review loop: deduplicate BF16 e32m4 load/store helpers across RvvElementwiseKernels.h and RvvMathKernels.h, align operand-1 reduced-float scalar Div parity (use_orig_a), and run spin fixlint on modified Python tests before upstream submission."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Replacing #endif with #elif CPU_CAPABILITY_RVV before the fallback block caused AVX512/AVX2 builds to bind else directly to return lut[index].",
+            "resolution": "Wrapped RVV branch cleanly outside the unmodified original AVX512/AVX2/fallback block; confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "int4mm_kernel.cpp #elif RVV broke dangling else on x86_64 AVX2/AVX512"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "TensorIteratorBase::strides(0) returns IntArrayRef by value, causing a C++ compile error on RVV.",
+            "resolution": "Removed the dead variable; confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "BinaryOpsKernel.cpp invalid const auto* strides = iter.strides(0)"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "RVV fast paths in BinaryOpsKernel.cpp, UnaryOpsKernel.cpp, Activation.cpp, and TensorCompareKernel.cpp returned without calling cast_outputs(), breaking mixed-dtype out= calls.",
+            "resolution": "Added iter.cast_outputs() / it.cast_outputs() to every RVV TensorIterator path; confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Missing iter.cast_outputs() in RVV TensorIterator fast paths"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "@onlyCPU was used without importing onlyCPU from common_device_type, causing NameError at import time.",
+            "resolution": "Imported onlyCPU in test/test_binary_ufuncs.py; confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Missing onlyCPU import in test/test_binary_ufuncs.py"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Generic hardswish computes x * clamp(x + 3, 0, 6) / 6 which yields NaN at -inf, whereas RVV merged -inf to 0.0.",
+            "resolution": "Updated hardswish_f32m4 and hardswish_fp16_zvfh to compute x * clamp(x + 3, 0, 6) / 6; verified in QEMU and confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "hardswish_f32m4 / hardswish_fp16_zvfh returned 0.0 instead of NaN at -inf"
+          },
+          {
+            "closed_in_round": 3,
+            "detail": "Overflowing FP16 scalar operands (e.g. 1e5 in test_divmul_scalar) were read from the cast Half tensor (+inf) instead of iter.original_scalar_value<float>.",
+            "resolution": "Read original_scalar_value<float> for reduced-float scalar Mul/Div in BinaryOpsKernel.cpp and added 1D float16 1e5 mul/div tests; confirmed closed in Round 3.",
+            "round": 2,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "try_rvv_binary_kernel ignored original_scalar_value for reduced-float mul/div"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 flagged LogSoftMax (max+log_sum) cancellation, __restrict__ aliasing in cadd, C10_MOBILE guard mismatches, Scalar::to<float>() before dtype checks, and missing BF16/FP16 clamp_min/max.",
+            "resolution": "Fixed all in Round 2 (non-reassociated (x-max)-log_sum, removed __restrict__, aligned C10_MOBILE guards, added BF16/FP16 clamp_min/max, moved ReLU helpers to Commit 6); confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "LogSoftMax reassociation, cadd __restrict__ UB, C10_MOBILE guards, and clamp_min BF16/FP16"
+          },
+          {
+            "closed_in_round": 3,
+            "detail": "test_arithmetic_tails_and_edge_cases_cpu used .float() references instead of non-RVV .double().",
+            "resolution": "Switched all references to .double() (and .double().to(tgt).double().float() for conversions); confirmed closed in Round 3.",
+            "round": 2,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "test_binary_ufuncs.py compared RVV FP32 against itself"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Minor P2 style/parity notes: duplicated BF16 helpers across headers, use_orig_a on scalar-left reduced-float Div, and Python lines >88 chars.",
+            "resolution": "Deferred as optional P2 notes; no upstream test or build impact.",
+            "round": 3,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional BF16 helper deduplication, use_orig_a parity on scalar-left Div, and ruff line-length"
+          }
+        ],
+        "round_digests": [
+          "ea919e5a5f8304ecaa55f825ca8823abcd90449a4b1f302070bfda4dbb521d1f",
+          "5e51ebd22dca7965eb01db43e2cdae55157c841ab7b18aa09859254bf83b212f",
+          "43d2bc7aa710328c266fa154b7343ed7413ec4b52802edbb4029c6ca65a6a6c7"
+        ],
+        "rounds": 3,
+        "stopped_because": "optional_only",
+        "summary": "Ran 3 rounds of fresh parallel read-only reviewers (correctness, tests/validation, scope/conventions). Round 1 identified 5 P0 and 7 P1 issues, all fixed and confirmed closed in Round 2. Round 2 identified 1 P0 (reduced-float scalar mul/div original_scalar_value) and 1 P1 (test_binary_ufuncs.py .double() reference), both fixed and confirmed closed in Round 3. Round 3 passed with OK with notes and zero open P0/P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered 6 self-contained commits on top of expected_head cbb3d84c completing every remaining work item of riseproject-dev/porting-agent#717 (plan-pytorch--pytorch--717-r6): caffe2/CMakeLists.txt COMDAT ordering (item 0), INT8/INT4 packed matmul (item 1c), FP32 GEMM/GEMV behind gemm_stub (item 1d), Unfold2d + direct general depthwise & 3x3 Conv2d + Conv1d verification (items 2c-2e), and contiguous RVV arithmetic, type conversions, ReLU-family, in-tree exp/tanh/erf, Sigmoid, SiLU, GELU, and Softmax/LogSoftmax kernels (items 3a-3d). Tuned and benchmarked on iscas/spacemit-k1 and verified across QEMU VLEN 128/256/512, no-Zvfh, and non-V with g++-14 and clang++-18. Passed 3-round independent review loop with zero open P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Docker ubuntu-24.04-riscv g++-14 14.2.0 & clang++-18 18.1.3 QEMU VLEN=128+Zvfh",
+          "evidence": "exit 0, log sha256 cbf9128e8e23155d96d6c98a3e13bd8b0de8476da54f49183998cca5a549c72f",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv g++-14 14.2.0 & clang++-18 18.1.3 QEMU VLEN=256+Zvfh",
+          "evidence": "exit 0, log sha256 68c671fb59b0d514c87b4b60668fbc6185553764448f9fdda3836149c46d04b5",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv g++-14 14.2.0 & clang++-18 18.1.3 QEMU VLEN=512+Zvfh",
+          "evidence": "exit 0, log sha256 36fe2a64fef4576560c3e3061ff46fe3edae7288bd4d3e8496a25971d74a304c",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv g++-14 14.2.0 & clang++-18 18.1.3 QEMU VLEN=128 no-Zvfh",
+          "evidence": "exit 0, log sha256 3889afecf7851e58e5d6d2c475277c9cbccdf321b919dd0b695441ed32f1841d",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv QEMU non-V rv64gc+rv64gcv linked fallback",
+          "evidence": "exit 0, log sha256 01de9a9fd7a2caed1c18a8b324fc2dfddf3c69fa8c99d320da83cff99db77e56",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv FindRVV.cmake probe & py_compile on all 5 test files",
+          "evidence": "exit 0, log sha256 b3b5c146cc7cfc1cd17c659fb1fdf99a23685a499eac6e4419bf35f6e15c55b0 and 5d9d496ed684cb4fa383f5c0f26db013a0259b478c9e38be584bd0510e99f791",
+          "result": "passed"
+        },
+        {
+          "check": "Native SpacemiT K1 (iscas-k1-007) 1T pinned & 8T benchmarks + ULP verification",
+          "evidence": "All kernels beat generic on K1 (INT4 28x, INT8 8x, FP32 GEMM 12-61x, DW5x5 11.7x, Direct3x3 1.25-2.8x vs im2col+GEMM, exp 9.6x, tanh 6.9x, softmax 7.0x); exp<=3 ULP, tanh<=4 ULP, erf<=6 ULP.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pytorch--pytorch/717@g0.r10:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-31T12:59:45.587196+00:00",
+      "revision": 10,
+      "task": "development_patch",
+      "worker_run_id": "52969653527"
+    }
+  },
+  "digests": {
+    "report": "8b013a5c5c84c4d6a0a6fefcb4f5b167a380915c1445b38215e71293e8e851f2"
+  },
+  "evidence_id": "report-pytorch--pytorch--717-r10-52969653527",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered 6 self-contained commits on top of expected_head cbb3d84c completing every remaining work item of riseproject-dev/porting-agent#717 (plan-pytorch--pytorch--717-r6): caffe2/CMakeLists.txt COMDAT ordering (item 0), INT8/INT4 packed matmul (item 1c), FP32 GEMM/GEMV behind gemm_stub (item 1d), Unfold2d + direct general depthwise & 3x3 Conv2d + Conv1d verification (items 2c-2e), and contiguous RVV arithmetic, type conversions, ReLU-family, in-tree exp/tanh/erf, Sigmoid, SiLU, GELU, and Softmax/LogSoftmax kernels (items 3a-3d). Tuned and benchmarked on iscas/spacemit-k1 and verified across QEMU VLEN 128/256/512, no-Zvfh, and non-V with g++-14 and clang++-18. Passed 3-round independent review loop with zero open P0/P1 findings."
+}

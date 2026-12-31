@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-31T14:40:54.903992+00:00",
+  "cause": {
+    "id": "branch:efffeed9990a",
+    "type": "observation"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "efffeed9990a68517685fd9dfbe73045d4931663",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 10
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52983533963
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "revision": 11
+  }
+}
