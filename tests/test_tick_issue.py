@@ -53,6 +53,8 @@ class GitHub:
     def __init__(self, stars=0):
         self.urls: list[str] = []
         self.stars = stars
+        # What the issue has on the projects.
+        self.found: list[dict] = []
         self.item = {"id": "PVTI_1", "fieldValueByName": {"name": "In Development"}}
         self.lock = threading.Lock()
         self.fail: set[str] = set()
@@ -63,6 +65,8 @@ class GitHub:
         if url.endswith("/graphql"):
             query = kwargs["json"]["query"]
             data = {issue_status.BOARD_ITEM_QUERY: {"node": self.item},
+                    issue_status.BOARD_FIND_QUERY: {"repository": {"issue": {
+                        "projectItems": {"nodes": self.found}}}},
                     issue_status.BOARD_ADD: {"addProjectV2ItemById": {"item": self.item}}}[query]
             return Response(body=json.dumps({"data": data}).encode())
         if any(part in url for part in self.fail):
@@ -162,7 +166,7 @@ class TestOneRead(IssueCase):
             receipt = {"contribution": contribution_["contribution_id"]}
             issue_status.project_board(
                 [contribution_], [receipt], issue_status.Api("t", status), self.fail,
-                issue_status.Repository([], board), {12: issue["node_id"]})
+                issue_status.Repository([], board), {12: issue["node_id"]} if issue else {})
             return {"issue_status": {"receipts": [receipt]}}
         api = collect.Api("t", session=Session(respond))
         t = self.tick_of(record, durable=True, api=api)
@@ -176,8 +180,15 @@ class TestOneRead(IssueCase):
     def test_the_project_item_is_recorded_in_the_contribution_and_read_by_its_id(self):
         first = self.record(activity="waiting_ci")
         queries, record = self.project_tick(first)
-        # Already on the project: the add returns the item it has.
-        self.assertEqual(queries, [issue_status.BOARD_ADD])
+        # Not on the project yet: it is added, and nothing is recorded.
+        self.assertEqual(queries, [issue_status.BOARD_FIND_QUERY, issue_status.BOARD_ADD])
+        self.assertEqual(record["tracking_issue"], first["tracking_issue"])
+        # The next tick finds it through the issue.
+        self.github.found = [{**self.github.item, "project": {
+            "number": issue_status.BOARD_NUMBER, "owner": {"login": issue_status.BOARD_OWNER}}}]
+        queries, record = self.project_tick(first)
+        self.assertEqual(queries[0], issue_status.BOARD_FIND_QUERY)
+        self.assertNotIn(issue_status.BOARD_ADD, queries)
         self.assertEqual(record["tracking_issue"],
                          {**first["tracking_issue"], "project_item_id": "PVTI_1"})
         self.assertEqual(record["revision"], first["revision"])
@@ -205,6 +216,24 @@ class TestOneRead(IssueCase):
         self.assertIn(f"https://api.github.com/repos/{CONTROL_REPO}/issues/12", self.github.urls)
         self.assertEqual(record["tracking_issue"], {**named, "archived": False})
         self.assertEqual(record["revision"], first["revision"])
+
+    def test_the_item_a_record_does_not_name_is_found_through_the_issue(self):
+        def item(ident, number=issue_status.BOARD_NUMBER, archived=True):
+            return {"id": ident, "isArchived": archived, "project": {
+                "number": number, "owner": {"login": issue_status.BOARD_OWNER}}}
+        self.github.item["isArchived"] = True
+        first = self.record(phase="closed", activity="idle")
+        # The item of another project says nothing.
+        self.github.found = [item("PVTI_0", number=1), item("PVTI_1")]
+        queries, record = self.project_tick(first)
+        self.assertEqual((queries, len(self.github.urls)), ([issue_status.BOARD_FIND_QUERY], 1))
+        self.assertEqual(record, {**first, "tracking_issue": {
+            **first["tracking_issue"], "project_item_id": "PVTI_1", "archived": True}})
+        # From then on it is read by its id.
+        self.assertEqual(self.project_tick(record), ([issue_status.BOARD_ITEM_QUERY], record))
+        self.github.found = [item("PVTI_0", number=1)]
+        _, record = self.project_tick(first)
+        self.assertEqual(record, first)
 
     def test_an_archived_issue_stays_so_while_its_item_cannot_be_read(self):
         def respond(url, **_kwargs):

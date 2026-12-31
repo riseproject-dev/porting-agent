@@ -93,6 +93,13 @@ class FakeGitHub:
             if number not in self.board:
                 raise issue_status.StatusError("GraphQL failed: not found", 404)
             return {"node": self.item(number)}
+        if query is issue_status.BOARD_FIND_QUERY:
+            number = variables["issue"]
+            self.board_calls.append(("find", number))
+            nodes = [{**self.item(number), "project": {
+                "number": issue_status.BOARD_NUMBER,
+                "owner": {"login": issue_status.BOARD_OWNER}}}] if number in self.board else []
+            return {"repository": {"issue": {"projectItems": {"nodes": nodes}}}}
         if query is issue_status.BOARD_ADD:
             number = int(variables["content"].split("-")[1])
             self.board_calls.append(("add", number))
@@ -423,18 +430,17 @@ class TestProjectBoard(unittest.TestCase):
 
     def test_an_issue_not_on_the_project_is_added_with_its_status(self):
         github = FakeGitHub([issue_object(12)])
-        # The recorded item is gone: another is added, and its id returned.
-        receipts, _ = run([rec("queued", "idle")], github)
-        self.assertEqual(github.board_calls[1:], [("item", 12), ("add", 12), ("set", 12, "Todo")])
-        self.assertEqual(receipts[0]["project_item_id"], "item-12")
-        # No item is recorded, and the project has one: it is kept.
+        # The recorded item is gone and the issue has no other: one is added.
+        run([rec("queued", "idle")], github)
+        self.assertEqual(github.board_calls[1:],
+                         [("item", 12), ("find", 12), ("add", 12), ("set", 12, "Todo")])
+        # No item is recorded, and the issue has one: nothing is added.
         record = rec("queued", "idle")
         del record["tracking_issue"]["project_item_id"]
         github.board_calls.clear()
         receipts, _ = run([record], github)
-        self.assertEqual(github.board_calls[1:], [("add", 12)])
-        self.assertEqual((receipts[0]["project_item_id"], receipts[0]["board_result"]),
-                         ("item-12", "unchanged"))
+        self.assertEqual(github.board_calls[1:], [("find", 12)])
+        self.assertEqual(receipts[0]["board_result"], "unchanged")
 
     def test_the_status_of_an_archived_item_is_not_written(self):
         github = FakeGitHub([issue_object(12)], board={12: "Todo"})

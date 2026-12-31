@@ -29,8 +29,8 @@ GraphQL API with the same token (organization projects write): a tracking
 issue that is not an item of the project yet is added to it, and a status the
 project's own workflows or a human moved is set back by the next tick.
 
-An item archived on the project suspends its tracking issue (``archived``):
-the tick reads nothing else of it and writes nothing to it.
+An item archived on the project suspends its tracking issue
+(``tick.record_project_item``): the tick reads nothing else of it and writes nothing to it.
 """
 from __future__ import annotations
 
@@ -282,6 +282,23 @@ query($item: ID!) {
 }
 """.replace("FIELD", BOARD_FIELD)
 
+BOARD_FIND_QUERY = """
+query($owner: String!, $name: String!, $issue: Int!) {
+  repository(owner: $owner, name: $name) {
+    issue(number: $issue) {
+      projectItems(first: 50, includeArchived: true) {
+        nodes {
+          id
+          isArchived
+          fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+          project { number owner { ... on Organization { login } } }
+        }
+      }
+    }
+  }
+}
+""".replace("FIELD", BOARD_FIELD)
+
 # An issue that is on the project already keeps its item, which is returned.
 BOARD_ADD = """
 mutation($project: ID!, $content: ID!) {
@@ -343,15 +360,30 @@ def read_board_item(api, record: dict) -> dict | None:
         return None
 
 
-def archived(api, record: dict) -> bool:
-    """Whether the item of the tracking issue is archived on the project. What
-    the record says (`tracking_issue.archived`) holds while the item cannot be
-    read, and an issue whose record names no item is not archived."""
+def find_board_item(api, record: dict) -> dict | None:
+    """The item of the tracking issue on the project, archived or not, found
+    through the issue; ``None`` when it has none or the issue is deleted."""
+    owner, name = CONTROL_REPO.split("/")
     try:
-        item = read_board_item(api, record)
-    except StatusError:
-        return bool(record["tracking_issue"].get("archived"))
-    return bool((item or {}).get("isArchived"))
+        data = api.graphql(BOARD_FIND_QUERY, {"owner": owner, "name": name,
+                                              "issue": record["tracking_issue"]["number"]})
+    except StatusError as error:
+        if error.code != 404:
+            raise
+        return None
+    issue = (data.get("repository") or {}).get("issue") or {}
+    for item in (issue.get("projectItems") or {}).get("nodes") or []:
+        project = (item or {}).get("project") or {}
+        if project.get("number") == BOARD_NUMBER \
+                and (project.get("owner") or {}).get("login") == BOARD_OWNER:
+            return item
+    return None
+
+
+def board_item(api, record: dict) -> dict | None:
+    """The item of the tracking issue on the project: the one the record
+    names, else the one the issue has. ``None`` when it has none."""
+    return read_board_item(api, record) or find_board_item(api, record)
 
 
 def board_status(record: dict) -> str | None:
@@ -362,10 +394,9 @@ def board_status(record: dict) -> str | None:
 def project_board(records: list[dict], receipts: list[dict], api, warn,
                   repository: Repository | None, nodes: dict[int, str]) -> None:
     """Bring the project status of every tracking issue to the one its phase
-    maps to. An issue whose record names no item is added to the project;
+    maps to. An issue without an item on it is added to the project;
     ``nodes`` are the node ids of the issues by number. Each receipt gets
-    `board_desired`, `board_current`, `board_result`, and the id of the item
-    as `project_item_id`, which the tick records."""
+    `board_desired`, `board_current` and `board_result`."""
     try:
         board = read_board(api) if repository is None else _known(repository.board)
     except StatusError as error:
@@ -381,7 +412,7 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
             receipt["board_result"] = "kept"
             continue
         try:
-            item = read_board_item(api, record)
+            item = board_item(api, record)
             if item is None:
                 if number not in nodes:
                     # Deleted by its owner, or not read: nothing is added.
@@ -392,7 +423,6 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
                         .get("addProjectV2ItemById") or {}).get("item") or {}
                 if not item.get("id"):
                     raise StatusError("the added project item has no id")
-            receipt["project_item_id"] = item["id"]
             if item.get("isArchived"):
                 # GitHub refuses a write to it; the next tick records it.
                 receipt["board_result"] = "archived"

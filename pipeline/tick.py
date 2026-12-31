@@ -3028,40 +3028,40 @@ def launch_tasks(t: Tick, snap: Snapshot, output: TickOutput) -> None:
         LOG.error("%s", failure)
 
 
-def record_project_items(snap: Snapshot, projected: list[dict]) -> list[tuple[str, dict]]:
-    """Set in the contributions of ``snap`` the project item that the
-    projection of each found or added, so later ticks read it by its id. It
-    is no part of the lifecycle. Returns the records to save."""
-    changed = []
-    for (key, record), projection in zip(list(snap.contributions.items()), projected):
-        for receipt in (projection.get("issue_status") or {}).get("receipts") or []:
-            item, issue = receipt.get("project_item_id"), record["tracking_issue"]
-            if item and item != issue.get("project_item_id"):
-                record = {**record, "tracking_issue": {**issue, "project_item_id": item}}
-                snap.contributions[key] = record
-                changed.append(("contributions", record))
-    return changed
-
-
-def record_archived(snap: Snapshot, status: collect.ReadOnce | None
-                    ) -> tuple[bool, list[tuple[str, dict]]]:
+def record_project_item(snap: Snapshot, status: collect.ReadOnce | None
+                        ) -> tuple[bool, list[tuple[str, dict]]]:
     """Whether the tracking issue of ``snap`` is archived on the project, read
     before anything else of the issue, or as recorded when ``status`` is
-    ``None``. Sets `tracking_issue.archived` in the contributions of ``snap``
-    where it changed, and returns those as the records to save. Like the
-    project item, it is no part of the lifecycle."""
+    ``None`` or the item cannot be read. An item the contributions do not name
+    is looked for through the issue. Sets `tracking_issue.archived` and
+    `tracking_issue.project_item_id` in the contributions of ``snap`` where
+    they changed, and returns those as the records to save. Neither is part of
+    the lifecycle."""
     records = list(snap.contributions.items())
+    if not records:
+        return False, []
+    archived = any(c["tracking_issue"].get("archived") for _, c in records)
     if status is None:
-        return any(c["tracking_issue"].get("archived") for _, c in records), []
-    # Every contribution of the issue has the same item, if it names one.
-    named = next((c for _, c in records if c["tracking_issue"].get("project_item_id")), None)
-    archived = named is not None and issue_status.archived(
-        issue_status.Api(status.token, status), named)
+        return archived, []
+    # Every contribution of the issue has the same item.
+    record = next((c for _, c in records if c["tracking_issue"].get("project_item_id")),
+                  records[0][1])
+    api = issue_status.Api(status.token, status)
+    try:
+        item = issue_status.board_item(api, record) or {}
+    except issue_status.StatusError as error:
+        LOG.warning("issue #%d: whether it is archived on the project could not be read: %s",
+                    record["tracking_issue"]["number"], error)
+        return archived, []
+    archived = bool(item.get("isArchived"))
     changed = []
     for key, record in records:
-        issue = record["tracking_issue"]
-        if bool(issue.get("archived")) != archived:
-            record = {**record, "tracking_issue": {**issue, "archived": archived}}
+        before = record["tracking_issue"]
+        issue = {**before, **({"project_item_id": item["id"]} if item.get("id") else {})}
+        if bool(before.get("archived")) != archived:
+            issue["archived"] = archived
+        if issue != before:
+            record = {**record, "tracking_issue": issue}
             snap.contributions[key] = record
             changed.append(("contributions", record))
     return archived, changed
@@ -3088,7 +3088,7 @@ def tick_issue(t: Tick, number: int) -> dict[str, Any]:
             report["written"].extend(store.write_staged())
 
     status = None if t.options.offline else collect.ReadOnce(t.api)
-    archived, recorded = record_archived(snap, status)
+    archived, recorded = record_project_item(snap, status)
     if archived:
         LOG.info("issue #%d is archived on the project: nothing is done for it", number)
         save(recorded)
@@ -3112,7 +3112,6 @@ def tick_issue(t: Tick, number: int) -> dict[str, Any]:
                 {"issue": number, **projections.project(t.root, record, status, issue,
                                                         t.repository)}
                 for record in snap.contributions.values()]
-            recorded += record_project_items(snap, report["projections"])
         output = tick(status, snap, policy=t.policy, now=t.now, others=others,
                       run_id=os.environ.get("GITHUB_RUN_ID"), pipeline=t.pipeline,
                       manual=t.options.manual, durable=t.durable, pypi=status.pypi,

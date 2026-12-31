@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-31T10:30:41.538981+00:00",
+  "cause": {
+    "id": "branch:cbb3d84ca2ab",
+    "type": "observation"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52948050765
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "revision": 5
+  }
+}
