@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-31T09:13:39.829152+00:00",
+  "cause": {
+    "id": "reminder-7",
+    "type": "tick"
+  },
+  "contribution_id": "apache--arrow-adbc/628",
+  "details": {
+    "from_state": "development.waiting_human",
+    "pending_human_action": "repair_budget_exhausted",
+    "previous_reminder_at": "2026-12-28T09:03:09.537437+00:00",
+    "requested_at": "2026-12-23T08:59:46.279038+00:00",
+    "to_state": "development.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52937563160
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}
