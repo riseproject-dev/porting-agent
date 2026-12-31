@@ -1166,16 +1166,31 @@ is the place to check what emulation cannot show: timing, a test that hangs or
 is too slow under QEMU, a kernel or hardware feature. It does not replace the
 mandatory reproduction below.
 
-Call `list_configs`, then `allocate`. `allocate` returns a `connection` only
-once: an SSH private key, `known_hosts` lines and an `ssh_config` block. Your
-home directory is read-only, so keep them in `/tmp/gh-aw/agent/ssh` (mode
-0700): write `private_key` to `/tmp/gh-aw/agent/ssh/<machine_id>` (mode 0600),
-`known_hosts` to `/tmp/gh-aw/agent/ssh/known_hosts`, and `ssh_config` to
-`/tmp/gh-aw/agent/ssh/config` with every `~/.ssh/<machine_id>` replaced by the
-key file and every `~/.ssh/rise-riscv-runner_known_hosts` by the known hosts
-file, and `ProxyCommand ssh ` by `ProxyCommand ssh -4 `: here the jumpbox
-answers over IPv4 only. Change nothing else in it, the jumpbox host and port
-included: they work from here as they are. Then run `ssh -F /tmp/gh-aw/agent/ssh/config
+Call `list_configs`, then allocate from one `codemode` script that also writes
+the SSH files. `allocate` returns a `connection` only once: an SSH private
+key, `known_hosts` lines and an `ssh_config` block. Never call `allocate`
+directly and never retype the key in a `write` call: a key copied by hand is
+rejected (`error in libcrypto`), and the machine is lost. Your home directory
+is read-only, so the files live in `/tmp/gh-aw/agent/ssh` (create it first,
+mode 0700):
+
+```js
+const res = await tools.mcp__rise_riscv_runner__allocate({ config: "<config>" });
+const data = JSON.parse(res.content.map(c => c.text).join(""));
+const dir = "/tmp/gh-aw/agent/ssh", id = data.machine_id, c = data.connection;
+await tools.write({ path: `${dir}/${id}`, content: c.private_key });
+await tools.write({ path: `${dir}/known_hosts`, content: c.known_hosts });
+await tools.write({ path: `${dir}/config`, content: c.ssh_config
+  .replaceAll(`~/.ssh/${id}`, `${dir}/${id}`)
+  .replaceAll("~/.ssh/rise-riscv-runner_known_hosts", `${dir}/known_hosts`)
+  .replace("ProxyCommand ssh ", "ProxyCommand ssh -4 ") });
+return { machine_id: id, status: data.status };
+```
+
+`ssh -4` is needed: here the jumpbox answers over IPv4 only. Change nothing
+else in the config, the jumpbox host and port included: they work from here as
+they are. When `allocate` fails, the script throws its error: report it as it
+is. Then `chmod 0600` the key file and run `ssh -F /tmp/gh-aw/agent/ssh/config
 <machine_id> <command>`, and `scp -F` the same way. Never print the private
 key, and never copy it into the fork, a report or any output.
 
