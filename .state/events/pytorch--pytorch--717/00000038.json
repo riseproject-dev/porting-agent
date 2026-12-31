@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-31T16:30:23.766381+00:00",
+  "cause": {
+    "id": "ci-1507560963-52999753351-1",
+    "type": "observation"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "evidence_id": "ci-1507560963-52999753351-1",
+    "from_state": "development.waiting_ci",
+    "head": "9723fca845d452b9a587427fcd0eba95e2c84460",
+    "problems": [
+      "no job executed on this head"
+    ],
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52999826041
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

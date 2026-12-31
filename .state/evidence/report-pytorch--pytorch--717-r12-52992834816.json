@@ -1,0 +1,178 @@
+{
+  "collected_at": "2026-12-31T16:30:23.766381+00:00",
+  "contribution_id": "pytorch--pytorch/717",
+  "data": {
+    "artifact": {
+      "artifact_id": 18344416281,
+      "run_id": "52992834816"
+    },
+    "changed_files": [
+      "aten/src/ATen/cpu/Utils.cpp",
+      "aten/src/ATen/native/cpu/BlasKernel.cpp",
+      "aten/src/ATen/native/cpu/ReducedPrecisionFloatGemvFastPathKernel.cpp",
+      "aten/src/ATen/native/cpu/RvvQuantGemmKernels.h",
+      "aten/src/ATen/native/cpu/UnaryOpsKernel.cpp",
+      "aten/src/ATen/native/cpu/int4mm_kernel.cpp",
+      "aten/src/ATen/native/cpu/int8mm_kernel.cpp"
+    ],
+    "head_after": "9723fca845d452b9a587427fcd0eba95e2c84460",
+    "head_before": "efffeed9990a68517685fd9dfbe73045d4931663",
+    "patch": {
+      "base": "efffeed9990a68517685fd9dfbe73045d4931663",
+      "head": "9723fca845d452b9a587427fcd0eba95e2c84460",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pytorch--pytorch"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt the series on base_sha 5b1512b5 into 10 commits: chained RVV tinygemm_kernel and weight packing onto __aarch64__/AVX512/AVX2 in int4mm_kernel.cpp (leaving convert_int4_to_float untouched), chained RVV helpers and shared int_mm_fallback_kernel with AVX2 in int8mm_kernel.cpp, chained RVV onto __aarch64__ in BlasKernel.cpp, flattened bf16_dot_with_fp32_arith in ReducedPrecisionFloatGemvFastPathKernel.cpp, integrated RISC-V capabilities in Utils.cpp preserving non-cpuinfo fallback, used ALSO_REGISTER_RVV_DISPATCH in UnaryOpsKernel.cpp, and folded caffe2/CMakeLists.txt into Commit 01.",
+          "evidence": "Docker ubuntu-24.04-riscv g++-14 (+Zvfh and no-Zvfh) and clang++-18 (no-Zvfh) harness exit 0 (sha256 bb20c650d33cbc234987ebd881c88369ef016972eec74fbecbe36733b52f5099); preprocessor balance check exit 0 (sha256 aee6e5c26e1a219d68dce1f4ff5cceecc9d79c5b8f4b9fba25f1c153b4d8789a); FindRVV.cmake probe exit 0 (sha256 646bed07fa99d26d7ce76c32c37cebe282929472de1a44d03746bc2af0e8a465); Round 2 review passed with zero P0/P1 findings.",
+          "lesson": "Chaining RVV onto existing __aarch64__/AVX2/AVX512 blocks keeps generic fallback helpers untouched; in Utils.cpp, scoping if (cpuinfo_initialize()) to cpuinfo calls preserves riscv_hwprobe reporting.",
+          "outcome": "adopted",
+          "title": "Clean series rewrite integrating RVV alongside existing arch blocks"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited all 14 modified C++ files against existing __aarch64__/AVX512/AVX2/SVE blocks and rewrote the series cleanly on base_sha 5b1512b5 into 10 self-contained commits.",
+          "why": "Address owner review 6575358733 and inline comments 5110135763 and 5110154386 so RVV integrates alongside existing architecture paths and fixups stay folded into their originating commits."
+        },
+        {
+          "what": "Validated preprocessor balance, CMake FindRVV.cmake probes, and RVV INT4/INT8/BF16/FP16/FP32 kernel harness under g++-14 and clang++-18 in ubuntu-24.04-riscv Docker, then ran a 2-round independent review loop.",
+          "why": "Verify correctness, cross-compiler cleanliness (-Wall -Wextra -Werror), and zero open P0/P1 review findings before publication."
+        }
+      ],
+      "contribution_id": "pytorch--pytorch/717",
+      "expected_revision": 12,
+      "failures": [],
+      "history_digest": "922827c6e4e189e123353aa5a17e26a7555e3c7c8eea2ddbbb8f8230b45abc72",
+      "open_items": [
+        "Full libtorch_cpu.so CMake build and Python pytest execution require populated third_party/ submodules (run in upstream riscv64.yml CI).",
+        "Optional deferred P2 notes: update #endif comment on BlasKernel.cpp:631, deduplicate BF16 e32m4 load/store helpers across RvvElementwiseKernels.h and RvvMathKernels.h, and drop redundant !defined(C10_MOBILE) inside DepthwiseConvKernel.cpp:578,633."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Moving the RISC-V capability block after if (!cpuinfo_initialize()) return capabilities; would skip populating rvv/zvfh on environments where cpuinfo fails.",
+            "resolution": "Wrapped only the cpuinfo-dependent body in if (cpuinfo_initialize()) { ... } and placed the RISC-V block immediately after it; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Utils.cpp omitted rvv/zvfh when cpuinfo_initialize() failed"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "RVV includes (lines 10-16) and RVV GEMM helpers (lines 454-706) used standalone #if blocks instead of chaining onto the existing #if defined(__aarch64__) && !defined(C10_MOBILE) blocks.",
+            "resolution": "Chained both RVV blocks as #elif defined(CPU_CAPABILITY_RVV) && !defined(C10_MOBILE) onto the existing __aarch64__ blocks across Commits 04, 05, and 07; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Standalone RVV blocks in BlasKernel.cpp where __aarch64__ blocks exist"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "RVV includes sat in a separate #if after AVX2, and int_mm_fallback_kernel duplicated the 39-line parallel_for loop from AVX2.",
+            "resolution": "Chained RVV includes and int_mm_dot/int_mm_four_rows onto CPU_CAPABILITY_AVX2 and shared the int_mm_fallback_kernel loop (keeping large-matrix tiling AVX2-only); confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Standalone RVV include and duplicated int_mm_fallback_kernel loop in int8mm_kernel.cpp"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "The 5-line *RVV.cpp COMDAT link-order fix in caffe2/CMakeLists.txt was stranded at Commit 06 instead of folded into Commit 01.",
+            "resolution": "Folded caffe2/CMakeLists.txt into Commit 01 and updated its commit body, yielding a clean 10-commit series; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unfolded Item 0 caffe2/CMakeLists.txt commit left at position 06/11"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "erf_stub, exp_stub, and tanh_stub used ALSO_REGISTER_AVX512_DISPATCH inside #if defined(CPU_CAPABILITY_RVV).",
+            "resolution": "Replaced with ALSO_REGISTER_RVV_DISPATCH in Commit 10; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "ALSO_REGISTER_AVX512_DISPATCH used inside RVV-only block in UnaryOpsKernel.cpp"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "load_bf16_f32m4/store_f32m4_bf16 appear in both RvvElementwiseKernels.h and RvvMathKernels.h, and DepthwiseConvKernel.cpp:578,633 repeat !defined(C10_MOBILE).",
+            "resolution": "Deferred as optional style cleanup outside the scope of review-1507560963-1-6575358733.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Duplicated BF16 e32m4 helpers and redundant !C10_MOBILE in DepthwiseConvKernel.cpp"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "BlasKernel.cpp:631 still comments #endif // defined(__aarch64__) && !defined(C10_MOBILE) after chaining RVV.",
+            "resolution": "Deferred as optional comment-only note so the delivered series matches Round 2 byte-for-byte.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Stale #endif comment on BlasKernel.cpp:631"
+          }
+        ],
+        "round_digests": [
+          "87171eb8a30a9e2682892050ea6d3919f14b9d37aa26d2cc7aa4d2b69dd408bf",
+          "ff973774bbce8981cf7abd9262078a21a7965f952e4760daa22f9cca9fa21080"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 independent read-only reviewers (correctness/regressions, review-feedback integration, scope/commit-rules). Round 1 raised 4 P1 findings (Utils.cpp cpuinfo fallback, BlasKernel.cpp and int8mm_kernel.cpp arch-block integration, and folding caffe2/CMakeLists.txt into Commit 01) plus 1 accepted P2 (UnaryOpsKernel.cpp macro name). All 5 were fixed in a clean rewrite pass, validated in ubuntu-24.04-riscv Docker, and confirmed resolved in Round 2 with zero open P0/P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review-1507560963-1-6575358733 by rewriting the series cleanly on base_sha 5b1512b5 into 10 self-contained commits that integrate all RVV paths alongside existing __aarch64__/AVX2/AVX512 blocks, remove the RVV branch from convert_int4_to_float, fold caffe2/CMakeLists.txt into Commit 01, and pass 2-round independent review with zero open P0/P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker ubuntu-24.04-riscv preprocessor balance check across all 25 modified .cpp/.h files",
+          "evidence": "exit 0, log sha256 aee6e5c26e1a219d68dce1f4ff5cceecc9d79c5b8f4b9fba25f1c153b4d8789a",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv g++-14 (+Zvfh, no-Zvfh) & clang++-18 (no-Zvfh) -Wall -Wextra -Werror RVV INT4/INT8/BF16/FP16/FP32 harness",
+          "evidence": "exit 0, log sha256 bb20c650d33cbc234987ebd881c88369ef016972eec74fbecbe36733b52f5099",
+          "result": "passed"
+        },
+        {
+          "check": "Docker ubuntu-24.04-riscv CMake FindRVV.cmake probe (g++-14 and clang++-18)",
+          "evidence": "exit 0, log sha256 646bed07fa99d26d7ce76c32c37cebe282929472de1a44d03746bc2af0e8a465",
+          "result": "passed"
+        },
+        {
+          "check": "Full PyTorch libtorch_cpu.so build and Python test suite execution",
+          "evidence": "third_party/ submodules are unpopulated in ./fork checkout",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pytorch--pytorch/717@g0.r12:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-31T15:37:41.376749+00:00",
+      "revision": 12,
+      "task": "development_repair",
+      "worker_run_id": "52992834816"
+    }
+  },
+  "digests": {
+    "report": "c216bb8ba60ab9775beaa3a3d73dcac64fcf107cd62e1117387e0a084207c564"
+  },
+  "evidence_id": "report-pytorch--pytorch--717-r12-52992834816",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review-1507560963-1-6575358733 by rewriting the series cleanly on base_sha 5b1512b5 into 10 self-contained commits that integrate all RVV paths alongside existing __aarch64__/AVX2/AVX512 blocks, remove the RVV branch from convert_int4_to_float, fold caffe2/CMakeLists.txt into Commit 01, and pass 2-round independent review with zero open P0/P1 findings."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-31T16:30:23.766381+00:00",
+  "cause": {
+    "id": "52992834816",
+    "type": "result"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "branch_head": "9723fca845d452b9a587427fcd0eba95e2c84460",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9723fca845d452b9a587427fcd0eba95e2c84460",
+    "previous_head": "efffeed9990a68517685fd9dfbe73045d4931663",
+    "report_evidence_id": "report-pytorch--pytorch--717-r12-52992834816",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52999826041
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
