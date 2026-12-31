@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-31T12:22:31.347627+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "52953558522",
+      "step": "Execute Pi CLI: the model provider answered no request",
+      "version": "afd815318e4e34e9cda04efdab3c4c6ba013787003e4be10883f3feb4a9abe55"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "pytorch--pytorch/717@g0.r7:development_patch",
+    "worker_run": "52953558522"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52963696989
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "revision": 8
+  }
+}
