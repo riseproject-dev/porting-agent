@@ -678,7 +678,7 @@ jobs:
         run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
 # The agent step's own bound (gh-aw's `timeout-minutes`); see jobs.agent.
 timeout-minutes: 330
-max-turns: 400
+max-turns: 1000
 # Research runs through MCP; AWF enforces the direct-network allowlist.
 strict: false
 sandbox:
