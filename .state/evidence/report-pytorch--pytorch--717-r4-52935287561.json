@@ -1,0 +1,247 @@
+{
+  "collected_at": "2026-12-31T10:30:41.538981+00:00",
+  "contribution_id": "pytorch--pytorch/717",
+  "data": {
+    "artifact": {
+      "artifact_id": 18323220684,
+      "run_id": "52935287561"
+    },
+    "changed_files": [
+      "aten/src/ATen/Version.cpp",
+      "aten/src/ATen/cpu/Utils.cpp",
+      "aten/src/ATen/cpu/Utils.h",
+      "aten/src/ATen/native/Convolution.cpp",
+      "aten/src/ATen/native/DispatchStub.cpp",
+      "aten/src/ATen/native/DispatchStub.h",
+      "aten/src/ATen/native/cpu/BlasKernel.cpp",
+      "aten/src/ATen/native/cpu/DepthwiseConvKernel.cpp",
+      "aten/src/ATen/native/cpu/LerpKernel.cpp",
+      "aten/src/ATen/native/cpu/ReducedPrecisionFloatGemvFastPathKernel.cpp",
+      "aten/src/ATen/native/cpu/RvvGemmKernels.h",
+      "cmake/Codegen.cmake",
+      "cmake/MiscCheck.cmake",
+      "cmake/Modules/FindRVV.cmake",
+      "test/nn/test_convolution.py",
+      "test/test_linalg.py"
+    ],
+    "head_after": "cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+    "head_before": "5b1512b5378146cec4cf3e3918d0a0b1b0074ba7",
+    "patch": {
+      "base": "5b1512b5378146cec4cf3e3918d0a0b1b0074ba7",
+      "head": "cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pytorch--pytorch"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Mirrored SVE (FindARM.cmake, MiscCheck.cmake, Codegen.cmake, DispatchStub.{h,cpp}, Version.cpp) with independent V and Zvfh probes via Linux SYS_riscv_hwprobe (258) and compiler target(\"arch=+zvfh\") probe (HAVE_RVV_ZVFH). Fixed Codegen.cmake to append capability units so *.DEFAULT.cpp links before *.RVV.cpp.",
+          "evidence": "CMake probe in ubuntu-24.04-riscv Docker with g++-14 14.2.0 detected CXX_RVV_FOUND=1 and CXX_RVV_ZVFH_FOUND=1 (exit 0, log sha256 9981e8437cc755dcf3b2853d6d0685bb6d1815fc51aa901f5d778b7c11f34b0d). Verified hwprobe on QEMU (v=false, vlen=128/zvfh=false, vlen=256/zvfh=true) and iscas-k1-007 (V=1, Zvfh=1).",
+          "lesson": "Append rather than prepend in Codegen.cmake so DEFAULT COMDATs precede RVV; probe target(\"arch=+zvfh\") separately so Clang 18 degrades cleanly.",
+          "outcome": "adopted",
+          "title": "Per-unit -march=rv64gcv via FindRVV.cmake + Codegen.cmake + riscv_hwprobe"
+        },
+        {
+          "description": "Replaced (float*)&ret and (float*)&input_tile + row * 4 with float tmp[16] transpose buffer and vget/vset intrinsics while keeping GCC 14.2 ICE temporary write-back workarounds.",
+          "evidence": "Reproduced row-1 corruption on VLEN=256/512; after fix, passed QEMU VLEN=128/256/512 and native K1 (VLEN=256) with max abs err 3.34e-6.",
+          "lesson": "Never assume sizeof(vfloat32m1_t) == 16 bytes; use vget/vset on tuple types.",
+          "outcome": "adopted",
+          "title": "Eliminate tuple memory-layout casts in DepthwiseConvKernel.cpp"
+        },
+        {
+          "description": "Initial benchmark placed __attribute__((target(\"arch=+zvfh\"))) on the outer GEMM function containing std::vector and OpenMP pragmas.",
+          "evidence": "g++-14 14.2.0 failed with 'inlining failed in call to always_inline std::allocator::~allocator(): target specific option mismatch'.",
+          "lesson": "Keep __attribute__((target(\"arch=+zvfh\"))) strictly on leaf pointer-only microkernels with no STL, lambdas, or parallel_for.",
+          "outcome": "abandoned",
+          "title": "Target(\"arch=+zvfh\") on outer OpenMP/STL function"
+        },
+        {
+          "description": "Tested variable-length __builtin_memcpy in fp16_pack_b_f16 (emitted memcpy@plt and vector spills) and a local C++ lambda (did not inherit target attribute, dropping K1 1T from 9.23 to 1.67 GFLOP/s).",
+          "evidence": "objdump -d on iscas-k1-007 showed vs2r.v spills and non-inlined lambda calls; replacing with direct 2-byte __builtin_memcpy eliminated memcpy@plt and restored 6.50 GFLOP/s 1T / 29.13 GFLOP/s 8T.",
+          "lesson": "Inspect objdump and re-measure on K1 after every refactor; avoid lambdas and variable-length memcpy inside target-attributed functions.",
+          "outcome": "abandoned",
+          "title": "Variable-length memcpy and C++ lambda inside Zvfh microkernel"
+        },
+        {
+          "description": "Implemented leaf microkernels in RvvGemmKernels.h accumulating in FP32, covering all 4 transposes, arbitrary alpha/beta, NaN-safe beta=0, tails, and both reduced-precision and float outputs.",
+          "evidence": "Passed QEMU VLEN=128/256/512, zvfh=false, non-V, and K1. K1 1T: FP16 4.24-6.50 GFLOP/s (132x-183x vs generic, up to 5.75x vs simple RVV), BF16 4.53-7.36 GFLOP/s (24x-73x vs generic, up to 2.34x vs simple RVV). K1 8T: FP16 up to 29.13 GFLOP/s, BF16 up to 36.34 GFLOP/s.",
+          "lesson": "Register-blocked e32m2 x 8 with _tu dot reductions scales cleanly across VLEN and threads on SpacemiT K1.",
+          "outcome": "adopted",
+          "title": "VLEN-agnostic e32m2 x 8 packed FP16 (Zvfh) and BF16 (RVV 1.0) GEMM + 4-row _tu GEMV"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Item 0: Runtime RVV and Zvfh detection and DispatchStub/CMake infrastructure",
+          "why": "Prerequisite for compiling per-unit .RVV.cpp kernels with -march=rv64gcv while keeping rv64gc baseline and ATEN_CPU_CAPABILITY=default|rvv."
+        },
+        {
+          "what": "Item 2a & 2b: Reproduce and fix #211712 in DepthwiseConvKernel.cpp and move Convolution.cpp Winograd guard to runtime",
+          "why": "Confirmed VLEN >= 256 row corruption from casting vfloat32m1x4_t* to float*; runtime dispatch lets rv64gc builds safely use Winograd on V hardware."
+        },
+        {
+          "what": "Item 1a: VLEN-agnostic RVV Zvfh FP16 GEMM and GEMV kernels",
+          "why": "Highest-priority compute kernel in #717, providing a dependency-free in-tree alternative to #207743."
+        },
+        {
+          "what": "Item 1b: VLEN-agnostic RVV 1.0 BF16 GEMM and GEMV kernels",
+          "why": "Next priority compute kernel in #717, using integer widening to FP32 without requiring Zvfbfwma."
+        }
+      ],
+      "contribution_id": "pytorch--pytorch/717",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "First allocate (riscv-runner-mcp-gfpdp53v4) failed ssh with libcrypto error due to manual key transcription; released immediately without retrying check. Subsequent K1 allocation (riscv-runner-mcp-302nwi624) wrote the key verbatim via codemode and succeeded cleanly.",
+          "what": "Initial machine-check SSH key transcription typo"
+        }
+      ],
+      "history_digest": "6418a4abe5eb0ba23cb0d32484b06543ee87201b566f45e1c842c51acf4aef98",
+      "open_items": [
+        "Remaining roadmap items from #717 for follow-up commits/PRs: 1c (INT8/INT4 packed matmul), 1d (FP32 GEMM vs OpenBLAS), 2c-2e (Unfold2d/direct conv), and 3a-3d (element-wise/activation kernels).",
+        "Follow-up outside allowed_paths: sink RVV.cpp (and SVE) to the end of Caffe2_CPU_SRCS in caffe2/CMakeLists.txt:767-779 to close the residual COMDAT window with post-ATen TORCH_SRCS.",
+        "Full libtorch_cpu.so cross-build and running test_conv2d_depthwise_3x3_winograd_parity, test_reduced_precision_gemm_gemv_cpu, and benchmarks/operator_benchmark require populated third_party/ submodules (e.g. via upstream riscv64.yml CI)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "cmake/Codegen.cmake:469 prepended NEW_IMPL to cpu_kernel_cpp, placing *.RVV.cpp ahead of *.DEFAULT.cpp on the link line.",
+            "resolution": "Changed Codegen.cmake to append NEW_IMPL after cpu_kernel_cpp so *.DEFAULT.cpp always precedes *.RVV.cpp; confirmed closed by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Codegen.cmake linked *.RVV.cpp before *.DEFAULT.cpp, risking RVV COMDAT SIGILL on non-V CPUs"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "BlasKernel.cpp:79 used operator*= which implicitly narrowed float beta to Half/BFloat16 before multiplying.",
+            "resolution": "Used if constexpr in scale_() to widen to opmath_t before multiplying when scalar_t != opmath_t.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "scale_() narrowed float beta to Half/BFloat16 on k==0 or alpha==0"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "BlasKernel.cpp fp16_gemm_rvv_ and bf16_gemm_rvv_ multiplied m * n * k without overflow protection.",
+            "resolution": "Replaced with overflow-free (k <= (32767 / m) / n) after m/n/k == 0 early returns.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Signed int64_t overflow UB in m * n * k < 32768 grain calculation"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "FindRVV.cmake only probed base RVV 1.0 while RvvGemmKernels.h unconditionally compiled target(\"arch=+zvfh\").",
+            "resolution": "Added CXX_RVV_ZVFH_FOUND probe in FindRVV.cmake, HAVE_RVV_ZVFH in Codegen.cmake, and guarded Zvfh paths while keeping BF16 enabled.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unprobed target(\"arch=+zvfh\") broke RVV 1.0 compilers lacking Zvfh target attributes (e.g. Clang 18)"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Utils.cpp placed capabilities[\"rvv\"] and [\"zvfh\"] after the cpuinfo_initialize() early return.",
+            "resolution": "Moved riscv64 rvv/zvfh capability population ahead of cpuinfo_initialize().",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "get_cpu_capabilities() omitted rvv/zvfh when cpuinfo_initialize() failed"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 series modified 0 test files.",
+            "resolution": "Added test_conv2d_depthwise_3x3_winograd_parity in test/nn/test_convolution.py and test_reduced_precision_gemm_gemv_cpu in test/test_linalg.py.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "No unit tests added for #211712 Winograd fix or FP16/BF16 GEMM/GEMV"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "RVV units lacked SKIP_PRECOMPILE_HEADERS ON; bf16_dot_with_fp32_arith had unreachable fallback; tail b_pack was 8x oversized; minor include/CMake cleanups.",
+            "resolution": "Fixed all five P2 items cleanly in Round 1 fix pass and verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "PCH compatibility, unreachable code, oversized tail b_pack, and missing direct includes"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "caffe2/CMakeLists.txt:767-779 only sinks AVX2/AVX512 after TORCH_SRCS and is outside task.json allowed_paths.",
+            "resolution": "Deferred to follow-up; recorded in open_items.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Residual COMDAT link-order window in out-of-scope caffe2/CMakeLists.txt"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "third_party/ submodules are unpopulated in ./fork checkout.",
+            "resolution": "Deferred to CI / full-submodule build; recorded in validation_not_performed and open_items.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Full-tree libtorch_cpu.so build and Python test execution unverified in sandbox"
+          }
+        ],
+        "round_digests": [
+          "694646d11d364621c97094915d0c8f167b3fa81a35ea3e73bd66b2b6503f13fc",
+          "c67f13fef1f2ce459303ec29ca2184375e50210b1b79a9a36f0a27108015d231"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds with 3 fresh parallel reviewers each. Round 1 raised 1 P0 (Codegen.cmake COMDAT link order), 5 P1s (scale_ narrowing, grain overflow, Zvfh compiler probe, Utils.cpp cpuinfo early return, missing unit tests), and P2 cleanups; all were folded into the 5 commits and confirmed fixed in Round 2 (verdicts: OK, OK with notes, OK; zero open P0/P1)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented 5 self-contained commits for pytorch/pytorch ATen RVV support: (1) runtime RVV/Zvfh capability detection and DispatchStub/CMake support, (2) #211712 VLEN >= 256 Winograd corruption fix + test, (3) runtime Winograd dispatch, (4) FP16 Zvfh GEMM/GEMV + test, and (5) BF16 RVV 1.0 GEMM/GEMV + test. All kernels were verified across QEMU VLEN 128/256/512/non-V/no-Zvfh profiles and tuned/benchmarked on iscas/spacemit-k1. Passed 2-round independent review with zero open P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "CMake FindRVV.cmake + RvvGemmKernels.h (-Wall -Wextra -Werror with/without HAVE_RVV_ZVFH) + py_compile in ubuntu-24.04-riscv Docker",
+          "evidence": "exit 0, log sha256 9981e8437cc755dcf3b2853d6d0685bb6d1815fc51aa901f5d778b7c11f34b0d",
+          "result": "passed"
+        },
+        {
+          "check": "QEMU VLEN 128/256/512, non-V, and V-without-Zvfh correctness for hwprobe, Winograd #211712, FP16 Zvfh, and BF16 RVV kernels",
+          "evidence": "All profiles exited 0 with ALL CORRECTNESS TESTS PASSED (max Winograd err 3.34e-6)",
+          "result": "passed"
+        },
+        {
+          "check": "Native iscas/spacemit-k1 (iscas-k1-007) correctness and 1T/8T benchmarks (11 reps median)",
+          "evidence": "FP16 up to 6.50/29.13 GFLOP/s (1T/8T), BF16 up to 7.36/36.34 GFLOP/s (1T/8T); Winograd fixed (0.86x-0.98x vs scalar)",
+          "result": "passed"
+        },
+        {
+          "check": "Full PyTorch libtorch_cpu.so build and Python test suite execution",
+          "evidence": "third_party/ submodules are unpopulated in ./fork checkout",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pytorch--pytorch/717@g0.r4:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-31T08:51:07.020328+00:00",
+      "revision": 4,
+      "task": "development_patch",
+      "worker_run_id": "52935287561"
+    }
+  },
+  "digests": {
+    "report": "a8e0b0edc45bb0f63dd9688b429294c321e025aa4bd3751bed4bc5b204eed8d0"
+  },
+  "evidence_id": "report-pytorch--pytorch--717-r4-52935287561",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented 5 self-contained commits for pytorch/pytorch ATen RVV support: (1) runtime RVV/Zvfh capability detection and DispatchStub/CMake support, (2) #211712 VLEN >= 256 Winograd corruption fix + test, (3) runtime Winograd dispatch, (4) FP16 Zvfh GEMM/GEMV + test, and (5) BF16 RVV 1.0 GEMM/GEMV + test. All kernels were verified across QEMU VLEN 128/256/512/non-V/no-Zvfh profiles and tuned/benchmarked on iscas/spacemit-k1. Passed 2-round independent review with zero open P0/P1 findings."
+}
