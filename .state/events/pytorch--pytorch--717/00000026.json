@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-31T11:02:13.298440+00:00",
+  "cause": {
+    "id": "52950259691",
+    "type": "result"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-pytorch--pytorch--717-r6",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 6
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52952635466
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 7
+  }
+}
