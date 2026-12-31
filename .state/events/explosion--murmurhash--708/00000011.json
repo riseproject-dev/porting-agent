@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-31T00:29:51.040567+00:00",
+  "cause": {
+    "id": "reminder-2",
+    "type": "tick"
+  },
+  "contribution_id": "explosion--murmurhash/708",
+  "details": {
+    "bound_to": {
+      "head": "4179037534f397a5f1d0ae3dcd87059a617958cb",
+      "revision": 2
+    },
+    "from_state": "handoff.awaiting_submission",
+    "pending_human_action": "submit_upstream",
+    "previous_reminder_at": "2026-12-28T00:02:35.483804+00:00",
+    "requested_at": "2026-12-23T00:02:03.516584+00:00",
+    "to_state": "handoff.awaiting_submission",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52870645243
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {}
+}
