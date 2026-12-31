@@ -1184,22 +1184,6 @@ patch with `scp`. It is reclaimed 15 minutes after the last `status` call or
 SSH traffic, and you hold one at a time. Call `release` as soon as you are
 done, before you write the Result.
 
-### Machine check
-
-Before anything else in the task, check the service once, and print what
-each step returns (never the private key):
-
-1. Call `list_configs` and print every config with its `free` and `total`.
-2. Call `list_machines` and print the result.
-3. Call `allocate` with `iscas/spacemit-k1`, set SSH up as above, and
-   run `ssh -F /tmp/gh-aw/agent/ssh/config <machine_id> 'hostname; uname -m; nproc'`.
-   Print its output.
-4. Call `release`.
-
-This check never fails the task. When a step is refused or fails (no free
-machine, quota, SSH error), print the error as it is, release what you
-allocated, and go on with the task. Do not retry a step.
-
 ## Mandatory riscv64 reproduction
 
 For every task except `submission_rewrite`, before editing, read the anonymously resolved exact image reference from

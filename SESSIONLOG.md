@@ -503,5 +503,6 @@ One bullet per commit, oldest first: what changed and how.
 - A tracking issue whose item is archived on the organization project is suspended: a tick reads only whether it still is (`tick.record_archived`), records it as `tracking_issue.archived`, and resumes the contribution once it is unarchived.
 - The Worker prompt makes the SSH hop to the jumpbox use IPv4 (`ProxyCommand ssh -4`): the sandbox hosts file lists the public IPv6 address of the jumpbox, which the sandbox cannot reach, before the jump forwarder.
 - The tests of the one-shot migrations reset the dry run a read-only policy leaves on (`collect.configure`), so the provisioning tests that run after them in the same process no longer fail.
+- The Worker prompt no longer starts every task with a machine check of RISE RISC-V Runners: a Worker run reached an `iscas/spacemit-k1` board over SSH, so the check has done its job.
 - The project item of a contribution whose record names none, as every abandoned one, is found through its tracking issue (`issue_status.find_board_item`) and recorded, so archiving it on the project suspends it too.
 - The id of the project item of a contribution (`tracking_issue.project_item_id`) is recorded only from its tracking issue (`tick.record_project_item`), no longer from what adding the issue to the project returned: the tick after the add finds it.
