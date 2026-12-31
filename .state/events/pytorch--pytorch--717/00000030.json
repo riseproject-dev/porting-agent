@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-31T12:59:45.587196+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "development.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "pytorch--pytorch/717@g0.r9:development_patch",
+    "worker_run": "52967096202"
+  },
+  "from": {
+    "revision": 9
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52968790451
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "revision": 10
+  }
+}
