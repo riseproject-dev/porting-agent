@@ -176,7 +176,7 @@ Archiving the item of a tracking issue on the organization project suspends its 
 
 The record holds this as `tracking_issue.archived`. It is not a lifecycle state: phase, activity and revision do not change. The first tick after the item is unarchived sets it to `false` and does everything it does for any other issue, including the commands posted and the Results produced in the meantime. A Result whose artifact expired by then is recovered as a lost one.
 
-When the item cannot be read, the recorded value holds. A record that names no project item is never archived, and an item deleted from the project counts as unarchived.
+When the item cannot be read, the recorded value holds. The item of a contribution whose record names none, or one that is gone, is looked for through its issue, and its id is recorded. An issue without an item on the project counts as unarchived.
 
 ### Closed tracking issues
 
