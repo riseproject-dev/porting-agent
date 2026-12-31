@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-31T15:37:41.376749+00:00",
+  "cause": {
+    "id": "review-1507560963-1-6575358733",
+    "type": "observation"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "evidence_id": "review-1507560963-1-6575358733",
+    "from_state": "development.waiting_human",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 11
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 52991944933
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 12
+  }
+}
