@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-31T10:26:24.647122+00:00",
+  "cause": {
+    "id": "development-pr-1-cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+    "type": "tick"
+  },
+  "contribution_id": "pytorch--pytorch/717",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/auto-pr-triage.yml",
+      ".github/workflows/cherry-pick-review.yml",
+      ".github/workflows/claude-code.yml",
+      ".github/workflows/docker-cache-rocm.yml",
+      ".github/workflows/greenlight-policy-replay.yml",
+      ".github/workflows/hardened-pr-review-run.yml",
+      ".github/workflows/hardened-pr-review.yml",
+      ".github/workflows/issue-triage-pi.yml",
+      ".github/workflows/upload-docs-preview.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "cbb3d84ca2ab04511ecf6160b057cec9dc1d78db",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 52947690191
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}
