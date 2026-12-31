@@ -168,7 +168,7 @@ The issue footer links the tracking issue, fork, pull requests, and status page.
 
 The organization project mirrors lifecycle progress, including human waits and submission readiness. It is informational; the state record remains authoritative.
 
-The ids of the project, of its `Status` field and of the options are read once per tick, for all issues (`issue_status.read_board`). The record of the contribution names the item of its issue (`tracking_issue.project_item_id`), and the first step reads the current status of that item. An issue whose record names no item, or one that is gone, is added to the project, which returns the item it already has if there is one, and the id is recorded. A status changed by hand is set back by the next tick.
+The ids of the project, of its `Status` field and of the options are read once per tick, for all issues (`issue_status.read_board`). The item of an issue is found through the issue itself (`issue_status.find_board_item`), and its id is recorded in the contribution (`tracking_issue.project_item_id`), by which later ticks read its status. An issue that has no item is added to the project, and the next tick finds and records the new item. A status changed by hand is set back by the next tick.
 
 ### Archived issues
 

@@ -30,7 +30,7 @@ issue that is not an item of the project yet is added to it, and a status the
 project's own workflows or a human moved is set back by the next tick.
 
 An item archived on the project suspends its tracking issue
-(``tick.record_archived``): the tick reads nothing else of it and writes nothing to it.
+(``tick.record_project_item``): the tick reads nothing else of it and writes nothing to it.
 """
 from __future__ import annotations
 
@@ -287,12 +287,17 @@ query($owner: String!, $name: String!, $issue: Int!) {
   repository(owner: $owner, name: $name) {
     issue(number: $issue) {
       projectItems(first: 50, includeArchived: true) {
-        nodes { id isArchived project { number owner { ... on Organization { login } } } }
+        nodes {
+          id
+          isArchived
+          fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+          project { number owner { ... on Organization { login } } }
+        }
       }
     }
   }
 }
-"""
+""".replace("FIELD", BOARD_FIELD)
 
 # An issue that is on the project already keeps its item, which is returned.
 BOARD_ADD = """
@@ -375,6 +380,12 @@ def find_board_item(api, record: dict) -> dict | None:
     return None
 
 
+def board_item(api, record: dict) -> dict | None:
+    """The item of the tracking issue on the project: the one the record
+    names, else the one the issue has. ``None`` when it has none."""
+    return read_board_item(api, record) or find_board_item(api, record)
+
+
 def board_status(record: dict) -> str | None:
     """The project status ``record`` maps to; ``None`` keeps the current one."""
     return board_status_of_state(f"{record['phase']}.{record['activity']}")
@@ -383,10 +394,9 @@ def board_status(record: dict) -> str | None:
 def project_board(records: list[dict], receipts: list[dict], api, warn,
                   repository: Repository | None, nodes: dict[int, str]) -> None:
     """Bring the project status of every tracking issue to the one its phase
-    maps to. An issue whose record names no item is added to the project;
+    maps to. An issue without an item on it is added to the project;
     ``nodes`` are the node ids of the issues by number. Each receipt gets
-    `board_desired`, `board_current`, `board_result`, and the id of the item
-    as `project_item_id`, which the tick records."""
+    `board_desired`, `board_current` and `board_result`."""
     try:
         board = read_board(api) if repository is None else _known(repository.board)
     except StatusError as error:
@@ -402,7 +412,7 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
             receipt["board_result"] = "kept"
             continue
         try:
-            item = read_board_item(api, record)
+            item = board_item(api, record)
             if item is None:
                 if number not in nodes:
                     # Deleted by its owner, or not read: nothing is added.
@@ -413,7 +423,6 @@ def project_board(records: list[dict], receipts: list[dict], api, warn,
                         .get("addProjectV2ItemById") or {}).get("item") or {}
                 if not item.get("id"):
                     raise StatusError("the added project item has no id")
-            receipt["project_item_id"] = item["id"]
             if item.get("isArchived"):
                 # GitHub refuses a write to it; the next tick records it.
                 receipt["board_result"] = "archived"

@@ -180,8 +180,15 @@ class TestOneRead(IssueCase):
     def test_the_project_item_is_recorded_in_the_contribution_and_read_by_its_id(self):
         first = self.record(activity="waiting_ci")
         queries, record = self.project_tick(first)
-        # Not on the project yet: it is added.
+        # Not on the project yet: it is added, and nothing is recorded.
         self.assertEqual(queries, [issue_status.BOARD_FIND_QUERY, issue_status.BOARD_ADD])
+        self.assertEqual(record["tracking_issue"], first["tracking_issue"])
+        # The next tick finds it through the issue.
+        self.github.found = [{**self.github.item, "project": {
+            "number": issue_status.BOARD_NUMBER, "owner": {"login": issue_status.BOARD_OWNER}}}]
+        queries, record = self.project_tick(first)
+        self.assertEqual(queries[0], issue_status.BOARD_FIND_QUERY)
+        self.assertNotIn(issue_status.BOARD_ADD, queries)
         self.assertEqual(record["tracking_issue"],
                          {**first["tracking_issue"], "project_item_id": "PVTI_1"})
         self.assertEqual(record["revision"], first["revision"])
