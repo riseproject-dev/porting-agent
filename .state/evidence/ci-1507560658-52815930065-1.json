@@ -1,0 +1,268 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "d42cbd7db3f3b44e92bff66698e6538d3b321671",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219406,
+        "name": "linting",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219625,
+        "name": "Make sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219758,
+        "name": "Build aarch64 wheels on ubuntu-22.04-arm",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219852,
+        "name": "Build auto64 wheels on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219874,
+        "name": "Build auto32 wheels on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219939,
+        "name": "Build ARM64 wheels on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219947,
+        "name": "Build x86_64 wheels on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489219981,
+        "name": "Build riscv64 (musllinux) wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163489220115,
+        "name": "Build riscv64 (manylinux) wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652323,
+        "name": "Conda windows-latest | python=3.14 | PROJ=*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652344,
+        "name": "Conda ubuntu-latest | python=3.12 | PROJ=*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652370,
+        "name": "Conda ubuntu-latest | python=3.13 | PROJ=*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652371,
+        "name": "Docker | python=3.12 | PROJ=9.5.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652379,
+        "name": "Conda windows-latest | python=3.13 | PROJ=*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652383,
+        "name": "Docker | python=3.13 | PROJ=9.8.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652401,
+        "name": "Conda ubuntu-latest | python=3.14 | PROJ=*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652410,
+        "name": "Docker | python=3.12 | PROJ=9.7.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652411,
+        "name": "Conda windows-latest | python=3.12 | PROJ=*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652419,
+        "name": "Docker | python=3.14 | PROJ=9.8.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652421,
+        "name": "Docker | python=3.15 | PROJ=9.8.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652425,
+        "name": "Docker | python=3.12 | PROJ=9.8.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652430,
+        "name": "Docker | python=3.12 | PROJ=9.4.1",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 163629652453,
+        "name": "Docker | python=3.12 | PROJ=9.6.0",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 163712650624,
+        "name": "Publish on PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pyproj4--pyproj",
+    "repository_id": 1507560658,
+    "run_attempt": 1,
+    "run_id": 52815930065,
+    "test_merge_sha": null,
+    "workflow_id": 464340759,
+    "workflow_path": ".github/workflows/tests.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-31T01:56:19.550254+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "debug_present": false,
+  "evidence_id": "ci-1507560658-52815930065-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/tests.yaml run 52815930065 attempt 1: passed"
+}
