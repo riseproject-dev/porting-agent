@@ -507,3 +507,4 @@ One bullet per commit, oldest first: what changed and how.
 - The project item of a contribution whose record names none, as every abandoned one, is found through its tracking issue (`issue_status.find_board_item`) and recorded, so archiving it on the project suspends it too.
 - The id of the project item of a contribution (`tracking_issue.project_item_id`) is recorded only from its tracking issue (`tick.record_project_item`), no longer from what adding the issue to the project returned: the tick after the add finds it.
 - The Worker may now make 1000 model calls in a run instead of 400 (`max-turns`): the count includes sub-agents, and a task covering many kernels ran out during its second review round after 63 minutes.
+- The Worker prompt now has the agent allocate a machine and write its SSH files from one `codemode` script: twice a key retyped by hand in a `write` call was rejected and cost a machine.
