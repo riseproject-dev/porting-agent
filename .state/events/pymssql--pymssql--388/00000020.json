@@ -1,0 +1,26 @@
+{
+  "at": "2027-01-01T03:31:41.685851+00:00",
+  "cause": {
+    "id": "reminder-3",
+    "type": "tick"
+  },
+  "contribution_id": "pymssql--pymssql/388",
+  "details": {
+    "from_state": "upstream_review.waiting_human",
+    "pending_human_action": "answer_question",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-29T03:23:23.702716+00:00",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 53082568750
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}
